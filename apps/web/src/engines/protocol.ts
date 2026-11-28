@@ -29,6 +29,41 @@ export interface EngineStatus {
   readonly token?: string;
 }
 
+/** One network call's wall-clock times by stage, in ms (the browser engine's `GpuNetwork.lastCallTiming`). */
+export interface CallStages {
+  readonly batch: number;
+  readonly packMs: number;
+  readonly writeMs: number;
+  readonly encodeMs: number;
+  readonly submitMs: number;
+  readonly waitMs: number;
+  readonly readMs: number;
+  readonly unpackMs: number;
+  readonly totalMs: number;
+}
+
+/**
+ * How much an engine has done since it started, counted as `katago benchmark` counts (KataGo's `numRowsProcessed`
+ * and `numBatchesProcessed`), for the Engines monitor and benchmark. Rates come from two of these a moment apart.
+ */
+export interface EngineStats {
+  /** ms since the engine started. */
+  readonly at: number;
+  /** Positions the network evaluated (rows), and the calls (batches) they came in. */
+  readonly nnEvals: number;
+  readonly nnBatches: number;
+  /** ms during which at least one network call was running. */
+  readonly nnBusyMs: number;
+  /** The largest batch the network takes. */
+  readonly maxBatch: number;
+  /** Visits in the final results it sent, and how many final results (one per analysed turn). */
+  readonly visits: number;
+  readonly finals: number;
+  /** Queries (with this tab's or any tab's ids) open now. */
+  readonly open: number;
+  readonly lastCall?: CallStages;
+}
+
 export interface HostStatus {
   /** Whether the host is a shared worker (every tab uses it) or a dedicated one (this tab only). */
   readonly shared: boolean;
@@ -56,13 +91,15 @@ export type ToHost =
   | { readonly type: 'start'; readonly request: StartRequest }
   | { readonly type: 'stop'; readonly engineId: string }
   | { readonly type: 'line'; readonly engineId: string; readonly line: string }
+  | { readonly type: 'stats'; readonly engineId: string }
   | { readonly type: 'bye' };
 
 /** Host → tab. */
 export type FromHost =
   | { readonly type: 'status'; readonly status: HostStatus }
   | { readonly type: 'line'; readonly engineId: string; readonly line: string }
-  | { readonly type: 'closed'; readonly engineId: string; readonly reason: string };
+  | { readonly type: 'closed'; readonly engineId: string; readonly reason: string }
+  | { readonly type: 'stats'; readonly engineId: string; readonly stats: EngineStats };
 
 /**
  * KataGo's own defaults for the analysis engine, from its `analysis_example.cfg` (cpp/configs): the settings an engine

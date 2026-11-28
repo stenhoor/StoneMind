@@ -4,7 +4,7 @@
 // - an analysis query gets one final result per turn it asks for (`analyzeTurns`, else the last), with a single move
 //   whose visits equal the query's `maxVisits`;
 // - a query with `maxVisits` of 1,000,000 or more keeps searching until it is terminated, then ends with `noResults`;
-// - `query_version` and `terminate` get KataGo's replies.
+// - `query_version`, `clear_cache` and `terminate` get KataGo's replies.
 import type { EngineLines } from './host.js';
 
 export const FAKE_VERSION = 'fake-for-tests';
@@ -27,6 +27,7 @@ export function fakeEngine(): EngineLines {
       const q = JSON.parse(line) as { id?: string; action?: string; terminateId?: string; analyzeTurns?: number[]; moves?: unknown[]; maxVisits?: number };
       const id = q.id ?? '';
       if (q.action === 'query_version') return out({ id, action: 'query_version', version: FAKE_VERSION, git_hash: '' });
+      if (q.action === 'clear_cache') return out({ id, action: 'clear_cache' });
       if (q.action === 'terminate') {
         const turns = endless.get(q.terminateId ?? '');
         if (turns) {

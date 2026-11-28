@@ -65,6 +65,16 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   (a query without an `id` gets one; examples can be inserted), and read every reply. Each final result is timed:
   milliseconds since its query was sent, visits, and visits per second. Reports during the search are counted and
   shown on request; long replies open on a click; the log can be copied or downloaded as JSON lines.
+- **A monitor** shows the running engine's work as `katago benchmark` counts it, over the last few seconds:
+  visits/s (as searches finish), nnEvals/s, nnBatches/s, the average batch size of the maximum, how busy the network
+  is, the open queries, and the latest network call's time by stage (pack, write, encode, submit, GPU wait, read,
+  unpack). KataGo's protocol carries no timings, so the host counts around the engine and sends these each second.
+- **A benchmark** runs KataGo's own `katago benchmark` method: the same positions from KataGo's built-in game (chosen
+  with KataGo's seeded random), Tromp-Taylor rules and the game's komi, the cache cleared before each, 800 visits,
+  once per number of search threads (1, 2, 4, 8, 16, 32 by default, editable), restarting the engine with a batch as
+  large as the threads. It prints KataGo's result lines (visits/s, nnEvals/s, nnBatches/s, avgBatchSize), so they
+  compare with native KataGo on the same machine. Not ported: KataGo's Elo estimate and thread auto-tuning
+  (`src/engines/benchmark.ts` lists the small differences).
 
 **The capability page** (Milestone 1, step 2), at `/capabilities/`, opened from the StoneMind menu (Browser Info), checks what this
 browser offers: WebGPU in the page, a dedicated worker and a shared worker (with the default adapter, the adapter given
@@ -101,7 +111,7 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/engines/`: the engine host: `protocol.ts` (messages and query-id rewriting) and `host.ts` (engines and tabs),
   both free of the DOM; `host-worker.ts` (the worker, and the engines it starts); `client.ts` (a tab's side);
   `fake.ts` (a stand-in engine for the browser tests, never offered to players); `console.ts` (the Engines app's
-  console).
+  console and monitor); `benchmark.ts` (the benchmark, free of the DOM).
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
@@ -118,6 +128,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   network that its `npm run fixtures` fetches.
 - `@stonemind/files`: the file kit (`OpfsFileStore`, import, download, storage), its compiled modules copied into
   `dist/site/vendor/files/` and loaded through an import map.
+- KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
+  `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
+  ("lightvector") and/or other authors of KataGo.
 - Dev only: `playwright` 1.65.0 (Apache-2.0), for the browser tests; never shipped.
 
 ## Used by

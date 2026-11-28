@@ -4,7 +4,7 @@
 //
 // One engine runs for now. The host keeps a list so that more can be added later (one per GPU, a CPU engine, native
 // KataGo through the bridge) without changing the tabs: each tab names the engine it talks to.
-import { type EngineKind, type EngineStatus, type FromHost, type HostStatus, type StartRequest, type ToHost, engineConfig, fromEngine, toEngine } from './protocol.js';
+import { type CallStages, type EngineKind, type EngineStats, type EngineStatus, type FromHost, type HostStatus, type StartRequest, type ToHost, engineConfig, fromEngine, toEngine } from './protocol.js';
 
 /** A connection that speaks KataGo's protocol in lines (the browser engine's `KataGoAnalysisLines`, or a fake). */
 export interface EngineLines {
@@ -18,6 +18,16 @@ export interface StartedEngine {
   readonly lines: EngineLines;
   /** What the status shows about it: the model, the GPU. */
   readonly info?: Pick<EngineStatus, 'model' | 'adapter'>;
+  /** The network's counters since it started (rows, batches, busy time, the latest call), if it keeps them. */
+  readonly counters?: () => NetCounters;
+}
+
+export interface NetCounters {
+  readonly nnEvals: number;
+  readonly nnBatches: number;
+  readonly nnBusyMs: number;
+  readonly maxBatch: number;
+  readonly lastCall?: CallStages;
 }
 
 /** Starts an engine of one kind, with KataGo's config. Rejects with a message the player can read. */
@@ -30,7 +40,17 @@ export interface TabPort {
 interface Hosted {
   status: EngineStatus;
   lines?: EngineLines;
+  counters?: () => NetCounters;
+  startedAt: number;
+  visits: number;
+  finals: number;
+  /** Final results still due, by the query's id as the engine sees it. */
+  due: Map<string, number>;
+  published: string;
 }
+
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map(), published: '' });
 
 /** How many engines may run at once. One for now. */
 export const MAX_ENGINES = 1;
@@ -81,6 +101,11 @@ export class EngineHost {
         return this.#stop(message.engineId, 'stopped');
       case 'bye':
         return this.#disconnect(prefix);
+      case 'stats': {
+        const stats = this.stats(message.engineId);
+        if (stats) this.#tabs.get(prefix)?.post({ type: 'stats', engineId: message.engineId, stats });
+        return;
+      }
       case 'line': {
         const hosted = this.#engines.get(message.engineId);
         const port = this.#tabs.get(prefix);
@@ -94,7 +119,11 @@ export class EngineHost {
           return;
         }
         const id = idOf(message.line);
-        if (id !== undefined && !isAction(message.line)) this.#sent.get(prefix)?.add(id);
+        if (id !== undefined && !isAction(message.line)) {
+          this.#sent.get(prefix)?.add(id);
+          const engineId = idOf(line);
+          if (engineId !== undefined) hosted.due.set(engineId, expectedFinals(message.line));
+        }
         hosted.lines.send(line);
         return;
       }
@@ -106,18 +135,18 @@ export class EngineHost {
     const config = engineConfig(request.config);
     const base = { id: request.engineId, kind: request.kind, weightsPath: request.weightsPath, config, ...(request.token ? { token: request.token } : {}) };
     if (running.length >= MAX_ENGINES) {
-      this.#engines.set(request.engineId, { status: { ...base, state: 'failed', error: `Only ${MAX_ENGINES} engine runs at a time for now; stop ${running[0]?.status.id} first.` } });
+      this.#engines.set(request.engineId, fresh({ ...base, state: 'failed', error: `Only ${MAX_ENGINES} engine runs at a time for now; stop ${running[0]?.status.id} first.` }));
       this.#broadcast();
       return;
     }
     await this.#stop(request.engineId, 'restarted');
     const factory = this.factories[request.kind];
     if (!factory) {
-      this.#engines.set(request.engineId, { status: { ...base, state: 'failed', error: `This host can't run a ${request.kind} engine.` } });
+      this.#engines.set(request.engineId, fresh({ ...base, state: 'failed', error: `This host can't run a ${request.kind} engine.` }));
       this.#broadcast();
       return;
     }
-    const hosted: Hosted = { status: { ...base, state: 'starting' } };
+    const hosted: Hosted = fresh({ ...base, state: 'starting' });
     this.#engines.set(request.engineId, hosted);
     this.#broadcast();
     try {
@@ -127,6 +156,8 @@ export class EngineHost {
         return;
       }
       hosted.lines = started.lines;
+      if (started.counters) hosted.counters = started.counters;
+      hosted.startedAt = now();
       hosted.status = { ...hosted.status, ...started.info, state: 'running' };
       started.lines.onLine((line) => this.#fromEngine(request.engineId, line));
       started.lines.onClose((reason) => {
@@ -151,11 +182,43 @@ export class EngineHost {
       hosted.lines.close();
       for (const port of this.#tabs.values()) port.post({ type: 'closed', engineId, reason });
     }
-    if (reason === 'stopped') this.#engines.set(engineId, { status: { ...hosted.status, state: 'stopped' } });
+    if (reason === 'stopped') this.#engines.set(engineId, fresh({ ...hosted.status, state: 'stopped' }));
     this.#broadcast();
   }
 
+  /** What an engine has done since it started; undefined if it isn't running. */
+  stats(engineId: string): EngineStats | undefined {
+    const hosted = this.#engines.get(engineId);
+    if (!hosted || hosted.status.state !== 'running') return undefined;
+    const c = hosted.counters?.();
+    return {
+      at: now() - hosted.startedAt,
+      nnEvals: c?.nnEvals ?? 0,
+      nnBatches: c?.nnBatches ?? 0,
+      nnBusyMs: c?.nnBusyMs ?? 0,
+      maxBatch: c?.maxBatch ?? 0,
+      visits: hosted.visits,
+      finals: hosted.finals,
+      open: hosted.due.size,
+      ...(c?.lastCall ? { lastCall: c.lastCall } : {}),
+    };
+  }
+
+  /** Sends every tab each running engine's stats, where they changed since the last time (the worker calls it each second). */
+  publishStats(): void {
+    for (const [engineId, hosted] of this.#engines) {
+      const stats = this.stats(engineId);
+      if (!stats) continue;
+      const key = JSON.stringify({ ...stats, at: 0 });
+      if (key === hosted.published) continue;
+      hosted.published = key;
+      for (const port of this.#tabs.values()) port.post({ type: 'stats', engineId, stats });
+    }
+  }
+
   #fromEngine(engineId: string, raw: string): void {
+    const hosted = this.#engines.get(engineId);
+    if (hosted) count(hosted, raw);
     const { prefix, line } = fromEngine(raw);
     if (prefix === null) {
       for (const port of this.#tabs.values()) port.post({ type: 'line', engineId, line });
@@ -187,6 +250,27 @@ function parse(line: string): Record<string, unknown> | null {
     return m && typeof m === 'object' && !Array.isArray(m) ? (m as Record<string, unknown>) : null;
   } catch {
     return null;
+  }
+}
+
+/** How many final results a query will get: one per turn in `analyzeTurns`, else one. */
+function expectedFinals(line: string): number {
+  const turns = parse(line)?.['analyzeTurns'];
+  return Array.isArray(turns) ? Math.max(1, turns.length) : 1;
+}
+
+/** Counts a final result's visits, and marks its query done once all its finals are in. */
+function count(hosted: Hosted, line: string): void {
+  const m = parse(line);
+  if (!m || m['isDuringSearch'] !== false) return;
+  const visits = (m['rootInfo'] as { visits?: unknown } | undefined)?.visits;
+  if (typeof visits === 'number') hosted.visits += visits;
+  hosted.finals += 1;
+  const id = m['id'];
+  if (typeof id === 'string') {
+    const left = (hosted.due.get(id) ?? 1) - 1;
+    if (left <= 0) hosted.due.delete(id);
+    else hosted.due.set(id, left);
   }
 }
 

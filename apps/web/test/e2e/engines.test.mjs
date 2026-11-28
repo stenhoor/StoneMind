@@ -196,6 +196,68 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
+    test('the Engines monitor counts the running engine’s work, and the console logs only its own queries', async () => {
+      const context = await newContext();
+      const { page, errors } = await openTab(context, 'auto');
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await page.getByText('The monitor shows once the engine runs.').waitFor();
+      // Another user of the engine in this tab (window.host) starts the stand-in engine and sends its own query.
+      await start(page);
+      await page.locator('.console-state strong', { hasText: 'Running' }).waitFor();
+      assert.deepEqual(await analyse(page, 'not-the-console', 3), [['not-the-console', 3]]);
+      const command = page.getByLabel(/Queries: one JSON line each/);
+      await command.fill('{"id":"mine","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":4}');
+      await command.press('Control+Enter');
+      const log = page.getByRole('log', { name: 'Engine log' });
+      await log.getByText(/^\d+ ms · 4 visits/).waitFor();
+      assert.equal(await log.getByText(/not-the-console/).count(), 0, 'another user’s replies stay out of the console log');
+      const monitor = page.locator('.console-monitor');
+      await monitor.getByText(/2 results so far/).waitFor({ timeout: 10_000 });
+      assert.match(await monitor.textContent(), /Visits\/s/);
+      assert.match(await monitor.textContent(), /nnEvals\/s/);
+      assert.match(await monitor.textContent(), /0 open/);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
+    test('the benchmark runs katago benchmark’s method and prints KataGo’s result line, or says why it can’t', async () => {
+      const network = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'packages', 'engine-webgpu', 'test', 'fixtures', 'g170-b6c96-s175395328-d26788732.bin.gz'));
+      const context = await newContext();
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e));
+      await page.goto(url);
+      await page.evaluate(async (b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const w = await (await (await navigator.storage.getDirectory()).getFileHandle('b6c96.bin.gz', { create: true })).createWritable();
+        await w.write(bytes);
+        await w.close();
+      }, network.toString('base64'));
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await page.getByLabel('Weights').locator('option[value="/b6c96.bin.gz"]').waitFor({ state: 'attached' });
+      // KataGo's defaults: threads 1, 2, 4, 8, 16, 32; 800 visits; 10 positions. Kept tiny here: a software GPU is slow.
+      assert.equal(await page.getByLabel('Search threads to test').inputValue(), '1, 2, 4, 8, 16, 32');
+      assert.equal(await page.getByLabel('Visits').inputValue(), '800');
+      assert.equal(await page.getByLabel('Positions').inputValue(), '10');
+      await page.getByLabel('Search threads to test').fill('1');
+      await page.getByLabel('Visits').fill('4');
+      await page.getByLabel('Positions').fill('1');
+      await page.getByRole('button', { name: 'Run benchmark' }).click();
+      const status = page.locator('.console-bench-status');
+      await status.getByText(/^Done\.|^The benchmark stopped/).waitFor({ timeout: 180_000 });
+      if (name === 'chromium') {
+        assert.match(await status.textContent(), /^Done\. Fastest here: 1 threads/);
+        const lines = await page.getByRole('log', { name: 'Benchmark results' }).locator('li').allTextContents();
+        assert.equal(lines.length, 1);
+        assert.match(lines[0], /^numSearchThreads =  1: 1 \/ 1 positions, visits\/s = [\d.]+ nnEvals\/s = [\d.]+ nnBatches\/s = [\d.]+ avgBatchSize = 1\.00 \([\d.]+ secs\)$/);
+      } else {
+        assert.match(await status.textContent(), /The benchmark stopped: .*(WebGPU|adapter)/i);
+      }
+      assert.ok(await page.getByRole('button', { name: 'Run benchmark' }).isEnabled(), 'the controls come back');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
     test('a host for one tab alone, where a shared one can’t run WebGPU, keeps its engine to itself', async () => {
       const context = await newContext();
       const a = await openTab(context, 'dedicated');
