@@ -499,8 +499,62 @@ export class EngineWorkspace {
   // ---------------------------------------------------------- layout
 
   #section(title: string, key: string, ...content: Node[]): HTMLDetailsElement {
-    const d = el('details', { className: 'eng-section', open: true, dataset: { section: key } }, el('summary', { className: 'eng-summary' }, el('h3', { className: 'eng-heading' }, title)), el('div', { className: 'eng-section-body' }, ...content));
+    const summary = el('summary', { className: 'eng-summary' }, el('h3', { className: 'eng-heading' }, title));
+    const d = el('details', { className: 'eng-section', open: true, dataset: { section: key } }, summary, el('div', { className: 'eng-section-body' }, ...content));
+    // Opening or closing a section keeps its title bar where it was on screen, so the next click lands on what the
+    // player sees; otherwise the scrolling panel moves the sections under the pointer (or clamps at the bottom).
+    summary.addEventListener('click', (e) => {
+      e.preventDefault();
+      const before = summary.getBoundingClientRect().top;
+      d.open = !d.open;
+      this.#keepInPlace(summary, before);
+      this.#repaint();
+    });
     return d;
+  }
+
+  /** The blank space below the sections that lets a title bar stay put when there is nothing left to scroll. */
+  #spacer = el('div', { className: 'eng-spacer-end', ariaHidden: 'true' });
+  #trimming = false;
+
+  #keepInPlace(node: HTMLElement, top: number): void {
+    const panel = this.element.parentElement;
+    if (!panel) return;
+    const shift = node.getBoundingClientRect().top - top;
+    if (!shift) return;
+    const want = panel.scrollTop + shift;
+    const room = panel.scrollHeight - panel.clientHeight;
+    if (want > room) this.#spacer.style.height = `${this.#spacer.offsetHeight + want - room}px`;
+    panel.scrollTop = want;
+    if (!this.#trimming) {
+      this.#trimming = true;
+      panel.addEventListener('scroll', () => this.#trimSpacer(), { passive: true });
+    }
+  }
+
+  /**
+   * Edge (on Linux, seen 2026-11-28) didn't redraw the scrolling panel after a section opened or closed: the title bars
+   * showed where they had been while clicks went where they are now, until the player scrolled. Scrolling a pixel and
+   * back on the next frames makes it redraw, as the player's scroll did.
+   */
+  #repaint(): void {
+    const panel = this.element.parentElement;
+    if (!panel) return;
+    requestAnimationFrame(() => {
+      const at = panel.scrollTop;
+      const by = at > 0 ? -1 : 1;
+      panel.scrollTop = at + by;
+      requestAnimationFrame(() => (panel.scrollTop = at));
+    });
+  }
+
+  /** Takes back the blank space once it is scrolled out of view below, which moves nothing the player can see. */
+  #trimSpacer(): void {
+    const panel = this.element.parentElement;
+    const h = this.#spacer.offsetHeight;
+    if (!panel || !h) return;
+    const hidden = this.#spacer.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+    if (hidden > 0) this.#spacer.style.height = `${Math.max(0, h - hidden)}px`;
   }
 
   #field(label: string, control: HTMLElement): HTMLLabelElement {
@@ -582,7 +636,7 @@ export class EngineWorkspace {
       el('p', { className: 'eng-muted eng-bridge-only' }, 'For native KataGo, run katago benchmark on that computer: the bridge runs KataGo with the settings it was started with, so the benchmark can’t restart it with other thread counts.'),
       this.#benchStatus);
 
-    this.element.replaceChildren(definition, performance, consoleSection, log, benchmark);
+    this.element.replaceChildren(definition, performance, consoleSection, log, benchmark, this.#spacer);
     this.#renderCounts();
     this.#showKind();
   }

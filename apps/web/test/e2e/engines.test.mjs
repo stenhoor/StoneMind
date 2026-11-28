@@ -289,6 +289,15 @@ for (const name of BROWSERS) {
       assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), false);
       await page.locator('[data-section="log"] > summary').click();
       assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), true);
+      // Closing a section scrolled to the bottom keeps its title bar under the pointer (the panel would otherwise clamp
+      // its scroll and move another section there), and opening it again does too.
+      for (const key of ['benchmark', 'log', 'benchmark']) {
+        await page.locator('.eng-panel').evaluate((p) => (p.scrollTop = p.scrollHeight));
+        const box = await page.locator(`[data-section="${key}"] > summary`).boundingBox();
+        const at = [box.x + 20, box.y + box.height / 2];
+        await page.mouse.click(...at);
+        assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.eng-section')?.dataset.section, at), key);
+      }
       // A second engine: its own tab, named by the player.
       await page.getByRole('button', { name: '+ New engine' }).click();
       await tabs.getByRole('tab', { name: 'Engine 2', selected: true }).waitFor();
