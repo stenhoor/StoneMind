@@ -79,6 +79,8 @@ for (const name of BROWSERS) {
       const b = await openTab(context);
       const s = await start(a.page);
       assert.equal(s.state, 'running');
+      // Each tab is told on its own, so the other tab may hear a moment later.
+      await b.page.waitForFunction(() => window.host.status.engines[0]?.state === 'running', null, { timeout: 5000 });
       const seen = await status(b.page);
       assert.equal(seen.shared, true);
       assert.equal(seen.tabs, 2);
@@ -292,11 +294,17 @@ for (const name of BROWSERS) {
       // Closing a section scrolled to the bottom keeps its title bar under the pointer (the panel would otherwise clamp
       // its scroll and move another section there), and opening it again does too.
       for (const key of ['benchmark', 'log', 'benchmark']) {
-        await page.locator('.eng-panel').evaluate((p) => (p.scrollTop = p.scrollHeight));
+        // Scrolled as far down as still shows this title bar, as a player would be.
+        await page.locator(`[data-section="${key}"] > summary`).evaluate((s) => {
+          const panel = s.closest('.eng-panel');
+          panel.scrollTop = panel.scrollHeight;
+          if (s.getBoundingClientRect().top < panel.getBoundingClientRect().top) s.scrollIntoView({ block: 'start' });
+        });
         const box = await page.locator(`[data-section="${key}"] > summary`).boundingBox();
         const at = [box.x + 20, box.y + box.height / 2];
         await page.mouse.click(...at);
-        assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.eng-section')?.dataset.section, at), key);
+        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.eng-section')?.dataset.section, at);
+        assert.equal(hit, key, `the ${key} title bar is still under the pointer`);
       }
       // A second engine: its own tab, named by the player.
       await page.getByRole('button', { name: '+ New engine' }).click();

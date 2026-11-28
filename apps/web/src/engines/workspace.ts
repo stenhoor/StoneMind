@@ -544,7 +544,11 @@ export class EngineWorkspace {
       const at = panel.scrollTop;
       const by = at > 0 ? -1 : 1;
       panel.scrollTop = at + by;
-      requestAnimationFrame(() => (panel.scrollTop = at));
+      const nudged = panel.scrollTop;
+      // Undoes only its own pixel: if the player (or anything else) scrolled meanwhile, that scroll stands.
+      requestAnimationFrame(() => {
+        if (panel.scrollTop === nudged) panel.scrollTop = at;
+      });
     });
   }
 
