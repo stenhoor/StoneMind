@@ -84,7 +84,7 @@ test('the run restarts the engine for each thread count, clears the cache before
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-test('the host counts visits and finished results, keeps queries open until their last final, and publishes only changes', async () => {
+test('the host counts visits and finished results, keeps queries open until their last final, and publishes stats each time', async () => {
   let counters = { nnEvals: 0, nnBatches: 0, nnBusyMs: 0, maxBatch: 8 };
   const host = new EngineHost(true, false, { fake: async () => ({ lines: fakeEngine(), counters: () => counters }) });
   const got = [];
@@ -103,10 +103,10 @@ test('the host counts visits and finished results, keeps queries open until thei
   host.publishStats();
   host.publishStats();
   const published = got.filter((m) => m.type === 'stats');
-  assert.equal(published.length, 1, 'unchanged stats are not sent again');
+  assert.equal(published.length, 2, 'sent each time, so graphs keep moving while the engine is idle');
   assert.equal(published[0].stats.nnEvals, 10);
   assert.equal(published[0].stats.maxBatch, 8);
   // A tab can ask for them now.
   tab.receive({ type: 'stats', engineId: 'e' });
-  assert.equal(got.filter((m) => m.type === 'stats').length, 2);
+  assert.equal(got.filter((m) => m.type === 'stats').length, 3);
 });

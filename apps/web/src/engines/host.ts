@@ -46,11 +46,10 @@ interface Hosted {
   finals: number;
   /** Final results still due, by the query's id as the engine sees it. */
   due: Map<string, number>;
-  published: string;
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map(), published: '' });
+const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map() });
 
 /** How many engines may run at once. One for now. */
 export const MAX_ENGINES = 1;
@@ -204,14 +203,14 @@ export class EngineHost {
     };
   }
 
-  /** Sends every tab each running engine's stats, where they changed since the last time (the worker calls it each second). */
+  /**
+   * Sends every tab each running engine's stats (the worker calls it each second). Sent even when nothing changed, so
+   * the graphs keep moving while the engine is idle.
+   */
   publishStats(): void {
-    for (const [engineId, hosted] of this.#engines) {
+    for (const engineId of this.#engines.keys()) {
       const stats = this.stats(engineId);
       if (!stats) continue;
-      const key = JSON.stringify({ ...stats, at: 0 });
-      if (key === hosted.published) continue;
-      hosted.published = key;
       for (const port of this.#tabs.values()) port.post({ type: 'stats', engineId, stats });
     }
   }

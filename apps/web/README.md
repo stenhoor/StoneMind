@@ -59,22 +59,27 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
 - The engine loads its weights from this browser's storage (a path from Files) and starts with KataGo's
   `analysis_example.cfg` settings. The host keeps a list of engines, so more can be added (one per GPU, a CPU engine,
   native KataGo next); one runs at a time for now.
-- **The Engines app** (first part of step 6) is, for now, an engine console for running benchmarks by hand: choose a
-  weights file from Files, edit KataGo's settings (`key = value`, starting at KataGo's defaults), start or stop the
-  engine, and see its model, GPU and state. Then send KataGo Analysis Engine queries directly, one JSON line each
-  (a query without an `id` gets one; examples can be inserted), and read every reply. Each final result is timed:
-  milliseconds since its query was sent, visits, and visits per second. Reports during the search are counted and
-  shown on request; long replies open on a click; the log can be copied or downloaded as JSON lines.
-- **A monitor** shows the running engine's work as `katago benchmark` counts it, over the last few seconds:
-  visits/s (as searches finish), nnEvals/s, nnBatches/s, the average batch size of the maximum, how busy the network
-  is, the open queries, and the latest network call's time by stage (pack, write, encode, submit, GPU wait, read,
-  unpack). KataGo's protocol carries no timings, so the host counts around the engine and sends these each second.
-- **A benchmark** runs KataGo's own `katago benchmark` method: the same positions from KataGo's built-in game (chosen
-  with KataGo's seeded random), Tromp-Taylor rules and the game's komi, the cache cleared before each, 800 visits,
-  once per number of search threads (1, 2, 4, 8, 16, 32 by default, editable), restarting the engine with a batch as
-  large as the threads. It prints KataGo's result lines (visits/s, nnEvals/s, nnBatches/s, avgBatchSize), so they
-  compare with native KataGo on the same machine. Not ported: KataGo's Elo estimate and thread auto-tuning
-  (`src/engines/benchmark.ts` lists the small differences).
+- **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one (one
+  engine runs at a time for now). Each tab is a full-width column of sections, each expandable and collapsible:
+  1. **Definition:** the name, the weights (from Files) and KataGo's settings (`key = value`, starting at KataGo's
+     defaults) the engine is started with; start, stop, remove; its state, model and GPU. Definitions are kept in this
+     browser (docs/OPEN-QUESTIONS.md, 22).
+  2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,
+     nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), the latest network
+     call's time by stage, and a graph of nnEvals/s, visits/s and the average batch size over the last 10 minutes,
+     each its own small chart with a hover readout and a data table. KataGo's protocol carries no timings, so the host
+     counts around the engine and sends these each second.
+  3. **Console:** KataGo Analysis Engine queries, one JSON line each (a query without an `id` gets one; examples can
+     be inserted; Ctrl+Enter sends).
+  4. **Log:** every line this tab sent and the replies to it, timed (each final result: milliseconds, visits,
+     visits/s); reports during the search are counted and shown on request; long replies open on a click; it can be
+     copied, downloaded or cleared. The benchmark writes its results here.
+  5. **Benchmark:** KataGo's own `katago benchmark` method: the same positions from KataGo's built-in game (chosen with
+     KataGo's seeded random), Tromp-Taylor rules and the game's komi, the cache cleared before each, 800 visits, once
+     per number of search threads (1, 2, 4, 8, 16, 32 by default, editable), restarting the engine with a batch as
+     large as the threads. KataGo's result lines go to the log, so they compare with native KataGo on the same
+     machine. Not ported: KataGo's Elo estimate and thread auto-tuning (`src/engines/benchmark.ts` lists the small
+     differences).
 
 **The capability page** (Milestone 1, step 2), at `/capabilities/`, opened from the StoneMind menu (Browser Info), checks what this
 browser offers: WebGPU in the page, a dedicated worker and a shared worker (with the default adapter, the adapter given
@@ -110,8 +115,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   free of the DOM.
 - `src/engines/`: the engine host: `protocol.ts` (messages and query-id rewriting) and `host.ts` (engines and tabs),
   both free of the DOM; `host-worker.ts` (the worker, and the engines it starts); `client.ts` (a tab's side);
-  `fake.ts` (a stand-in engine for the browser tests, never offered to players); `console.ts` (the Engines app's
-  console and monitor); `benchmark.ts` (the benchmark, free of the DOM).
+  `fake.ts` (a stand-in engine for the browser tests, never offered to players); `app.ts` (the Engines app and its
+  tabs), `workspace.ts` (one engine's tab), `chart.ts` (the performance charts), `benchmark.ts` (the benchmark, free of
+  the DOM).
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
