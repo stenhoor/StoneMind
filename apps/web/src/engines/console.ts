@@ -4,11 +4,13 @@
 import { OpfsFileStore } from '@stonemind/files';
 import { loadCatalog, walk } from '../files/catalog.js';
 import { formatBytes } from '../files/weights.js';
+import { DEFAULT_POSITIONS, DEFAULT_THREADS, DEFAULT_VISITS, type BenchmarkHost, type BenchmarkResult, formatResult, parseThreads, runBenchmark } from './benchmark.js';
 import { EngineHostClient } from './client.js';
-import { KATAGO_DEFAULTS, type EngineStatus } from './protocol.js';
+import { KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
 
 export const ENGINE_ID = 'browser';
 const MAX_LOG = 2000;
+const MONITOR_WINDOW_MS = 5000;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { dataset?: Record<string, string> } = {}, ...children: (Node | string | null)[]): HTMLElementTagNameMap[K] {
   const { dataset, ...rest } = props;
@@ -62,12 +64,23 @@ export class EngineConsole {
   #error = '';
   #weights: string[] = [];
   #sent = new Map<string, Sent>();
+  /** Ids of the queries this console sent: only their replies (and lines with no id) are logged, not other users'. */
+  #mine = new Set<string>();
   #next = 0;
   #log: HTMLOListElement = el('ol', { className: 'console-log' });
   #entries: string[] = [];
   #showDuring = false;
   #during = 0;
   #statusBox = el('div', { className: 'console-status' });
+  #monitorBox = el('div', { className: 'console-monitor' });
+  #samples: EngineStats[] = [];
+  #benchThreads = el('input', { type: 'text', className: 'console-input', id: 'bench-threads', value: DEFAULT_THREADS.join(', ') });
+  #benchVisits = el('input', { type: 'number', className: 'console-input', id: 'bench-visits', min: '1', value: String(DEFAULT_VISITS) });
+  #benchPositions = el('input', { type: 'number', className: 'console-input', id: 'bench-positions', min: '1', max: '100', value: String(DEFAULT_POSITIONS) });
+  #benchStatus = el('p', { className: 'console-bench-status' });
+  #benchResults = el('ol', { className: 'console-bench-results' });
+  #benchLines: string[] = [];
+  #benchAbort: AbortController | null = null;
   #weightsSelect = el('select', { className: 'console-input', id: 'console-weights' });
   #config = el('textarea', { className: 'console-input console-config', id: 'console-config', rows: 9, spellcheck: false, value: configText(KATAGO_DEFAULTS) });
   #input = el('textarea', { className: 'console-input console-command', id: 'console-command', rows: 4, spellcheck: false, placeholder: '{"id":"q1","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":500}' });
@@ -82,6 +95,16 @@ export class EngineConsole {
       const [client, store] = await Promise.all([EngineHostClient.connect('auto'), OpfsFileStore.open()]);
       this.#client = client;
       client.addEventListener('status', () => this.#renderStatus());
+      client.addEventListener('stats', (e) => {
+        const d = (e as CustomEvent<{ engineId: string; stats: EngineStats }>).detail;
+        if (d.engineId !== ENGINE_ID) return;
+        // A restarted engine starts its counts again.
+        const last = this.#samples.at(-1);
+        if (last && d.stats.at < last.at) this.#samples = [];
+        this.#samples.push(d.stats);
+        while (this.#samples.length > 2 && d.stats.at - (this.#samples[1]?.at ?? 0) > MONITOR_WINDOW_MS) this.#samples.shift();
+        this.#renderMonitor();
+      });
       client.onLine(ENGINE_ID, (line) => this.#received(line));
       const catalog = await loadCatalog(store);
       const files = (await walk(store)).filter((e) => e.kind === 'file');
@@ -123,6 +146,88 @@ export class EngineConsole {
     this.#note(s.state === 'running' ? `running: ${s.model?.name ?? ''}` : `did not start: ${s.error ?? ''}`);
   }
 
+  /** Runs KataGo's benchmark (benchmark.ts) on the chosen weights, restarting the engine for each thread count. */
+  async benchmark(): Promise<void> {
+    const client = this.#client;
+    if (!client || this.#benchAbort) return;
+    let threads: number[];
+    try {
+      threads = parseThreads(this.#benchThreads.value);
+    } catch (e) {
+      this.#benchStatus.textContent = e instanceof Error ? e.message : String(e);
+      return;
+    }
+    const weightsPath = this.#weightsSelect.value;
+    if (!weightsPath) {
+      this.#benchStatus.textContent = 'Import a KataGo network in Files first, then choose it under Weights.';
+      return;
+    }
+    const visits = Math.max(1, Math.round(Number(this.#benchVisits.value) || DEFAULT_VISITS));
+    const positions = Math.min(100, Math.max(1, Math.round(Number(this.#benchPositions.value) || DEFAULT_POSITIONS)));
+    this.#benchAbort = new AbortController();
+    this.#benchLines = [];
+    this.#benchResults.replaceChildren();
+    this.#setBusy(true);
+    this.#benchStatus.textContent = `Running: ${threads.length} thread count${threads.length === 1 ? '' : 's'}, ${positions} positions, ${visits} visits each.`;
+    this.#note(`benchmark: threads ${threads.join(', ')}, ${visits} visits, ${positions} positions, ${weightsPath}`);
+    const host: BenchmarkHost = {
+      start: (r) => client.start(r),
+      requestStats: (id) => client.requestStats(id),
+      engine: (id) => client.engine(id) as unknown as ReturnType<BenchmarkHost['engine']>,
+    };
+    try {
+      const results = await runBenchmark(host, {
+        engineId: ENGINE_ID,
+        weightsPath,
+        threads,
+        visits,
+        positions,
+        signal: this.#benchAbort.signal,
+        createRand: async (seed) => (await import('@stonemind/engine-webgpu')).KataGoRand.create(seed),
+        onProgress: (r, done) => this.#benchProgress(r, done),
+      });
+      const best = results.reduce<BenchmarkResult | null>((a, r) => (!a || r.visits / r.seconds > a.visits / a.seconds ? r : a), null);
+      this.#benchStatus.textContent = this.#benchAbort.signal.aborted
+        ? 'Cancelled.'
+        : best ? `Done. Fastest here: ${best.numThreads} threads, ${(best.visits / best.seconds).toFixed(2)} visits/s. The engine is left running with those last settings.` : 'Done.';
+    } catch (e) {
+      this.#benchStatus.textContent = `The benchmark stopped: ${e instanceof Error ? e.message : String(e)}`;
+    } finally {
+      this.#benchAbort = null;
+      this.#setBusy(false);
+    }
+  }
+
+  cancelBenchmark(): void {
+    this.#benchAbort?.abort();
+  }
+
+  /** The benchmark's results as KataGo prints them, with what they were measured on. */
+  benchmarkText(): string {
+    const s = this.#client?.engineStatus(ENGINE_ID);
+    const gpu = s?.adapter ? [s.adapter.vendor, s.adapter.architecture, s.adapter.description].filter(Boolean).join(' ') : 'unnamed GPU';
+    return [`StoneMind browser engine (KataGo ${s?.model ? `model ${s.model.name}` : ''}) on ${gpu}, ${navigator.userAgent}`, ...this.#benchLines].join('\n') + '\n';
+  }
+
+  #benchProgress(r: BenchmarkResult, done: boolean): void {
+    const line = formatResult(r, done);
+    const last = this.#benchResults.lastElementChild;
+    if (last && last.getAttribute('data-done') === 'false') last.remove();
+    const item = el('li', {}, line);
+    item.setAttribute('data-done', String(done));
+    this.#benchResults.append(item);
+    if (done) {
+      this.#benchLines.push(line);
+      this.#note(line);
+    }
+  }
+
+  #setBusy(busy: boolean): void {
+    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-bench-locks]')) b.disabled = busy;
+    const cancel = this.element.querySelector<HTMLButtonElement>('[data-bench-cancel]');
+    if (cancel) cancel.disabled = !busy;
+  }
+
   stop(): void {
     this.#client?.stop(ENGINE_ID);
     this.#note('stopped');
@@ -140,6 +245,7 @@ export class EngineConsole {
         if (q && typeof q === 'object' && !Array.isArray(q)) {
           if (typeof q['id'] !== 'string') q['id'] = `c${++this.#next}`;
           const id = q['id'] as string;
+          this.#mine.add(id);
           if (!q['action']) this.#sent.set(id, { at: performance.now(), turns: Array.isArray(q['analyzeTurns']) ? q['analyzeTurns'].length : 1 });
           line = JSON.stringify(q);
         }
@@ -176,6 +282,8 @@ export class EngineConsole {
     let during = false;
     try {
       const r = JSON.parse(line) as { id?: string; isDuringSearch?: boolean; rootInfo?: { visits?: number }; turnNumber?: number };
+      // Replies to queries sent from elsewhere in this tab (the benchmark, an analysis panel) are theirs to show.
+      if (r.id !== undefined && !this.#mine.has(r.id)) return;
       during = r.isDuringSearch === true;
       const sent = r.id !== undefined ? this.#sent.get(r.id) : undefined;
       if (sent && r.isDuringSearch === false) {
@@ -226,6 +334,37 @@ export class EngineConsole {
     this.#counts.textContent = `${this.#entries.length} lines${this.#during ? ` · ${this.#during} reports during search${this.#showDuring ? '' : ' (hidden)'}` : ''}`;
   }
 
+  #renderMonitor(): void {
+    const latest = this.#samples.at(-1);
+    const running = this.#client?.engineStatus(ENGINE_ID)?.state === 'running';
+    if (!latest || !running) {
+      this.#monitorBox.replaceChildren(el('p', { className: 'console-muted' }, 'The monitor shows once the engine runs.'));
+      return;
+    }
+    // Rates over the last few seconds; with one sample, since the engine started.
+    const first = this.#samples.length > 1 ? (this.#samples[0] as EngineStats) : { ...latest, at: 0, nnEvals: 0, nnBatches: 0, nnBusyMs: 0, visits: 0, finals: 0 };
+    const dt = Math.max(1, latest.at - first.at);
+    const per = (a: number, b: number) => ((a - b) / dt) * 1000;
+    const evals = latest.nnEvals - first.nnEvals;
+    const batches = latest.nnBatches - first.nnBatches;
+    const rows: [string, string][] = [
+      ['Visits/s', per(latest.visits, first.visits).toFixed(1)],
+      ['nnEvals/s', per(latest.nnEvals, first.nnEvals).toFixed(1)],
+      ['nnBatches/s', per(latest.nnBatches, first.nnBatches).toFixed(1)],
+      ['Avg batch size', `${batches ? (evals / batches).toFixed(2) : '—'} of ${latest.maxBatch}`],
+      ['Network busy', `${Math.min(100, ((latest.nnBusyMs - first.nnBusyMs) / dt) * 100).toFixed(0)}%`],
+      ['Queries', `${latest.open} open · ${latest.finals} results so far`],
+    ];
+    const call = latest.lastCall;
+    if (call) {
+      rows.push(['Last network call', `batch ${call.batch} · ${call.totalMs.toFixed(1)} ms`]);
+      rows.push(['  by stage (ms)', `pack ${call.packMs.toFixed(1)} · write ${call.writeMs.toFixed(1)} · encode ${call.encodeMs.toFixed(1)} · submit ${call.submitMs.toFixed(1)} · GPU wait ${call.waitMs.toFixed(1)} · read ${call.readMs.toFixed(1)} · unpack ${call.unpackMs.toFixed(1)}`]);
+    }
+    const dl = el('dl', { className: 'console-stats' });
+    for (const [k, v] of rows) dl.append(el('dt', {}, k), el('dd', {}, v));
+    this.#monitorBox.replaceChildren(dl, el('p', { className: 'console-muted' }, `Over the last ${Math.round(dt / 1000)} s, as katago benchmark counts. Visits count when a search finishes. Includes every tab's work.`));
+  }
+
   #renderStatus(): void {
     const s: EngineStatus | undefined = this.#client?.engineStatus(ENGINE_ID);
     const host = this.#client ? this.#client.status : null;
@@ -246,8 +385,32 @@ export class EngineConsole {
       if (s?.state === 'failed' && s.error) parts.push(el('p', { className: 'console-error' }, s.error));
     }
     this.#statusBox.replaceChildren(...parts);
+    this.#renderMonitor();
     const running = s?.state === 'running';
     for (const b of this.element.querySelectorAll<HTMLButtonElement>('[data-needs-engine]')) b.disabled = !running;
+  }
+
+  #benchmarkSection(): HTMLElement {
+    const run = button('Run benchmark', () => void this.benchmark(), { className: 'sm-btn sm-btn--primary' });
+    run.dataset['benchLocks'] = '';
+    const cancel = button('Cancel', () => this.cancelBenchmark(), { disabled: true });
+    cancel.dataset['benchCancel'] = '';
+    const copy = button('Copy results', () => void navigator.clipboard?.writeText(this.benchmarkText()));
+    for (const input of [this.#benchThreads, this.#benchVisits, this.#benchPositions]) input.dataset['benchLocks'] = '';
+    const results = el('div', { className: 'console-bench-pane' }, this.#benchResults);
+    results.setAttribute('role', 'log');
+    results.setAttribute('aria-label', 'Benchmark results');
+    return el('section', { className: 'console-bench' },
+      el('h3', { className: 'console-title' }, 'Benchmark'),
+      el('p', { className: 'console-muted' }, 'KataGo’s own benchmark (katago benchmark): the same positions from KataGo’s built-in game, searched once per number of threads, so the numbers compare with native KataGo on this machine.'),
+      el('label', { htmlFor: 'bench-threads', className: 'sm-label' }, 'Search threads to test'),
+      this.#benchThreads,
+      el('div', { className: 'console-row console-bench-numbers' },
+        el('label', { className: 'console-field' }, el('span', { className: 'sm-label' }, 'Visits'), this.#benchVisits),
+        el('label', { className: 'console-field' }, el('span', { className: 'sm-label' }, 'Positions'), this.#benchPositions)),
+      el('div', { className: 'console-row' }, run, cancel, copy),
+      this.#benchStatus,
+      results);
   }
 
   #render(): void {
@@ -277,7 +440,10 @@ export class EngineConsole {
       el('label', { htmlFor: 'console-config', className: 'sm-label' }, 'KataGo settings (key = value)'),
       this.#config,
       el('div', { className: 'console-row' }, button('Start', () => void this.start(), { className: 'sm-btn sm-btn--primary' }), button('Stop', () => this.stop())),
-      this.#statusBox);
+      this.#statusBox,
+      el('h3', { className: 'console-title' }, 'Monitor'),
+      this.#monitorBox,
+      this.#benchmarkSection());
     const log = el('div', { className: 'console-log-pane' }, this.#log);
     log.setAttribute('role', 'log');
     log.setAttribute('aria-label', 'Engine log');

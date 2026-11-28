@@ -5,7 +5,7 @@
 // The host runs as a shared worker, so every tab of the app in this browser uses the one engine. Where a shared worker
 // can't run WebGPU but this page can, the host runs as a dedicated worker for this tab only, and says so in its status.
 import { type AnalysisEngine, type EngineDescriptor, JsonLineSession, type LineTransport } from '@stonemind/engine';
-import type { EngineStatus, FromHost, HostStatus, StartRequest, ToHost } from './protocol.js';
+import type { EngineStats, EngineStatus, FromHost, HostStatus, StartRequest, ToHost } from './protocol.js';
 
 export type HostMode = 'auto' | 'shared' | 'dedicated';
 
@@ -53,6 +53,7 @@ export class EngineHostClient extends EventTarget {
   #lines = new Map<string, Set<(line: string) => void>>();
   #closers = new Map<string, Set<(reason: string) => void>>();
   #sessions = new Map<string, JsonLineSession>();
+  #stats = new Map<string, EngineStats>();
 
   private constructor(channel: Channel) {
     super();
@@ -97,6 +98,9 @@ export class EngineHostClient extends EventTarget {
         this.dispatchEvent(new CustomEvent('status', { detail: m.status }));
       } else if (m.type === 'line') {
         for (const r of this.#lines.get(m.engineId) ?? []) r(m.line);
+      } else if (m.type === 'stats') {
+        this.#stats.set(m.engineId, m.stats);
+        this.dispatchEvent(new CustomEvent('stats', { detail: { engineId: m.engineId, stats: m.stats } }));
       } else if (m.type === 'closed') {
         for (const r of this.#closers.get(m.engineId) ?? []) r(m.reason);
         this.#sessions.delete(m.engineId);
@@ -149,6 +153,30 @@ export class EngineHostClient extends EventTarget {
     if (!lines) this.#lines.set(engineId, (lines = new Set()));
     lines.add(receiver);
     return () => void lines.delete(receiver);
+  }
+
+  /** The latest stats the host sent for an engine (it sends them each second while they change). */
+  latestStats(engineId: string): EngineStats | undefined {
+    return this.#stats.get(engineId);
+  }
+
+  /** Asks the host for an engine's stats now. Resolves undefined if it isn't running. */
+  requestStats(engineId: string): Promise<EngineStats | undefined> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.removeEventListener('stats', on);
+        resolve(undefined);
+      }, 2000);
+      const on = (e: Event) => {
+        const d = (e as CustomEvent<{ engineId: string; stats: EngineStats }>).detail;
+        if (d.engineId !== engineId) return;
+        clearTimeout(timer);
+        this.removeEventListener('stats', on);
+        resolve(d.stats);
+      };
+      this.addEventListener('stats', on);
+      this.#channel.post({ type: 'stats', engineId });
+    });
   }
 
   /** Stops an engine. Every tab's queries to it end. */
