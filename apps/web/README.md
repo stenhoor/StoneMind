@@ -57,12 +57,20 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   bridge. The host prefixes each tab's query ids, so replies reach only the tab that asked (two tabs can both use
   `q1`), and terminates a closed tab's queries. `terminate_all` is refused, as it would stop other tabs' work.
 - The engine loads its weights from this browser's storage (a path from Files) and starts with KataGo's
-  `analysis_example.cfg` settings. The host keeps a list of engines, so more can be added (one per GPU, a CPU engine,
-  native KataGo next); one runs at a time for now.
+  `analysis_example.cfg` settings. The host keeps a list of engines, so more can be added (one per GPU, a CPU engine);
+  one runs at a time for now.
+- **Native KataGo** on this computer is the second kind of engine: the host connects to the local bridge
+  (`@stonemind/katago-bridge`) over its loopback WebSocket, with the pairing link's token. Opening the link the bridge
+  prints opens Engines on a native KataGo engine (one is added if there is none) and takes the token out of the address.
+  The token is kept for the visit only, never saved. KataGo's settings are the bridge's config; native KataGo reports no
+  network counters through the bridge, and the benchmark is the browser engine's (`katago benchmark` measures native).
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one (one
   engine runs at a time for now). Each tab is a full-width column of sections, each expandable and collapsible:
-  1. **Definition:** the name, the weights (from Files) and KataGo's settings (`key = value`, starting at KataGo's
-     defaults) the engine is started with; start, stop, remove; its state, model and GPU. Definitions are kept in this
+  1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser
+     engine: the weights (from Files), the GPU to ask for (high performance, low power or no preference: a hint to
+     `requestAdapter`, which browsers may ignore; the status names the GPU given and what was asked for) and KataGo's
+     settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
+     its state, model and GPU. Definitions are kept in this
      browser (docs/OPEN-QUESTIONS.md, 22).
   2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,
      nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), the latest network
@@ -138,6 +146,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.
 - Dev only: `playwright` 1.65.0 (Apache-2.0), for the browser tests; never shipped.
+- Dev only: `@stonemind/katago-bridge`, whose `startBridge` and stand-in KataGo the browser tests run the native engine
+  kind against.
 
 ## Used by
 

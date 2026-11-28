@@ -132,7 +132,15 @@ export class EngineHost {
   async #start(request: StartRequest): Promise<void> {
     const running = [...this.#engines.values()].filter((e) => e.status.id !== request.engineId && (e.status.state === 'running' || e.status.state === 'starting'));
     const config = engineConfig(request.config);
-    const base = { id: request.engineId, kind: request.kind, weightsPath: request.weightsPath, config, ...(request.token ? { token: request.token } : {}) };
+    const base = {
+      id: request.engineId,
+      kind: request.kind,
+      weightsPath: request.weightsPath,
+      ...(request.kind === 'bridge' ? {} : { config }),
+      ...(request.kind === 'webgpu' ? { gpu: request.gpu ?? 'high-performance' } : {}),
+      ...(request.bridge ? { bridgeUrl: request.bridge.url } : {}),
+      ...(request.token ? { token: request.token } : {}),
+    };
     if (running.length >= MAX_ENGINES) {
       this.#engines.set(request.engineId, fresh({ ...base, state: 'failed', error: `Only ${MAX_ENGINES} engine runs at a time for now; stop ${running[0]?.status.id} first.` }));
       this.#broadcast();

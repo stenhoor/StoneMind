@@ -9,10 +9,11 @@ import { loadCatalog, walk } from '../files/catalog.js';
 import { formatBytes } from '../files/weights.js';
 import { EngineHostClient } from './client.js';
 import type { EngineStats } from './protocol.js';
-import { DEFAULT_SETTINGS, type EngineDefinition, EngineWorkspace } from './workspace.js';
+import { DEFAULT_SETTINGS, type EngineDefinition, EngineWorkspace, parsePairingLink } from './workspace.js';
 
 const STORAGE_KEY = 'stonemind.engines';
-export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', weightsPath: '', settings: DEFAULT_SETTINGS };
+export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', kind: 'webgpu', weightsPath: '', gpu: 'high-performance', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
+const BRIDGE_ENGINE: Omit<EngineDefinition, 'id'> = { name: 'KataGo on this computer', kind: 'bridge', weightsPath: '', gpu: 'high-performance', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -24,7 +25,15 @@ export function loadDefinitions(): EngineDefinition[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as EngineDefinition[] | null;
     if (Array.isArray(raw) && raw.length && raw.every((d) => typeof d?.id === 'string' && typeof d.name === 'string')) {
-      return raw.map((d) => ({ id: d.id, name: d.name, weightsPath: String(d.weightsPath ?? ''), settings: String(d.settings ?? DEFAULT_SETTINGS) }));
+      return raw.map((d) => ({
+        id: d.id,
+        name: d.name,
+        kind: d.kind === 'bridge' ? 'bridge' : 'webgpu',
+        weightsPath: String(d.weightsPath ?? ''),
+        gpu: d.gpu === 'low-power' || d.gpu === 'default' ? d.gpu : 'high-performance',
+        settings: String(d.settings ?? DEFAULT_SETTINGS),
+        bridgeUrl: String(d.bridgeUrl ?? ''),
+      }));
     }
   } catch {
     // Storage unavailable or unreadable: start with the one engine.
@@ -78,9 +87,31 @@ export class EnginesApp {
         this.#workspaces.get(d.engineId)?.addStats(d.stats);
       });
       this.select(this.#selected);
+      this.#takePairingFromAddress();
     } catch (e) {
       this.#panel.replaceChildren(el('p', { className: 'eng-error' }, `Engines can’t reach the engine host: ${e instanceof Error ? e.message : String(e)}`));
     }
+  }
+
+  /**
+   * The bridge's pairing link opens the app with the pairing in the address's fragment: it goes to the first native
+   * KataGo engine (one is added if there is none), which is shown, and the token is taken out of the address bar.
+   */
+  #takePairingFromAddress(): void {
+    const link = location.href;
+    const pairing = parsePairingLink(location.hash);
+    if (!pairing) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let def = this.#defs.find((d) => d.kind === 'bridge');
+    if (!def) {
+      let n = this.#defs.length + 1;
+      while (this.#defs.some((d) => d.id === `engine-${n}`)) n++;
+      def = { ...BRIDGE_ENGINE, id: `engine-${n}` };
+      this.#defs = [...this.#defs, def];
+      saveDefinitions(this.#defs);
+    }
+    this.select(def.id);
+    this.#workspaces.get(def.id)?.setPairing(pairing, link);
   }
 
   #workspace(def: EngineDefinition): EngineWorkspace {
@@ -118,7 +149,7 @@ export class EnginesApp {
   add(): void {
     let n = this.#defs.length + 1;
     while (this.#defs.some((d) => d.id === `engine-${n}`)) n++;
-    const def: EngineDefinition = { id: `engine-${n}`, name: `Engine ${n}`, weightsPath: this.#defs.find((d) => d.id === this.#selected)?.weightsPath ?? '', settings: DEFAULT_SETTINGS };
+    const def: EngineDefinition = { ...FIRST_ENGINE, id: `engine-${n}`, name: `Engine ${n}`, weightsPath: this.#defs.find((d) => d.id === this.#selected)?.weightsPath ?? '' };
     this.#defs = [...this.#defs, def];
     saveDefinitions(this.#defs);
     this.select(def.id);

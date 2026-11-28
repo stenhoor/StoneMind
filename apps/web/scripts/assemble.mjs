@@ -39,8 +39,12 @@ copyJs(join(repo, 'packages', 'engine', 'dist'), join(site, 'vendor', 'engine'))
 copyJs(join(repo, 'packages', 'engine-webgpu', 'dist'), join(site, 'vendor', 'engine-webgpu'));
 const hostWorker = join(site, 'js', 'engines', 'host-worker.js');
 const source = readFileSync(hostWorker, 'utf8');
-const rewritten = source.replace(/import\('@stonemind\/engine-webgpu'\)/g, "import('../../vendor/engine-webgpu/index.js')");
-if (rewritten === source) throw new Error('assemble: the engine host worker no longer imports @stonemind/engine-webgpu as expected');
+const rewritten = source
+  .replace(/import\('@stonemind\/engine-webgpu'\)/g, "import('../../vendor/engine-webgpu/index.js')")
+  .replace(/import\('@stonemind\/engine'\)/g, "import('../../vendor/engine/index.js')");
+for (const pkg of ['engine-webgpu', 'engine']) {
+  if (!rewritten.includes(`import('../../vendor/${pkg}/index.js')`)) throw new Error(`assemble: the engine host worker no longer imports @stonemind/${pkg} as expected`);
+}
 writeFileSync(hostWorker, rewritten);
 
 const brand = join(repo, 'packages', 'brand');

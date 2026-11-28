@@ -131,3 +131,18 @@ test('a start that fails says why, and echoes the asking tab’s token', async (
   assert.equal(s.token, 'abc');
   assert.match(s.error, /no weights file at \/x/);
 });
+
+test('a browser engine records its GPU hint; a bridge engine records where the bridge is, and has no browser-side config', async () => {
+  const host = new EngineHost(true, false, { fake: async () => ({ lines: fakeEngine() }), bridge: async () => ({ lines: fakeEngine() }) });
+  const a = tab(host);
+  a.send({ type: 'start', request: { engineId: 'g', kind: 'webgpu', weightsPath: '/n', gpu: 'low-power' } });
+  await tick();
+  assert.equal(a.status().engines.find((e) => e.id === 'g').gpu, 'low-power');
+  a.send({ type: 'start', request: { engineId: 'b', kind: 'bridge', weightsPath: '', bridge: { url: 'ws://127.0.0.1:6565', token: 'x'.repeat(32) } } });
+  await tick();
+  await tick();
+  const b = a.status().engines.find((e) => e.id === 'b');
+  assert.equal(b.bridgeUrl, 'ws://127.0.0.1:6565');
+  assert.equal(b.config, undefined, 'native KataGo uses the config the bridge was started with');
+  assert.equal(JSON.stringify(a.status()).includes('x'.repeat(32)), false, 'the token is never in the status');
+});

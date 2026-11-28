@@ -39,14 +39,21 @@ export function getGpu(): GPU | undefined {
 }
 
 /**
+ * Which GPU to ask the browser for. WebGPU can't list GPUs or name one; it takes a hint, which the browser may follow or
+ * not (Edge on Linux gave the integrated GPU for both until it was launched with a flag). `default` gives no hint.
+ */
+export type GpuPreference = 'high-performance' | 'low-power' | 'default';
+
+/**
  * Create a device for the engine.
  * @param want Optional features to ask for (all of them by default); each is requested only if the adapter has it.
+ * @param preference The GPU hint (`high-performance` unless asked otherwise).
  * @throws WebGpuUnavailableError when there is no WebGPU or no adapter.
  */
-export async function requestEngineDevice(want: readonly OptionalFeature[] = OPTIONAL_FEATURES): Promise<EngineDevice> {
+export async function requestEngineDevice(want: readonly OptionalFeature[] = OPTIONAL_FEATURES, preference: GpuPreference = 'high-performance'): Promise<EngineDevice> {
   const gpu = getGpu();
   if (!gpu) throw new WebGpuUnavailableError('this browser has no WebGPU (or the page is not a secure context)');
-  const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
+  const adapter = await gpu.requestAdapter(preference === 'default' ? {} : { powerPreference: preference });
   if (!adapter) throw new WebGpuUnavailableError('no WebGPU adapter is available');
   // Subgroup matrices need subgroups.
   const requiredFeatures = want.filter((f) => adapter.features.has(f) && (f !== 'chromium-experimental-subgroup-matrix' || adapter.features.has('subgroups')));

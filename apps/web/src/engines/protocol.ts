@@ -6,8 +6,20 @@
 // both send a query "q1", so the host gives each tab a prefix and rewrites ids on the way in (`id`, and `terminateId`
 // in a terminate action) and back on the way out, sending each reply only to the tab whose query it answers.
 
-/** The engines the host can run. One for now; more (one per GPU, a CPU engine, native KataGo) come later. */
-export type EngineKind = 'webgpu' | 'fake';
+/**
+ * The engines the host can run: the browser engine (WebGPU), native KataGo on this computer through the local bridge
+ * (`@stonemind/katago-bridge`), and a stand-in for tests.
+ */
+export type EngineKind = 'webgpu' | 'bridge' | 'fake';
+
+/** The GPU hint for the browser engine (WebGPU's `powerPreference`; `default` gives none). */
+export type GpuPreference = 'high-performance' | 'low-power' | 'default';
+
+/** Where the local bridge listens and its pairing token, from the link the bridge printed. */
+export interface BridgePairing {
+  readonly url: string;
+  readonly token: string;
+}
 
 export type EngineState = 'stopped' | 'starting' | 'running' | 'failed';
 
@@ -23,8 +35,12 @@ export interface EngineStatus {
   readonly model?: { readonly name: string; readonly version: number };
   /** The GPU it runs on, as the browser names it (Firefox names none). */
   readonly adapter?: { readonly vendor?: string; readonly architecture?: string; readonly description?: string };
-  /** KataGo's config it runs with. */
+  /** KataGo's config it runs with (the browser engine; native KataGo uses the config the bridge was started with). */
   readonly config?: Readonly<Record<string, string>>;
+  /** The GPU hint it asked the browser for. */
+  readonly gpu?: GpuPreference;
+  /** Where the bridge it talks to listens. */
+  readonly bridgeUrl?: string;
   /** The token of the start request this status answers, so the tab that asked can tell it apart. */
   readonly token?: string;
 }
@@ -77,8 +93,12 @@ export interface HostStatus {
 export interface StartRequest {
   readonly engineId: string;
   readonly kind: EngineKind;
-  /** The weights file, as a path in this browser's storage (the Files app's store). */
+  /** The weights file, as a path in this browser's storage (the Files app's store); the browser engine only. */
   readonly weightsPath: string;
+  /** The GPU hint; the browser engine only. */
+  readonly gpu?: GpuPreference;
+  /** The bridge to connect to; native KataGo only. */
+  readonly bridge?: BridgePairing;
   /** KataGo config keys to set over the defaults (KATAGO_DEFAULTS). */
   readonly config?: Readonly<Record<string, string>>;
   /** Echoed in the engine's status, so the asking tab knows which start it answers. */
