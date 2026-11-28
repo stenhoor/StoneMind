@@ -272,3 +272,12 @@ decisions the specs leave open:
 - **One engine at a time**: a start for a second engine is refused with a message until more are supported.
 
 Interim: `apps/web/src/engines/`.
+
+## 22. Engine definitions kept in localStorage (apps/web)
+
+The Engines app has one tab per engine definition: a name, a weights file and KataGo's settings. The design doc puts
+player preferences in the materials kit, which does not exist yet, so the definitions are kept in this browser's
+`localStorage` under `stonemind.engines`, as the frame's settings are (17). When the materials kit arrives it takes
+them over. Each definition's id is the engine id the host knows it by; the first is `browser`.
+
+Interim: `apps/web/src/engines/app.ts`.

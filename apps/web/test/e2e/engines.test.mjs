@@ -173,8 +173,8 @@ for (const name of BROWSERS) {
       await page.getByText(/Line 1 of the settings is not "key = value"/).waitFor();
       await settings.fill('numAnalysisThreads = 1\nnumSearchThreadsPerAnalysisThread = 4');
       await page.getByRole('button', { name: 'Start' }).click();
-      const state = page.locator('.console-state strong');
-      await page.waitForFunction(() => /Running|Did not start/.test(document.querySelector('.console-state strong')?.textContent ?? ''), null, { timeout: 120_000 });
+      const state = page.locator('.eng-state-line strong');
+      await page.waitForFunction(() => /Running|Did not start/.test(document.querySelector('.eng-state-line strong')?.textContent ?? ''), null, { timeout: 120_000 });
       const send = page.getByRole('button', { name: 'Send' });
       if ((await state.textContent()) === 'Running') {
         const command = page.getByLabel(/Queries: one JSON line each/);
@@ -184,12 +184,12 @@ for (const name of BROWSERS) {
         await log.getByText(/"version":"1\.\d+/).waitFor();
         await log.getByText(/^\d+ ms · 8 visits · \d+ visits\/s$/).waitFor({ timeout: 120_000 });
         // The log is the queries and replies as JSON lines; query_version was given an id.
-        const text = await page.evaluate(() => document.querySelector('.console-log')?.textContent ?? '');
+        const text = await page.evaluate(() => document.querySelector('.eng-log')?.textContent ?? '');
         assert.match(text, /\{"action":"query_version","id":"c\d+"\}/);
       } else {
         // Where there is no WebGPU, it says so, and nothing can be sent.
         assert.notEqual(name, 'chromium', 'Chromium with WebGPU runs the engine');
-        await page.locator('.console-status').getByText(/WebGPU|adapter/i).first().waitFor();
+        await page.locator('.eng-state').getByText(/WebGPU|adapter/i).first().waitFor();
         assert.ok(await send.isDisabled());
       }
       assert.deepEqual(errors, []);
@@ -200,10 +200,10 @@ for (const name of BROWSERS) {
       const context = await newContext();
       const { page, errors } = await openTab(context, 'auto');
       await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
-      await page.getByText('The monitor shows once the engine runs.').waitFor();
+      await page.getByText('The numbers show while the engine runs.').waitFor();
       // Another user of the engine in this tab (window.host) starts the stand-in engine and sends its own query.
       await start(page);
-      await page.locator('.console-state strong', { hasText: 'Running' }).waitFor();
+      await page.locator('.eng-state-line strong', { hasText: 'Running' }).waitFor();
       assert.deepEqual(await analyse(page, 'not-the-console', 3), [['not-the-console', 3]]);
       const command = page.getByLabel(/Queries: one JSON line each/);
       await command.fill('{"id":"mine","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":4}');
@@ -211,11 +211,13 @@ for (const name of BROWSERS) {
       const log = page.getByRole('log', { name: 'Engine log' });
       await log.getByText(/^\d+ ms · 4 visits/).waitFor();
       assert.equal(await log.getByText(/not-the-console/).count(), 0, 'another user’s replies stay out of the console log');
-      const monitor = page.locator('.console-monitor');
-      await monitor.getByText(/2 results so far/).waitFor({ timeout: 10_000 });
-      assert.match(await monitor.textContent(), /Visits\/s/);
-      assert.match(await monitor.textContent(), /nnEvals\/s/);
-      assert.match(await monitor.textContent(), /0 open/);
+      const performance = page.locator('[data-section="performance"]');
+      await performance.locator('.eng-tiles').getByText('0 open · 2 results').waitFor({ timeout: 10_000 });
+      for (const tile of ['nnEvals/s', 'Visits/s', 'nnBatches/s', 'Avg batch size', 'Network busy']) await performance.locator('.eng-tiles dt', { hasText: tile }).waitFor();
+      // A graph per measure, drawn once there are two samples a second apart.
+      await performance.locator('.chart-line').first().waitFor({ state: 'attached', timeout: 10_000 });
+      assert.equal(await performance.locator('.chart').count(), 3);
+      assert.match(await performance.locator('.chart-svg').first().getAttribute('aria-label'), /nnEvals\/s over the last \d+ seconds: now/);
       assert.deepEqual(errors, []);
       await context.close();
     });
@@ -237,23 +239,68 @@ for (const name of BROWSERS) {
       await page.getByLabel('Weights').locator('option[value="/b6c96.bin.gz"]').waitFor({ state: 'attached' });
       // KataGo's defaults: threads 1, 2, 4, 8, 16, 32; 800 visits; 10 positions. Kept tiny here: a software GPU is slow.
       assert.equal(await page.getByLabel('Search threads to test').inputValue(), '1, 2, 4, 8, 16, 32');
-      assert.equal(await page.getByLabel('Visits').inputValue(), '800');
+      assert.equal(await page.getByLabel('Visits', { exact: true }).inputValue(), '800');
       assert.equal(await page.getByLabel('Positions').inputValue(), '10');
       await page.getByLabel('Search threads to test').fill('1');
-      await page.getByLabel('Visits').fill('4');
+      await page.getByLabel('Visits', { exact: true }).fill('4');
       await page.getByLabel('Positions').fill('1');
       await page.getByRole('button', { name: 'Run benchmark' }).click();
-      const status = page.locator('.console-bench-status');
-      await status.getByText(/^Done\.|^The benchmark stopped/).waitFor({ timeout: 180_000 });
+      const status = page.locator('.eng-bench-status');
+      await status.getByText(/^Benchmark done|^The benchmark stopped/).waitFor({ timeout: 180_000 });
+      // The results are written to the log, in KataGo's format.
+      const log = page.getByRole('log', { name: 'Engine log' });
       if (name === 'chromium') {
-        assert.match(await status.textContent(), /^Done\. Fastest here: 1 threads/);
-        const lines = await page.getByRole('log', { name: 'Benchmark results' }).locator('li').allTextContents();
+        assert.match(await status.textContent(), /^Benchmark done on .*: fastest at 1 threads/);
+        const lines = (await log.locator('.eng-line').allTextContents()).filter((l) => l.startsWith('numSearchThreads'));
         assert.equal(lines.length, 1);
         assert.match(lines[0], /^numSearchThreads =  1: 1 \/ 1 positions, visits\/s = [\d.]+ nnEvals\/s = [\d.]+ nnBatches\/s = [\d.]+ avgBatchSize = 1\.00 \([\d.]+ secs\)$/);
+        assert.match(await page.evaluate(() => document.querySelector('.eng-log')?.textContent ?? ''), /benchmark done/);
       } else {
         assert.match(await status.textContent(), /The benchmark stopped: .*(WebGPU|adapter)/i);
+        await log.getByText(/benchmark stopped/).waitFor();
       }
       assert.ok(await page.getByRole('button', { name: 'Run benchmark' }).isEnabled(), 'the controls come back');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
+    test('Engines has a tab per engine definition, with collapsible sections; definitions last; one engine runs at a time', async () => {
+      const context = await newContext();
+      const { page, errors } = await openTab(context, 'auto');
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      const tabs = page.getByRole('tablist', { name: 'Engines' });
+      await tabs.getByRole('tab', { name: 'Browser engine' }).waitFor();
+      // Each section of the workspace, in order, full width, open, and collapsible.
+      const sections = page.locator('.eng-section');
+      assert.deepEqual(await sections.locator('.eng-heading').allTextContents(), ['Definition', 'Performance', 'Console', 'Log', 'Benchmark']);
+      await page.locator('[data-section="log"] > summary').click();
+      assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), false);
+      await page.locator('[data-section="log"] > summary').click();
+      assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), true);
+      // A second engine: its own tab, named by the player.
+      await page.getByRole('button', { name: '+ New engine' }).click();
+      await tabs.getByRole('tab', { name: 'Engine 2', selected: true }).waitFor();
+      await page.getByLabel('Name').fill('Second GPU');
+      await page.getByLabel('Name').press('Tab');
+      await tabs.getByRole('tab', { name: 'Second GPU' }).waitFor();
+      // The first engine runs (the stand-in, started by another user in this tab); the second is refused for now.
+      await start(page);
+      await tabs.getByRole('tab', { name: /Browser engine · running/ }).waitFor();
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.locator('.eng-state').getByText(/Only 1 engine runs at a time for now; stop browser first/).waitFor();
+      // Definitions last across a reload.
+      await page.reload();
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await tabs.getByRole('tab', { name: 'Second GPU' }).click();
+      assert.equal(await page.getByLabel('Name').inputValue(), 'Second GPU');
+      // Tabs move with the arrow keys.
+      await tabs.getByRole('tab', { name: 'Second GPU' }).press('ArrowLeft');
+      await tabs.getByRole('tab', { name: /Browser engine/, selected: true }).waitFor();
+      // Removing one leaves the other.
+      await tabs.getByRole('tab', { name: 'Second GPU' }).click();
+      await page.getByRole('button', { name: 'Remove this engine' }).click();
+      assert.equal(await tabs.getByRole('tab').count(), 1);
+      assert.ok(await page.getByRole('button', { name: 'Remove this engine' }).isDisabled(), 'the last engine stays');
       assert.deepEqual(errors, []);
       await context.close();
     });

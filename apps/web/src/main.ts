@@ -6,7 +6,7 @@ import { type Backdrop, type BarId, BACKDROPS, BACKDROP_NAMES, BAR_IDS, PROFILE_
 import { type FocusedApp, SmMenuBar } from './frame/menu-bar.js';
 import type { Menu } from './frame/menu.js';
 import { applyBackdrop, applyTheme, loadBackdrop, loadTheme } from './frame/settings.js';
-import { EngineConsole } from './engines/console.js';
+import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
 
 type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
@@ -96,8 +96,8 @@ menuBar.stoneMindMenu = [
 
 // The Files app keeps its view (folder, selection, an import in progress) while it is open; closing it lets it go.
 let files: FilesView | null = null;
-// The engine console lasts the whole visit, so its log survives closing and reopening Engines.
-let engineConsole: EngineConsole | null = null;
+// The Engines app lasts the whole visit, so its logs and graphs survive closing and reopening it.
+let enginesApp: EnginesApp | null = null;
 
 let opener: HTMLElement | null = null;
 
@@ -154,8 +154,8 @@ function sheetBody(id: SingletonId): Node[] {
       });
       return [files.element];
     case 'engines':
-      engineConsole ??= new EngineConsole();
-      return [engineConsole.element];
+      enginesApp ??= new EnginesApp();
+      return [enginesApp.element];
     case 'about':
       return [
         el('p', {}, 'StoneMind is a Go coaching companion in early development. This is the app’s first frame: Files, Engines and the gobans are still to come.'),
