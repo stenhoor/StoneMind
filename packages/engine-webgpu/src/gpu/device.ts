@@ -40,7 +40,7 @@ export function getGpu(): GPU | undefined {
 
 /**
  * Which GPU to ask the browser for. WebGPU can't list GPUs or name one; it takes a hint, which the browser may follow or
- * not (Edge on Linux gave the integrated GPU for both until it was launched with a flag). `default` gives no hint.
+ * not (Edge on Linux has given the same GPU for both). `default` gives no hint.
  */
 export type GpuPreference = 'high-performance' | 'low-power' | 'default';
 
