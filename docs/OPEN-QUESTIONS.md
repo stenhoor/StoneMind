@@ -351,3 +351,23 @@ Decided in the code, where the specs leave it open:
 
 Still open: what OGS writes for New Zealand and Ing games (none found), and what KGS and Fox write for rules other than
 Japanese.
+
+## 27. The SGF kit: what it accepts beyond FF[4], and how it reads values (packages/sgf)
+
+Decided in the code, where the specs leave it open:
+- **Values are held as the file writes them,** escapes in place, and decoded by type only when read (`values.ts`).
+  That keeps every value exactly, and keeps what FF[4] leaves to the type, such as a compose value's escaped ":".
+- **Tolerances only as the sample files need them,** each with a warning (the plan's rule):
+  - lowercase letters in a property's name are dropped, as FF[3] reads them (IGS's `CoPyright[]` is `CP`);
+  - a property given twice in one node keeps both (Fox's two `AP[]`).
+  Anything else that breaks the grammar is an error, including text before the first game tree or after the last.
+- **A file without `CA[]`** is read as UTF-8 when its bytes are UTF-8, and as FF[4]'s default ISO-8859-1 otherwise.
+  Fox writes UTF-8 with no `CA[]`; ISO-8859-1 text with characters outside ASCII is rarely valid UTF-8, because UTF-8 needs those bytes in set patterns.
+- **Game info is trimmed,** and an empty value is left out: IGS writes `BR[12k ]` and Fox `GN[]`. The tree keeps the
+  values as written.
+- **Game or problem** (§20) is read from the root node's properties instead of searched for in the text, so a comment
+  mentioning `PB[` no longer counts. Files still uses its own copy until it moves to the kit, which needs its browser
+  tests run in Chromium, Firefox and WebKit.
+
+Still open: what problem collections write (design doc, Problems) hasn't been studied. Of the FF[4] examples, only
+`ff4_ex.sgf` is a fixture (the owner's choice); the two print examples aren't.

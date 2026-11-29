@@ -1,6 +1,6 @@
 # Sample SGF files
 
-From pysgf: copied unchanged from pysgf (https://github.com/sanderland/pysgf, `tests/data/`, commit f175e75), with the owner's
+From pysgf, copied unchanged (https://github.com/sanderland/pysgf, `tests/data/`, commit f175e75), with the owner's
 approval on 2026-11-29, as public samples of what each source writes:
 
 | File here | pysgf's name | Source |

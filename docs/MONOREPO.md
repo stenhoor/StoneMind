@@ -35,6 +35,7 @@ StoneMind/
 │   ├── brand/               @stonemind/brand
 │   ├── domain/              @stonemind/domain
 │   ├── rules/               @stonemind/rules: the rules kit
+│   ├── sgf/                 @stonemind/sgf: the SGF kit
 │   ├── storage/             @stonemind/storage
 │   ├── files/               @stonemind/files: the file kit (OPFS)
 │   ├── ontology/            @stonemind/ontology
@@ -60,7 +61,8 @@ from the root builds dependencies before dependents.
 |---|---|---|---|---|
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; planned: site |
 | `@stonemind/domain` | Library (types) | npm package | none | ontology, provider-sdk |
-| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, goban, history, web) |
+| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf; planned: goban, history, web |
+| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | none yet (planned: web, tree, goban, history) |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |
@@ -107,7 +109,6 @@ Expected dependencies are listed so they can be checked when each is created.
 | Planned sub-project | Path | Purpose | Expected dependencies | Milestone |
 |---|---|---|---|---|
 | `@stonemind/site` | `apps/site` | Project website, deployed to **stonemind.org**: research, specifications, docs, community | brand (may render content from `docs/`) | M0–M1 |
-| `@stonemind/sgf` | `packages/sgf` | SGF parsing/serialisation | none | M1 |
 | `@stonemind/storage-smaltworks` | `packages/storage-smaltworks` | Smaltworks + OPFS implementation of storage ports | storage, Smaltworks | M1 |
 | `@stonemind/provider-katago` | `packages/provider-katago` | KataGo analysis provider: puts an `AnalysisEngine` (browser or local) behind the provider SDK, with its data disclosure | provider-sdk, engine, domain, sgf | M1 |
 | `@stonemind/evidence-engine` | `packages/evidence-engine` | Observations → indicators → hypotheses pipeline | domain, ontology | M1–M2 |
