@@ -328,3 +328,26 @@ Decided by the owner on 2026-11-29, recorded in `docs/StoneMind-App-Build-Plan-M
 
 This settles the design doc's open questions 8 (the goban's move logic runs without rendering) and 9 (how the `RU[]`
 table is researched).
+
+## 26. The rules kit: what SGF `RU[]` values map to (packages/rules)
+
+Decided by the owner on 2026-11-29:
+- **`RU[Chinese]` depends on the file's source.** From KGS (`AP[CGoban:3]`, or a `PC[]` naming KGS) or OGS (a `PC[]`
+  naming OGS), it means Chinese rules with positional superko, as KGS's rules page and KataGo's rules page say those
+  servers play them. From anywhere else, Chinese rules with simple ko.
+- **A file with no `RU[]`** (or an empty one) is read as Japanese, the FF[3] specification's default.
+- **Every value KataGo reads** maps as KataGo reads it, its compact and JSON forms included.
+- **The sample files** are public ones: five from pysgf (MIT) and four OGS games, each download approved.
+
+Decided in the code, where the specs leave it open:
+- **Komi is not part of a rule set.** A game records its own (`KM[]`); a named rule set only suggests one. A komi given
+  inside `RU[]` (KataGo's forms allow one) is reported beside the rule set.
+- **KataGo's "SPIGHT" ko rule is left out.** KataGo's code has it, but its documentation doesn't list it, and the
+  browser engine doesn't support it. An `RU[]` that uses it is unknown.
+- **Japanese rules have `friendlyPass: false`**, as native KataGo reports them. KataGo's `GTP_Extensions.md` lists
+  `"friendlyPassOk":true` for `japanese` and `korean`, but its code (`rules.cpp`) and the program say false.
+- **Rule sets KataGo treats as one** (Japanese and Korean; AGA, BGA and French) are separate named sets, since players
+  and files name them apart. Each is sent to KataGo by its own shorthand.
+
+Still open: what OGS writes for New Zealand and Ing games (none found), and what KGS and Fox write for rules other than
+Japanese.
