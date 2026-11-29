@@ -68,5 +68,6 @@ npm run check      # typecheck, build, then node --test against a fake KataGo (t
 ## Notes
 
 - KataGo is started with `-quit-without-waiting`, so stopping the bridge doesn't wait for searches to finish.
-- **Untested here:** Chrome's Local Network Access permission prompt for public pages that reach localhost. Phase 1 of
-  spike 0001 checks it on real browsers.
+- **Untested:** Chrome's Local Network Access permission prompt for public pages that reach localhost. Spike 0001's
+  phase 1 ran the page from localhost in Edge and Firefox and saw no prompt, but couldn't see the browsers' own UI,
+  and Chrome itself wasn't tested.

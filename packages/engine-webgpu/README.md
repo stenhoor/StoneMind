@@ -3,9 +3,11 @@
 **What this engine is for.** It runs KataGo's networks and search in the browser, for players who don't want to, or
 can't, install or build KataGo natively. It aims to get the most performance a browser allows. It is not a way to get
 maximum performance: native KataGo on the same machine is faster. In very limited testing (one laptop GPU, one
-browser), a game review took about 1.4 to 1.9 times as long as native KataGo, depending on browser settings.
+browser), a game review with the b18 network took about 1.3 to 1.8 times as long as native KataGo, depending on browser
+settings, and with the transformer network tf3 about 4.3 to 5.8 times (`docs/spikes/results/2026-11-tf3-webgpu.md`).
 
-The experimental browser engine from [spike 0001](../../docs/spikes/0001-browser-katago-webgpu.md). **Phases 2 to 4** (phase 4 in progress):
+StoneMind's browser engine. It was built in [spike 0001](../../docs/spikes/0001-browser-katago-webgpu.md), which the
+owner closed as successful on 2026-11-29, so it is now part of the core system. It has:
 
 - **Model loader** (`src/model/`): parses official KataGo `.bin.gz` / `.txt.gz` files (model versions 8–17), using
   the platform `DecompressionStream`. It follows the reading order of KataGo's `desc.cpp`, transformer attention and
@@ -411,6 +413,8 @@ checked by SHA-256. It is not committed.
 without a bundler (the GPU check) need no import map. Dev only: Playwright (Apache-2.0), for the headless GPU check.
 
 ## Used by
+
+`apps/engine-bench`: its site build publishes the GPU check page.
 
 `apps/web`: its engine host worker runs `KataGoAnalysisLines` with `GpuNetwork`, loading the model with `loadModel`
 from the browser's storage; its browser tests use the test network from `npm run fixtures`.

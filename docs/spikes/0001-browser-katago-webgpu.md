@@ -1,6 +1,6 @@
 # Spike 0001: KataGo in the browser on TypeScript + WebGPU
 
-Status: **In progress.** Phases 1–3 merged (https://github.com/stenhoor/StoneMind/pull/5, https://github.com/stenhoor/StoneMind/pull/8, https://github.com/stenhoor/StoneMind/pull/12). Phase 4 started: the fp32 WebGPU network matches the reference and native KataGo (b6 test net, SwiftShader); performance work and benchmarks are next.
+Status: **Closed, successful** (owner, 2026-11-29). The browser engine, `@stonemind/engine-webgpu`, is now part of the core system. The report (phase 7) is at the end of this doc. Phases 1–3 merged (https://github.com/stenhoor/StoneMind/pull/5, https://github.com/stenhoor/StoneMind/pull/8, https://github.com/stenhoor/StoneMind/pull/12); later work followed the performance plan and the parity plan (`0001-katago-parity-plan.md`), whose steps are all merged.
 
 Date: 2026-11-25
 
@@ -160,3 +160,94 @@ When StoneMind hosts a network, it stores the matching licence text beside the f
 - **Rules and features are large to port**, though feature goldens against native limit the risk.
 - **Local-network access is changing.** Chrome is replacing Private Network Access with a Local Network Access permission prompt. Phase 1 tests this first.
 - **Single-threaded search.** The search can't run on several cores; batching leaves asynchronously is the mitigation.
+
+---
+
+# Report (phase 7)
+
+Date: 2026-11-29. **The owner closed the spike as successful**, and the browser engine becomes part of StoneMind's core
+system. It runs in the app's engine host (`apps/web`), beside native KataGo through the bridge.
+
+Every figure below is quoted from the results docs in `results/`, the parity plan, or the package READMEs.
+
+## Exit criteria, phase by phase
+
+**Phase 1, contract and bridge: partly met.** The criterion: a query from the GitHub Pages page reaches local KataGo
+and streams results back, with the local-network permission behaviour documented for Chrome and Firefox.
+- A query reached native KataGo through the bridge and streamed back in Edge and in Firefox, and Stop worked
+  (`results/2026-11-native-baseline.md`).
+- The page was served from localhost (`--page http://localhost:8080/engine-bench/`), not from GitHub Pages.
+- Chrome isn't installed on the test machine, so Edge stood in for it. Chrome itself was not tested.
+- No permission prompt was seen in either browser, but the checks could see only the page, not the browser's own UI.
+  So the permission behaviour is not documented.
+
+**Phase 2, model and reference forward pass: met within KataGo's printing precision, not at 1e-4.** The criterion:
+outputs match native `kata-raw-nn` within 1e-4 on golden positions.
+- Win/loss, policy and ownership are within 1e-4: the largest differences are 1.3e-6, 2.0e-6 and 5.8e-6
+  (`results/2026-11-b18-goldens-backends.md`).
+- Lead and score differ by up to 4.9e-4. KataGo prints them to 3 decimals, so that is within its printing precision.
+  The goldens test's tolerances are 2e-4 for win/loss, policy and ownership, and 2e-3 for lead and score.
+- "Native" here is KataGo's CPU (Eigen) build. Its CUDA build disagrees with it on b18 by more than those tolerances.
+
+**Phase 3, rules and input features: met for the inputs, not for 100+ output positions.** The criterion: NN outputs on
+100+ positions, ladders and seki included, match native within tolerance.
+- The network's outputs are checked against native on 14 positions under all 8 symmetries. One is a ladder
+  (`ladder-19`); none is marked as a seki.
+- The network's inputs are checked exactly against KataGo's own `fillRowV7` at every state of 402 random games and the
+  picked games (engine-webgpu README). The parity plan's reasoning: inputs equal to KataGo's give the outputs the
+  network goldens already check.
+
+**Phase 4, WebGPU network (b18): met, on one machine.** The criterion: faster than onnxruntime-web WebGPU at every
+batch size, and fp16 within KataGo's own fp16 error bounds.
+- 2.02 to 2.92 times onnxruntime-web's evaluations per second at batches 1 to 64; comparing fp32 with fp32, 1.76 to
+  2.55 times (`results/2026-11-b18-ort-baseline.md`).
+- fp16: every variant passes KataGo's fp16 error bounds (`fp16LimitsPass: true`).
+- Measured in Edge on the RTX 3080 Laptop GPU only. TF.js was not measured.
+
+**Phase 5, search: met.** The criterion: at least 200 visits/s live with b18, a full review in under 5 minutes, and
+top-move agreement with native on a test set.
+- Live: 695.2–811.7 visits/s with `--enable-unsafe-webgpu`, 467–723.7 without (`results/2026-11-tf3-webgpu.md`).
+- Review: the 250-move review takes 21.8 to 30.4 s in the main mode (same doc), far under 5 minutes.
+- Agreement with native's best moves, main mode: 194–198 of 250 turns. Native's two runs agree with each other on 200.
+  The criterion sets no threshold.
+
+**Phase 6, transformer: met, on tf3-b11c768 in place of tf2-b10c384.** The plan made that change on 2026-11-28
+because tf3 was already on the machine.
+- Outputs match native on all 14 positions; fp16 is within KataGo's bounds, with and without the browser switch
+  (parity plan steps 15a and 15b).
+- Speed against b18 is reported in `results/2026-11-tf3-webgpu.md`: at batch 16 with the switch, the browser reaches
+  22.9% of native's fp16 evaluation rate on tf3, and 61.3% on b18.
+
+## Speed against native, latest (b18, `results/2026-11-tf3-webgpu.md`)
+
+- **Review, main mode** (batch 16, two turns at once): 1.28 and 1.38 times native's time with
+  `--enable-unsafe-webgpu`, 1.70 and 1.78 times without. Delta from the prior review check
+  (`results/2026-11-b18-part-a-review.md`): −8.1% with the switch, −3.9% without.
+- **tf3:** 4.33 and 4.34 times native with the switch, 5.81 and 5.82 times without.
+
+## Machines
+
+- **The owner's laptop, Edge 158, RTX 3080 Laptop GPU:** everything above.
+- **The same laptop, Edge on its Intel GPU:** network speed only (`results/2026-11-b18-webgpu.md`).
+- **Firefox on the laptop (NVIDIA):** the bridge, network speed, and the network against the reference. No search or
+  review results.
+- **The owner's iPad Pro, Safari:** from the GitHub Pages GPU check, 128.1 visits/s live at batch 32 and a 250-move
+  review in 3.89 minutes. One variant (the implicit GEMM) lost the device. No native comparison: KataGo's command line
+  can't run on iPadOS (`results/2026-11-b18-webgpu-ipad.md`).
+- **CI (SwiftShader):** correctness only.
+- **No results found for:** Chrome itself, Windows, a Mac, or a phone.
+
+## Known differences from native KataGo
+
+The parity plan's steps are all merged; none is recorded as stopped by its stop rule. What remains different is recorded in
+`docs/OPEN-QUESTIONS.md` §12–19 and the engine-webgpu README: settings the search doesn't support are refused by name;
+the button in a history started in the encore (a case KataGo's analysis engine never reaches); reports written between batches,
+where KataGo's reporting thread writes them on time; no size limit on the evaluation cache; transformer variants other than tf3's refused by name; and wide root noise matches native's
+visit spread statistically, not move for move, because the two engines' random numbers differ.
+
+## What to keep, and the recommendation
+
+All of it: `@stonemind/engine-webgpu` (the loader, the reference network, the rules engine, the WebGPU network and the
+search), `@stonemind/engine`, `@stonemind/katago-bridge`, and `apps/engine-bench` with its GPU check page. StoneMind's
+browser engine is this one, with native KataGo through the bridge as the first-class option for players who want full
+speed.
