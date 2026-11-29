@@ -12,6 +12,10 @@
 // messaging (well under a millisecond a query); each thread count starts with one short untimed search, where native
 // KataGo warms up the network when it builds it; and the network counts are the engine's, so work from another tab
 // during the run would be counted too. The Elo estimate and thread auto-tuning are not ported.
+//
+// Native KataGo through the bridge is restarted by the bridge for each thread count (its `bridge_restart` action, with
+// -override-config), and with its own settings at the end. Its network counts don't come through KataGo's analysis
+// protocol, so only visits/s is measured for it.
 
 /**
  * KataGo's built-in 19×19 benchmark game, `TestCommon::getBenchmarkSGFData(19)` in KataGo's cpp/tests/testcommon.cpp.
@@ -100,8 +104,9 @@ export interface BenchmarkResult {
   readonly positions: number;
   readonly seconds: number;
   readonly visits: number;
-  readonly nnEvals: number;
-  readonly nnBatches: number;
+  /** null for native KataGo through the bridge: its network counts don't come through KataGo's analysis protocol. */
+  readonly nnEvals: number | null;
+  readonly nnBatches: number | null;
 }
 
 const f2 = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : '0.00');
@@ -111,6 +116,7 @@ export function formatResult(r: BenchmarkResult, done = true): string {
   const s = r.seconds || Number.EPSILON;
   const head = `numSearchThreads = ${String(r.numThreads).padStart(2)}: ${r.positionsSearched} / ${r.positions} positions, visits/s = ${f2(r.visits / s)}`;
   if (!done) return `${head} (${r.seconds.toFixed(1)} secs)`;
+  if (r.nnEvals === null || r.nnBatches === null) return `${head} nnEvals/s, nnBatches/s and avgBatchSize not available through the bridge (${r.seconds.toFixed(1)} secs)`;
   return `${head} nnEvals/s = ${f2(r.nnEvals / s)} nnBatches/s = ${f2(r.nnBatches / s)} avgBatchSize = ${f2(r.nnBatches ? r.nnEvals / r.nnBatches : 0)} (${r.seconds.toFixed(1)} secs)`;
 }
 
@@ -129,13 +135,14 @@ export interface BenchmarkHost {
   requestStats(engineId: string): Promise<{ nnEvals: number; nnBatches: number } | undefined>;
   engine(engineId: string): {
     analyze(query: Record<string, unknown>): AsyncIterable<{ rootInfo?: { visits?: number }; isDuringSearch: boolean }>;
-    action(action: { action: 'clear_cache' }): Promise<unknown>;
+    action(action: { action: string; threads?: number }): Promise<unknown>;
   };
 }
 
 export interface BenchmarkOptions {
   readonly engineId: string;
-  readonly kind?: 'webgpu' | 'fake';
+  /** The browser engine (restarted by the host), or native KataGo (restarted by the bridge). */
+  readonly kind?: 'webgpu' | 'fake' | 'bridge';
   readonly weightsPath: string;
   readonly threads: readonly number[];
   readonly visits?: number;
@@ -147,8 +154,22 @@ export interface BenchmarkOptions {
   readonly signal?: AbortSignal;
 }
 
-/** Runs the benchmark: for each thread count, restarts the engine and searches every position. */
+/**
+ * Runs the benchmark: for each thread count, restarts the engine and searches every position. Native KataGo is
+ * restarted by the bridge (its `bridge_restart` action, with `-override-config`), and restarted with its own settings
+ * at the end, however the run ends.
+ */
 export async function runBenchmark(host: BenchmarkHost, options: BenchmarkOptions): Promise<BenchmarkResult[]> {
+  if (options.kind !== 'bridge') return run(host, options);
+  try {
+    return await run(host, options);
+  } finally {
+    await host.engine(options.engineId).action({ action: 'bridge_restart' });
+  }
+}
+
+async function run(host: BenchmarkHost, options: BenchmarkOptions): Promise<BenchmarkResult[]> {
+  const bridge = options.kind === 'bridge';
   const game = options.game ?? parseSgfGame(KATAGO_BENCHMARK_SGF);
   const visits = options.visits ?? DEFAULT_VISITS;
   const positions = await benchmarkPositions(game, options.positions ?? DEFAULT_POSITIONS, options.createRand);
@@ -158,13 +179,18 @@ export async function runBenchmark(host: BenchmarkHost, options: BenchmarkOption
     if (options.signal?.aborted) break;
     // As native KataGo rebuilds its evaluator for each thread count: one analysis thread, this many search threads,
     // and a batch as large as the threads.
-    const s = await host.start({
-      engineId: options.engineId,
-      kind: options.kind ?? 'webgpu',
-      weightsPath: options.weightsPath,
-      config: { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: String(threads), nnMaxBatchSize: String(threads), maxVisits: String(visits) },
-    });
-    if (s.state !== 'running') throw new Error(s.error ?? `The engine did not start with ${threads} threads.`);
+    if (bridge) {
+      // maxVisits is on each query; the bridge sets the threads and the batch.
+      await host.engine(options.engineId).action({ action: 'bridge_restart', threads });
+    } else {
+      const s = await host.start({
+        engineId: options.engineId,
+        kind: options.kind === 'fake' ? 'fake' : 'webgpu',
+        weightsPath: options.weightsPath,
+        config: { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: String(threads), nnMaxBatchSize: String(threads), maxVisits: String(visits) },
+      });
+      if (s.state !== 'running') throw new Error(s.error ?? `The engine did not start with ${threads} threads.`);
+    }
     const engine = host.engine(options.engineId);
     const query = (moveCount: number, maxVisits: number) => ({
       id: `bench-${++n}`,
@@ -190,7 +216,7 @@ export async function runBenchmark(host: BenchmarkHost, options: BenchmarkOption
       options.onProgress?.(result, false);
     }
     const after = (await host.requestStats(options.engineId)) ?? before;
-    result = { ...result, nnEvals: after.nnEvals - before.nnEvals, nnBatches: after.nnBatches - before.nnBatches };
+    result = bridge ? { ...result, nnEvals: null, nnBatches: null } : { ...result, nnEvals: after.nnEvals - before.nnEvals, nnBatches: after.nnBatches - before.nnBatches };
     results.push(result);
     options.onProgress?.(result, true);
   }

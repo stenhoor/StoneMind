@@ -334,9 +334,10 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
-    test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries, and the token isn’t kept', async () => {
+    test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries and the benchmark, and the token isn’t kept', async () => {
       const origin = new URL(url).origin;
-      const bridge = await startBridge({ command: process.execPath, args: [FAKE_KATAGO], port: 0, allowedOrigins: [origin], pageUrl: url, log: () => {} });
+      const bridgeLog = [];
+      const bridge = await startBridge({ command: process.execPath, args: [FAKE_KATAGO], port: 0, allowedOrigins: [origin], pageUrl: url, log: (m) => bridgeLog.push(m) });
       try {
         const context = await newContext();
         const page = await context.newPage();
@@ -358,7 +359,17 @@ for (const name of BROWSERS) {
         const performance = page.locator('[data-section="performance"]');
         await performance.getByText(/Native KataGo doesn’t report its network counters/).waitFor();
         assert.equal(await performance.locator('.eng-tile', { hasText: 'nnEvals/s' }).locator('dd').textContent(), '—');
-        assert.ok(await page.getByRole('button', { name: 'Run benchmark' }).isDisabled());
+        // The benchmark restarts native KataGo through the bridge for each thread count, then with its own settings.
+        await page.getByLabel('Search threads to test').fill('1, 2');
+        await page.getByLabel('Visits', { exact: true }).fill('20');
+        await page.getByLabel('Positions').fill('2');
+        await page.getByRole('button', { name: 'Run benchmark' }).click();
+        await page.locator('.eng-bench-status').getByText(/Benchmark done on native KataGo: fastest at \d threads, [\d.]+ visits\/s; KataGo is running again with the bridge’s own settings/).waitFor({ timeout: 30_000 });
+        const benchLog = await page.evaluate(() => document.querySelector('.eng-log')?.textContent ?? '');
+        assert.match(benchLog, /numSearchThreads = {2}1: 2 \/ 2 positions, visits\/s = [\d.]+ nnEvals\/s, nnBatches\/s and avgBatchSize not available through the bridge/);
+        assert.match(benchLog, /numSearchThreads = {2}2: 2 \/ 2 positions/);
+        assert.ok(bridgeLog.some((l) => l.includes('numSearchThreads=2,nnMaxBatchSize=2')), 'KataGo was restarted with 2 threads and a batch of 2');
+        assert.match(bridgeLog.filter((l) => l.startsWith('katago: args ')).at(-1), /^katago: args \[\]$/, 'and with its own settings at the end');
         const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
         assert.ok(!kept.includes(bridge.token), 'the token is not saved');
         await page.getByRole('button', { name: 'Stop' }).click();

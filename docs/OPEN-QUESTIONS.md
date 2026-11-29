@@ -282,13 +282,19 @@ them over. Each definition's id is the engine id the host knows it by; the first
 
 Interim: `apps/web/src/engines/app.ts`.
 
-## 23. Native KataGo in the Engines app: what is kept, and what isn't offered (apps/web)
+## 23. Native KataGo in the Engines app: what is kept, and how it is benchmarked (apps/web, packages/katago-bridge)
 
 A native KataGo engine definition keeps its name and the bridge's address. The pairing token is not saved: the bridge
 makes a new one each time it starts, and a saved token would be a credential at rest for nothing. It is kept for the
 visit only, and the player pastes or opens the new link after restarting the bridge. KataGo's settings are the bridge's
-config file, not the definition's. The in-app benchmark is offered for the browser engine only: native KataGo has
-`katago benchmark`, and the bridge doesn't pass its network counters, so the Performance section shows visits/s and the
-queries for it and "—" for the network's numbers.
+config file, not the definition's.
 
-Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.ts`.
+The benchmark runs on native KataGo as the owner chose (2026-11-29): the bridge restarts KataGo for each thread count
+with one analysis thread, that many search threads and a batch as large as the threads, as `katago benchmark` builds
+its engine, and restarts it with its own arguments at the end. KataGo 1.18.2 reads `nnMaxBatchSize` only when it builds
+the network, so a query's `overrideSettings` can't set it; a restart can. Each restart stops other pages' searches on
+the bridge. KataGo's network counts don't come through its analysis protocol, so only visits/s is measured, and the
+Performance section shows "—" for the network's numbers.
+
+Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.ts`, `apps/web/src/engines/benchmark.ts`,
+`packages/katago-bridge/src/bridge.ts`.

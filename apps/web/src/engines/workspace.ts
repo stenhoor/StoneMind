@@ -201,7 +201,6 @@ export class EngineWorkspace {
     this.#webgpuFields.hidden = bridge;
     this.#bridgeFields.hidden = !bridge;
     for (const n of this.element.querySelectorAll<HTMLElement>('.eng-bridge-only')) n.hidden = !bridge;
-    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-webgpu-only]')) b.disabled = bridge || Boolean(this.#benchAbort && b.dataset['benchLocks'] !== undefined);
   }
 
   refreshWeights(): void {
@@ -354,7 +353,12 @@ export class EngineWorkspace {
       this.#benchStatus.textContent = e instanceof Error ? e.message : String(e);
       return;
     }
-    if (!this.#weights.value) {
+    const bridge = this.#def.kind === 'bridge';
+    if (bridge && this.status?.state !== 'running') {
+      this.#benchStatus.textContent = 'Start the engine first: the benchmark runs on native KataGo through the bridge.';
+      return;
+    }
+    if (!bridge && !this.#weights.value) {
       this.#benchStatus.textContent = 'Import a KataGo network in Files first, then choose it in the definition.';
       return;
     }
@@ -364,7 +368,7 @@ export class EngineWorkspace {
     const positions = Math.min(100, Math.max(1, Math.round(Number(this.#benchPositions.value) || DEFAULT_POSITIONS)));
     this.#benchAbort = new AbortController();
     this.#setBusy(true);
-    this.#note(`benchmark: threads ${threads.join(', ')}, ${visits} visits, ${positions} positions, ${this.#weights.value}`);
+    this.#note(`benchmark: threads ${threads.join(', ')}, ${visits} visits, ${positions} positions, ${bridge ? `native KataGo (${this.status?.model?.name ?? 'its network'}) through the bridge` : this.#weights.value}`);
     const host: BenchmarkHost = {
       start: (r) => client.start(r),
       requestStats: (id) => client.requestStats(id),
@@ -373,6 +377,7 @@ export class EngineWorkspace {
     try {
       const results = await runBenchmark(host, {
         engineId: this.#def.id,
+        kind: bridge ? 'bridge' : 'webgpu',
         weightsPath: this.#weights.value,
         threads,
         visits,
@@ -386,8 +391,9 @@ export class EngineWorkspace {
       });
       const best = results.reduce<BenchmarkResult | null>((a, r) => (!a || r.visits / r.seconds > a.visits / a.seconds ? r : a), null);
       const s = this.status;
-      const gpu = s?.adapter ? [s.adapter.vendor, s.adapter.architecture, s.adapter.description].filter(Boolean).join(' ') : 'an unnamed GPU';
-      const summary = this.#benchAbort.signal.aborted ? 'benchmark cancelled' : best ? `benchmark done on ${gpu}: fastest at ${best.numThreads} threads, ${(best.visits / best.seconds).toFixed(2)} visits/s; the engine is left running with those last settings` : 'benchmark done';
+      const gpu = bridge ? 'native KataGo' : s?.adapter ? [s.adapter.vendor, s.adapter.architecture, s.adapter.description].filter(Boolean).join(' ') : 'an unnamed GPU';
+      const after = bridge ? 'KataGo is running again with the bridge’s own settings' : 'the engine is left running with those last settings';
+      const summary = this.#benchAbort.signal.aborted ? `benchmark cancelled${bridge ? `; ${after}` : ''}` : best ? `benchmark done on ${gpu}: fastest at ${best.numThreads} threads, ${(best.visits / best.seconds).toFixed(2)} visits/s; ${after}` : 'benchmark done';
       this.#note(summary);
       this.#benchStatus.textContent = `${summary[0]?.toUpperCase()}${summary.slice(1)}. The results are in the log.`;
     } catch (e) {
@@ -405,7 +411,7 @@ export class EngineWorkspace {
   }
 
   #setBusy(busy: boolean): void {
-    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-bench-locks]')) b.disabled = busy || (b.dataset['webgpuOnly'] !== undefined && this.#kind.value === 'bridge');
+    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-bench-locks]')) b.disabled = busy;
     const cancel = this.element.querySelector<HTMLButtonElement>('[data-bench-cancel]');
     if (cancel) cancel.disabled = !busy;
   }
@@ -619,14 +625,14 @@ export class EngineWorkspace {
         button('Copy log', () => void navigator.clipboard?.writeText(this.logText())), download, button('Clear', () => this.clearLog())),
       pane);
 
-    const run = button('Run benchmark', () => void this.benchmark(), { className: 'sm-btn sm-btn--primary', dataset: { benchLocks: '', webgpuOnly: '' } });
+    const run = button('Run benchmark', () => void this.benchmark(), { className: 'sm-btn sm-btn--primary', dataset: { benchLocks: '' } });
     const cancel = button('Cancel', () => this.cancelBenchmark(), { disabled: true, dataset: { benchCancel: '' } });
     for (const input of [this.#benchThreads, this.#benchVisits, this.#benchPositions]) input.dataset['benchLocks'] = '';
     const benchmark = this.#section('Benchmark', 'benchmark',
       el('p', { className: 'eng-muted' }, 'KataGo’s own benchmark (katago benchmark): the same positions from KataGo’s built-in game, searched once per number of threads, so the numbers compare with native KataGo on this machine. It restarts this engine for each thread count; the results are written to the log.'),
       el('div', { className: 'eng-row' }, this.#field('Search threads to test', this.#benchThreads), this.#field('Visits', this.#benchVisits), this.#field('Positions', this.#benchPositions)),
       el('div', { className: 'eng-row' }, run, cancel),
-      el('p', { className: 'eng-muted eng-bridge-only' }, 'For native KataGo, run katago benchmark on that computer: the bridge runs KataGo with the settings it was started with, so the benchmark can’t restart it with other thread counts.'),
+      el('p', { className: 'eng-muted eng-bridge-only' }, 'For native KataGo, the bridge restarts KataGo for each thread count, with one analysis thread and a batch as large as the threads, as katago benchmark does, and restarts it with its own settings at the end. Each restart stops any search running from another page on that bridge. KataGo doesn’t report its network counts through the bridge, so only visits/s is measured. Start the engine first.'),
       this.#benchStatus);
 
     this.element.replaceChildren(definition, performance, consoleSection, log, benchmark, this.#spacer);

@@ -175,3 +175,50 @@ test('closing a page terminates its open queries in the engine', async () => {
     'the engine received a terminate for the closed page’s query',
   );
 });
+
+// ------------------------------------------------------------ restarting KataGo for the benchmark
+
+const OVERRIDE = (n) => `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${n},nnMaxBatchSize=${n}`;
+// The fake's arguments after its script's path, as it logs them.
+const lastArgs = () => JSON.parse(engineLog.filter((l) => l.startsWith('katago: args ')).at(-1).slice('katago: args '.length));
+
+test('bridge_restart restarts KataGo with a thread count, stops every page’s open queries, and keeps the pages connected', async () => {
+  const a = await connectAs(ORIGIN);
+  const b = await connectAs(ORIGIN);
+  // A long search on the other page, stopped by the restart.
+  // Caught at once: it is stopped before the test gets to it.
+  const long = collect(b.analyze(query('long', { maxVisits: 5000 }))).then(() => null, (e) => e);
+  await wait(100);
+  const reply = await a.action({ action: 'bridge_restart', threads: 8 });
+  assert.equal(reply.ready, true);
+  assert.equal(reply.threads, 8);
+  assert.deepEqual(lastArgs(), ['-override-config', OVERRIDE(8)]);
+  assert.match(String((await long)?.message), /KataGo was restarted for a benchmark/);
+  // Both pages go on using the restarted engine.
+  assert.equal((await collect(a.analyze(query('after-a')))).at(-1).isDuringSearch, false);
+  assert.equal((await collect(b.analyze(query('after-b')))).at(-1).isDuringSearch, false);
+  // Without a thread count, KataGo is restarted as the bridge started it.
+  await a.action({ action: 'bridge_restart' });
+  assert.deepEqual(lastArgs(), []);
+  await a.close();
+  await b.close();
+});
+
+test('bridge_restart refuses a thread count out of range, and queries while it restarts', async () => {
+  const a = await connectAs(ORIGIN);
+  await assert.rejects(a.action({ action: 'bridge_restart', threads: 0 }), /"threads" must be a whole number from 1 to 1024/);
+  await assert.rejects(a.action({ action: 'bridge_restart', threads: 2.5 }), /"threads" must be a whole number/);
+  const restarting = a.action({ action: 'bridge_restart', threads: 2 });
+  await assert.rejects(collect(a.analyze(query('during'))), /KataGo is restarting for a benchmark/);
+  await restarting;
+  await a.action({ action: 'bridge_restart' });
+  await a.close();
+});
+
+test('a restart KataGo can’t start with says why, and the bridge goes back to its own settings', async () => {
+  const a = await connectAs(ORIGIN);
+  await assert.rejects(a.action({ action: 'bridge_restart', threads: 999 }), /KataGo could not restart: KataGo exited while starting.*KataGo is running again with the bridge’s own settings/);
+  assert.deepEqual(lastArgs(), []);
+  assert.equal((await collect(a.analyze(query('still-works')))).at(-1).isDuringSearch, false);
+  await a.close();
+});
