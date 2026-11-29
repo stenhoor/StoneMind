@@ -60,4 +60,5 @@ Nothing. No outside packages.
 
 ## Used by
 
-Nothing yet. Planned: the SGF, goban and history kits, and `apps/web` (Files' inspector, and the engines' rules).
+`@stonemind/sgf` (its game info maps `RU[]`). Planned: the goban and history kits, and `apps/web` (Files' inspector,
+and the engines' rules).
