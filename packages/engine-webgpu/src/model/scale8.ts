@@ -10,8 +10,9 @@
  * - mish becomes mish_scale8(x) = x · tanh(softplus(8x)) = mish(8x)/8; ReLU and identity are unchanged;
  * - the network's raw outputs come out 1/8 as large, so `outputScaleMultiplier` is multiplied by 8.
  *
- * The result computes the same function as the original (exactly, in real arithmetic). KataGo refuses it for
- * RMSNorm trunks, SiLU and transformer blocks; so does this.
+ * The result computes the same function as the original (exactly, in real arithmetic). It isn't defined for RMSNorm
+ * trunks, SiLU and transformer blocks: KataGo's `applyScale8ToReduceActivations` then returns false and leaves the
+ * model as it is (`scale8Applies` says which models), and `applyScale8` refuses them.
  */
 import type {
   ActivationLayer,
@@ -85,6 +86,19 @@ function block(b: Block): Block {
     case 'transformer_ffn':
       throw new Error(`${b.name}: scale8 is not defined for transformer blocks (as in KataGo)`);
   }
+}
+
+const hasTransformerBlocks = (blocks: readonly Block[]): boolean =>
+  blocks.some((b) => b.kind === 'transformer_attention' || b.kind === 'transformer_ffn' || (b.kind === 'nested_bottleneck' && hasTransformerBlocks(b.blocks)));
+
+/**
+ * Whether KataGo's `ModelDesc::applyScale8ToReduceActivations` applies scale8 to the model: not with a trunk without
+ * batch norm, a trunk tip with SiLU, or transformer blocks (their RMSNorm would undo the scaling). Where it doesn't,
+ * KataGo's OpenCL backend runs the model unscaled.
+ */
+export function scale8Applies(model: ModelDesc): boolean {
+  const t = model.trunk;
+  return t.trunkNormKind === 0 && t.trunkTipActivation.activation !== 'silu' && !hasTransformerBlocks(t.blocks);
 }
 
 /**

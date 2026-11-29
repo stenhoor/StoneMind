@@ -240,8 +240,10 @@ RoPE, with as many key/value heads as query heads or fewer, and feed-forward blo
 end in RMSNorm instead of batch norm. KataGo's CPU backend runs all of these except feed-forward without SwiGLU. The
 only transformer network on hand, kata1-tf3-b11c768, has learnable RoPE, equal head counts, SwiGLU and a batch-norm
 trunk tip, so only those are checked against native. The rest are refused by name (`unsupportedAttention` in
-`src/reference/forward.ts`, and the loader for RMSNorm trunks) rather than ported unchecked (parity plan, step 15a,
-2026-11-28). A network that has them would be the check that lets them in.
+`src/reference/forward.ts`, used by the reference and the WebGPU network, and the loader for RMSNorm trunks) rather
+than ported unchecked (parity plan, steps 15a and 15b, 2026-11-28 and 2026-11-29). KataGo's OpenCL backend, which the
+WebGPU kernels follow, has the fixed-RoPE and grouped-head paths. A network that has them would be the check that lets
+them in.
 
 ## 20. Where the Files app keeps each file's kind (apps/web)
 
