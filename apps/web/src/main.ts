@@ -246,7 +246,9 @@ new ResizeObserver(onResize).observe(document.documentElement);
 
 menuBar.addEventListener('sm-bar-toggle', (e) => setBar(toggleBar(state.bar, (e as CustomEvent<{ bar: BarId }>).detail.bar)));
 applyBackdrop(state.backdrop);
-// Nothing is open at startup, so the Apps bar shows.
+// Nothing is open at startup, so the Apps bar shows; unless the bridge's pairing link opened the app, which goes to
+// Engines.
 setBar('apps');
+if (/[#&]bridge=/.test(location.hash)) openSheet('engines');
 renderMenuBar();
 onResize();

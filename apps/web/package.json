@@ -12,7 +12,7 @@
     "build": "npm run build -w @stonemind/files && npm run build -w @stonemind/engine && npm run build -w @stonemind/engine-webgpu && tsc -p tsconfig.build.json && node scripts/assemble.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
-    "e2e": "npm run build && npm run fixtures -w @stonemind/engine-webgpu && node --test --test-timeout=300000 test/e2e/*.test.mjs",
+    "e2e": "npm run build && npm run build -w @stonemind/katago-bridge && npm run fixtures -w @stonemind/engine-webgpu && node --test --test-timeout=300000 test/e2e/*.test.mjs",
     "check": "npm run typecheck && npm run test",
     "serve": "npm run build && node scripts/serve.mjs",
     "clean": "rm -rf dist"
@@ -24,6 +24,7 @@
     "@stonemind/files": "0.0.1"
   },
   "devDependencies": {
+    "@stonemind/katago-bridge": "0.0.1",
     "playwright": "1.65.0",
     "typescript": "^5.9.3"
   }

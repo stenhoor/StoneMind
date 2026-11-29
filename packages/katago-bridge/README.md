@@ -37,7 +37,8 @@ for every option.
 
 ## Used by
 
-Players and developers running a native KataGo. `apps/engine-bench` connects to it.
+Players and developers running a native KataGo. `apps/engine-bench` and `apps/web` (the Engines app's native KataGo
+engine) connect to it; `apps/web`'s browser tests start it with `startBridge` and `test/fake-katago.mjs`.
 
 ## Deployment
 

@@ -8,7 +8,14 @@
 export interface Point {
   /** Wall-clock time, ms since the epoch. */
   readonly t: number;
-  readonly v: number;
+  /** null where the measure has no value then (no batches while the engine is idle): a gap in the line. */
+  readonly v: number | null;
+}
+
+/** The time a chart spans; charts side by side are given the same one, so they line up. */
+export interface Span {
+  readonly t0: number;
+  readonly t1: number;
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -39,13 +46,17 @@ export class LineChart {
   readonly element: HTMLElement;
   #title: string;
   #points: readonly Point[] = [];
+  #span: Span | null = null;
+  #idle: string;
   #svg = svg('svg', { class: 'chart-svg', height: HEIGHT, role: 'img' });
   #readout = document.createElement('p');
   #table = document.createElement('table');
   #width = 320;
 
-  constructor(title: string) {
+  /** @param idle What the readout says when the latest value is missing (e.g. "no network calls now"). */
+  constructor(title: string, idle = 'nothing now') {
     this.#title = title;
+    this.#idle = idle;
     const heading = document.createElement('h4');
     heading.className = 'chart-title';
     heading.textContent = title;
@@ -72,20 +83,33 @@ export class LineChart {
     }).observe(this.element);
   }
 
-  update(points: readonly Point[]): void {
+  update(points: readonly Point[], span?: Span): void {
     this.#points = points;
+    this.#span = span ?? null;
     this.#render();
     const details = this.element.querySelector('details');
     if (details?.open) this.#renderTable();
   }
 
+  #values(): number[] {
+    return this.#points.flatMap((p) => (p.v === null ? [] : [p.v]));
+  }
+
+  #summary(): string {
+    const latest = this.#points.at(-1);
+    const values = this.#values();
+    const peak = values.length ? Math.max(...values) : null;
+    const now = latest?.v === null || latest === undefined ? this.#idle : `${formatValue(latest.v)} now`;
+    return `${now}${peak !== null ? ` · peak ${formatValue(peak)}` : ''}`;
+  }
+
   #scales() {
     const pts = this.#points;
     const w = this.#width;
-    const t0 = pts[0]?.t ?? 0;
-    const t1 = pts.at(-1)?.t ?? 1;
+    const t0 = this.#span?.t0 ?? pts[0]?.t ?? 0;
+    const t1 = this.#span?.t1 ?? pts.at(-1)?.t ?? 1;
     const span = Math.max(1000, t1 - t0);
-    const top = niceMax(Math.max(...pts.map((p) => p.v), 0));
+    const top = niceMax(Math.max(...this.#values(), 0));
     const x = (t: number) => PAD.left + ((t - t0) / span) * (w - PAD.left - PAD.right);
     const y = (v: number) => PAD.top + (1 - v / top) * (HEIGHT - PAD.top - PAD.bottom);
     return { x, y, top, t0, t1 };
@@ -103,6 +127,7 @@ export class LineChart {
       this.#readout.textContent = '—';
       return;
     }
+    // With samples but no values yet (no network calls), the axes are still drawn over the same span as the others.
     const { x, y, top, t0, t1 } = this.#scales();
     // A recessive grid: zero, half and the top, labelled on the left.
     for (const v of [0, top / 2, top]) {
@@ -117,13 +142,21 @@ export class LineChart {
     const now = svg('text', { class: 'chart-axis', x: w - PAD.right, y: HEIGHT - 6, 'text-anchor': 'end' });
     now.textContent = 'now';
     this.#svg.append(ago, now);
-    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
-    this.#svg.append(svg('path', { class: 'chart-line', d }));
-    const end = svg('circle', { class: 'chart-dot', cx: x(latest.t), cy: y(latest.v), r: 4 });
-    this.#svg.append(end);
-    const peak = Math.max(...pts.map((p) => p.v));
-    this.#svg.setAttribute('aria-label', `${this.#title} over the last ${span} seconds: now ${formatValue(latest.v)}, peak ${formatValue(peak)}.`);
-    this.#readout.textContent = `${formatValue(latest.v)} now · peak ${formatValue(peak)}`;
+    // A missing value breaks the line, so a gap shows where the measure had no value.
+    let d = '';
+    let pen = false;
+    for (const p of pts) {
+      if (p.v === null) {
+        pen = false;
+        continue;
+      }
+      d += `${pen ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`;
+      pen = true;
+    }
+    if (d) this.#svg.append(svg('path', { class: 'chart-line', d }));
+    if (latest.v !== null) this.#svg.append(svg('circle', { class: 'chart-dot', cx: x(latest.t), cy: y(latest.v), r: 4 }));
+    this.#svg.setAttribute('aria-label', `${this.#title} over the last ${span} seconds: ${this.#summary()}.`);
+    this.#readout.textContent = this.#summary();
   }
 
   #hover(e: PointerEvent | null): void {
@@ -131,7 +164,7 @@ export class LineChart {
     const pts = this.#points;
     const latest = pts.at(-1);
     if (!e || !latest) {
-      if (latest) this.#readout.textContent = `${formatValue(latest.v)} now · peak ${formatValue(Math.max(...pts.map((p) => p.v)))}`;
+      if (latest) this.#readout.textContent = this.#summary();
       return;
     }
     const { x, y } = this.#scales();
@@ -140,9 +173,10 @@ export class LineChart {
     let near = pts[0] as Point;
     for (const p of pts) if (Math.abs(x(p.t) - px) < Math.abs(x(near.t) - px)) near = p;
     const g = svg('g', { class: 'chart-cross' });
-    g.append(svg('line', { class: 'chart-crossline', x1: x(near.t), x2: x(near.t), y1: PAD.top, y2: HEIGHT - PAD.bottom }), svg('circle', { class: 'chart-dot', cx: x(near.t), cy: y(near.v), r: 4 }));
+    g.append(svg('line', { class: 'chart-crossline', x1: x(near.t), x2: x(near.t), y1: PAD.top, y2: HEIGHT - PAD.bottom }));
+    if (near.v !== null) g.append(svg('circle', { class: 'chart-dot', cx: x(near.t), cy: y(near.v), r: 4 }));
     this.#svg.append(g);
-    this.#readout.textContent = `${formatValue(near.v)} at ${clock.format(near.t)}`;
+    this.#readout.textContent = near.v === null ? `${this.#idle.replace(/ now$/, '')} at ${clock.format(near.t)}` : `${formatValue(near.v)} at ${clock.format(near.t)}`;
   }
 
   #renderTable(): void {
@@ -155,7 +189,7 @@ export class LineChart {
     }
     const rows = [...this.#points].reverse().slice(0, 120).map((p) => {
       const tr = document.createElement('tr');
-      for (const c of [clock.format(p.t), formatValue(p.v)]) {
+      for (const c of [clock.format(p.t), p.v === null ? '—' : formatValue(p.v)]) {
         const td = document.createElement('td');
         td.textContent = c;
         tr.append(td);

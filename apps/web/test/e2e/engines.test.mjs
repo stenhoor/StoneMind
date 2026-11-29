@@ -10,7 +10,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as playwright from 'playwright';
+import { startBridge } from '@stonemind/katago-bridge';
 import { serve } from '../../scripts/server.mjs';
+
+const FAKE_KATAGO = join(import.meta.dirname, '..', '..', '..', '..', 'packages', 'katago-bridge', 'test', 'fake-katago.mjs');
 
 const BROWSERS = (process.env.BROWSERS ?? 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -18,6 +21,9 @@ let server;
 let url;
 before(async () => ({ server, url } = await serve()));
 after(() => server?.close());
+
+/** A definition field's control, by its visible label (a select's label also contains its chosen option's text). */
+const field = (page, label) => page.locator('label.eng-field').filter({ has: page.locator('.sm-label', { hasText: new RegExp(`^${label}$`) }) }).locator('select, input, textarea');
 
 const START = { engineId: 'browser', kind: 'fake', weightsPath: '/n.bin.gz' };
 
@@ -73,6 +79,8 @@ for (const name of BROWSERS) {
       const b = await openTab(context);
       const s = await start(a.page);
       assert.equal(s.state, 'running');
+      // Each tab is told on its own, so the other tab may hear a moment later.
+      await b.page.waitForFunction(() => window.host.status.engines[0]?.state === 'running', null, { timeout: 5000 });
       const seen = await status(b.page);
       assert.equal(seen.shared, true);
       assert.equal(seen.tabs, 2);
@@ -217,7 +225,13 @@ for (const name of BROWSERS) {
       // A graph per measure, drawn once there are two samples a second apart.
       await performance.locator('.chart-line').first().waitFor({ state: 'attached', timeout: 10_000 });
       assert.equal(await performance.locator('.chart').count(), 3);
-      assert.match(await performance.locator('.chart-svg').first().getAttribute('aria-label'), /nnEvals\/s over the last \d+ seconds: now/);
+      assert.match(await performance.locator('.chart-svg').first().getAttribute('aria-label'), /nnEvals\/s over the last \d+ seconds: \d+(\.\d+)? now · peak/);
+      // Idle, there are no batches to average: the batch-size chart says so (a gap in its line), and all three charts
+      // still span the same time, so they line up.
+      await performance.locator('.chart-readout', { hasText: 'no network calls now' }).waitFor({ timeout: 10_000 });
+      const spans = await performance.locator('.chart-svg').evaluateAll((svgs) => svgs.map((s) => [...s.querySelectorAll('.chart-axis')].map((t) => t.textContent).find((t) => / ago$/.test(t ?? ''))));
+      assert.equal(spans.length, 3);
+      assert.ok(spans.every((t) => t && t === spans[0]), `the same span on each chart: ${spans.join(', ')}`);
       assert.deepEqual(errors, []);
       await context.close();
     });
@@ -277,6 +291,21 @@ for (const name of BROWSERS) {
       assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), false);
       await page.locator('[data-section="log"] > summary').click();
       assert.equal(await page.locator('[data-section="log"]').evaluate((d) => d.open), true);
+      // Closing a section scrolled to the bottom keeps its title bar under the pointer (the panel would otherwise clamp
+      // its scroll and move another section there), and opening it again does too.
+      for (const key of ['benchmark', 'log', 'benchmark']) {
+        // Scrolled as far down as still shows this title bar, as a player would be.
+        await page.locator(`[data-section="${key}"] > summary`).evaluate((s) => {
+          const panel = s.closest('.eng-panel');
+          panel.scrollTop = panel.scrollHeight;
+          if (s.getBoundingClientRect().top < panel.getBoundingClientRect().top) s.scrollIntoView({ block: 'start' });
+        });
+        const box = await page.locator(`[data-section="${key}"] > summary`).boundingBox();
+        const at = [box.x + 20, box.y + box.height / 2];
+        await page.mouse.click(...at);
+        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.eng-section')?.dataset.section, at);
+        assert.equal(hit, key, `the ${key} title bar is still under the pointer`);
+      }
       // A second engine: its own tab, named by the player.
       await page.getByRole('button', { name: '+ New engine' }).click();
       await tabs.getByRole('tab', { name: 'Engine 2', selected: true }).waitFor();
@@ -303,6 +332,62 @@ for (const name of BROWSERS) {
       assert.ok(await page.getByRole('button', { name: 'Remove this engine' }).isDisabled(), 'the last engine stays');
       assert.deepEqual(errors, []);
       await context.close();
+    });
+
+    test('the GPU hint is part of the definition, and the status says which GPU was asked for', async () => {
+      const context = await newContext();
+      const { page, errors } = await openTab(context, 'auto');
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      const gpu = field(page, 'GPU');
+      assert.equal(await gpu.inputValue(), 'high-performance');
+      await gpu.selectOption('low-power');
+      // The stand-in bytes aren't a network, so this start fails, but the status records what was asked for.
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.locator('.eng-state').getByText(/\(asked for low-power\)/).waitFor({ timeout: 60_000 });
+      await page.reload();
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      assert.equal(await field(page, 'GPU').inputValue(), 'low-power', 'the choice lasts');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
+    test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries, and the token isn’t kept', async () => {
+      const origin = new URL(url).origin;
+      const bridge = await startBridge({ command: process.execPath, args: [FAKE_KATAGO], port: 0, allowedOrigins: [origin], pageUrl: url, log: () => {} });
+      try {
+        const context = await newContext();
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e));
+        await page.goto(bridge.pairingLink);
+        const tabs = page.getByRole('tablist', { name: 'Engines' });
+        await tabs.getByRole('tab', { name: 'KataGo on this computer', selected: true }).waitFor();
+        assert.equal(await page.evaluate(() => location.hash), '', 'the token is taken out of the address');
+        assert.equal(await field(page, 'Engine').inputValue(), 'bridge');
+        await page.getByRole('button', { name: 'Start' }).click();
+        await page.locator('.eng-state-line', { hasText: 'Running · fake.bin.gz (model version 14)' }).waitFor({ timeout: 10_000 });
+        await page.locator('.eng-state').getByText(`Native KataGo through the bridge at ws://127.0.0.1:${bridge.port}`).waitFor();
+        const command = page.getByLabel(/Queries: one JSON line each/);
+        await command.fill('{"id":"n1","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":6}');
+        await command.press('Control+Enter');
+        await page.getByRole('log', { name: 'Engine log' }).getByText(/^\d+ ms · 6 visits/).waitFor({ timeout: 10_000 });
+        // Native KataGo's network counters don't come through the bridge; the benchmark is the browser engine's.
+        const performance = page.locator('[data-section="performance"]');
+        await performance.getByText(/Native KataGo doesn’t report its network counters/).waitFor();
+        assert.equal(await performance.locator('.eng-tile', { hasText: 'nnEvals/s' }).locator('dd').textContent(), '—');
+        assert.ok(await page.getByRole('button', { name: 'Run benchmark' }).isDisabled());
+        const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+        assert.ok(!kept.includes(bridge.token), 'the token is not saved');
+        await page.getByRole('button', { name: 'Stop' }).click();
+        // A bridge that isn't running says so.
+        await bridge.close();
+        await page.getByRole('button', { name: 'Start' }).click();
+        await page.locator('.eng-state').getByText(/refused the connection or is not running/).waitFor({ timeout: 10_000 });
+        assert.deepEqual(errors, []);
+        await context.close();
+      } finally {
+        await bridge.close().catch(() => {});
+      }
     });
 
     test('a host for one tab alone, where a shared one can’t run WebGPU, keeps its engine to itself', async () => {

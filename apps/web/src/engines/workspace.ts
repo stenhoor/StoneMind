@@ -8,14 +8,39 @@
 import type { EngineHostClient } from './client.js';
 import { DEFAULT_POSITIONS, DEFAULT_THREADS, DEFAULT_VISITS, type BenchmarkHost, type BenchmarkResult, formatResult, parseThreads, runBenchmark } from './benchmark.js';
 import { LineChart, type Point, formatValue } from './chart.js';
-import { KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
+import { type BridgePairing, type GpuPreference, KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
+
+export type DefinitionKind = 'webgpu' | 'bridge';
 
 export interface EngineDefinition {
   readonly id: string;
   readonly name: string;
+  /** The browser engine (WebGPU), or native KataGo on this computer through the local bridge. */
+  readonly kind: DefinitionKind;
+  /** The browser engine's weights, its GPU hint, and KataGo's settings as the player wrote them (`key = value`). */
   readonly weightsPath: string;
-  /** KataGo's settings as the player wrote them: `key = value` lines. */
+  readonly gpu: GpuPreference;
   readonly settings: string;
+  /** Where the bridge listens. Its token is not kept: it changes each time the bridge starts. */
+  readonly bridgeUrl: string;
+}
+
+export const GPU_CHOICES: readonly { readonly value: GpuPreference; readonly label: string }[] = [
+  { value: 'high-performance', label: 'High performance (e.g. a discrete GPU)' },
+  { value: 'low-power', label: 'Low power (e.g. an integrated GPU)' },
+  { value: 'default', label: 'Browser’s choice (no hint)' },
+];
+
+/** Reads the bridge's pairing link (`…#bridge=ws%3A%2F%2F127.0.0.1%3A6565&token=…`), or null if it isn't one. */
+export function parsePairingLink(link: string): BridgePairing | null {
+  const hash = link.includes('#') ? link.slice(link.indexOf('#') + 1) : link;
+  const params = new URLSearchParams(hash);
+  const url = params.get('bridge');
+  const token = params.get('token');
+  // As @stonemind/engine's parsePairingFragment: loopback only, and a token of the bridge's form.
+  if (!url || !token || !/^wss?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/?$/.test(url)) return null;
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(token)) return null;
+  return { url, token };
 }
 
 /** What a workspace needs from the Engines app around it. */
@@ -93,8 +118,8 @@ export function rates(samples: readonly Sample[], pick: (a: EngineStats, b: Engi
     const b = samples[i] as Sample;
     const seconds = (b.stats.at - a.stats.at) / 1000;
     if (seconds <= 0) continue;
-    const v = pick(a.stats, b.stats, seconds);
-    if (v !== null) out.push({ t: b.t, v });
+    // Kept even when there is no value (no batches while idle), so every chart has the same samples and a gap shows.
+    out.push({ t: b.t, v: pick(a.stats, b.stats, seconds) });
   }
   return out;
 }
@@ -114,12 +139,19 @@ export class EngineWorkspace {
   #benchAbort: AbortController | null = null;
 
   #name = el('input', { type: 'text', className: 'eng-input', id: '', value: '' });
+  #kind = el('select', { className: 'eng-input' }, el('option', { value: 'webgpu' }, 'Browser engine (WebGPU, in this browser)'), el('option', { value: 'bridge' }, 'KataGo on this computer (through the bridge)'));
+  #gpu = el('select', { className: 'eng-input' }, ...GPU_CHOICES.map((c) => el('option', { value: c.value }, c.label)));
+  #pairingInput = el('input', { type: 'text', className: 'eng-input', placeholder: 'http://localhost:8080/#bridge=ws%3A%2F%2F127.0.0.1%3A6565&token=…', spellcheck: false });
+  /** The bridge's pairing, kept for this visit only. */
+  #pairing: BridgePairing | null = null;
+  #webgpuFields = el('div', { className: 'eng-kind-fields' });
+  #bridgeFields = el('div', { className: 'eng-kind-fields' });
   #weights = el('select', { className: 'eng-input' });
   #settings = el('textarea', { className: 'eng-input eng-mono', rows: 8, spellcheck: false });
   #state = el('div', { className: 'eng-state' });
   #tiles = el('dl', { className: 'eng-tiles' });
   #stages = el('p', { className: 'eng-muted' });
-  #charts = { evals: new LineChart('nnEvals/s'), visits: new LineChart('Visits/s'), batch: new LineChart('Average batch size') };
+  #charts = { evals: new LineChart('nnEvals/s'), visits: new LineChart('Visits/s'), batch: new LineChart('Average batch size', 'no network calls now') };
   #command = el('textarea', { className: 'eng-input eng-mono', rows: 4, spellcheck: false, placeholder: '{"id":"q1","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":500}' });
   #log = el('ol', { className: 'eng-log' });
   #counts = el('span', { className: 'eng-muted' });
@@ -150,8 +182,35 @@ export class EngineWorkspace {
   // ---------------------------------------------------------- the definition
 
   #save(): void {
-    this.#def = { ...this.#def, name: this.#name.value.trim() || 'Engine', weightsPath: this.#weights.value, settings: this.#settings.value };
+    const pairing = parsePairingLink(this.#pairingInput.value.trim());
+    if (pairing) this.#pairing = pairing;
+    this.#def = {
+      ...this.#def,
+      name: this.#name.value.trim() || 'Engine',
+      kind: this.#kind.value as DefinitionKind,
+      weightsPath: this.#weights.value,
+      gpu: this.#gpu.value as GpuPreference,
+      settings: this.#settings.value,
+      bridgeUrl: pairing?.url ?? this.#def.bridgeUrl,
+    };
     this.#ctx.changed(this.#def);
+    this.#showKind();
+  }
+
+  /** Gives this engine the bridge's pairing (from the link it printed), as if pasted. */
+  setPairing(pairing: BridgePairing, link: string): void {
+    this.#pairing = pairing;
+    this.#pairingInput.value = link;
+    this.#kind.value = 'bridge';
+    this.#save();
+  }
+
+  #showKind(): void {
+    const bridge = this.#kind.value === 'bridge';
+    this.#webgpuFields.hidden = bridge;
+    this.#bridgeFields.hidden = !bridge;
+    for (const n of this.element.querySelectorAll<HTMLElement>('.eng-bridge-only')) n.hidden = !bridge;
+    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-webgpu-only]')) b.disabled = bridge || Boolean(this.#benchAbort && b.dataset['benchLocks'] !== undefined);
   }
 
   refreshWeights(): void {
@@ -162,6 +221,19 @@ export class EngineWorkspace {
   }
 
   async start(): Promise<void> {
+    this.#save();
+    if (this.#def.kind === 'bridge') {
+      const pairing = this.#pairing ?? parsePairingLink(this.#pairingInput.value.trim());
+      if (!pairing) {
+        this.#error = 'Paste the pairing link the bridge printed (it starts with the page address and contains #bridge= and token=).';
+        return this.renderStatus();
+      }
+      this.#error = '';
+      this.#note(`connecting to the bridge at ${pairing.url}`);
+      const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'bridge', weightsPath: '', bridge: pairing });
+      this.#note(s.state === 'running' ? `connected: ${s.model?.name ?? 'native KataGo'}` : `did not connect: ${s.error ?? ''}`);
+      return;
+    }
     let config: Record<string, string>;
     try {
       config = parseConfigText(this.#settings.value);
@@ -176,7 +248,7 @@ export class EngineWorkspace {
     this.#error = '';
     this.#save();
     this.#note(`starting with ${this.#weights.value}`);
-    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, config });
+    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, gpu: this.#def.gpu, config });
     this.#note(s.state === 'running' ? `running: ${s.model?.name ?? ''}` : `did not start: ${s.error ?? ''}`);
   }
 
@@ -342,7 +414,7 @@ export class EngineWorkspace {
   }
 
   #setBusy(busy: boolean): void {
-    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-bench-locks]')) b.disabled = busy;
+    for (const b of this.element.querySelectorAll<HTMLButtonElement | HTMLInputElement>('[data-bench-locks]')) b.disabled = busy || (b.dataset['webgpuOnly'] !== undefined && this.#kind.value === 'bridge');
     const cancel = this.element.querySelector<HTMLButtonElement>('[data-bench-cancel]');
     if (cancel) cancel.disabled = !busy;
   }
@@ -364,21 +436,31 @@ export class EngineWorkspace {
     const batch = rates(this.#samples, (a, b) => (b.nnBatches > a.nnBatches ? (b.nnEvals - a.nnEvals) / (b.nnBatches - a.nnBatches) : null));
     const busy = rates(this.#samples, (a, b, s) => Math.min(100, ((b.nnBusyMs - a.nnBusyMs) / (s * 1000)) * 100));
     const batches = rates(this.#samples, (a, b, s) => (b.nnBatches - a.nnBatches) / s);
-    this.#charts.evals.update(evals);
-    this.#charts.visits.update(visits);
-    this.#charts.batch.update(batch);
-    const now = (p: Point[]) => (p.length ? formatValue((p.at(-1) as Point).v) : '—');
+    // One time span for all three, so they line up: the whole history, to the latest sample.
+    const span = this.#samples.length ? { t0: (this.#samples[0] as Sample).t, t1: (this.#samples.at(-1) as Sample).t } : undefined;
+    this.#charts.evals.update(evals, span);
+    this.#charts.visits.update(visits, span);
+    this.#charts.batch.update(batch, span);
+    const now = (p: Point[]) => {
+      const v = p.at(-1)?.v;
+      return v === null || v === undefined ? '—' : formatValue(v);
+    };
     const tiles: [string, string][] = [
       ['nnEvals/s', now(evals)],
       ['Visits/s', now(visits)],
       ['nnBatches/s', now(batches)],
       ['Avg batch size', `${now(batch)}${latest ? ` of ${latest.maxBatch}` : ''}`],
-      ['Network busy', busy.length ? `${(busy.at(-1) as Point).v.toFixed(0)}%` : '—'],
+      ['Network busy', busy.at(-1)?.v != null ? `${(busy.at(-1)?.v as number).toFixed(0)}%` : '—'],
       ['Queries', latest ? `${latest.open} open · ${latest.finals} result${latest.finals === 1 ? '' : 's'}` : '—'],
     ];
-    this.#tiles.replaceChildren(...tiles.map(([k, v]) => el('div', { className: 'eng-tile' }, el('dt', {}, k), el('dd', {}, running ? v : '—'))));
+    // Native KataGo through the bridge reports no network counters; only what passes through the host is counted.
+    const bridge = this.status?.kind === 'bridge';
+    const networkOnly = new Set(['nnEvals/s', 'nnBatches/s', 'Avg batch size', 'Network busy']);
+    this.#tiles.replaceChildren(...tiles.map(([k, v]) => el('div', { className: 'eng-tile' }, el('dt', {}, k), el('dd', {}, running && !(bridge && networkOnly.has(k)) ? v : '—'))));
     const call = latest?.lastCall;
-    this.#stages.textContent = running && call
+    this.#stages.textContent = bridge && running
+      ? 'Native KataGo doesn’t report its network counters through the bridge: visits/s counts its finished searches, and KataGo’s own katago benchmark gives the rest.'
+      : running && call
       ? `Last network call: batch ${call.batch}, ${call.totalMs.toFixed(1)} ms — pack ${call.packMs.toFixed(1)} · write ${call.writeMs.toFixed(1)} · encode ${call.encodeMs.toFixed(1)} · submit ${call.submitMs.toFixed(1)} · GPU wait ${call.waitMs.toFixed(1)} · read ${call.readMs.toFixed(1)} · unpack ${call.unpackMs.toFixed(1)} ms.`
       : running ? 'No network call yet.' : 'The numbers show while the engine runs.';
   }
@@ -396,9 +478,14 @@ export class EngineWorkspace {
     }
     const state = s ? { stopped: 'Stopped', starting: 'Starting…', running: 'Running', failed: 'Did not start' }[s.state] : 'Not started';
     const gpu = s?.adapter ? [s.adapter.vendor, s.adapter.architecture, s.adapter.description].filter(Boolean).join(' · ') : '';
+    const asked = GPU_CHOICES.find((c) => c.value === s?.gpu)?.value;
+    const sharing = host.shared ? `shared by ${host.tabs} tab${host.tabs === 1 ? '' : 's'}` : 'this tab only';
+    const where = s?.kind === 'bridge'
+      ? `Native KataGo through the bridge at ${s.bridgeUrl ?? ''}, with the settings the bridge was started with · ${sharing}`
+      : `GPU: ${gpu || (s?.state === 'running' ? 'the browser does not name it' : '—')}${asked ? ` (asked for ${asked === 'default' ? 'no preference' : asked})` : ''} · ${sharing}${host.webgpu ? '' : ' · no WebGPU in the engine host'}`;
     parts.push(
       el('p', { className: 'eng-state-line' }, el('strong', {}, state), s?.model ? ` · ${s.model.name} (model version ${s.model.version})` : ''),
-      el('p', { className: 'eng-muted' }, `GPU: ${gpu || (s?.state === 'running' ? 'the browser does not name it' : '—')} · ${host.shared ? `shared by ${host.tabs} tab${host.tabs === 1 ? '' : 's'}` : 'this tab only'}${host.webgpu ? '' : ' · no WebGPU in the engine host'}`),
+      el('p', { className: 'eng-muted' }, where),
     );
     if (s?.state === 'failed' && s.error) parts.push(el('p', { className: 'eng-error' }, s.error));
     this.#state.replaceChildren(...parts);
@@ -412,8 +499,66 @@ export class EngineWorkspace {
   // ---------------------------------------------------------- layout
 
   #section(title: string, key: string, ...content: Node[]): HTMLDetailsElement {
-    const d = el('details', { className: 'eng-section', open: true, dataset: { section: key } }, el('summary', { className: 'eng-summary' }, el('h3', { className: 'eng-heading' }, title)), el('div', { className: 'eng-section-body' }, ...content));
+    const summary = el('summary', { className: 'eng-summary' }, el('h3', { className: 'eng-heading' }, title));
+    const d = el('details', { className: 'eng-section', open: true, dataset: { section: key } }, summary, el('div', { className: 'eng-section-body' }, ...content));
+    // Opening or closing a section keeps its title bar where it was on screen, so the next click lands on what the
+    // player sees; otherwise the scrolling panel moves the sections under the pointer (or clamps at the bottom).
+    summary.addEventListener('click', (e) => {
+      e.preventDefault();
+      const before = summary.getBoundingClientRect().top;
+      d.open = !d.open;
+      this.#keepInPlace(summary, before);
+      this.#repaint();
+    });
     return d;
+  }
+
+  /** The blank space below the sections that lets a title bar stay put when there is nothing left to scroll. */
+  #spacer = el('div', { className: 'eng-spacer-end', ariaHidden: 'true' });
+  #trimming = false;
+
+  #keepInPlace(node: HTMLElement, top: number): void {
+    const panel = this.element.parentElement;
+    if (!panel) return;
+    const shift = node.getBoundingClientRect().top - top;
+    if (!shift) return;
+    const want = panel.scrollTop + shift;
+    const room = panel.scrollHeight - panel.clientHeight;
+    if (want > room) this.#spacer.style.height = `${this.#spacer.offsetHeight + want - room}px`;
+    panel.scrollTop = want;
+    if (!this.#trimming) {
+      this.#trimming = true;
+      panel.addEventListener('scroll', () => this.#trimSpacer(), { passive: true });
+    }
+  }
+
+  /**
+   * Edge (on Linux, seen 2026-11-28) didn't redraw the scrolling panel after a section opened or closed: the title bars
+   * showed where they had been while clicks went where they are now, until the player scrolled. Scrolling a pixel and
+   * back on the next frames makes it redraw, as the player's scroll did.
+   */
+  #repaint(): void {
+    const panel = this.element.parentElement;
+    if (!panel) return;
+    requestAnimationFrame(() => {
+      const at = panel.scrollTop;
+      const by = at > 0 ? -1 : 1;
+      panel.scrollTop = at + by;
+      const nudged = panel.scrollTop;
+      // Undoes only its own pixel: if the player (or anything else) scrolled meanwhile, that scroll stands.
+      requestAnimationFrame(() => {
+        if (panel.scrollTop === nudged) panel.scrollTop = at;
+      });
+    });
+  }
+
+  /** Takes back the blank space once it is scrolled out of view below, which moves nothing the player can see. */
+  #trimSpacer(): void {
+    const panel = this.element.parentElement;
+    const h = this.#spacer.offsetHeight;
+    if (!panel || !h) return;
+    const hidden = this.#spacer.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+    if (hidden > 0) this.#spacer.style.height = `${Math.max(0, h - hidden)}px`;
   }
 
   #field(label: string, control: HTMLElement): HTMLLabelElement {
@@ -423,12 +568,22 @@ export class EngineWorkspace {
   #build(): void {
     this.#name.value = this.#def.name;
     this.#settings.value = this.#def.settings;
-    for (const c of [this.#name, this.#weights, this.#settings]) c.addEventListener('change', () => this.#save());
+    this.#kind.value = this.#def.kind;
+    this.#gpu.value = this.#def.gpu;
+    for (const c of [this.#name, this.#kind, this.#weights, this.#gpu, this.#settings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
+    this.#webgpuFields.append(
+      el('div', { className: 'eng-row' }, this.#field('Weights', this.#weights), this.#field('GPU', this.#gpu)),
+      el('p', { className: 'eng-muted' }, 'WebGPU can’t name a GPU: the choice is a hint, which the browser may not follow (Edge on Linux has given the integrated GPU for both). The state below shows the GPU it gave.'),
+      this.#field('KataGo settings (key = value)', this.#settings));
+    this.#bridgeFields.append(
+      this.#field('Pairing link (printed by the bridge)', this.#pairingInput),
+      el('p', { className: 'eng-muted' }, 'Start the bridge on this computer with your KataGo, network and analysis config: node packages/katago-bridge/dist/cli.js --katago <katago> --model <network> --config <analysis.cfg> --page http://localhost:8080/ — then paste the link it prints, or open it. KataGo’s settings are the ones in that config. The link’s token changes each time the bridge starts, so it isn’t saved.'));
     const remove = button('Remove this engine', () => this.#ctx.remove(this.#def.id));
     this.#remove = remove;
     const definition = this.#section('Definition', 'definition',
-      el('div', { className: 'eng-row' }, this.#field('Name', this.#name), this.#field('Weights', this.#weights)),
-      this.#field('KataGo settings (key = value)', this.#settings),
+      el('div', { className: 'eng-row' }, this.#field('Name', this.#name), this.#field('Engine', this.#kind)),
+      this.#webgpuFields,
+      this.#bridgeFields,
       el('div', { className: 'eng-row' }, button('Start', () => void this.start(), { className: 'sm-btn sm-btn--primary' }), button('Stop', () => this.stop()), el('span', { className: 'eng-spacer' }), remove),
       this.#state);
 
@@ -475,16 +630,18 @@ export class EngineWorkspace {
         button('Copy log', () => void navigator.clipboard?.writeText(this.logText())), download, button('Clear', () => this.clearLog())),
       pane);
 
-    const run = button('Run benchmark', () => void this.benchmark(), { className: 'sm-btn sm-btn--primary', dataset: { benchLocks: '' } });
+    const run = button('Run benchmark', () => void this.benchmark(), { className: 'sm-btn sm-btn--primary', dataset: { benchLocks: '', webgpuOnly: '' } });
     const cancel = button('Cancel', () => this.cancelBenchmark(), { disabled: true, dataset: { benchCancel: '' } });
     for (const input of [this.#benchThreads, this.#benchVisits, this.#benchPositions]) input.dataset['benchLocks'] = '';
     const benchmark = this.#section('Benchmark', 'benchmark',
       el('p', { className: 'eng-muted' }, 'KataGo’s own benchmark (katago benchmark): the same positions from KataGo’s built-in game, searched once per number of threads, so the numbers compare with native KataGo on this machine. It restarts this engine for each thread count; the results are written to the log.'),
       el('div', { className: 'eng-row' }, this.#field('Search threads to test', this.#benchThreads), this.#field('Visits', this.#benchVisits), this.#field('Positions', this.#benchPositions)),
       el('div', { className: 'eng-row' }, run, cancel),
+      el('p', { className: 'eng-muted eng-bridge-only' }, 'For native KataGo, run katago benchmark on that computer: the bridge runs KataGo with the settings it was started with, so the benchmark can’t restart it with other thread counts.'),
       this.#benchStatus);
 
-    this.element.replaceChildren(definition, performance, consoleSection, log, benchmark);
+    this.element.replaceChildren(definition, performance, consoleSection, log, benchmark, this.#spacer);
     this.#renderCounts();
+    this.#showKind();
   }
 }

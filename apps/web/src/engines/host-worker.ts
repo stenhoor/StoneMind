@@ -2,9 +2,9 @@
 // every tab of the app in this browser talks to the one engine; or, where a shared worker can't run WebGPU, as a
 // dedicated worker for one tab. The logic is engines/host.ts; this file wires it to the worker and to the engines.
 //
-// The browser engine's code is loaded only when an engine starts, so the host answers tabs at once. Workers don't take
-// a page's import map, so the app's build rewrites the `@stonemind/engine-webgpu` import below to the copy in vendor/
-// (scripts/assemble.mjs).
+// The engines' code is loaded only when an engine starts, so the host answers tabs at once. Workers don't take a page's
+// import map, so the app's build rewrites the `@stonemind/engine-webgpu` and `@stonemind/engine` imports below to the
+// copies in vendor/ (scripts/assemble.mjs).
 import { fakeEngine } from './fake.js';
 import { type EngineFactory, EngineHost, type NetCounters, type TabPort } from './host.js';
 import type { CallStages, FromHost, ToHost } from './protocol.js';
@@ -87,7 +87,7 @@ const webgpu: EngineFactory = async (request, config) => {
   const { GpuNetwork, KataGoAnalysisLines, loadModel, loadPositionHashes, requestEngineDevice } = await import('@stonemind/engine-webgpu');
   const model = await loadModel(new Uint8Array(await file.arrayBuffer()));
   await loadPositionHashes();
-  const device = await requestEngineDevice();
+  const device = await requestEngineDevice(undefined, request.gpu ?? 'high-performance');
   // As the protocol check page does: a batch as large as the search threads, at most KataGo's nnMaxBatchSize.
   const threads = Number(config['numAnalysisThreads'] ?? 1) * Number(config['numSearchThreadsPerAnalysisThread'] ?? config['numSearchThreads'] ?? 1);
   const maxBatch = Math.max(1, Math.min(Number(config['nnMaxBatchSize'] ?? 64), threads));
@@ -105,6 +105,58 @@ const webgpu: EngineFactory = async (request, config) => {
         ...(info.description ? { description: info.description } : {}),
       },
     },
+  };
+};
+
+/**
+ * Native KataGo on this computer, through the local bridge (`@stonemind/katago-bridge`): its WebSocket, with KataGo's
+ * subprotocol and the pairing token, as `connectBridge` in `@stonemind/engine` opens it. The model's name comes from
+ * `query_models`. KataGo's settings are the ones the bridge was started with.
+ */
+const bridge: EngineFactory = async (request) => {
+  const pairing = request.bridge;
+  if (!pairing) throw new Error('Paste the pairing link the bridge printed first.');
+  const { BRIDGE_PROTOCOL, bridgeTokenProtocol } = await import('@stonemind/engine');
+  const socket = await new Promise<WebSocket>((resolve, reject) => {
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(pairing.url, [BRIDGE_PROTOCOL, bridgeTokenProtocol(pairing.token)]);
+    } catch (e) {
+      reject(new Error(`Can't open the bridge connection: ${e instanceof Error ? e.message : String(e)}`));
+      return;
+    }
+    ws.addEventListener('error', () => reject(new Error(`The bridge at ${pairing.url} refused the connection or is not running. Start it, then paste the new pairing link it prints (the token changes each time it starts).`)), { once: true });
+    ws.addEventListener('open', () => (ws.protocol === BRIDGE_PROTOCOL ? resolve(ws) : (ws.close(), reject(new Error(`The bridge answered with an unexpected protocol "${ws.protocol}".`)))), { once: true });
+  });
+  const receivers: ((line: string) => void)[] = [];
+  socket.addEventListener('message', (e) => {
+    for (const r of receivers) r(String(e.data));
+  });
+  // The native model, from query_models (answered before the host takes over the lines).
+  const model = await new Promise<{ name: string; version: number } | undefined>((resolve) => {
+    const timer = setTimeout(() => resolve(undefined), 5000);
+    receivers.push(function first(line) {
+      try {
+        const m = JSON.parse(line) as { id?: string; models?: { name?: string; version?: number }[] };
+        if (m.id !== 'host-query-models') return;
+        clearTimeout(timer);
+        receivers.splice(receivers.indexOf(first), 1);
+        const found = m.models?.[0];
+        resolve(found?.name ? { name: found.name, version: Number(found.version ?? 0) } : undefined);
+      } catch {
+        // Not for us.
+      }
+    });
+    socket.send(JSON.stringify({ id: 'host-query-models', action: 'query_models' }));
+  });
+  return {
+    lines: {
+      send: (line) => socket.send(line),
+      onLine: (r) => void receivers.push(r),
+      onClose: (r) => socket.addEventListener('close', (e) => r(e.reason || `the bridge closed the connection (code ${e.code})`)),
+      close: () => socket.close(1000, 'stopped'),
+    },
+    ...(model ? { info: { model } } : {}),
   };
 };
 
@@ -130,7 +182,7 @@ async function hasWebGpu(): Promise<boolean> {
 }
 
 const host = hasWebGpu().then((gpu) => {
-  const h = new EngineHost(isShared, gpu, { webgpu, fake });
+  const h = new EngineHost(isShared, gpu, { webgpu, bridge, fake });
   // Each running engine's stats go to the tabs once a second, when they changed.
   setInterval(() => h.publishStats(), 1000);
   return h;

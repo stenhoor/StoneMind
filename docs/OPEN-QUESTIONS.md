@@ -281,3 +281,14 @@ player preferences in the materials kit, which does not exist yet, so the defini
 them over. Each definition's id is the engine id the host knows it by; the first is `browser`.
 
 Interim: `apps/web/src/engines/app.ts`.
+
+## 23. Native KataGo in the Engines app: what is kept, and what isn't offered (apps/web)
+
+A native KataGo engine definition keeps its name and the bridge's address. The pairing token is not saved: the bridge
+makes a new one each time it starts, and a saved token would be a credential at rest for nothing. It is kept for the
+visit only, and the player pastes or opens the new link after restarting the bridge. KataGo's settings are the bridge's
+config file, not the definition's. The in-app benchmark is offered for the browser engine only: native KataGo has
+`katago benchmark`, and the bridge doesn't pass its network counters, so the Performance section shows visits/s and the
+queries for it and "—" for the network's numbers.
+
+Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.ts`.
