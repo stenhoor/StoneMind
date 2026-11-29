@@ -67,14 +67,18 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   network counters through the bridge. The benchmark runs on it too: the bridge restarts KataGo for each thread count,
   as `katago benchmark` builds its engine for one (`bridge_restart`), and with its own settings at the end; only
   visits/s is measured.
+- **Where the browser engine can't run** (the engine host has no WebGPU, or the browser engine failed to start), its tab
+  says so plainly and offers **Use KataGo on this computer**, which shows a native KataGo engine (adding one if there is
+  none).
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one. Any
   number run at once. A bridge's pairing link goes to the native KataGo engine for that bridge's address. Each tab is a full-width column of sections, each expandable and collapsible:
   1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser
-     engine: the weights (from Files) and KataGo's settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
+     engine: the weights (from Files) and KataGo's settings, each in plain words with its KataGo key underneath
+     (`SETTING_FIELDS`, worded from KataGo's `analysis_example.cfg`), plus a box for any other `key = value` settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
      its state, model and GPU. Definitions are kept in this
      browser (docs/OPEN-QUESTIONS.md, 22).
   2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,
-     nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), the latest network
+     nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), which tabs sent it work (this tab first: queries sent, open, results and visits), the latest network
      call's time by stage, and a graph of nnEvals/s, visits/s and the average batch size over the last 10 minutes,
      each its own small chart with a hover readout and a data table. KataGo's protocol carries no timings, so the host
      counts around the engine and sends these each second.

@@ -46,10 +46,12 @@ interface Hosted {
   finals: number;
   /** Final results still due, by the query's id as the engine sees it. */
   due: Map<string, number>;
+  /** Each tab's work, by the tab's id. */
+  byTab: Map<string, { queries: number; finals: number; visits: number }>;
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map() });
+const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map(), byTab: new Map() });
 
 export class EngineHost {
   readonly #tabs = new Map<string, TabPort>();
@@ -83,13 +85,13 @@ export class EngineHost {
 
   #broadcast(): void {
     const status = this.status();
-    for (const port of this.#tabs.values()) port.post({ type: 'status', status });
+    for (const [tab, port] of this.#tabs) port.post({ type: 'status', status, tab });
   }
 
   async #receive(prefix: string, message: ToHost): Promise<void> {
     switch (message.type) {
       case 'hello':
-        this.#tabs.get(prefix)?.post({ type: 'status', status: this.status() });
+        this.#tabs.get(prefix)?.post({ type: 'status', status: this.status(), tab: prefix });
         return;
       case 'start':
         return this.#start(message.request);
@@ -119,6 +121,7 @@ export class EngineHost {
           this.#sent.get(prefix)?.add(id);
           const engineId = idOf(line);
           if (engineId !== undefined) hosted.due.set(engineId, expectedFinals(message.line));
+          tabWork(hosted, prefix).queries += 1;
         }
         hosted.lines.send(line);
         return;
@@ -197,6 +200,9 @@ export class EngineHost {
       visits: hosted.visits,
       finals: hosted.finals,
       open: hosted.due.size,
+      tabs: [...new Set([...hosted.byTab.keys(), ...[...hosted.due.keys()].map(tabOf)])]
+        .filter((tab): tab is string => tab !== undefined && tab !== 'host')
+        .map((tab) => ({ tab, ...tabWork(hosted, tab), open: [...hosted.due.keys()].filter((id) => tabOf(id) === tab).length })),
       ...(c?.lastCall ? { lastCall: c.lastCall } : {}),
     };
   }
@@ -264,11 +270,29 @@ function count(hosted: Hosted, line: string): void {
   if (typeof visits === 'number') hosted.visits += visits;
   hosted.finals += 1;
   const id = m['id'];
+  const tab = typeof id === 'string' ? tabOf(id) : undefined;
+  if (tab !== undefined && tab !== 'host') {
+    const work = tabWork(hosted, tab);
+    work.finals += 1;
+    if (typeof visits === 'number') work.visits += visits;
+  }
   if (typeof id === 'string') {
     const left = (hosted.due.get(id) ?? 1) - 1;
     if (left <= 0) hosted.due.delete(id);
     else hosted.due.set(id, left);
   }
+}
+
+/** The tab a query id, as the engine sees it, belongs to (`t1\u001fq1` → `t1`). */
+function tabOf(id: string): string | undefined {
+  const at = id.indexOf('\u001f');
+  return at > 0 ? id.slice(0, at) : undefined;
+}
+
+function tabWork(hosted: Hosted, tab: string): { queries: number; finals: number; visits: number } {
+  let work = hosted.byTab.get(tab);
+  if (!work) hosted.byTab.set(tab, (work = { queries: 0, finals: 0, visits: 0 }));
+  return work;
 }
 
 function idOf(line: string): string | undefined {

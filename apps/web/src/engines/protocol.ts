@@ -74,7 +74,19 @@ export interface EngineStats {
   readonly finals: number;
   /** Queries (with this tab's or any tab's ids) open now. */
   readonly open: number;
+  /** The work each tab has sent this engine since it started (build plan, step 6: "which tabs send work"). */
+  readonly tabs: readonly TabWork[];
   readonly lastCall?: CallStages;
+}
+
+/** One tab's work on an engine: by the host's id for the tab (`t1`, `t2`, …). */
+export interface TabWork {
+  readonly tab: string;
+  /** Queries it sent, those still open, the final results it got, and their visits. */
+  readonly queries: number;
+  readonly open: number;
+  readonly finals: number;
+  readonly visits: number;
 }
 
 export interface HostStatus {
@@ -111,7 +123,7 @@ export type ToHost =
 
 /** Host → tab. */
 export type FromHost =
-  | { readonly type: 'status'; readonly status: HostStatus }
+  | { readonly type: 'status'; readonly status: HostStatus; /** The host's id for the tab it is sent to. */ readonly tab?: string }
   | { readonly type: 'line'; readonly engineId: string; readonly line: string }
   | { readonly type: 'closed'; readonly engineId: string; readonly reason: string }
   | { readonly type: 'stats'; readonly engineId: string; readonly stats: EngineStats };

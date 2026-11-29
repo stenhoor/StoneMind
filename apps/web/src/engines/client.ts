@@ -50,6 +50,12 @@ async function pageHasWebGpu(): Promise<boolean> {
 export class EngineHostClient extends EventTarget {
   #channel: Channel;
   #status: HostStatus | null = null;
+  #tab: string | undefined;
+
+  /** The host's id for this tab (`t1`, `t2`, …), as each engine's stats name the tabs that sent it work. */
+  get tab(): string | undefined {
+    return this.#tab;
+  }
   #lines = new Map<string, Set<(line: string) => void>>();
   #closers = new Map<string, Set<(reason: string) => void>>();
   #sessions = new Map<string, JsonLineSession>();
@@ -95,6 +101,7 @@ export class EngineHostClient extends EventTarget {
     channel.onMessage((m) => {
       if (m.type === 'status') {
         this.#status = m.status;
+        if (m.tab) this.#tab = m.tab;
         this.dispatchEvent(new CustomEvent('status', { detail: m.status }));
       } else if (m.type === 'line') {
         for (const r of this.#lines.get(m.engineId) ?? []) r(m.line);

@@ -437,19 +437,28 @@ export class FilesView {
     const focused = document.activeElement;
     const active = focused instanceof HTMLElement && this.element.contains(focused) ? focused.dataset['key'] : undefined;
     if (!this.#store) {
-      this.element.replaceChildren(el('p', { className: 'files-note' }, this.#error ? `Files can’t open this browser’s storage: ${this.#error}` : 'Opening this browser’s storage…'));
+      this.#replaceContent(el('p', { className: 'files-note' }, this.#error ? `Files can’t open this browser’s storage: ${this.#error}` : 'Opening this browser’s storage…'));
       return;
     }
     // Keep where each pane is scrolled: a re-render would otherwise jump a long list back to the top under the player's
     // pointer (and a double-click's second click would land on whatever moved there).
     const panes = ['.files-body', '.files-side', '.files-main', '.files-inspector'];
     const scroll = panes.map((sel) => this.element.querySelector(sel)?.scrollTop ?? 0);
-    this.element.replaceChildren(this.#toolbar(), el('div', { className: 'files-body' }, this.#sidebar(), this.#main(), this.#inspector()));
+    this.#replaceContent(this.#toolbar(), el('div', { className: 'files-body' }, this.#sidebar(), this.#main(), this.#inspector()));
     panes.forEach((sel, i) => {
       const pane = this.element.querySelector(sel);
       if (pane) pane.scrollTop = scroll[i] ?? 0;
     });
     if (active) this.element.querySelector<HTMLElement>(`[data-key="${CSS.escape(active)}"]`)?.focus({ preventScroll: true });
+  }
+
+  /**
+   * Replaces the view's content, leaving an open dialog where it is: a refresh (a file changed here or in another tab)
+   * can come while the player is answering one, and taking it out would lose their answer.
+   */
+  #replaceContent(...nodes: Node[]): void {
+    for (const child of [...this.element.children]) if (!(child instanceof HTMLDialogElement)) child.remove();
+    this.element.prepend(...nodes);
   }
 
   #toolbar(): HTMLElement {

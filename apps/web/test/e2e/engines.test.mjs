@@ -172,14 +172,23 @@ for (const name of BROWSERS) {
       await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
       const weights = page.getByLabel('Weights');
       await weights.locator('option[value="/b6c96.bin.gz"]').waitFor({ state: 'attached' });
-      const settings = page.getByLabel('KataGo settings (key = value)');
-      // KataGo's defaults are filled in.
-      assert.match(await settings.inputValue(), /numSearchThreadsPerAnalysisThread = 16/);
-      // A line that isn't "key = value" is refused before starting.
-      await settings.fill('numAnalysisThreads 1');
+      // KataGo's defaults are filled in, each setting in plain words with its KataGo key.
+      const threads = page.getByLabel(/^Search threads for each position/);
+      assert.equal(await threads.inputValue(), '16');
+      await page.locator('.eng-setting', { has: threads }).locator('.eng-key', { hasText: 'numSearchThreadsPerAnalysisThread' }).waitFor();
+      assert.equal(await page.getByLabel(/^Report win rates for/).inputValue(), 'BLACK');
+      assert.ok(await page.getByLabel(/^Turn the board a random way/).isChecked());
+      // A number out of range, or another setting that isn't "key = value", is refused before starting.
+      await threads.fill('0');
       await page.getByRole('button', { name: 'Start' }).click();
-      await page.getByText(/Line 1 of the settings is not "key = value"/).waitFor();
-      await settings.fill('numAnalysisThreads = 1\nnumSearchThreadsPerAnalysisThread = 4');
+      await page.getByText(/“Search threads for each position” must be a whole number from 1 to 4096/).waitFor();
+      await threads.fill('4');
+      const other = page.getByLabel('Other KataGo settings (key = value)');
+      await other.fill('wideRootNoise 0.04');
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.getByText(/Line 1 of the other settings is not "key = value"/).waitFor();
+      await other.fill('');
+      await page.getByLabel(/^Positions searched at once/).fill('1');
       await page.getByRole('button', { name: 'Start' }).click();
       const state = page.locator('.eng-state-line strong');
       await page.waitForFunction(() => /Running|Did not start/.test(document.querySelector('.eng-state-line strong')?.textContent ?? ''), null, { timeout: 120_000 });
@@ -221,6 +230,13 @@ for (const name of BROWSERS) {
       assert.equal(await log.getByText(/not-the-console/).count(), 0, 'another user’s replies stay out of the console log');
       const performance = page.locator('[data-section="performance"]');
       await performance.locator('.eng-tiles').getByText('0 open · 2 results').waitFor({ timeout: 10_000 });
+      // Which tabs sent work: this one (the console's query, 4 visits) and the other user's (3 visits), this tab first.
+      const work = performance.locator('.eng-tabwork-list li');
+      await work.first().getByText('This tab').waitFor({ timeout: 10_000 });
+      assert.deepEqual((await work.allTextContents()).map((t) => t.replace(/^Tab \d+/, 'Tab N')), [
+        'This tab · 1 query sent · 0 open · 1 result · 4 visits',
+        'Tab N · 1 query sent · 0 open · 1 result · 3 visits',
+      ]);
       for (const tile of ['nnEvals/s', 'Visits/s', 'nnBatches/s', 'Avg batch size', 'Network busy']) await performance.locator('.eng-tiles dt', { hasText: tile }).waitFor();
       // A graph per measure, drawn once there are two samples a second apart.
       await performance.locator('.chart-line').first().waitFor({ state: 'attached', timeout: 10_000 });
@@ -254,10 +270,10 @@ for (const name of BROWSERS) {
       // KataGo's defaults: threads 1, 2, 4, 8, 16, 32; 800 visits; 10 positions. Kept tiny here: a software GPU is slow.
       assert.equal(await page.getByLabel('Search threads to test').inputValue(), '1, 2, 4, 8, 16, 32');
       assert.equal(await page.getByLabel('Visits', { exact: true }).inputValue(), '800');
-      assert.equal(await page.getByLabel('Positions').inputValue(), '10');
+      assert.equal(await page.getByLabel('Positions', { exact: true }).inputValue(), '10');
       await page.getByLabel('Search threads to test').fill('1');
       await page.getByLabel('Visits', { exact: true }).fill('4');
-      await page.getByLabel('Positions').fill('1');
+      await page.getByLabel('Positions', { exact: true }).fill('1');
       await page.getByRole('button', { name: 'Run benchmark' }).click();
       const status = page.locator('.eng-bench-status');
       await status.getByText(/^Benchmark done|^The benchmark stopped/).waitFor({ timeout: 180_000 });
@@ -335,6 +351,36 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
+    test('where the browser engine can’t run, Engines says so plainly and offers KataGo on this computer', async () => {
+      const context = await newContext();
+      const { page, errors } = await openTab(context, 'auto');
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await page.locator('.eng-state-line').waitFor();
+      const offer = page.locator('.eng-offer');
+      const use = offer.getByRole('button', { name: 'Use KataGo on this computer' });
+      if ((await status(page)).webgpu) {
+        // WebGPU works here: no offer until the browser engine fails to start (the stand-in bytes aren't a network).
+        assert.equal(await offer.count(), 0);
+        await page.getByRole('button', { name: 'Start' }).click();
+        await offer.getByText(/The browser engine didn’t start in this browser/).waitFor({ timeout: 60_000 });
+      } else {
+        assert.notEqual(name, 'chromium', 'Chromium is given WebGPU in these tests');
+        await offer.getByText(/This browser doesn’t give the engine WebGPU, which the browser engine needs/).waitFor();
+      }
+      await offer.getByText(/KataGo on this computer can do the analysis instead/).waitFor();
+      // The offer goes to a native KataGo engine, added as a tab.
+      await use.click();
+      const tabs = page.getByRole('tablist', { name: 'Engines' });
+      await tabs.getByRole('tab', { name: 'KataGo on this computer', selected: true }).waitFor();
+      await page.getByLabel('Pairing link (printed by the bridge)').waitFor();
+      // Asked again, it goes to the same one rather than adding another.
+      await tabs.getByRole('tab', { name: 'Browser engine' }).click();
+      await use.click();
+      assert.equal(await tabs.getByRole('tab', { name: 'KataGo on this computer' }).count(), 1);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
     test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries and the benchmark, and the token isn’t kept', async () => {
       const origin = new URL(url).origin;
       const bridgeLog = [];
@@ -374,7 +420,7 @@ for (const name of BROWSERS) {
         // The benchmark restarts native KataGo through the bridge for each thread count, then with its own settings.
         await page.getByLabel('Search threads to test').fill('1, 2');
         await page.getByLabel('Visits', { exact: true }).fill('20');
-        await page.getByLabel('Positions').fill('2');
+        await page.getByLabel('Positions', { exact: true }).fill('2');
         await page.getByRole('button', { name: 'Run benchmark' }).click();
         await page.locator('.eng-bench-status').getByText(/Benchmark done on native KataGo: fastest at \d threads, [\d.]+ visits\/s; KataGo is running again with the bridge’s own settings/).waitFor({ timeout: 30_000 });
         const benchLog = await page.evaluate(() => document.querySelector('.eng-log')?.textContent ?? '');

@@ -321,6 +321,15 @@ for (const name of BROWSERS) {
       await importFiles(a.page, [game]);
       await row(b.page, 'File final.sgf').waitFor();
       await b.page.waitForFunction(() => document.querySelector('[aria-label^="Games, "]')?.getAttribute('aria-label') === 'Games, 1 here');
+      // A dialog open in one tab stays open, and still works, when a file arrives from the other.
+      await sheet(b.page).getByRole('button', { name: 'New folder…' }).click();
+      await b.page.getByRole('dialog').getByLabel('Name').waitFor();
+      await importFiles(a.page, [big]);
+      await row(b.page, 'File long.sgf').waitFor();
+      assert.equal(await b.page.getByRole('dialog').count(), 1, 'the dialog is still open');
+      await b.page.getByRole('dialog').getByLabel('Name').fill('Kept');
+      await b.page.keyboard.press('Enter');
+      await row(b.page, 'Folder Kept').waitFor();
       assert.deepEqual([...a.errors, ...b.errors], []);
       await context.close();
     });
