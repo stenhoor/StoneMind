@@ -39,6 +39,12 @@ for every option.
   starts KataGo again with its own arguments. A restart stops every page's open queries (each gets an error), and
   queries sent while it runs are refused; pages stay connected.
 
+## The log
+
+The bridge writes what it does to stderr: connections, restarts, everything KataGo writes to its stderr (as whole
+lines), and each query as it starts and finishes, e.g. `connection 1: query bench-3 turn 0 finished, 800 visits, 41.2 s`.
+It never writes the pairing token.
+
 ## Depends on
 
 `@stonemind/engine`, for the subprotocol name. Node.js built-ins only: no outside packages, including type packages

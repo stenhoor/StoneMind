@@ -222,3 +222,24 @@ test('a restart KataGo can’t start with says why, and the bridge goes back to 
   assert.equal((await collect(a.analyze(query('still-works')))).at(-1).isDuringSearch, false);
   await a.close();
 });
+
+test('KataGo’s ready line counts even when it arrives in pieces', async () => {
+  const a = await connectAs(ORIGIN);
+  const reply = await a.action({ action: 'bridge_restart', threads: 7 });
+  assert.equal(reply.ready, true);
+  assert.ok(engineLog.includes('katago: 2026-11-29 06:27:23-0600: Started, ready to begin handling requests'), 'logged as one line');
+  await a.action({ action: 'bridge_restart' });
+  await a.close();
+});
+
+test('the log shows each query as it starts and finishes, and a query KataGo refuses is no longer open', async () => {
+  const a = await connectAs(ORIGIN);
+  await collect(a.analyze(query('logged', { maxVisits: 12 })));
+  assert.ok(engineLog.some((l) => /^connection \d+: query logged started, 1 turn, maxVisits 12$/.test(l)));
+  assert.ok(engineLog.some((l) => /^connection \d+: query logged turn 1 finished, 12 visits, [\d.]+ s$/.test(l)));
+  await assert.rejects(collect(a.analyze(query('refused', { komi: 1000 }))), /komi out of range/);
+  assert.ok(engineLog.some((l) => /^connection \d+: query refused refused by KataGo: komi out of range$/.test(l)));
+  // The same id can be used again: the refused query isn't left open.
+  assert.equal((await collect(a.analyze(query('refused')))).at(-1).isDuringSearch, false);
+  await a.close();
+});
