@@ -158,7 +158,10 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 
 Players, once it is published at stonemind.app.
 
-An unlisted preview is published to GitHub Pages with the engine bench (`.github/workflows/pages.yml`), at
-https://stenhoor.github.io/StoneMind/app/, for checking the app on devices that need HTTPS: WebGPU and the browser's
-file storage work only in a secure context, which `localhost` is and a computer's address on the local network over
-plain HTTP is not. Its storage is that origin's, separate from `localhost:8080`'s.
+An unlisted preview is published to GitHub Pages with the engine bench (`.github/workflows/pages.yml`). The repository's
+Pages site redirects to its custom domain, so the preview is at **https://stonemind.org/app/**: temporary hosting, until
+stonemind.app works (owner, 2026-11-29). It is for checking the app on devices that need HTTPS: WebGPU and the
+browser's file storage work only in a secure context, which `localhost` is and a computer's address on the local network
+over plain HTTP is not. Its storage is that origin's, separate from `localhost:8080`'s. `https://stonemind.org` is not
+among the bridge's default allowed origins, so pair the preview with a bridge started with
+`--origin https://stonemind.org --page https://stonemind.org/app/`.
