@@ -71,6 +71,8 @@ interface Client {
   ws: WebSocketConnection;
   /** Open analysis query ids (the page's own ids) → finals still expected. */
   open: Map<string, number>;
+  /** When each open query was sent (ms since the epoch), for the log. */
+  started: Map<string, number>;
 }
 
 /**
@@ -124,10 +126,21 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
       if (inner) message[field] = inner[2];
     }
     const id = match[2]!;
+    const cid = match[1];
+    const took = () => `${((Date.now() - (client.started.get(id) ?? Date.now())) / 1000).toFixed(1)} s`;
     if (typeof message.turnNumber === 'number' && message.isDuringSearch === false && client.open.has(id)) {
       const left = client.open.get(id)! - 1;
-      if (left <= 0) client.open.delete(id);
-      else client.open.set(id, left);
+      const visits = (message.rootInfo as { visits?: unknown } | undefined)?.visits;
+      log(`connection ${cid}: query ${id} turn ${message.turnNumber} finished${message.noResults ? ' with no results' : typeof visits === 'number' ? `, ${visits} visits` : ''}, ${took()}`);
+      if (left <= 0) {
+        client.open.delete(id);
+        client.started.delete(id);
+      } else client.open.set(id, left);
+    } else if (typeof message.error === 'string' && client.open.has(id)) {
+      // KataGo refused the query: it won't run, so it is no longer open.
+      log(`connection ${cid}: query ${id} refused by KataGo: ${message.error}`);
+      client.open.delete(id);
+      client.started.delete(id);
     }
     client.ws.send(JSON.stringify(message));
   };
@@ -147,11 +160,17 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
         if (line) routeFromEngine(line);
       }
     });
+    // Whole lines only: a chunk can end in the middle of one, so the rest waits for the next chunk.
     const errDecoder = new TextDecoder();
+    let errPending = '';
     child.stderr?.on('data', (chunk) => {
-      for (const line of errDecoder.decode(chunk, { stream: true }).split('\n')) {
-        if (!line.trim()) continue;
-        log(`katago: ${line.trim()}`);
+      errPending += errDecoder.decode(chunk, { stream: true });
+      let nl: number;
+      while ((nl = errPending.indexOf('\n')) >= 0) {
+        const line = errPending.slice(0, nl).trim();
+        errPending = errPending.slice(nl + 1);
+        if (!line) continue;
+        log(`katago: ${line}`);
         onStderr?.(line);
       }
     });
@@ -242,6 +261,8 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
       }
       const turns = Array.isArray(message.analyzeTurns) ? message.analyzeTurns.length : 1;
       client.open.set(id, Math.max(1, turns));
+      client.started.set(id, Date.now());
+      log(`connection ${cid}: query ${id} started, ${turns} turn${turns === 1 ? '' : 's'}, maxVisits ${typeof message.maxVisits === 'number' ? message.maxVisits : 'from the config'}`);
       toEngine({ ...message, id: prefixed(id) });
       return;
     }
@@ -292,6 +313,7 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
     for (const c of clients.values()) {
       for (const openId of c.open.keys()) c.ws.send(JSON.stringify({ error: 'KataGo was restarted for a benchmark, which stopped this query', id: openId }));
       c.open.clear();
+      c.started.clear();
     }
     try {
       await restartEngine(threads);
@@ -349,7 +371,7 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
     if (!engineAlive) return refuse(socket, '503 Service Unavailable');
 
     const cid = ++nextClient;
-    const client: Client = { ws: acceptWebSocket(req, socket, head, BRIDGE_PROTOCOL), open: new Map() };
+    const client: Client = { ws: acceptWebSocket(req, socket, head, BRIDGE_PROTOCOL), open: new Map(), started: new Map() };
     clients.set(cid, client);
     log(`page connected from ${origin} (connection ${cid})`);
     client.ws.onMessage((text) => fromPage(cid, client, text));

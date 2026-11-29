@@ -11,7 +11,11 @@ if (process.argv.includes('-override-config') && /numSearchThreads=999\b/.test(o
   process.stderr.write('fake: refusing to start\n');
   process.exit(1);
 }
-setTimeout(() => process.stderr.write('Started, ready to begin handling requests\n'), 50);
+// With 7 threads, the ready line comes in two writes, as a pipe may deliver it, to test that the bridge joins them.
+if (/numSearchThreads=7\b/.test(override)) {
+  setTimeout(() => process.stderr.write('2026-11-29 06:27:23-0600: Started, ready to begin '), 50);
+  setTimeout(() => process.stderr.write('handling requests\n'), 150);
+} else setTimeout(() => process.stderr.write('Started, ready to begin handling requests\n'), 50);
 
 const send = (obj) => process.stdout.write(JSON.stringify(obj) + '\n');
 const result = (id, turnNumber, isDuringSearch, visits) => ({
