@@ -1,6 +1,7 @@
 // The Engines app (build plan, Milestone 1, step 6): one tab per engine definition, each a workspace
 // (engines/workspace.ts) of full-width sections: definition, performance, console, log and benchmark. "New engine" adds a
-// definition; one engine runs at a time for now (the host's limit), so starting a second says to stop the first.
+// definition. Any number of engines run at once, each in its own tab: the browser engine and native KataGo on one or
+// more bridges, for example.
 //
 // Definitions (name, weights, settings) are kept in this browser's localStorage until the materials kit exists
 // (docs/OPEN-QUESTIONS.md, 22).
@@ -93,15 +94,16 @@ export class EnginesApp {
   }
 
   /**
-   * The bridge's pairing link opens the app with the pairing in the address's fragment: it goes to the first native
-   * KataGo engine (one is added if there is none), which is shown, and the token is taken out of the address bar.
+   * The bridge's pairing link opens the app with the pairing in the address's fragment: it goes to the native KataGo
+   * engine for that bridge's address, or else one not yet paired with a bridge, or else a new one; that engine is
+   * shown, and the token is taken out of the address bar.
    */
   #takePairingFromAddress(): void {
     const link = location.href;
     const pairing = parsePairingLink(location.hash);
     if (!pairing) return;
     history.replaceState(null, '', location.pathname + location.search);
-    let def = this.#defs.find((d) => d.kind === 'bridge');
+    let def = this.#defs.find((d) => d.kind === 'bridge' && d.bridgeUrl === pairing.url) ?? this.#defs.find((d) => d.kind === 'bridge' && !d.bridgeUrl);
     if (!def) {
       let n = this.#defs.length + 1;
       while (this.#defs.some((d) => d.id === `engine-${n}`)) n++;

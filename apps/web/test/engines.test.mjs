@@ -102,7 +102,7 @@ test('a tab that goes has its queries terminated; the last tab going stops the e
   assert.equal(host.status().engines[0]?.state ?? 'none', 'none');
 });
 
-test('one engine at a time for now; stop ends it for every tab; a start for an unknown kind fails plainly', async () => {
+test('several engines run at once, each kept apart; stop ends one for every tab; a start for an unknown kind fails plainly', async () => {
   const { host } = hostWithFake();
   const a = tab(host);
   a.send({ type: 'start', request: START });
@@ -110,10 +110,12 @@ test('one engine at a time for now; stop ends it for every tab; a start for an u
   await tick();
   a.send({ type: 'start', request: { ...START, engineId: 'second' } });
   await tick();
-  assert.match(a.status().engines.find((e) => e.id === 'second').error, /Only 1 engine runs at a time for now/);
+  await tick();
+  assert.deepEqual(a.status().engines.map((e) => [e.id, e.state]), [['browser', 'running'], ['second', 'running']]);
   a.send({ type: 'stop', engineId: 'browser' });
   await tick();
   assert.equal(a.status().engines.find((e) => e.id === 'browser').state, 'stopped');
+  assert.equal(a.status().engines.find((e) => e.id === 'second').state, 'running', 'stopping one leaves the other running');
   assert.ok(a.got.some((m) => m.type === 'closed' && m.engineId === 'browser'));
   a.send({ type: 'start', request: { ...START, engineId: 'x', kind: 'webgpu' } });
   await tick();
