@@ -111,6 +111,31 @@ test('for native KataGo, the bridge restarts it for each thread count and with i
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+test('the host counts each tab’s work: queries sent, open, results and visits, and tells each tab its own id', async () => {
+  const host = new EngineHost(true, false, { fake: async () => ({ lines: fakeEngine(), counters: () => ({ nnEvals: 0, nnBatches: 0, nnBusyMs: 0, maxBatch: 1 }) }) });
+  const gotA = [];
+  const gotB = [];
+  const a = host.connect({ post: (m) => gotA.push(m) });
+  const b = host.connect({ post: (m) => gotB.push(m) });
+  a.receive({ type: 'hello' });
+  b.receive({ type: 'hello' });
+  const tabA = gotA.find((m) => m.type === 'status').tab;
+  const tabB = gotB.find((m) => m.type === 'status').tab;
+  assert.ok(tabA && tabB && tabA !== tabB, 'each tab is told its own id');
+  a.receive({ type: 'start', request: { engineId: 'e', kind: 'fake', weightsPath: '/n' } });
+  await tick();
+  await tick();
+  a.receive({ type: 'line', engineId: 'e', line: JSON.stringify({ id: 'q', moves: [], maxVisits: 5 }) });
+  b.receive({ type: 'line', engineId: 'e', line: JSON.stringify({ id: 'q', moves: [], analyzeTurns: [0, 1], maxVisits: 7 }) });
+  // Actions aren't counted as work.
+  b.receive({ type: 'line', engineId: 'e', line: JSON.stringify({ id: 'v', action: 'query_version' }) });
+  const open = host.stats('e').tabs;
+  assert.deepEqual(open.map((w) => [w.tab, w.queries, w.open]), [[tabA, 1, 1], [tabB, 1, 1]]);
+  await tick();
+  const done = host.stats('e').tabs;
+  assert.deepEqual(done.map((w) => [w.tab, w.queries, w.open, w.finals, w.visits]), [[tabA, 1, 0, 1, 5], [tabB, 1, 0, 2, 14]]);
+});
+
 test('the host counts visits and finished results, keeps queries open until their last final, and publishes stats each time', async () => {
   let counters = { nnEvals: 0, nnBatches: 0, nnBusyMs: 0, maxBatch: 8 };
   const host = new EngineHost(true, false, { fake: async () => ({ lines: fakeEngine(), counters: () => counters }) });

@@ -300,3 +300,12 @@ Performance section shows "—" for the network's numbers.
 
 Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.ts`, `apps/web/src/engines/benchmark.ts`,
 `packages/katago-bridge/src/bridge.ts`.
+
+## 24. Engines: "which workspace uses which" waits for workspaces (apps/web)
+
+The build plan's step 6 lists "the engines and which workspace uses which". Workspaces come with the workspace kit,
+after Milestone 1, so there is nothing yet to show. Until then the monitor shows which tabs send each engine work (each
+tab's queries, open queries, results and visits, by the engine host's id for the tab), and the workspace column is
+added when workspaces exist.
+
+Interim: `apps/web/src/engines/workspace.ts` ("Tabs sending work").

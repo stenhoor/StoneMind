@@ -230,6 +230,13 @@ for (const name of BROWSERS) {
       assert.equal(await log.getByText(/not-the-console/).count(), 0, 'another user’s replies stay out of the console log');
       const performance = page.locator('[data-section="performance"]');
       await performance.locator('.eng-tiles').getByText('0 open · 2 results').waitFor({ timeout: 10_000 });
+      // Which tabs sent work: this one (the console's query, 4 visits) and the other user's (3 visits), this tab first.
+      const work = performance.locator('.eng-tabwork-list li');
+      await work.first().getByText('This tab').waitFor({ timeout: 10_000 });
+      assert.deepEqual((await work.allTextContents()).map((t) => t.replace(/^Tab \d+/, 'Tab N')), [
+        'This tab · 1 query sent · 0 open · 1 result · 4 visits',
+        'Tab N · 1 query sent · 0 open · 1 result · 3 visits',
+      ]);
       for (const tile of ['nnEvals/s', 'Visits/s', 'nnBatches/s', 'Avg batch size', 'Network busy']) await performance.locator('.eng-tiles dt', { hasText: tile }).waitFor();
       // A graph per measure, drawn once there are two samples a second apart.
       await performance.locator('.chart-line').first().waitFor({ state: 'attached', timeout: 10_000 });

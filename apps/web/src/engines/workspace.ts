@@ -8,7 +8,7 @@
 import type { EngineHostClient } from './client.js';
 import { DEFAULT_POSITIONS, DEFAULT_THREADS, DEFAULT_VISITS, type BenchmarkHost, type BenchmarkResult, formatResult, parseThreads, runBenchmark } from './benchmark.js';
 import { LineChart, type Point, formatValue } from './chart.js';
-import { type BridgePairing, KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
+import { type BridgePairing, KATAGO_DEFAULTS, type EngineStats, type EngineStatus, type TabWork } from './protocol.js';
 
 export type DefinitionKind = 'webgpu' | 'bridge';
 
@@ -209,6 +209,7 @@ export class EngineWorkspace {
   #state = el('div', { className: 'eng-state' });
   #tiles = el('dl', { className: 'eng-tiles' });
   #stages = el('p', { className: 'eng-muted' });
+  #tabWork = el('div', { className: 'eng-tabwork' });
   #charts = { evals: new LineChart('nnEvals/s'), visits: new LineChart('Visits/s'), batch: new LineChart('Average batch size', 'no network calls now') };
   #command = el('textarea', { className: 'eng-input eng-mono', rows: 4, spellcheck: false, placeholder: '{"id":"q1","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":500}' });
   #log = el('ol', { className: 'eng-log' });
@@ -491,9 +492,23 @@ export class EngineWorkspace {
     this.#renderPerformance();
   }
 
+  /** Which tabs have sent this engine work, and how much: this tab first. */
+  #renderTabWork(running: boolean, work: readonly TabWork[] | undefined): void {
+    const mine = this.#ctx.client.tab;
+    const rows = [...(work ?? [])].sort((a, b) => Number(b.tab === mine) - Number(a.tab === mine) || Number(a.tab.slice(1)) - Number(b.tab.slice(1)));
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    const list = el('ul', { className: 'eng-tabwork-list' }, ...rows.map((w) => el('li', {},
+      el('strong', {}, w.tab === mine ? 'This tab' : `Tab ${w.tab.slice(1)}`),
+      ` · ${plural(w.queries, 'query', 'queries')} sent · ${w.open} open · ${plural(w.finals, 'result', 'results')} · ${plural(w.visits, 'visit', 'visits')}`)));
+    this.#tabWork.replaceChildren(
+      el('h4', { className: 'eng-subheading' }, 'Tabs sending work'),
+      !running ? el('p', { className: 'eng-muted' }, 'Shown while the engine runs.') : rows.length ? list : el('p', { className: 'eng-muted' }, 'No tab has sent this engine work yet.'));
+  }
+
   #renderPerformance(): void {
     const latest = this.#samples.at(-1)?.stats;
     const running = this.status?.state === 'running';
+    this.#renderTabWork(running, latest?.tabs);
     const evals = rates(this.#samples, (a, b, s) => (b.nnEvals - a.nnEvals) / s);
     const visits = rates(this.#samples, (a, b, s) => (b.visits - a.visits) / s);
     const batch = rates(this.#samples, (a, b) => (b.nnBatches > a.nnBatches ? (b.nnEvals - a.nnEvals) / (b.nnBatches - a.nnBatches) : null));
@@ -698,6 +713,7 @@ export class EngineWorkspace {
     const performance = this.#section('Performance', 'performance',
       this.#tiles,
       this.#stages,
+      this.#tabWork,
       charts,
       el('p', { className: 'eng-muted' }, 'Counted as katago benchmark counts: rates over the last few seconds, updated each second, kept for 10 minutes. Visits count when a search finishes. Every tab’s work on this engine is included.'));
 

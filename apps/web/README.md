@@ -78,7 +78,7 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
      its state, model and GPU. Definitions are kept in this
      browser (docs/OPEN-QUESTIONS.md, 22).
   2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,
-     nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), the latest network
+     nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), which tabs sent it work (this tab first: queries sent, open, results and visits), the latest network
      call's time by stage, and a graph of nnEvals/s, visits/s and the average batch size over the last 10 minutes,
      each its own small chart with a hover readout and a data table. KataGo's protocol carries no timings, so the host
      counts around the engine and sends these each second.
