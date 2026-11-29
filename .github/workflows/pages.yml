@@ -1,6 +1,8 @@
 name: Pages
 
-# Publishes the engine bench to GitHub Pages (https://stenhoor.github.io/StoneMind/engine-bench/).
+# Publishes the engine bench to GitHub Pages (https://stenhoor.github.io/StoneMind/engine-bench/), and a preview of the
+# app (apps/web) at https://stenhoor.github.io/StoneMind/app/, unlisted, for checking it on devices that need HTTPS
+# (WebGPU and the browser's file storage work only in a secure context). The app's home is to be stonemind.app.
 # Requires Settings → Pages → Source: "GitHub Actions".
 on:
   push:
@@ -28,10 +30,17 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node --test apps/engine-bench/test/*.test.mjs
+      - run: node --test apps/web/test/*.test.mjs
+      # One site: the engine bench's, with the app's build added under app/.
+      - run: |
+          rm -rf _site
+          cp -R apps/engine-bench/dist/site _site
+          test ! -e _site/app
+          cp -R apps/web/dist/site _site/app
       # v5 runs on Node 24. Unlike v3, it drops hidden files unless asked; the site needs its .nojekyll.
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/engine-bench/dist/site
+          path: _site
           include-hidden-files: true
 
   deploy:

@@ -157,3 +157,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 ## Used by
 
 Players, once it is published at stonemind.app.
+
+An unlisted preview is published to GitHub Pages with the engine bench (`.github/workflows/pages.yml`), at
+https://stenhoor.github.io/StoneMind/app/, for checking the app on devices that need HTTPS: WebGPU and the browser's
+file storage work only in a secure context, which `localhost` is and a computer's address on the local network over
+plain HTTP is not. Its storage is that origin's, separate from `localhost:8080`'s.
