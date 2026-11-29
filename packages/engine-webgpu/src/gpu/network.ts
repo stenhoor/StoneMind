@@ -6,12 +6,12 @@
  * Eigen backend. Positions on smaller boards are placed in the top-left corner of the plan's board and masked, as
  * KataGo does with its fixed-size network buffers.
  */
-import type { Activation, BatchNormLayer, Block, ConvLayer, MatMulLayer, MatBiasLayer, ModelDesc } from '../model/types.js';
-import { applyScale8 } from '../model/scale8.js';
-import type { NetInput, RawOutputs } from '../reference/forward.js';
+import type { Activation, BatchNormLayer, Block, ConvLayer, MatMulLayer, MatBiasLayer, ModelDesc, TransformerAttentionBlock, TransformerRMSNorm } from '../model/types.js';
+import { applyScale8, scale8Applies } from '../model/scale8.js';
+import { unsupportedAttention, type NetInput, type RawOutputs } from '../reference/forward.js';
 import type { EngineDevice } from './device.js';
 import { toFloat16Array } from './f16.js';
-import { ACT, BN_ACT, BN_ACT_V2, CONV, CONV_TILE_M, CONV_TILE_N, GEMM_DEFAULT, GEMM_MMA, gemmMmaTile, MATRIX_GEMM_BY_BATCH, matrixGemmFits, type GemmMmaConfig, GEMM_V2, GEMM_V3, GEMM_V3_DEFAULT, gemmV3Tile, type GemmV3Config, defaultGemm, defaultGemmConfig, gemmTile, type GemmConfig, GPOOL, MATVEC, WINO_GEMM, WINO_IN, WINO_IN_V2, WINO_IN_V3, WINO_OUT, WINO_OUT_V2, WINO_OUT_V3, winoTransformChannels, winogradWeights, type Elem } from './kernels.js';
+import { ACT, ATTENTION, BN_ACT, BN_ACT_V2, CONV, RMS_NORM, ROPE, SWIGLU, CONV_TILE_M, CONV_TILE_N, GEMM_DEFAULT, GEMM_MMA, gemmMmaTile, MATRIX_GEMM_BY_BATCH, matrixGemmFits, type GemmMmaConfig, GEMM_V2, GEMM_V3, GEMM_V3_DEFAULT, gemmV3Tile, type GemmV3Config, defaultGemm, defaultGemmConfig, gemmTile, type GemmConfig, GPOOL, MATVEC, WINO_GEMM, WINO_IN, WINO_IN_V2, WINO_IN_V3, WINO_OUT, WINO_OUT_V2, WINO_OUT_V3, winoTransformChannels, winogradWeights, type Elem } from './kernels.js';
 import { BufferUsage, MapMode, type GPUBindGroup, type GPUBuffer, type GPUComputePassEncoder, type GPUComputePipeline, type GPUDevice, type GPUQuerySet } from './webgpu.js';
 
 export interface GpuNetworkOptions {
@@ -32,6 +32,8 @@ export interface GpuNetworkOptions {
   /**
    * Run KataGo's scale8 transform on the model first (`model/scale8.ts`), as KataGo's OpenCL backend does, keeping
    * activations inside fp16's range. Default: on for 'f16', off for 'f32'. Results are returned unscaled either way.
+   * As in KataGo, it is skipped for models it isn't defined for (`scale8Applies`): transformer networks, a trunk tip
+   * with SiLU, or a trunk without batch norm.
    */
   scale8?: boolean;
   /**
@@ -183,17 +185,14 @@ function mergedScaleBias(bn: BatchNormLayer): Float32Array {
   return sb;
 }
 
-function hasTransformerBlocks(blocks: readonly Block[]): boolean {
-  return blocks.some((b) => b.kind === 'transformer_attention' || b.kind === 'transformer_ffn' || (b.kind === 'nested_bottleneck' && hasTransformerBlocks(b.blocks)));
-}
-
 function maxChannels(model: ModelDesc): number {
   let m = 0;
-  const conv = (c: ConvLayer) => (m = Math.max(m, c.inChannels, c.outChannels));
+  const conv = (c: ConvLayer | MatMulLayer) => (m = Math.max(m, c.inChannels, c.outChannels));
   const block = (b: Block): void => {
     if (b.kind === 'ordinary') [b.regularConv, b.finalConv].forEach(conv);
     else if (b.kind === 'gpool') [b.regularConv, b.gpoolConv, b.finalConv].forEach(conv);
-    else if (b.kind === 'transformer_attention' || b.kind === 'transformer_ffn') throw new Error(`${b.name}: transformer blocks are not supported on the GPU yet`);
+    else if (b.kind === 'transformer_attention') [b.qProj, b.kProj, b.vProj, b.outProj].forEach(conv);
+    else if (b.kind === 'transformer_ffn') [b.linear1, b.linear2, ...(b.linearGate ? [b.linearGate] : [])].forEach(conv);
     else {
       [b.preConv, b.postConv].forEach(conv);
       b.blocks.forEach(block);
@@ -357,7 +356,6 @@ export class GpuNetwork {
    * @throws Error for models the GPU path doesn't support yet (SGF metadata input), or if WebGPU reports an error.
    */
   static async create(engine: EngineDevice, model: ModelDesc, options: GpuNetworkOptions = {}): Promise<GpuNetwork> {
-    if (hasTransformerBlocks(model.trunk.blocks)) throw new Error(`${model.name}: transformer networks are not supported on the GPU yet (spike 0001, phase 6)`);
     if (model.trunk.sgfMetadataEncoder) throw new Error('models with an SGF metadata encoder are not supported yet');
     const maxInFlight = options.maxInFlight ?? 2;
     if (!Number.isInteger(maxInFlight) || maxInFlight < 1) throw new Error(`maxInFlight must be a whole number ≥ 1, not ${maxInFlight}`);
@@ -381,7 +379,7 @@ export class GpuNetwork {
     }
     net.#matrix = (options.matrix ?? 'auto') === 'auto' && net.#elem === 'f16' && net.#gemm !== 'v1' &&
       engine.subgroupMatrixConfigs.some((c) => c.componentType === 'f16' && c.resultComponentType === 'f32' && c.M === 16 && c.N === 16 && c.K === 16);
-    const scale8 = options.scale8 ?? net.#elem === 'f16';
+    const scale8 = (options.scale8 ?? net.#elem === 'f16') && scale8Applies(model);
     net.#desc = scale8 ? applyScale8(model) : model;
     net.#outputFactor = scale8 ? 8 : 1;
     net.#fuse = options.fuse ?? true;
@@ -567,9 +565,31 @@ export class GpuNetwork {
           this.#matvec(blk.gpoolToBiasMul, s.pooled, 3 * blk.gpoolConv.outChannels, s.vec, blk.regularConv.outChannels, 0);
           this.#bnActConv(blk.midBN, blk.midActivation.activation, s.m, blk.finalConv, target, s.b, { accumulate: true, pre: s.vec });
           return;
-        case 'transformer_attention':
+        case 'transformer_attention': {
+          // KataGo's OpenCL TransformerAttentionBlock::apply. Its residual add is unmasked, as here: the output
+          // projection has no bias, and the attention output is 0 off the board.
+          const unsupported = unsupportedAttention(blk);
+          if (unsupported) throw new Error(`${blk.name}: ${unsupported}`);
+          this.#rmsNorm(blk.preLN, target, s.a);
+          this.#pointMatMul(blk.qProj, s.a, s.m);
+          this.#pointMatMul(blk.kProj, s.a, s.b);
+          this.#pointMatMul(blk.vProj, s.a, s.g);
+          const tables = this.#ropeTables(blk);
+          this.#rope(s.m, blk.numHeads, blk, tables);
+          this.#rope(s.b, blk.numKVHeads, blk, tables);
+          this.#attention(blk, s.m, s.b, s.g, s.a);
+          this.#pointMatMul(blk.outProj, s.a, target, { accumulate: true });
+          return;
+        }
         case 'transformer_ffn':
-          throw new Error(`${blk.name}: transformer blocks are not supported on the GPU yet`);
+          // KataGo's OpenCL TransformerFFNBlock::apply (SwiGLU only, as there).
+          if (!blk.linearGate) throw new Error(`${blk.name}: transformer feed-forward blocks without SwiGLU are not supported (as in KataGo's OpenCL backend)`);
+          this.#rmsNorm(blk.preLN, target, s.a);
+          this.#pointMatMul(blk.linear1, s.a, s.m);
+          this.#pointMatMul(blk.linearGate, s.a, s.b);
+          this.#swiglu(s.m, s.b, blk.ffnChannels);
+          this.#pointMatMul(blk.linear2, s.m, target, { accumulate: true });
+          return;
         case 'nested_bottleneck': {
           const mid = inner[depth]!;
           this.#bnAct(blk.preBN, blk.preActivation.activation, target, s.a);
@@ -638,7 +658,7 @@ export class GpuNetwork {
     await this.#compile();
   }
 
-  #conv(layer: ConvLayer, input: GPUBuffer, output: GPUBuffer, opts: { accumulate?: boolean; nbias?: GPUBuffer } = {}): void {
+  #conv(layer: ConvLayer, input: GPUBuffer, output: GPUBuffer, opts: { accumulate?: boolean; nbias?: GPUBuffer; kxoc?: Float32Array } = {}): void {
     if (this.#winogradEligible(layer)) {
       this.#winogradConv(layer, input, output, opts);
       return;
@@ -654,7 +674,7 @@ export class GpuNetwork {
       layer.dilationY, layer.dilationX, this.xSize, this.ySize,
       K, flags, 0, 0,
     ]);
-    const weights = this.#upload(convWeightsKxOc(layer), this.#elem);
+    const weights = this.#upload(opts.kxoc ?? convWeightsKxOc(layer), this.#elem);
     const area = this.#area;
     this.#specs.push({
       kind: 'conv',
@@ -670,11 +690,11 @@ export class GpuNetwork {
   }
 
   /** A 1×1 convolution as GEMM v2, one GEMM per batch position: out[oc][p] = Σ_ic w[ic][oc] · in[ic][p]. */
-  #conv1x1(layer: ConvLayer, input: GPUBuffer, output: GPUBuffer, opts: { accumulate?: boolean; nbias?: GPUBuffer }): void {
+  #conv1x1(layer: ConvLayer, input: GPUBuffer, output: GPUBuffer, opts: { accumulate?: boolean; nbias?: GPUBuffer; kxoc?: Float32Array }): void {
     const { inChannels: ic, outChannels: oc } = layer;
     const area = this.#area;
     const flags = (opts.accumulate ? 1 : 0) | (opts.nbias ? 2 : 0);
-    const weights = this.#upload(convWeightsKxOc(layer), this.#elem);
+    const weights = this.#upload(opts.kxoc ?? convWeightsKxOc(layer), this.#elem);
     this.#gemmSpecs(
       'conv1x1', weights, input, output, oc, ic,
       [
@@ -819,6 +839,95 @@ export class GpuNetwork {
         flops: n * tilesPerBoard * oc * 2 * (4 * 6 * 6 + 4 * 4 * 6),
         bytes: 36 * oc * n * tilesPerBoard * this.#eb(M) + n * oc * this.#area * this.#eb(output) * (opts.accumulate ? 2 : 1),
       }),
+    });
+  }
+
+  /**
+   * A transformer matmul at every point, KataGo's TransformerMatMulLayer: a 1×1 convolution on the same kernels. Its
+   * weights are already [ic][oc], the GEMM's layout.
+   */
+  #pointMatMul(layer: MatMulLayer, input: GPUBuffer, output: GPUBuffer, opts: { accumulate?: boolean } = {}): void {
+    const conv: ConvLayer = {
+      name: layer.name, convYSize: 1, convXSize: 1, inChannels: layer.inChannels, outChannels: layer.outChannels,
+      dilationY: 1, dilationX: 1, weights: layer.weights,
+    };
+    this.#conv(conv, input, output, { ...opts, kxoc: layer.weights });
+  }
+
+  #rmsNorm(layer: TransformerRMSNorm, input: GPUBuffer, output: GPUBuffer): void {
+    const C = layer.numChannels;
+    const area = this.#area;
+    const epsilonBits = new Uint32Array(new Float32Array([layer.epsilon]).buffer)[0]!;
+    this.#specs.push({
+      kind: 'rmsNorm',
+      code: RMS_NORM(this.#elemOf(input), this.#elemOf(output)),
+      buffers: [this.#uniform([C, area, this.#desc.numInputChannels * area, epsilonBits]), this.#dyn, input, this.#upload(layer.weight), output, this.#input],
+      workgroups: (n) => [area, n],
+      work: (n) => ({ flops: 4 * n * C * area, bytes: n * C * area * (2 * this.#eb(input) + this.#eb(output)) }),
+    });
+  }
+
+  /**
+   * KataGo `TransformerAttentionDesc::computeRopeCosSin` for learnable RoPE, at the plan's board size: the angle
+   * x · freqX + y · freqY of each pair of each key/value head at each point, as cos and sin tables [kvHead][pair][area].
+   */
+  #ropeTables(block: TransformerAttentionBlock): { cos: GPUBuffer; sin: GPUBuffer } {
+    const area = this.#area;
+    const tables = block.numKVHeads * (block.qHeadDim / 2);
+    const cos = new Float32Array(tables * area);
+    const sin = new Float32Array(tables * area);
+    const f = Math.fround;
+    for (let t = 0; t < tables; t++) {
+      const freqX = block.ropeFreqs[t * 2]!;
+      const freqY = block.ropeFreqs[t * 2 + 1]!;
+      for (let y = 0; y < this.ySize; y++)
+        for (let x = 0; x < this.xSize; x++) {
+          const angle = f(f(x * freqX) + f(y * freqY));
+          cos[t * area + y * this.xSize + x] = Math.cos(angle);
+          sin[t * area + y * this.xSize + x] = Math.sin(angle);
+        }
+    }
+    return { cos: this.#upload(cos), sin: this.#upload(sin) };
+  }
+
+  #rope(data: GPUBuffer, heads: number, block: TransformerAttentionBlock, tables: { cos: GPUBuffer; sin: GPUBuffer }): void {
+    const area = this.#area;
+    const pairs = block.qHeadDim / 2;
+    this.#specs.push({
+      kind: 'rope',
+      code: ROPE(this.#elemOf(data)),
+      buffers: [this.#uniform([heads, block.numKVHeads, block.qHeadDim, area]), this.#dyn, data, tables.cos, tables.sin],
+      workgroups: (n) => [Math.ceil(area / 64), pairs, n * heads],
+      work: (n) => ({ flops: 6 * n * heads * pairs * area, bytes: 2 * n * heads * block.qHeadDim * area * this.#eb(data) + 2 * block.numKVHeads * pairs * area * 4 }),
+    });
+  }
+
+  #attention(block: TransformerAttentionBlock, q: GPUBuffer, k: GPUBuffer, v: GPUBuffer, output: GPUBuffer): void {
+    const area = this.#area;
+    const { numHeads, numKVHeads, qHeadDim, vHeadDim } = block;
+    const elem = this.#elemOf(q);
+    if (this.#elemOf(k) !== elem || this.#elemOf(v) !== elem || this.#elemOf(output) !== elem) throw new Error('attention: Q, K, V and its output must share a storage type');
+    const scaleBits = new Uint32Array(new Float32Array([1 / Math.sqrt(qHeadDim)]).buffer)[0]!;
+    this.#specs.push({
+      kind: 'attention',
+      code: ATTENTION(elem, qHeadDim, vHeadDim),
+      buffers: [this.#uniform([area, numHeads, numKVHeads, this.#desc.numInputChannels * area, scaleBits, 0, 0, 0]), this.#dyn, q, k, v, output, this.#input],
+      workgroups: (n) => [Math.ceil(area / 32), n * numHeads],
+      work: (n) => ({
+        flops: 2 * n * numHeads * area * area * (qHeadDim + vHeadDim),
+        bytes: n * area * (numHeads * (qHeadDim + vHeadDim) + numKVHeads * (qHeadDim + vHeadDim)) * this.#eb(q),
+      }),
+    });
+  }
+
+  #swiglu(a: GPUBuffer, gate: GPUBuffer, channels: number): void {
+    const perBatch = channels * this.#area;
+    this.#specs.push({
+      kind: 'swiglu',
+      code: SWIGLU(this.#elemOf(a)),
+      buffers: [this.#uniform([perBatch, 0, 0, 0]), this.#dyn, a, gate],
+      workgroups: (n) => splitGroups(Math.ceil((n * perBatch) / 256)),
+      work: (n) => ({ flops: 4 * n * perBatch, bytes: n * perBatch * (2 * this.#eb(a) + this.#eb(gate)) }),
     });
   }
 

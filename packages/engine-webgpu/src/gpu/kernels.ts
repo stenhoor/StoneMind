@@ -195,6 +195,210 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(num_workgroups) nwg: vec3
 }
 `;
 
+// ------------------------------------------------------------------ transformer blocks
+// Ported from KataGo 1.18.2's OpenCL kernels (`cpp/neuralnet/openclkernels.cpp`, MIT, © David J Wu), with its default
+// tuning (`opencltuner.h`). KataGo's (N, H, W) mask is channel 0 of the network's input here, read with `maskStride`.
+
+/**
+ * KataGo `transformerRMSNorm` (WG_C_SIZE 64, WG_XY_SIZE 1, C_PER_THREAD 4): one workgroup per point and batch position.
+ * Its 64 threads sum the squares of the point's channels (masked), then each value becomes x · rms · weight[c], masked,
+ * with rms = 1 / √(sumSq / C + ε). (KataGo's kernel also adds a per-channel beta, all zeros for a transformer block.)
+ */
+export const RMS_NORM = (inT: Elem, outT: Elem) => /* wgsl */ `${enableFor(inT, outT)}
+${DYN}
+struct Params { C: u32, area: u32, maskStride: u32, epsilonBits: u32 }
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<uniform> dyn: Dyn;
+@group(0) @binding(2) var<storage, read> inp: array<${inT}>;
+@group(0) @binding(3) var<storage, read> weight: array<f32>;
+@group(0) @binding(4) var<storage, read_write> outp: array<${outT}>;
+@group(0) @binding(5) var<storage, read> mask: array<f32>;
+var<workgroup> partials: array<f32, 64>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
+  let xy = wg.x;
+  let n = wg.y;
+  let live = n < dyn.n;
+  var maskVal = 0.0;
+  if (live) { maskVal = mask[n * P.maskStride + xy]; }
+  var acc = 0.0;
+  for (var base = lid * 4u; base < P.C; base += 256u) {
+    for (var dc = 0u; dc < 4u; dc++) {
+      let c = base + dc;
+      if (live && c < P.C) {
+        let v = f32(inp[(n * P.C + c) * P.area + xy]) * maskVal;
+        acc += v * v;
+      }
+    }
+  }
+  partials[lid] = acc;
+  for (var span = 32u; span > 0u; span /= 2u) {
+    workgroupBarrier();
+    if (lid < span) { partials[lid] += partials[lid + span]; }
+  }
+  workgroupBarrier();
+  let rms = inverseSqrt(partials[0] / f32(P.C) + bitcast<f32>(P.epsilonBits));
+  if (!live) { return; }
+  for (var base = lid * 4u; base < P.C; base += 256u) {
+    for (var dc = 0u; dc < 4u; dc++) {
+      let c = base + dc;
+      if (c < P.C) {
+        let i = (n * P.C + c) * P.area + xy;
+        outp[i] = ${outT}(f32(inp[i]) * rms * weight[c] * maskVal);
+      }
+    }
+  }
+}
+`;
+
+/**
+ * KataGo `transformerApplyRoPE` for learnable RoPE, in place on Q or K, (N, heads, headDim, area): each pair (2p, 2p + 1)
+ * of a head is rotated by its key/value head's angle at the point, from tables [kvHead][pair][area].
+ */
+export const ROPE = (T: Elem) => /* wgsl */ `${enableFor(T)}
+${DYN}
+struct Params { heads: u32, kvHeads: u32, headDim: u32, area: u32 }
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<uniform> dyn: Dyn;
+@group(0) @binding(2) var<storage, read_write> data: array<${T}>;
+@group(0) @binding(3) var<storage, read> cosTable: array<f32>;
+@group(0) @binding(4) var<storage, read> sinTable: array<f32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+  let xy = id.x;
+  let pair = id.y;
+  let n = id.z / P.heads;
+  let h = id.z % P.heads;
+  let numPairs = P.headDim / 2u;
+  if (n >= dyn.n || pair >= numPairs || xy >= P.area) { return; }
+  let i0 = ((n * P.heads + h) * P.headDim + pair * 2u) * P.area + xy;
+  let i1 = i0 + P.area;
+  let x0 = f32(data[i0]);
+  let x1 = f32(data[i1]);
+  let kvh = h * P.kvHeads / P.heads;
+  let t = (kvh * numPairs + pair) * P.area + xy;
+  let c = cosTable[t];
+  let s = sinTable[t];
+  data[i0] = ${T}(x0 * c - x1 * s);
+  data[i1] = ${T}(x0 * s + x1 * c);
+}
+`;
+
+/**
+ * KataGo `scaledDotProductAttention`, the tiled kernel its OpenCL backend uses by default (ATTN_BLOCK_Q 32,
+ * ATTN_BLOCK_KV 32, Q_PER_THREAD 1): a workgroup of 32 threads takes 32 query points of one head; key and value tiles
+ * of 32 points are loaded into workgroup memory, and each thread keeps an online softmax over the on-board keys. A
+ * query off the board gets 0. Q (N · heads, qHeadDim, area), K (N · kvHeads, qHeadDim, area), V (N · kvHeads,
+ * vHeadDim, area), output (N · heads, vHeadDim, area).
+ */
+export const ATTENTION = (T: Elem, qHeadDim: number, vHeadDim: number) => /* wgsl */ `${enableFor(T)}
+${DYN}
+const BQ = 32u;
+const BKV = 32u;
+const QD = ${qHeadDim}u;
+const VD = ${vHeadDim}u;
+struct Params { area: u32, heads: u32, kvHeads: u32, maskStride: u32, scaleBits: u32, _p0: u32, _p1: u32, _p2: u32 }
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<uniform> dyn: Dyn;
+@group(0) @binding(2) var<storage, read> Q: array<${T}>;
+@group(0) @binding(3) var<storage, read> K: array<${T}>;
+@group(0) @binding(4) var<storage, read> V: array<${T}>;
+@group(0) @binding(5) var<storage, read_write> outp: array<${T}>;
+@group(0) @binding(6) var<storage, read> mask: array<f32>;
+var<workgroup> kTile: array<f32, ${32 * qHeadDim}>;
+var<workgroup> vTile: array<f32, ${32 * vHeadDim}>;
+var<workgroup> kMaskTile: array<f32, 32>;
+
+@compute @workgroup_size(32)
+fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
+  let seqLen = P.area;
+  let qPos = wg.x * BQ + lid;
+  let bh = wg.y;
+  let n = bh / P.heads;
+  let h = bh % P.heads;
+  let kvh = h / (P.heads / P.kvHeads);
+  let kvBase = n * P.kvHeads + kvh;
+  let scale = bitcast<f32>(P.scaleBits);
+  let live = n < dyn.n;
+
+  var q: array<f32, QD>;
+  var acc: array<f32, VD>;
+  var qMask = 0.0;
+  if (live && qPos < seqLen) {
+    qMask = mask[n * P.maskStride + qPos];
+    if (qMask != 0.0) {
+      for (var d = 0u; d < QD; d++) { q[d] = f32(Q[(bh * QD + d) * seqLen + qPos]); }
+    }
+  }
+  var runningMax = -1e30;
+  var runningSum = 0.0;
+
+  for (var kvStart = 0u; kvStart < seqLen; kvStart += BKV) {
+    for (var t = lid; t < BKV * QD; t += BQ) {
+      let kp = t / QD;
+      let d = t % QD;
+      let g = kvStart + kp;
+      kTile[kp * QD + d] = select(0.0, f32(K[(kvBase * QD + d) * seqLen + min(g, seqLen - 1u)]), live && g < seqLen);
+    }
+    for (var t = lid; t < BKV * VD; t += BQ) {
+      let kp = t / VD;
+      let d = t % VD;
+      let g = kvStart + kp;
+      vTile[kp * VD + d] = select(0.0, f32(V[(kvBase * VD + d) * seqLen + min(g, seqLen - 1u)]), live && g < seqLen);
+    }
+    for (var t = lid; t < BKV; t += BQ) {
+      let g = kvStart + t;
+      kMaskTile[t] = select(0.0, mask[n * P.maskStride + min(g, seqLen - 1u)], live && g < seqLen);
+    }
+    workgroupBarrier();
+    let kvEnd = min(BKV, seqLen - kvStart);
+    if (qPos < seqLen && qMask != 0.0) {
+      for (var tk = 0u; tk < kvEnd; tk++) {
+        if (kMaskTile[tk] == 0.0) { continue; }
+        var qk = 0.0;
+        for (var d = 0u; d < QD; d++) { qk += q[d] * kTile[tk * QD + d]; }
+        qk *= scale;
+        let newMax = max(runningMax, qk);
+        let expOldMax = exp(runningMax - newMax);
+        let expCur = exp(qk - newMax);
+        for (var d = 0u; d < VD; d++) { acc[d] *= expOldMax; }
+        runningSum = runningSum * expOldMax + expCur;
+        runningMax = newMax;
+        for (var d = 0u; d < VD; d++) { acc[d] += expCur * vTile[tk * VD + d]; }
+      }
+    }
+    workgroupBarrier();
+  }
+
+  if (live && qPos < seqLen) {
+    let invSum = select(0.0, 1.0 / runningSum, runningSum > 0.0);
+    for (var d = 0u; d < VD; d++) {
+      outp[(bh * VD + d) * seqLen + qPos] = ${T}(select(acc[d] * invSum, 0.0, qMask == 0.0));
+    }
+  }
+}
+`;
+
+/** KataGo `transformerSwiGLU`, in place on `a`: a = silu(a) · gate, with silu(a) = a / (1 + e^(−a)). */
+export const SWIGLU = (T: Elem) => /* wgsl */ `${enableFor(T)}
+${DYN}
+struct Params { perBatch: u32, _p0: u32, _p1: u32, _p2: u32 }
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<uniform> dyn: Dyn;
+@group(0) @binding(2) var<storage, read_write> a: array<${T}>;
+@group(0) @binding(3) var<storage, read> gate: array<${T}>;
+
+@compute @workgroup_size(256)
+fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>, @builtin(local_invocation_index) li: u32) {
+  let s = (wg.y * nwg.x + wg.x) * 256u + li;
+  if (s >= dyn.n * P.perBatch) { return; }
+  let x = f32(a[s]);
+  a[s] = ${T}(x / (1.0 + exp(-x)) * f32(gate[s]));
+}
+`;
+
 /**
  * {@link BN_ACT}, `per` (4 or 8) consecutive values per thread: vector loads and stores of 4, with the channel and point
  * found by one division per thread and stepped from there. Needs C a multiple of `per`, so that C × area is (the

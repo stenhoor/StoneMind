@@ -10,11 +10,13 @@ The experimental browser engine from [spike 0001](../../docs/spikes/0001-browser
 - **Model loader** (`src/model/`): parses official KataGo `.bin.gz` / `.txt.gz` files (model versions 8–17), using
   the platform `DecompressionStream`. It follows the reading order of KataGo's `desc.cpp`, transformer attention and
   feed-forward blocks included (phase 6). RMSNorm trunks are refused clearly.
-- **Transformer networks** (phase 6, parity plan step 15a): the reference forward pass runs the tf3-b11c768 network,
-  whose nested bottleneck blocks hold attention and SwiGLU feed-forward layers, ported from KataGo's CPU backend.
-  Attention variants no network here has (fixed RoPE, attention without RoPE, grouped key/value heads) and
-  feed-forward without SwiGLU are refused by name, as nothing has checked them. The WebGPU network refuses transformer
-  networks until step 15b.
+- **Transformer networks** (phase 6, parity plan steps 15a and 15b): the reference forward pass and the WebGPU
+  network run the tf3-b11c768 network, whose nested bottleneck blocks hold attention and SwiGLU feed-forward layers.
+  The reference follows KataGo's CPU backend. The WebGPU network ports KataGo's OpenCL transformer kernels: RMSNorm,
+  RoPE, tiled attention with an online softmax, and SwiGLU. Its matrix multiplies run on the same GEMMs as 1×1
+  convolutions, matrix hardware included. As in KataGo, scale8 is skipped for transformer networks (`scale8Applies`),
+  so fp16 runs them unscaled. Attention variants no network here has (fixed RoPE, attention without RoPE, grouped
+  key/value heads) and feed-forward without SwiGLU are refused by name, as nothing has checked them.
 - **Reference network** (`src/reference/`): a plain fp32 TypeScript forward pass, post-processing and the 8 symmetries,
   following KataGo's CPU (Eigen) backend and `nneval.cpp`. It is slow on purpose: it is the correctness reference for
   the WGSL kernels in phase 4.

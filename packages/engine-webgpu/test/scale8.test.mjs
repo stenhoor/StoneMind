@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadModel, applyScale8, encodePositionV7, evaluateWithSymmetry, forward, gtpMove } from '../dist/index.js';
+import { loadModel, applyScale8, scale8Applies, encodePositionV7, evaluateWithSymmetry, forward, gtpMove } from '../dist/index.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const positions = JSON.parse(readFileSync(here('./goldens/positions.json'), 'utf8')).positions;
@@ -77,3 +77,17 @@ for (const net of NETS) {
     });
   }
 }
+
+// KataGo's applyScale8ToReduceActivations returns false, leaving the model unscaled, for a trunk without batch norm, a
+// trunk tip with SiLU, or transformer blocks (the GPU network then runs the model unscaled in fp16 too).
+test('scale8Applies follows KataGo: not for RMSNorm trunks, a SiLU trunk tip or transformer blocks', async () => {
+  const model = await loadModel(new Uint8Array(readFileSync(here('./fixtures/g170-b6c96-s175395328-d26788732.bin.gz'))));
+  const t = model.trunk;
+  const with_ = (trunk) => ({ ...model, trunk: { ...t, ...trunk } });
+  assert.equal(scale8Applies(model), true);
+  assert.equal(scale8Applies(with_({ trunkNormKind: 1 })), false);
+  assert.equal(scale8Applies(with_({ trunkTipActivation: { ...t.trunkTipActivation, activation: 'silu' } })), false);
+  const ffn = { kind: 'transformer_ffn', name: 'ffn' };
+  assert.equal(scale8Applies(with_({ blocks: [...t.blocks, ffn] })), false);
+  assert.equal(scale8Applies(with_({ blocks: [{ kind: 'nested_bottleneck', name: 'nb', blocks: [{ kind: 'transformer_attention', name: 'a' }] }] })), false);
+});
