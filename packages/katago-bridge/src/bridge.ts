@@ -57,6 +57,13 @@ function refuse(socket: Socket, status: string): void {
   socket.destroy();
 }
 
+/** What KataGo's analysis engine writes to stderr once it can take queries (cpp/command/analysis.cpp, 1.18.2). */
+const READY_LINE = 'Started, ready to begin handling requests';
+/** How long a restart may take before the bridge gives up: loading a large network can take a while. */
+const RESTART_TIMEOUT_MS = 5 * 60_000;
+/** The largest thread count a page may restart KataGo with (the Engines benchmark's own limit). */
+const MAX_THREADS = 1024;
+
 /** The id prefix that marks which page connection a query belongs to. */
 const ID_PATTERN = /^c(\d+)\|([\s\S]*)$/;
 
@@ -82,8 +89,14 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
   let port = 0;
 
   // ------------------------------------------------------------------ engine
-  const engine: ChildProcess = spawn(options.command, options.args, { stdio: ['pipe', 'pipe', 'pipe'] });
-  let engineAlive = true;
+  // KataGo, as started with the bridge's arguments, or restarted for a benchmark with a thread count (bridge_restart).
+  let engine!: ChildProcess;
+  let engineAlive = false;
+  /** Set while a restart is under way: the old engine's exit doesn't close the pages, and queries wait. */
+  let restarting = false;
+  let engineExited: Promise<void> = Promise.resolve();
+  /** Called with each line KataGo writes to stderr, while a restart waits for KataGo to say it's ready. */
+  let onStderr: ((line: string) => void) | null = null;
   const toEngine = (message: Record<string, unknown>) => {
     if (engineAlive) engine.stdin?.write(JSON.stringify(message) + '\n');
   };
@@ -119,36 +132,87 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
     client.ws.send(JSON.stringify(message));
   };
 
-  const decoder = new TextDecoder();
-  let pending = '';
-  engine.stdout?.on('data', (chunk) => {
-    pending += decoder.decode(chunk, { stream: true });
-    let nl: number;
-    while ((nl = pending.indexOf('\n')) >= 0) {
-      const line = pending.slice(0, nl).trim();
-      pending = pending.slice(nl + 1);
-      if (line) routeFromEngine(line);
+  const launch = (args: readonly string[]) => {
+    const child = spawn(options.command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    engine = child;
+    engineAlive = true;
+    const decoder = new TextDecoder();
+    let pending = '';
+    child.stdout?.on('data', (chunk) => {
+      pending += decoder.decode(chunk, { stream: true });
+      let nl: number;
+      while ((nl = pending.indexOf('\n')) >= 0) {
+        const line = pending.slice(0, nl).trim();
+        pending = pending.slice(nl + 1);
+        if (line) routeFromEngine(line);
+      }
+    });
+    const errDecoder = new TextDecoder();
+    child.stderr?.on('data', (chunk) => {
+      for (const line of errDecoder.decode(chunk, { stream: true }).split('\n')) {
+        if (!line.trim()) continue;
+        log(`katago: ${line.trim()}`);
+        onStderr?.(line);
+      }
+    });
+    child.stdin?.on('error', () => {});
+    engineExited = new Promise<void>((resolve) => {
+      const ended = (why: string, reason: string) => {
+        if (child !== engine) return resolve();
+        engineAlive = false;
+        log(why);
+        if (!restarting) for (const c of clients.values()) c.ws.close(1011, reason);
+        resolve();
+      };
+      child.on('exit', (code, signal) => ended(`engine exited (${signal ?? `code ${code}`})`, 'the engine stopped'));
+      child.on('error', (error) => ended(`could not start the engine: ${error.message}`, 'the engine could not start'));
+    });
+  };
+
+  /** Stops KataGo: its stdin is closed, and it is killed if it hasn't exited 3 seconds later. */
+  const stopEngine = async () => {
+    if (!engineAlive) return;
+    const exited = engineExited;
+    engine.stdin?.end();
+    const timer = setTimeout(() => engine.kill('SIGTERM'), 3000);
+    await exited;
+    clearTimeout(timer);
+  };
+
+  /**
+   * Restarts KataGo, with a thread count as `katago benchmark` builds its engine for one (one analysis thread, this many
+   * search threads, a batch as large as the threads), or with the bridge's own arguments when `threads` is undefined.
+   * Resolves once KataGo says it is ready; rejects if it exits first or isn't ready in time.
+   */
+  const restartEngine = async (threads: number | undefined) => {
+    // KataGo applies -override-config before reading the config, and an empty value removes a key, so this works
+    // whichever of numSearchThreads or numSearchThreadsPerAnalysisThread the config uses.
+    const args = threads === undefined
+      ? options.args
+      : [...options.args, '-override-config', `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${threads},nnMaxBatchSize=${threads}`];
+    await stopEngine();
+    const ready = new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`KataGo did not say it was ready within ${RESTART_TIMEOUT_MS / 1000} seconds`)), RESTART_TIMEOUT_MS);
+      onStderr = (line) => {
+        if (line.includes(READY_LINE)) {
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      launch(args);
+      void engineExited.then(() => {
+        clearTimeout(timer);
+        reject(new Error('KataGo exited while starting; its messages are in the bridge\'s log'));
+      });
+    });
+    try {
+      await ready;
+    } finally {
+      onStderr = null;
     }
-  });
-  const errDecoder = new TextDecoder();
-  engine.stderr?.on('data', (chunk) => {
-    for (const line of errDecoder.decode(chunk, { stream: true }).split('\n')) if (line.trim()) log(`katago: ${line.trim()}`);
-  });
-  engine.stdin?.on('error', () => {});
-  const engineExited = new Promise<void>((resolve) => {
-    engine.on('exit', (code, signal) => {
-      engineAlive = false;
-      log(`engine exited (${signal ?? `code ${code}`})`);
-      for (const c of clients.values()) c.ws.close(1011, 'the engine stopped');
-      resolve();
-    });
-    engine.on('error', (error) => {
-      engineAlive = false;
-      log(`could not start the engine: ${error.message}`);
-      for (const c of clients.values()) c.ws.close(1011, 'the engine could not start');
-      resolve();
-    });
-  });
+  };
+
+  launch(options.args);
 
   // ------------------------------------------------------------- page side
   const fromPage = (cid: number, client: Client, text: string) => {
@@ -166,6 +230,10 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
     const id = message.id;
     const prefixed = (value: string) => `c${cid}|${value}`;
     const action = message.action;
+    if (restarting) {
+      client.ws.send(JSON.stringify({ error: 'KataGo is restarting for a benchmark; try again when it has finished', id }));
+      return;
+    }
 
     if (action === undefined) {
       if (client.open.has(id)) {
@@ -202,8 +270,50 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
         }
         client.ws.send(JSON.stringify(message));
         return;
+      case 'bridge_restart': {
+        // The bridge's own action, for the benchmark: restarts KataGo with a thread count, or as it was started.
+        const threads = message.threads;
+        if (threads !== undefined && !(Number.isInteger(threads) && (threads as number) >= 1 && (threads as number) <= MAX_THREADS)) {
+          client.ws.send(JSON.stringify({ error: `"threads" must be a whole number from 1 to ${MAX_THREADS}`, field: 'threads', id }));
+          return;
+        }
+        void restart(cid, client, id, threads as number | undefined);
+        return;
+      }
       default:
         client.ws.send(JSON.stringify({ error: `the bridge does not pass on the action "${String(action)}"`, field: 'action', id }));
+    }
+  };
+
+  const restart = async (cid: number, client: Client, id: string, threads: number | undefined) => {
+    restarting = true;
+    log(`connection ${cid} restarts KataGo ${threads === undefined ? 'with its own settings' : `with ${threads} search threads and a batch of ${threads}`}`);
+    // Every page's open queries end: KataGo is stopped under them.
+    for (const c of clients.values()) {
+      for (const openId of c.open.keys()) c.ws.send(JSON.stringify({ error: 'KataGo was restarted for a benchmark, which stopped this query', id: openId }));
+      c.open.clear();
+    }
+    try {
+      await restartEngine(threads);
+      log('KataGo is ready');
+      client.ws.send(JSON.stringify({ id, action: 'bridge_restart', ...(threads !== undefined ? { threads } : {}), ready: true }));
+    } catch (e) {
+      const why = e instanceof Error ? e.message : String(e);
+      log(`the restart failed: ${why}`);
+      // Back to the bridge's own settings before answering, so the pages have an engine again when they hear.
+      let back = '';
+      if (threads !== undefined) {
+        try {
+          await restartEngine(undefined);
+          back = '; KataGo is running again with the bridge’s own settings';
+        } catch (again) {
+          log(`KataGo could not start again with its own settings: ${again instanceof Error ? again.message : String(again)}`);
+        }
+      }
+      client.ws.send(JSON.stringify({ error: `KataGo could not restart: ${why}${back}`, id }));
+    } finally {
+      restarting = false;
+      if (!engineAlive) for (const c of clients.values()) c.ws.close(1011, 'the engine stopped');
     }
   };
 
@@ -270,12 +380,7 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
     async close() {
       for (const c of clients.values()) c.ws.close(1001, 'the bridge is stopping');
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      if (engineAlive) {
-        engine.stdin?.end();
-        const timer = setTimeout(() => engine.kill('SIGTERM'), 3000);
-        await engineExited;
-        clearTimeout(timer);
-      }
+      await stopEngine();
     },
   };
 }

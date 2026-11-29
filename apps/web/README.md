@@ -63,7 +63,9 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   (`@stonemind/katago-bridge`) over its loopback WebSocket, with the pairing link's token. Opening the link the bridge
   prints opens Engines on a native KataGo engine (one is added if there is none) and takes the token out of the address.
   The token is kept for the visit only, never saved. KataGo's settings are the bridge's config; native KataGo reports no
-  network counters through the bridge, and the benchmark is the browser engine's (`katago benchmark` measures native).
+  network counters through the bridge. The benchmark runs on it too: the bridge restarts KataGo for each thread count,
+  as `katago benchmark` builds its engine for one (`bridge_restart`), and with its own settings at the end; only
+  visits/s is measured.
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one (one
   engine runs at a time for now). Each tab is a full-width column of sections, each expandable and collapsible:
   1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser

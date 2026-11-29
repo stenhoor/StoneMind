@@ -3,6 +3,16 @@
 // terminated first. Every line received is echoed to stderr as "got <json>", so tests can see what reached the engine.
 const pendingTurns = new Map(); // id -> timers
 
+// As KataGo: say on stderr what it was started with, and, once it can take queries, that it is ready
+// (cpp/command/analysis.cpp). A thread count of 999 in -override-config makes it fail to start, for the bridge's tests.
+process.stderr.write(`args ${JSON.stringify(process.argv.slice(2))}\n`);
+const override = process.argv[process.argv.indexOf('-override-config') + 1] ?? '';
+if (process.argv.includes('-override-config') && /numSearchThreads=999\b/.test(override)) {
+  process.stderr.write('fake: refusing to start\n');
+  process.exit(1);
+}
+setTimeout(() => process.stderr.write('Started, ready to begin handling requests\n'), 50);
+
 const send = (obj) => process.stdout.write(JSON.stringify(obj) + '\n');
 const result = (id, turnNumber, isDuringSearch, visits) => ({
   id,

@@ -28,7 +28,16 @@ for every option.
 - **Pages are kept apart.** Each page's query ids are prefixed in the engine and restored on the way back. A page can
   terminate only its own queries: `terminate_all` becomes a terminate for each of that page's queries. Closing a page
   terminates its open queries.
-- **Only KataGo's analysis actions are passed on.** Anything else is refused.
+- **Only KataGo's analysis actions are passed on,** plus the bridge's own `bridge_restart`. Anything else is refused.
+- **`bridge_restart` changes only the thread count.** For the Engines benchmark, a paired page can restart KataGo as
+  `katago benchmark` builds its engine for a thread count: `{"id":…,"action":"bridge_restart","threads":N}` (N from 1
+  to 1024) restarts it with `-override-config numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=N,nnMaxBatchSize=N`
+  (KataGo applies overrides before reading the config, and an empty value removes a key). Without `threads`, it
+  restarts KataGo with the bridge's own arguments. No other setting can be changed this way. The bridge answers
+  `{"id":…,"action":"bridge_restart","ready":true}` once KataGo writes "Started, ready to begin handling requests" (its
+  analysis engine's message, KataGo 1.18.2), or an error after 5 minutes or if KataGo exits first, in which case it
+  starts KataGo again with its own arguments. A restart stops every page's open queries (each gets an error), and
+  queries sent while it runs are refused; pages stay connected.
 
 ## Depends on
 

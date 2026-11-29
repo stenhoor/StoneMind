@@ -80,6 +80,33 @@ test('the run restarts the engine for each thread count, clears the cache before
   assert.deepEqual(progress, [false, false, true, false, false, true]);
 });
 
+test('for native KataGo, the bridge restarts it for each thread count and with its own settings at the end, even when the run fails', async () => {
+  const log = [];
+  const host = (failOn = 0) => ({
+    start: async () => assert.fail('native KataGo is restarted by the bridge, not by the host'),
+    requestStats: async () => ({ nnEvals: 0, nnBatches: 0 }),
+    engine: () => ({
+      action: async (a) => {
+        log.push(a.action === 'bridge_restart' ? ['restart', a.threads] : [a.action]);
+        if (a.action === 'bridge_restart' && a.threads === failOn) throw new Error('KataGo could not restart');
+      },
+      analyze: (q) => ({
+        async *[Symbol.asyncIterator]() {
+          yield { isDuringSearch: false, rootInfo: { visits: q.maxVisits } };
+        },
+      }),
+    }),
+  });
+  const options = { engineId: 'e', kind: 'bridge', weightsPath: '', threads: [2, 4], visits: 10, positions: 1, createRand: (s) => KataGoRand.create(s) };
+  const results = await runBenchmark(host(), options);
+  assert.deepEqual(log.filter((e) => e[0] === 'restart'), [['restart', 2], ['restart', 4], ['restart', undefined]]);
+  assert.equal(results[0].nnEvals, null, 'native KataGo’s network counts don’t come through the bridge');
+  assert.match(formatResult(results[0]), /^numSearchThreads = {2}2: 1 \/ 1 positions, visits\/s = [\d.]+ nnEvals\/s, nnBatches\/s and avgBatchSize not available through the bridge \(/);
+  log.length = 0;
+  await assert.rejects(runBenchmark(host(4), options), /KataGo could not restart/);
+  assert.deepEqual(log.filter((e) => e[0] === 'restart'), [['restart', 2], ['restart', 4], ['restart', undefined]], 'its own settings back after a failure too');
+});
+
 // ------------------------------------------------------------------ the host's stats
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
