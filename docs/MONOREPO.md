@@ -34,6 +34,7 @@ StoneMind/
 ├── packages/                Libraries: contracts, data, engines, providers
 │   ├── brand/               @stonemind/brand
 │   ├── domain/              @stonemind/domain
+│   ├── rules/               @stonemind/rules: the rules kit
 │   ├── storage/             @stonemind/storage
 │   ├── files/               @stonemind/files: the file kit (OPFS)
 │   ├── ontology/            @stonemind/ontology
@@ -59,6 +60,7 @@ from the root builds dependencies before dependents.
 |---|---|---|---|---|
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; planned: site |
 | `@stonemind/domain` | Library (types) | npm package | none | ontology, provider-sdk |
+| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, goban, history, web) |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |

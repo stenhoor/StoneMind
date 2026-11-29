@@ -5,7 +5,7 @@
 //   node scripts/ci-affected.mjs <base> [<head>]   (default head: HEAD)
 //
 // Prints JSON: { all, packages, gpu, e2e, files }.
-// - all: true when a shared file changed (the root package.json, the TypeScript base config, .nvmrc), when CI's own files
+// - all: true when a shared file changed (the root package.json, except as below; the TypeScript base config, .nvmrc), when CI's own files
 //   changed and no workspace did, or when the base is unknown. Every workspace is then affected.
 // - packages: the affected workspaces' names, in the root `workspaces` order (dependency order).
 // - gpu: whether @stonemind/engine-webgpu's GPU check is needed: everything is affected, or a file changed that only the
@@ -20,6 +20,9 @@
 // A change to package-lock.json that touches only our own workspaces' entries (a workspace adding another as a
 // dependency, say) counts as a change to those workspaces; any other lockfile change, such as an outside package's
 // version, still affects everything.
+// A change to the root package.json that only adds workspaces to its `workspaces` list (a new sub-project) counts as a
+// change to the new workspaces, and the lockfile's root entry may then list them too; any other root package.json
+// change affects everything.
 // Files under docs/ and Markdown files at the root affect nothing. Inside a workspace every file counts, Markdown
 // included (some tests read their package's Markdown).
 // With GITHUB_OUTPUT set, also writes `any`, `packages` (space-separated) and `gpu` there.
@@ -36,7 +39,8 @@ const GPU_ONLY = [
   /^test\/goldens\/(positions|g170-b6c96-s175395328-d26788732)\.json$/, /^package\.json$/, /^tsconfig[^/]*\.json$/,
 ];
 const LOCKFILE = 'package-lock.json';
-const SHARED = [/^package\.json$/, /^tsconfig\.base\.json$/, /^\.nvmrc$/];
+const ROOT_PACKAGE = 'package.json';
+const SHARED = [/^tsconfig\.base\.json$/, /^\.nvmrc$/];
 // CI's own files. Changed alongside workspaces, they are tested by that change's run; changed alone, everything runs.
 const CI = [/^\.github\//, /^scripts\/ci-affected\.mjs$/];
 
@@ -54,17 +58,42 @@ if (!unknownBase) {
   files = execFileSync('git', ['diff', '--name-only', `${base}...${head}`], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 }
 
-// The workspaces whose lockfile entries changed, or null if anything else in the lockfile changed.
-function lockfileWorkspaces() {
-  const read = (rev) => {
-    try {
-      return JSON.parse(execFileSync('git', ['show', `${rev}:${LOCKFILE}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
-    } catch {
-      return null;
-    }
-  };
-  const before = read(base);
-  const after = read(head);
+function readAt(rev, file) {
+  try {
+    return JSON.parse(execFileSync('git', ['show', `${rev}:${file}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+  } catch {
+    return null;
+  }
+}
+
+// The workspace directories `after` adds to `before`, or null unless `after` is `before` with entries inserted.
+function insertedWorkspaces(before, after) {
+  if (!Array.isArray(before) || !Array.isArray(after)) return null;
+  const added = [];
+  let i = 0;
+  for (const dir of after) {
+    if (dir === before[i]) i++;
+    else added.push(dir);
+  }
+  return i === before.length ? added : null;
+}
+
+// The workspace directories a root package.json change adds, or null if it changed anything else.
+function rootAddedWorkspaces() {
+  const before = readAt(base, ROOT_PACKAGE);
+  const after = readAt(head, ROOT_PACKAGE);
+  if (!before || !after) return null;
+  const { workspaces: wa, ...restA } = before;
+  const { workspaces: wb, ...restB } = after;
+  if (JSON.stringify(restA) !== JSON.stringify(restB)) return null;
+  return insertedWorkspaces(wa, wb);
+}
+
+// The workspaces whose lockfile entries changed, or null if anything else in the lockfile changed. The root entry ("")
+// may differ only by listing the workspaces the root package.json adds (`added`).
+function lockfileWorkspaces(added) {
+  const before = readAt(base, LOCKFILE);
+  const after = readAt(head, LOCKFILE);
   if (!before?.packages || !after?.packages) return null;
   const { packages: a, ...restA } = before;
   const { packages: b, ...restB } = after;
@@ -72,6 +101,13 @@ function lockfileWorkspaces() {
   const touched = new Set();
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (JSON.stringify(a[key]) === JSON.stringify(b[key])) continue;
+    if (key === '' && a[key] && b[key]) {
+      const { workspaces: wa, ...restA } = a[key];
+      const { workspaces: wb, ...restB } = b[key];
+      const inserted = insertedWorkspaces(wa, wb);
+      if (JSON.stringify(restA) === JSON.stringify(restB) && inserted && inserted.every((d) => added.includes(d))) continue;
+      return null;
+    }
     // A workspace's own entry ("apps/web"), or its link in node_modules ("node_modules/@stonemind/web").
     const w = workspaces.find((w) => key === w.dir || key === `node_modules/${w.name}`);
     if (!w) return null;
@@ -82,8 +118,14 @@ function lockfileWorkspaces() {
 
 let lockfile = new Set();
 let all = unknownBase || files.some((f) => SHARED.some((re) => re.test(f)));
+let added = [];
+if (!all && files.includes(ROOT_PACKAGE)) {
+  const dirs = rootAddedWorkspaces();
+  if (dirs) added = dirs;
+  else all = true;
+}
 if (!all && files.includes(LOCKFILE)) {
-  const touched = lockfileWorkspaces();
+  const touched = lockfileWorkspaces(added);
   if (touched) lockfile = touched;
   else all = true;
 }
@@ -97,6 +139,11 @@ for (const f of files) {
 }
 
 for (const name of lockfile) changed.set(name, true);
+for (const dir of added) {
+  const w = workspaces.find((w) => w.dir === dir);
+  if (w) changed.set(w.name, true);
+  else all = true;
+}
 if (!all && changed.size === 0 && files.some((f) => CI.some((re) => re.test(f)))) all = true;
 
 // Close over dependents: a workspace is affected if it changed or depends on an affected one.

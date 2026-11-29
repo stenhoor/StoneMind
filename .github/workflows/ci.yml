@@ -20,8 +20,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       # Which sub-projects this change affects (scripts/ci-affected.mjs): only their checks run. A change to shared
-      # files (root package files, the TypeScript base config, .nvmrc, CI) runs everything; one only under docs/ or to
-      # root Markdown runs nothing.
+      # files (root package files, the TypeScript base config, .nvmrc, CI) runs everything, except that adding a workspace
+      # runs that workspace's checks; one only under docs/ or to root Markdown runs nothing.
       # A pull request is checked out as its merge into the base branch, so the merge's first parent is the base it was
       # merged with. (The event's base.sha can be older: then changes merged since look like the PR's own.)
       - id: affected
