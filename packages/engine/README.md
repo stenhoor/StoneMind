@@ -1,7 +1,7 @@
 # @stonemind/engine
 
 The engine contract. Every StoneMind analysis engine implements it: a native KataGo on the player's computer (through
-`@stonemind/katago-bridge`) and the browser engine planned in [spike 0001](../../docs/spikes/0001-browser-katago-webgpu.md).
+`@stonemind/katago-bridge`) and the browser engine, `@stonemind/engine-webgpu`, from [spike 0001](../../docs/spikes/0001-browser-katago-webgpu.md).
 
 - **`protocol.ts`:** KataGo's Analysis Engine protocol as TypeScript types: queries, results, errors, warnings and the
   action queries (`query_version`, `clear_cache`, `terminate`, `terminate_all`, `set_focus`, `query_models`). The source
