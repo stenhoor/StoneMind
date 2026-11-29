@@ -73,19 +73,81 @@ export function configText(config: Readonly<Record<string, string>>): string {
 }
 
 /** Reads `key = value` lines; `#` starts a comment. Throws on a line that is neither. */
-export function parseConfigText(text: string): Record<string, string> {
+export function parseConfigText(text: string, what = 'the settings'): Record<string, string> {
   const out: Record<string, string> = {};
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.replace(/#.*$/, '').trim();
     if (!line) return;
     const m = /^([A-Za-z0-9_.]+)\s*=\s*(.*)$/.exec(line);
-    if (!m) throw new Error(`Line ${i + 1} of the settings is not "key = value": ${raw.trim()}`);
+    if (!m) throw new Error(`Line ${i + 1} of ${what} is not "key = value": ${raw.trim()}`);
     out[m[1] as string] = (m[2] as string).trim();
   });
   return out;
 }
 
 export const DEFAULT_SETTINGS = configText(KATAGO_DEFAULTS);
+
+/**
+ * The browser engine's settings in plain words (build plan, step 6), each with its KataGo key: the keys of KataGo's
+ * `analysis_example.cfg` that the engine starts with. The words follow that file's comments (KataGo 1.18.2); the ranges
+ * are those KataGo checks.
+ */
+export interface SettingField {
+  readonly key: string;
+  readonly label: string;
+  readonly type: 'number' | 'choice' | 'switch';
+  readonly min?: number;
+  readonly max?: number;
+  readonly choices?: readonly (readonly [value: string, label: string])[];
+  readonly note?: string;
+}
+
+export const SETTING_FIELDS: readonly SettingField[] = [
+  { key: 'maxVisits', label: 'Visits per search, when a query doesn’t set its own', type: 'number', min: 1 },
+  { key: 'numAnalysisThreads', label: 'Positions searched at once', type: 'number', min: 1, max: 16384 },
+  { key: 'numSearchThreadsPerAnalysisThread', label: 'Search threads for each position', type: 'number', min: 1, max: 4096 },
+  { key: 'nnMaxBatchSize', label: 'Most positions sent to the GPU at once', type: 'number', min: 1, max: 65536, note: 'Here the batch is also no larger than the search threads.' },
+  { key: 'reportAnalysisWinratesAs', label: 'Report win rates for', type: 'choice', choices: [['BLACK', 'Black'], ['WHITE', 'White'], ['SIDETOMOVE', 'The player to move']] },
+  { key: 'nnRandomize', label: 'Turn the board a random way for each evaluation', type: 'switch' },
+  { key: 'nnCacheSizePowerOfTwo', label: 'Evaluations to keep (2 to the power of this)', type: 'number', min: 0, note: 'No effect in the browser engine: its cache has no size limit.' },
+  { key: 'nnMutexPoolSizePowerOfTwo', label: 'Locks for the kept evaluations (2 to the power of this)', type: 'number', min: 0, note: 'No effect in the browser engine.' },
+];
+
+/** Splits saved settings text into the keys the form shows and the rest, kept as written. */
+export function splitSettings(text: string): { known: Record<string, string>; other: string } {
+  const keys = new Set(SETTING_FIELDS.map((f) => f.key));
+  const known: Record<string, string> = {};
+  const other: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z0-9_.]+)\s*=\s*(.*?)\s*$/.exec(raw.replace(/#.*$/, ''));
+    if (m && keys.has(m[1] as string)) known[m[1] as string] = m[2] as string;
+    else if (raw.trim()) other.push(raw);
+  }
+  return { known, other: other.join('\n') };
+}
+
+/** The settings text to save: the form's keys, then the other settings as written. */
+export function joinSettings(known: Readonly<Record<string, string>>, other: string): string {
+  const lines = SETTING_FIELDS.filter((f) => known[f.key] !== undefined && known[f.key] !== '').map((f) => `${f.key} = ${known[f.key]}`);
+  return [...lines, ...(other.trim() ? [other.trimEnd()] : [])].join('\n');
+}
+
+/** The settings as KataGo's config. Throws a plain message for a number out of range or an "other" line that isn't key = value. */
+export function settingsConfig(known: Readonly<Record<string, string>>, other: string): Record<string, string> {
+  const config: Record<string, string> = {};
+  for (const f of SETTING_FIELDS) {
+    const v = known[f.key];
+    if (v === undefined || v === '') continue;
+    if (f.type === 'number') {
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < (f.min ?? -Infinity) || n > (f.max ?? Infinity)) {
+        throw new Error(`“${f.label}” must be a whole number${f.max !== undefined ? ` from ${f.min} to ${f.max}` : f.min !== undefined ? ` of at least ${f.min}` : ''}.`);
+      }
+    }
+    config[f.key] = v;
+  }
+  return { ...config, ...parseConfigText(other, 'the other settings') };
+}
 
 /** Example queries for the console. Each gets a fresh id when it is inserted. */
 export const PRESETS: readonly { readonly label: string; readonly query: Record<string, unknown> }[] = [
@@ -141,7 +203,9 @@ export class EngineWorkspace {
   #webgpuFields = el('div', { className: 'eng-kind-fields' });
   #bridgeFields = el('div', { className: 'eng-kind-fields' });
   #weights = el('select', { className: 'eng-input' });
-  #settings = el('textarea', { className: 'eng-input eng-mono', rows: 8, spellcheck: false });
+  /** The form's controls, by KataGo key. */
+  #settingControls = new Map<string, HTMLInputElement | HTMLSelectElement>();
+  #otherSettings = el('textarea', { className: 'eng-input eng-mono', rows: 3, spellcheck: false, placeholder: 'e.g. wideRootNoise = 0.04' });
   #state = el('div', { className: 'eng-state' });
   #tiles = el('dl', { className: 'eng-tiles' });
   #stages = el('p', { className: 'eng-muted' });
@@ -183,7 +247,7 @@ export class EngineWorkspace {
       name: this.#name.value.trim() || 'Engine',
       kind: this.#kind.value as DefinitionKind,
       weightsPath: this.#weights.value,
-      settings: this.#settings.value,
+      settings: joinSettings(this.#settingValues(), this.#otherSettings.value),
       bridgeUrl: pairing?.url ?? this.#def.bridgeUrl,
     };
     this.#ctx.changed(this.#def);
@@ -228,7 +292,7 @@ export class EngineWorkspace {
     }
     let config: Record<string, string>;
     try {
-      config = parseConfigText(this.#settings.value);
+      config = settingsConfig(this.#settingValues(), this.#otherSettings.value);
     } catch (e) {
       this.#error = e instanceof Error ? e.message : String(e);
       return this.renderStatus();
@@ -571,19 +635,53 @@ export class EngineWorkspace {
     if (hidden > 0) this.#spacer.style.height = `${Math.max(0, h - hidden)}px`;
   }
 
+  /** A setting's control: its plain words, the control, and KataGo's key underneath. */
+  #settingField(f: SettingField): HTMLElement {
+    let control: HTMLInputElement | HTMLSelectElement;
+    if (f.type === 'choice') control = el('select', { className: 'eng-input' }, ...(f.choices ?? []).map(([value, label]) => el('option', { value }, label)));
+    else if (f.type === 'switch') control = el('input', { type: 'checkbox', className: 'eng-check' });
+    else control = el('input', { type: 'number', className: 'eng-input', step: '1', ...(f.min !== undefined ? { min: String(f.min) } : {}), ...(f.max !== undefined ? { max: String(f.max) } : {}) });
+    this.#settingControls.set(f.key, control);
+    control.addEventListener('change', () => this.#save());
+    const label = el('label', { className: 'eng-field eng-setting' });
+    label.append(el('span', { className: 'eng-setting-label' }, f.label), control);
+    label.append(el('code', { className: 'eng-key' }, f.key));
+    if (f.note) label.append(el('span', { className: 'eng-muted eng-setting-note' }, f.note));
+    return label;
+  }
+
+  /** The form's values, by KataGo key (a switch as true or false). */
+  #settingValues(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const [key, c] of this.#settingControls) out[key] = c instanceof HTMLInputElement && c.type === 'checkbox' ? String(c.checked) : c.value.trim();
+    return out;
+  }
+
+  #showSettings(text: string): void {
+    const { known, other } = splitSettings(text);
+    for (const [key, c] of this.#settingControls) {
+      const v = known[key] ?? '';
+      if (c instanceof HTMLInputElement && c.type === 'checkbox') c.checked = v === '' ? KATAGO_DEFAULTS[key] === 'true' : v.toLowerCase() === 'true';
+      else c.value = v;
+    }
+    this.#otherSettings.value = other;
+  }
+
   #field(label: string, control: HTMLElement): HTMLLabelElement {
     return el('label', { className: 'eng-field' }, el('span', { className: 'sm-label' }, label), control);
   }
 
   #build(): void {
     this.#name.value = this.#def.name;
-    this.#settings.value = this.#def.settings;
     this.#kind.value = this.#def.kind;
-    for (const c of [this.#name, this.#kind, this.#weights, this.#settings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
+    for (const c of [this.#name, this.#kind, this.#weights, this.#otherSettings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
     this.#webgpuFields.append(
       this.#field('Weights', this.#weights),
       el('p', { className: 'eng-muted' }, 'The browser engine runs on the GPU the browser gives it, which the page can’t choose: Chrome’s documentation says it always uses the GPU the browser already uses, and Edge does the same. The state below names that GPU. To use a particular GPU, run native KataGo through the bridge: its config chooses the device.'),
-      this.#field('KataGo settings (key = value)', this.#settings));
+      el('h4', { className: 'eng-subheading' }, 'KataGo settings'),
+      el('div', { className: 'eng-settings' }, ...SETTING_FIELDS.map((f) => this.#settingField(f))),
+      this.#field('Other KataGo settings (key = value)', this.#otherSettings));
+    this.#showSettings(this.#def.settings);
     this.#bridgeFields.append(
       this.#field('Pairing link (printed by the bridge)', this.#pairingInput),
       el('p', { className: 'eng-muted' }, 'Start the bridge on this computer with your KataGo, network and analysis config: node packages/katago-bridge/dist/cli.js --katago <katago> --model <network> --config <analysis.cfg> --page http://localhost:8080/ — then paste the link it prints, or open it. KataGo’s settings are the ones in that config. The link’s token changes each time the bridge starts, so it isn’t saved.'));

@@ -73,7 +73,8 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one. Any
   number run at once. A bridge's pairing link goes to the native KataGo engine for that bridge's address. Each tab is a full-width column of sections, each expandable and collapsible:
   1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser
-     engine: the weights (from Files) and KataGo's settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
+     engine: the weights (from Files) and KataGo's settings, each in plain words with its KataGo key underneath
+     (`SETTING_FIELDS`, worded from KataGo's `analysis_example.cfg`), plus a box for any other `key = value` settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
      its state, model and GPU. Definitions are kept in this
      browser (docs/OPEN-QUESTIONS.md, 22).
   2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,

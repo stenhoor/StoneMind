@@ -172,14 +172,23 @@ for (const name of BROWSERS) {
       await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
       const weights = page.getByLabel('Weights');
       await weights.locator('option[value="/b6c96.bin.gz"]').waitFor({ state: 'attached' });
-      const settings = page.getByLabel('KataGo settings (key = value)');
-      // KataGo's defaults are filled in.
-      assert.match(await settings.inputValue(), /numSearchThreadsPerAnalysisThread = 16/);
-      // A line that isn't "key = value" is refused before starting.
-      await settings.fill('numAnalysisThreads 1');
+      // KataGo's defaults are filled in, each setting in plain words with its KataGo key.
+      const threads = page.getByLabel(/^Search threads for each position/);
+      assert.equal(await threads.inputValue(), '16');
+      await page.locator('.eng-setting', { has: threads }).locator('.eng-key', { hasText: 'numSearchThreadsPerAnalysisThread' }).waitFor();
+      assert.equal(await page.getByLabel(/^Report win rates for/).inputValue(), 'BLACK');
+      assert.ok(await page.getByLabel(/^Turn the board a random way/).isChecked());
+      // A number out of range, or another setting that isn't "key = value", is refused before starting.
+      await threads.fill('0');
       await page.getByRole('button', { name: 'Start' }).click();
-      await page.getByText(/Line 1 of the settings is not "key = value"/).waitFor();
-      await settings.fill('numAnalysisThreads = 1\nnumSearchThreadsPerAnalysisThread = 4');
+      await page.getByText(/“Search threads for each position” must be a whole number from 1 to 4096/).waitFor();
+      await threads.fill('4');
+      const other = page.getByLabel('Other KataGo settings (key = value)');
+      await other.fill('wideRootNoise 0.04');
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.getByText(/Line 1 of the other settings is not "key = value"/).waitFor();
+      await other.fill('');
+      await page.getByLabel(/^Positions searched at once/).fill('1');
       await page.getByRole('button', { name: 'Start' }).click();
       const state = page.locator('.eng-state-line strong');
       await page.waitForFunction(() => /Running|Did not start/.test(document.querySelector('.eng-state-line strong')?.textContent ?? ''), null, { timeout: 120_000 });
@@ -254,10 +263,10 @@ for (const name of BROWSERS) {
       // KataGo's defaults: threads 1, 2, 4, 8, 16, 32; 800 visits; 10 positions. Kept tiny here: a software GPU is slow.
       assert.equal(await page.getByLabel('Search threads to test').inputValue(), '1, 2, 4, 8, 16, 32');
       assert.equal(await page.getByLabel('Visits', { exact: true }).inputValue(), '800');
-      assert.equal(await page.getByLabel('Positions').inputValue(), '10');
+      assert.equal(await page.getByLabel('Positions', { exact: true }).inputValue(), '10');
       await page.getByLabel('Search threads to test').fill('1');
       await page.getByLabel('Visits', { exact: true }).fill('4');
-      await page.getByLabel('Positions').fill('1');
+      await page.getByLabel('Positions', { exact: true }).fill('1');
       await page.getByRole('button', { name: 'Run benchmark' }).click();
       const status = page.locator('.eng-bench-status');
       await status.getByText(/^Benchmark done|^The benchmark stopped/).waitFor({ timeout: 180_000 });
@@ -404,7 +413,7 @@ for (const name of BROWSERS) {
         // The benchmark restarts native KataGo through the bridge for each thread count, then with its own settings.
         await page.getByLabel('Search threads to test').fill('1, 2');
         await page.getByLabel('Visits', { exact: true }).fill('20');
-        await page.getByLabel('Positions').fill('2');
+        await page.getByLabel('Positions', { exact: true }).fill('2');
         await page.getByRole('button', { name: 'Run benchmark' }).click();
         await page.locator('.eng-bench-status').getByText(/Benchmark done on native KataGo: fastest at \d threads, [\d.]+ visits\/s; KataGo is running again with the bridge’s own settings/).waitFor({ timeout: 30_000 });
         const benchLog = await page.evaluate(() => document.querySelector('.eng-log')?.textContent ?? '');
