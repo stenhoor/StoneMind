@@ -258,7 +258,7 @@ collections have been studied (see the design doc, Problems).
 
 Interim: `apps/web/src/files/catalog.ts`, `apps/web/src/files/kinds.ts`.
 
-## 21. The engine host: one engine, shared by tabs (apps/web)
+## 21. The engine host: engines shared by tabs (apps/web)
 
 The design doc's engine pool is to run several engines (the owner's end state: multiple GPUs and the CPU). Step 5
 starts with one, the browser engine, in a shared worker that every tab of the app uses (owner, 2026-11-28). Three
@@ -269,7 +269,9 @@ decisions the specs leave open:
   proposed; it can come later if a target browser needs it.
 - **`terminate_all`** from a tab is refused with an error, since on a shared engine it would stop every tab's queries;
   a tab stops its own queries with `terminate` (which `JsonLineSession` uses).
-- **One engine at a time**: a start for a second engine is refused with a message until more are supported.
+- **Several engines at once** (owner, 2026-11-29: the browser engine and native KataGo together): there is no limit
+  on how many run. Each engine's status, queries, stats and stop are kept apart by its id. In Chrome and Edge, browser
+  engines all run on the GPU the browser uses (Chrome's WebGPU documentation), so a second one shares that GPU.
 
 Interim: `apps/web/src/engines/`.
 

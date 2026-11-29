@@ -278,7 +278,7 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
-    test('Engines has a tab per engine definition, with collapsible sections; definitions last; one engine runs at a time', async () => {
+    test('Engines has a tab per engine definition, with collapsible sections; definitions last; several engines run at once', async () => {
       const context = await newContext();
       const { page, errors } = await openTab(context, 'auto');
       await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
@@ -312,11 +312,12 @@ for (const name of BROWSERS) {
       await page.getByLabel('Name').fill('Second GPU');
       await page.getByLabel('Name').press('Tab');
       await tabs.getByRole('tab', { name: 'Second GPU' }).waitFor();
-      // The first engine runs (the stand-in, started by another user in this tab); the second is refused for now.
+      // Both engines run at once (the stand-in, started by another user in this tab), each shown as running.
       await start(page);
+      await start(page, { ...START, engineId: 'engine-2' });
       await tabs.getByRole('tab', { name: /Browser engine · running/ }).waitFor();
-      await page.getByRole('button', { name: 'Start' }).click();
-      await page.locator('.eng-state').getByText(/Only 1 engine runs at a time for now; stop browser first/).waitFor();
+      await tabs.getByRole('tab', { name: /Second GPU · running/ }).waitFor();
+      await page.locator('.eng-state-line', { hasText: 'Running' }).waitFor();
       // Definitions last across a reload.
       await page.reload();
       await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
@@ -351,6 +352,17 @@ for (const name of BROWSERS) {
         await page.getByRole('button', { name: 'Start' }).click();
         await page.locator('.eng-state-line', { hasText: 'Running · fake.bin.gz (model version 14)' }).waitFor({ timeout: 10_000 });
         await page.locator('.eng-state').getByText(`Native KataGo through the bridge at ws://127.0.0.1:${bridge.port}`).waitFor();
+        // A browser engine runs beside it (the stand-in, started by another user in this tab): both tabs say running.
+        await page.evaluate(async () => {
+          const w = await (await (await navigator.storage.getDirectory()).getFileHandle('n.bin.gz', { create: true })).createWritable();
+          await w.write('stand-in');
+          await w.close();
+          const { EngineHostClient } = await import('./js/engines/client.js');
+          window.host = await EngineHostClient.connect('auto');
+          await window.host.start({ engineId: 'browser', kind: 'fake', weightsPath: '/n.bin.gz' });
+        });
+        await tabs.getByRole('tab', { name: /Browser engine · running/ }).waitFor();
+        await tabs.getByRole('tab', { name: /KataGo on this computer · running/ }).waitFor();
         const command = page.getByLabel(/Queries: one JSON line each/);
         await command.fill('{"id":"n1","moves":[],"rules":"chinese","komi":7.5,"boardXSize":19,"boardYSize":19,"maxVisits":6}');
         await command.press('Control+Enter');

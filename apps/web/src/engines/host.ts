@@ -51,9 +51,6 @@ interface Hosted {
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const fresh = (status: EngineStatus): Hosted => ({ status, startedAt: now(), visits: 0, finals: 0, due: new Map() });
 
-/** How many engines may run at once. One for now. */
-export const MAX_ENGINES = 1;
-
 export class EngineHost {
   readonly #tabs = new Map<string, TabPort>();
   readonly #engines = new Map<string, Hosted>();
@@ -130,7 +127,6 @@ export class EngineHost {
   }
 
   async #start(request: StartRequest): Promise<void> {
-    const running = [...this.#engines.values()].filter((e) => e.status.id !== request.engineId && (e.status.state === 'running' || e.status.state === 'starting'));
     const config = engineConfig(request.config);
     const base = {
       id: request.engineId,
@@ -140,11 +136,6 @@ export class EngineHost {
       ...(request.bridge ? { bridgeUrl: request.bridge.url } : {}),
       ...(request.token ? { token: request.token } : {}),
     };
-    if (running.length >= MAX_ENGINES) {
-      this.#engines.set(request.engineId, fresh({ ...base, state: 'failed', error: `Only ${MAX_ENGINES} engine runs at a time for now; stop ${running[0]?.status.id} first.` }));
-      this.#broadcast();
-      return;
-    }
     await this.#stop(request.engineId, 'restarted');
     const factory = this.factories[request.kind];
     if (!factory) {
