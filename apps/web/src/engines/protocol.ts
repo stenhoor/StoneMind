@@ -13,7 +13,6 @@
 export type EngineKind = 'webgpu' | 'bridge' | 'fake';
 
 /** The GPU hint for the browser engine (WebGPU's `powerPreference`; `default` gives none). */
-export type GpuPreference = 'high-performance' | 'low-power' | 'default';
 
 /** Where the local bridge listens and its pairing token, from the link the bridge printed. */
 export interface BridgePairing {
@@ -37,8 +36,6 @@ export interface EngineStatus {
   readonly adapter?: { readonly vendor?: string; readonly architecture?: string; readonly description?: string };
   /** KataGo's config it runs with (the browser engine; native KataGo uses the config the bridge was started with). */
   readonly config?: Readonly<Record<string, string>>;
-  /** The GPU hint it asked the browser for. */
-  readonly gpu?: GpuPreference;
   /** Where the bridge it talks to listens. */
   readonly bridgeUrl?: string;
   /** The token of the start request this status answers, so the tab that asked can tell it apart. */
@@ -95,8 +92,6 @@ export interface StartRequest {
   readonly kind: EngineKind;
   /** The weights file, as a path in this browser's storage (the Files app's store); the browser engine only. */
   readonly weightsPath: string;
-  /** The GPU hint; the browser engine only. */
-  readonly gpu?: GpuPreference;
   /** The bridge to connect to; native KataGo only. */
   readonly bridge?: BridgePairing;
   /** KataGo config keys to set over the defaults (KATAGO_DEFAULTS). */

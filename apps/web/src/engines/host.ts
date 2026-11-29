@@ -137,7 +137,6 @@ export class EngineHost {
       kind: request.kind,
       weightsPath: request.weightsPath,
       ...(request.kind === 'bridge' ? {} : { config }),
-      ...(request.kind === 'webgpu' ? { gpu: request.gpu ?? 'high-performance' } : {}),
       ...(request.bridge ? { bridgeUrl: request.bridge.url } : {}),
       ...(request.token ? { token: request.token } : {}),
     };

@@ -87,7 +87,7 @@ const webgpu: EngineFactory = async (request, config) => {
   const { GpuNetwork, KataGoAnalysisLines, loadModel, loadPositionHashes, requestEngineDevice } = await import('@stonemind/engine-webgpu');
   const model = await loadModel(new Uint8Array(await file.arrayBuffer()));
   await loadPositionHashes();
-  const device = await requestEngineDevice(undefined, request.gpu ?? 'high-performance');
+  const device = await requestEngineDevice();
   // As the protocol check page does: a batch as large as the search threads, at most KataGo's nnMaxBatchSize.
   const threads = Number(config['numAnalysisThreads'] ?? 1) * Number(config['numSearchThreadsPerAnalysisThread'] ?? config['numSearchThreads'] ?? 1);
   const maxBatch = Math.max(1, Math.min(Number(config['nnMaxBatchSize'] ?? 64), threads));
