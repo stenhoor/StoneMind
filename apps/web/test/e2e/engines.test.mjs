@@ -335,6 +335,36 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
+    test('where the browser engine can’t run, Engines says so plainly and offers KataGo on this computer', async () => {
+      const context = await newContext();
+      const { page, errors } = await openTab(context, 'auto');
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await page.locator('.eng-state-line').waitFor();
+      const offer = page.locator('.eng-offer');
+      const use = offer.getByRole('button', { name: 'Use KataGo on this computer' });
+      if ((await status(page)).webgpu) {
+        // WebGPU works here: no offer until the browser engine fails to start (the stand-in bytes aren't a network).
+        assert.equal(await offer.count(), 0);
+        await page.getByRole('button', { name: 'Start' }).click();
+        await offer.getByText(/The browser engine didn’t start in this browser/).waitFor({ timeout: 60_000 });
+      } else {
+        assert.notEqual(name, 'chromium', 'Chromium is given WebGPU in these tests');
+        await offer.getByText(/This browser doesn’t give the engine WebGPU, which the browser engine needs/).waitFor();
+      }
+      await offer.getByText(/KataGo on this computer can do the analysis instead/).waitFor();
+      // The offer goes to a native KataGo engine, added as a tab.
+      await use.click();
+      const tabs = page.getByRole('tablist', { name: 'Engines' });
+      await tabs.getByRole('tab', { name: 'KataGo on this computer', selected: true }).waitFor();
+      await page.getByLabel('Pairing link (printed by the bridge)').waitFor();
+      // Asked again, it goes to the same one rather than adding another.
+      await tabs.getByRole('tab', { name: 'Browser engine' }).click();
+      await use.click();
+      assert.equal(await tabs.getByRole('tab', { name: 'KataGo on this computer' }).count(), 1);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
     test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries and the benchmark, and the token isn’t kept', async () => {
       const origin = new URL(url).origin;
       const bridgeLog = [];

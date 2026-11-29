@@ -44,6 +44,8 @@ export interface WorkspaceContext {
   changed(definition: EngineDefinition): void;
   remove(id: string): void;
   canRemove(): boolean;
+  /** Shows a native KataGo engine (adding one if there is none): the browser engine's alternative. */
+  useBridge(): void;
 }
 
 const MAX_LOG = 2000;
@@ -484,6 +486,18 @@ export class EngineWorkspace {
       el('p', { className: 'eng-muted' }, where),
     );
     if (s?.state === 'failed' && s.error) parts.push(el('p', { className: 'eng-error' }, s.error));
+    // Where the browser engine can't run here, say so plainly and offer native KataGo through the bridge (build plan,
+    // step 6): when the engine host has no WebGPU, or when the browser engine failed to start.
+    if (this.#def.kind === 'webgpu' && (!host.webgpu || s?.state === 'failed')) {
+      const why = !host.webgpu
+        ? 'This browser doesn’t give the engine WebGPU, which the browser engine needs.'
+        : 'The browser engine didn’t start in this browser (the reason is above).';
+      const offer = el('div', { className: 'eng-offer' },
+        el('p', {}, `${why} KataGo on this computer can do the analysis instead: StoneMind connects to it through the bridge, a small program you run beside KataGo.`),
+        button('Use KataGo on this computer', () => this.#ctx.useBridge()));
+      offer.setAttribute('role', 'status');
+      parts.push(offer);
+    }
     this.#state.replaceChildren(...parts);
     const running = s?.state === 'running';
     for (const b of this.element.querySelectorAll<HTMLButtonElement>('[data-needs-engine]')) b.disabled = !running;

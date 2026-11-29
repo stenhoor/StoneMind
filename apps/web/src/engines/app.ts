@@ -103,16 +103,21 @@ export class EnginesApp {
     const pairing = parsePairingLink(location.hash);
     if (!pairing) return;
     history.replaceState(null, '', location.pathname + location.search);
-    let def = this.#defs.find((d) => d.kind === 'bridge' && d.bridgeUrl === pairing.url) ?? this.#defs.find((d) => d.kind === 'bridge' && !d.bridgeUrl);
-    if (!def) {
-      let n = this.#defs.length + 1;
-      while (this.#defs.some((d) => d.id === `engine-${n}`)) n++;
-      def = { ...BRIDGE_ENGINE, id: `engine-${n}` };
-      this.#defs = [...this.#defs, def];
-      saveDefinitions(this.#defs);
-    }
+    const def = this.#defs.find((d) => d.kind === 'bridge' && d.bridgeUrl === pairing.url) ?? this.#bridgeDefinition((d) => !d.bridgeUrl);
     this.select(def.id);
     this.#workspaces.get(def.id)?.setPairing(pairing, link);
+  }
+
+  /** The first native KataGo engine (that `fits`, if given), or a new one, added to the tabs. */
+  #bridgeDefinition(fits: (d: EngineDefinition) => boolean = () => true): EngineDefinition {
+    const found = this.#defs.find((d) => d.kind === 'bridge' && fits(d));
+    if (found) return found;
+    let n = this.#defs.length + 1;
+    while (this.#defs.some((d) => d.id === `engine-${n}`)) n++;
+    const def = { ...BRIDGE_ENGINE, id: `engine-${n}` };
+    this.#defs = [...this.#defs, def];
+    saveDefinitions(this.#defs);
+    return def;
   }
 
   #workspace(def: EngineDefinition): EngineWorkspace {
@@ -128,6 +133,7 @@ export class EnginesApp {
         },
         remove: (id) => this.remove(id),
         canRemove: () => this.#defs.length > 1,
+        useBridge: () => this.select(this.#bridgeDefinition().id),
       }, def);
       this.#workspaces.set(def.id, w);
     }

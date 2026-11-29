@@ -67,6 +67,9 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   network counters through the bridge. The benchmark runs on it too: the bridge restarts KataGo for each thread count,
   as `katago benchmark` builds its engine for one (`bridge_restart`), and with its own settings at the end; only
   visits/s is measured.
+- **Where the browser engine can't run** (the engine host has no WebGPU, or the browser engine failed to start), its tab
+  says so plainly and offers **Use KataGo on this computer**, which shows a native KataGo engine (adding one if there is
+  none).
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one. Any
   number run at once. A bridge's pairing link goes to the native KataGo engine for that bridge's address. Each tab is a full-width column of sections, each expandable and collapsible:
   1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser
