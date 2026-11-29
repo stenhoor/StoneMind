@@ -258,7 +258,8 @@ How an SGF becomes a game or a problem is also a decision here: players (PB, PW)
 otherwise setup stones (AB, AW) make it a problem; otherwise a game. The SGF kit may refine this once real problem
 collections have been studied (see the design doc, Problems).
 
-Interim: `apps/web/src/files/catalog.ts`, `apps/web/src/files/kinds.ts`.
+Interim: `apps/web/src/files/catalog.ts`, `apps/web/src/files/kinds.ts`. The game-or-problem rule now lives in the SGF
+kit (`packages/sgf/src/kind.ts`, §27), which Files calls.
 
 ## 21. The engine host: engines shared by tabs (apps/web)
 
@@ -366,8 +367,8 @@ Decided in the code, where the specs leave it open:
 - **Game info is trimmed,** and an empty value is left out: IGS writes `BR[12k ]` and Fox `GN[]`. The tree keeps the
   values as written.
 - **Game or problem** (§20) is read from the root node's properties instead of searched for in the text, so a comment
-  mentioning `PB[` no longer counts. Files still uses its own copy until it moves to the kit, which needs its browser
-  tests run in Chromium, Firefox and WebKit.
+  mentioning `PB[`, or a `PB[]` in a later node, no longer counts. Files reads the first 64 KB, and the whole file when
+  its root node is longer; a file whose root node can't be read is refused, with the reason.
 
 Still open: what problem collections write (design doc, Problems) hasn't been studied. Of the FF[4] examples, only
 `ff4_ex.sgf` is a fixture (the owner's choice); the two print examples aren't.

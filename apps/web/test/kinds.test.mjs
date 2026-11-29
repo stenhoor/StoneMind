@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
-import { evaluateKind, looksLikeKataGoConfig, sgfKind } from '../dist/js/files/kinds.js';
+import { evaluateKind, looksLikeKataGoConfig } from '../dist/js/files/kinds.js';
 import { emptyCatalog, isAppPath, withEntry, withMove, without } from '../dist/js/files/catalog.js';
 
 const blob = (text) => new Blob([text]);
@@ -12,7 +12,7 @@ test('an SGF naming players or a result is a game', async () => {
   const r = await evaluateKind('final.sgf', blob('(;GM[1]SZ[19]PB[Lee]PW[Cho]RE[B+R];B[pd];W[dp])'));
   assert.equal(r.kind, 'game');
   assert.match(r.why, /Black player \(PB\), White player \(PW\), result \(RE\)/);
-  assert.equal(sgfKind('(;GM[1]RE[W+0.5])').kind, 'game');
+  assert.equal((await evaluateKind('r.sgf', blob('(;GM[1]RE[W+0.5])'))).kind, 'game');
 });
 
 test('an SGF that sets up stones and names no players or result is a problem', async () => {
@@ -21,12 +21,26 @@ test('an SGF that sets up stones and names no players or result is a problem', a
   assert.match(r.why, /sets up stones \(AB, AW\)/);
 });
 
-test('an SGF with neither is a game', () => {
-  assert.equal(sgfKind('(;GM[1]SZ[19];B[pd];W[dp])').kind, 'game');
+test('an SGF with neither is a game', async () => {
+  assert.equal((await evaluateKind('g.sgf', blob('(;GM[1]SZ[19];B[pd];W[dp])'))).kind, 'game');
 });
 
-test('property names are matched whole: PB inside another name does not count', () => {
-  assert.equal(sgfKind('(;GM[1]XPB[x]AB[aa])').kind, 'problem');
+test('the root node\'s properties are read: PB inside another name, in a comment or in a later node does not count', async () => {
+  for (const text of ['(;GM[1]XPB[x]AB[aa])', '(;GM[1]C[PB[someone\\]]AB[aa])', '(;GM[1]AB[aa];PB[later])']) {
+    assert.equal((await evaluateKind('p.sgf', blob(text))).kind, 'problem', text);
+  }
+});
+
+test('a root node longer than the first 64 KB is read from the whole file', async () => {
+  const r = await evaluateKind('long.sgf', blob(`(;GM[1]C[${'x'.repeat(100 * 1024)}]AB[aa];B[bb])`));
+  assert.equal(r.kind, 'problem');
+});
+
+test('an SGF whose root node can\'t be read is refused, with the reason', async () => {
+  const r = await evaluateKind('bad.sgf', blob('(;GM[1]PB[no end'));
+  assert.match(r.refused, /bad\.sgf is named \.sgf but its first node can't be read: PB's value has no closing "\]"/);
+  const long = await evaluateKind('bad-long.sgf', blob(`(;GM[1]C[${'x'.repeat(100 * 1024)}`));
+  assert.match(long.refused, /C's value has no closing/);
 });
 
 test('a KataGo network is recognised from its name and its first bytes', async () => {

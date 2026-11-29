@@ -1,5 +1,5 @@
-// Assemble the app in dist/site: the app page, the capability page, the stylesheet, the compiled modules, the file kit's
-// modules, and verbatim copies of the brand files. The page loads plain ES modules; there is no bundler.
+// Assemble the app in dist/site: the app page, the capability page, the stylesheet, the compiled modules, the file, SGF
+// and rules kits' modules, and verbatim copies of the brand files. The page loads plain ES modules; there is no bundler.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +36,9 @@ const copyJs = (from, to) => {
   }
 };
 copyJs(join(repo, 'packages', 'engine', 'dist'), join(site, 'vendor', 'engine'));
+// The SGF kit (Files reads SGF root nodes with it) and the rules kit it imports, both named in the page's import map.
+copyJs(join(repo, 'packages', 'sgf', 'dist'), join(site, 'vendor', 'sgf'));
+copyJs(join(repo, 'packages', 'rules', 'dist'), join(site, 'vendor', 'rules'));
 copyJs(join(repo, 'packages', 'engine-webgpu', 'dist'), join(site, 'vendor', 'engine-webgpu'));
 const hostWorker = join(site, 'js', 'engines', 'host-worker.js');
 const source = readFileSync(hostWorker, 'utf8');

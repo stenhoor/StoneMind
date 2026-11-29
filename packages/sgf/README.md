@@ -37,7 +37,7 @@ info. It doesn't play moves: the goban and history kits do (`docs/StoneMind-App-
   - values that aren't of their type listed as `unreadable`.
   Pass the root node, or in a merged collection the node that holds a game's info.
 - **`sgfKind(root)`:** game or problem, by the Files app's rule (OPEN-QUESTIONS 20), read from the root node's
-  properties. Files still uses its own copy; moving it here is the next change.
+  properties. Files uses it.
 
 ## How it's checked
 
@@ -60,4 +60,5 @@ info. It doesn't play moves: the goban and history kits do (`docs/StoneMind-App-
 
 ## Used by
 
-Nothing yet. Planned: `apps/web` (Files), the tree, goban and history kits.
+`apps/web`: Files tells a game from a problem with `parseRootNode` and `sgfKind`. Planned: the tree, goban and
+history kits.
