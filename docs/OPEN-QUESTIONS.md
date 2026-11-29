@@ -311,3 +311,20 @@ tab's queries, open queries, results and visits, by the engine host's id for the
 added when workspaces exist.
 
 Interim: `apps/web/src/engines/workspace.ts` ("Tabs sending work").
+
+## 25. Milestone 2: the board and history outside the engines (app build plan)
+
+Decided by the owner on 2026-11-29, recorded in `docs/StoneMind-App-Build-Plan-M2.md`:
+- **Scope:** Milestone 2 covers the rules, SGF, tree, goban (board) and history kits, in that order, then Files.
+- **The board and the game history are kits, outside every engine.** The browser engine is treated like native KataGo:
+  it keeps its own board, history and rule sets, and gets positions through the engine protocol. The kits neither
+  reuse nor depend on `@stonemind/engine-webgpu`. So the goban works with no engine attached.
+- **The kits are written for StoneMind, clean and fast,** with KataGo's source as a reference, not ported line for line.
+- **The kits and the engines are reconciled:** in tests, by the kits' own goldens from native KataGo; at run time, by
+  showing an engine's refusal of a position beside the board.
+- **The tree kit** is its own package.
+- **`RU[]` research:** OGS, KGS, Fox, Tygem and IGS. The sample files are public ones, and each download is asked first.
+- **Naming:** no rename. The roadmap keeps M1–M4 and the build plans keep their milestones.
+
+This settles the design doc's open questions 8 (the goban's move logic runs without rendering) and 9 (how the `RU[]`
+table is researched).
