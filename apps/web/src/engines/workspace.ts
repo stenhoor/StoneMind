@@ -8,7 +8,7 @@
 import type { EngineHostClient } from './client.js';
 import { DEFAULT_POSITIONS, DEFAULT_THREADS, DEFAULT_VISITS, type BenchmarkHost, type BenchmarkResult, formatResult, parseThreads, runBenchmark } from './benchmark.js';
 import { LineChart, type Point, formatValue } from './chart.js';
-import { type BridgePairing, type GpuPreference, KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
+import { type BridgePairing, KATAGO_DEFAULTS, type EngineStats, type EngineStatus } from './protocol.js';
 
 export type DefinitionKind = 'webgpu' | 'bridge';
 
@@ -17,19 +17,12 @@ export interface EngineDefinition {
   readonly name: string;
   /** The browser engine (WebGPU), or native KataGo on this computer through the local bridge. */
   readonly kind: DefinitionKind;
-  /** The browser engine's weights, its GPU hint, and KataGo's settings as the player wrote them (`key = value`). */
+  /** The browser engine's weights, and KataGo's settings as the player wrote them (`key = value`). */
   readonly weightsPath: string;
-  readonly gpu: GpuPreference;
   readonly settings: string;
   /** Where the bridge listens. Its token is not kept: it changes each time the bridge starts. */
   readonly bridgeUrl: string;
 }
-
-export const GPU_CHOICES: readonly { readonly value: GpuPreference; readonly label: string }[] = [
-  { value: 'high-performance', label: 'High performance (e.g. a discrete GPU)' },
-  { value: 'low-power', label: 'Low power (e.g. an integrated GPU)' },
-  { value: 'default', label: 'Browser’s choice (no hint)' },
-];
 
 /** Reads the bridge's pairing link (`…#bridge=ws%3A%2F%2F127.0.0.1%3A6565&token=…`), or null if it isn't one. */
 export function parsePairingLink(link: string): BridgePairing | null {
@@ -140,7 +133,6 @@ export class EngineWorkspace {
 
   #name = el('input', { type: 'text', className: 'eng-input', id: '', value: '' });
   #kind = el('select', { className: 'eng-input' }, el('option', { value: 'webgpu' }, 'Browser engine (WebGPU, in this browser)'), el('option', { value: 'bridge' }, 'KataGo on this computer (through the bridge)'));
-  #gpu = el('select', { className: 'eng-input' }, ...GPU_CHOICES.map((c) => el('option', { value: c.value }, c.label)));
   #pairingInput = el('input', { type: 'text', className: 'eng-input', placeholder: 'http://localhost:8080/#bridge=ws%3A%2F%2F127.0.0.1%3A6565&token=…', spellcheck: false });
   /** The bridge's pairing, kept for this visit only. */
   #pairing: BridgePairing | null = null;
@@ -189,7 +181,6 @@ export class EngineWorkspace {
       name: this.#name.value.trim() || 'Engine',
       kind: this.#kind.value as DefinitionKind,
       weightsPath: this.#weights.value,
-      gpu: this.#gpu.value as GpuPreference,
       settings: this.#settings.value,
       bridgeUrl: pairing?.url ?? this.#def.bridgeUrl,
     };
@@ -248,7 +239,7 @@ export class EngineWorkspace {
     this.#error = '';
     this.#save();
     this.#note(`starting with ${this.#weights.value}`);
-    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, gpu: this.#def.gpu, config });
+    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, config });
     this.#note(s.state === 'running' ? `running: ${s.model?.name ?? ''}` : `did not start: ${s.error ?? ''}`);
   }
 
@@ -478,11 +469,10 @@ export class EngineWorkspace {
     }
     const state = s ? { stopped: 'Stopped', starting: 'Starting…', running: 'Running', failed: 'Did not start' }[s.state] : 'Not started';
     const gpu = s?.adapter ? [s.adapter.vendor, s.adapter.architecture, s.adapter.description].filter(Boolean).join(' · ') : '';
-    const asked = GPU_CHOICES.find((c) => c.value === s?.gpu)?.value;
     const sharing = host.shared ? `shared by ${host.tabs} tab${host.tabs === 1 ? '' : 's'}` : 'this tab only';
     const where = s?.kind === 'bridge'
       ? `Native KataGo through the bridge at ${s.bridgeUrl ?? ''}, with the settings the bridge was started with · ${sharing}`
-      : `GPU: ${gpu || (s?.state === 'running' ? 'the browser does not name it' : '—')}${asked ? ` (asked for ${asked === 'default' ? 'no preference' : asked})` : ''} · ${sharing}${host.webgpu ? '' : ' · no WebGPU in the engine host'}`;
+      : `GPU: ${gpu || (s?.state === 'running' ? 'the browser does not name it' : '—')} · ${sharing}${host.webgpu ? '' : ' · no WebGPU in the engine host'}`;
     parts.push(
       el('p', { className: 'eng-state-line' }, el('strong', {}, state), s?.model ? ` · ${s.model.name} (model version ${s.model.version})` : ''),
       el('p', { className: 'eng-muted' }, where),
@@ -569,11 +559,10 @@ export class EngineWorkspace {
     this.#name.value = this.#def.name;
     this.#settings.value = this.#def.settings;
     this.#kind.value = this.#def.kind;
-    this.#gpu.value = this.#def.gpu;
-    for (const c of [this.#name, this.#kind, this.#weights, this.#gpu, this.#settings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
+    for (const c of [this.#name, this.#kind, this.#weights, this.#settings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
     this.#webgpuFields.append(
-      el('div', { className: 'eng-row' }, this.#field('Weights', this.#weights), this.#field('GPU', this.#gpu)),
-      el('p', { className: 'eng-muted' }, 'WebGPU can’t name a GPU: the choice is a hint, which the browser may not follow (Edge on Linux has given the integrated GPU for both). The state below shows the GPU it gave.'),
+      this.#field('Weights', this.#weights),
+      el('p', { className: 'eng-muted' }, 'The browser engine runs on the GPU the browser gives it, which the page can’t choose: Chrome’s documentation says it always uses the GPU the browser already uses, and Edge does the same. The state below names that GPU. To use a particular GPU, run native KataGo through the bridge: its config chooses the device.'),
       this.#field('KataGo settings (key = value)', this.#settings));
     this.#bridgeFields.append(
       this.#field('Pairing link (printed by the bridge)', this.#pairingInput),

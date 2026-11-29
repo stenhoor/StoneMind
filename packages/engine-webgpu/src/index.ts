@@ -20,7 +20,7 @@ export { loadPositionHashes, positionHashes, md5Words, XorShift1024Mult, PCG32, 
 export { GameHistory, UnsupportedPositionError, IllegalMoveError, DEFAULT_HISTORY_MODES, type HistoryModes, type HistoryMove } from './rules/history.js';
 export { parseRules, type Rules } from './rules/rules.js';
 export { encodePositionV7, encodeHistoryV7, buildHistory, gtpMove, type EncodedPositionV7, type PositionSpec, type SpecMove, type InputOptions, type LadderCache } from './features/v7.js';
-export { requestEngineDevice, getGpu, WebGpuUnavailableError, OPTIONAL_FEATURES, type EngineDevice, type GpuPreference, type OptionalFeature } from './gpu/device.js';
+export { requestEngineDevice, getGpu, WebGpuUnavailableError, OPTIONAL_FEATURES, type EngineDevice, type OptionalFeature } from './gpu/device.js';
 export { GpuNetwork, type GpuNetworkOptions, type GpuProfile, type CallTiming, type CallTrace, type OpWork } from './gpu/network.js';
 export { ACT, ACTIVATION_PROBE, GEMM_DEFAULT, GEMM_V3_DEFAULT, defaultGemm, defaultGemmConfig, type Elem, type GemmConfig, type GemmMmaConfig, type GemmV3Config } from './gpu/kernels.js';
 export type * from './gpu/webgpu.js';

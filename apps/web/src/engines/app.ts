@@ -12,8 +12,8 @@ import type { EngineStats } from './protocol.js';
 import { DEFAULT_SETTINGS, type EngineDefinition, EngineWorkspace, parsePairingLink } from './workspace.js';
 
 const STORAGE_KEY = 'stonemind.engines';
-export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', kind: 'webgpu', weightsPath: '', gpu: 'high-performance', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
-const BRIDGE_ENGINE: Omit<EngineDefinition, 'id'> = { name: 'KataGo on this computer', kind: 'bridge', weightsPath: '', gpu: 'high-performance', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
+export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', kind: 'webgpu', weightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
+const BRIDGE_ENGINE: Omit<EngineDefinition, 'id'> = { name: 'KataGo on this computer', kind: 'bridge', weightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -30,7 +30,6 @@ export function loadDefinitions(): EngineDefinition[] {
         name: d.name,
         kind: d.kind === 'bridge' ? 'bridge' : 'webgpu',
         weightsPath: String(d.weightsPath ?? ''),
-        gpu: d.gpu === 'low-power' || d.gpu === 'default' ? d.gpu : 'high-performance',
         settings: String(d.settings ?? DEFAULT_SETTINGS),
         bridgeUrl: String(d.bridgeUrl ?? ''),
       }));

@@ -334,23 +334,6 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
-    test('the GPU hint is part of the definition, and the status says which GPU was asked for', async () => {
-      const context = await newContext();
-      const { page, errors } = await openTab(context, 'auto');
-      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
-      const gpu = field(page, 'GPU');
-      assert.equal(await gpu.inputValue(), 'high-performance');
-      await gpu.selectOption('low-power');
-      // The stand-in bytes aren't a network, so this start fails, but the status records what was asked for.
-      await page.getByRole('button', { name: 'Start' }).click();
-      await page.locator('.eng-state').getByText(/\(asked for low-power\)/).waitFor({ timeout: 60_000 });
-      await page.reload();
-      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
-      assert.equal(await field(page, 'GPU').inputValue(), 'low-power', 'the choice lasts');
-      assert.deepEqual(errors, []);
-      await context.close();
-    });
-
     test('native KataGo through the bridge: the pairing link opens Engines on it, it runs queries, and the token isn’t kept', async () => {
       const origin = new URL(url).origin;
       const bridge = await startBridge({ command: process.execPath, args: [FAKE_KATAGO], port: 0, allowedOrigins: [origin], pageUrl: url, log: () => {} });

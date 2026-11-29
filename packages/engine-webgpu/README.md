@@ -101,9 +101,7 @@ The experimental browser engine from [spike 0001](../../docs/spikes/0001-browser
   (`docs/OPEN-QUESTIONS.md`, sections 15 and 16). Not ported: focus moves (`focusMoves`, `set_focus`), added to KataGo
   after v1.18.2.
 - **WebGPU network** (`src/gpu/`), fp32, first version:
-  - `requestEngineDevice` asks for `shader-f16`, `subgroups` and `timestamp-query` when the adapter has them. Its
-    second argument is the GPU hint (`high-performance` by default, `low-power`, or `default` for none); WebGPU can't
-    name a GPU, and the browser may not follow the hint.
+  - `requestEngineDevice` asks for `shader-f16`, `subgroups` and `timestamp-query` when the adapter has them.
   - `GpuNetwork.create(engine, model, { maxBatch })` uploads the weights and builds a plan for a 19×19 board (smaller
     boards sit in its top-left corner, masked, as in KataGo).
   - `evaluate(inputs)` runs a batch with one submit and one readback, and returns the same `RawOutputs` as the
