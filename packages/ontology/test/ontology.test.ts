@@ -236,6 +236,17 @@ describe("Phase 1, slice 1a: capturing, fundamentals, connection, goals and move
     expect(index.ancestorsOf("snapback")).toEqual(expect.arrayContaining(["capturing-tesuji", "tesuji", "capturing", "fundamentals"]));
   });
 
+  it("files six techniques where the sources do, not under the capturing family", () => {
+    const parentsOf = (id: string) => index.parentsOf(id).map((p) => `${p.type} ${p.parent}`).sort();
+    expect(parentsOf("driving-tesuji")).toEqual(["PART_OF fighting"]);
+    expect(parentsOf("hane-at-head-of-two")).toEqual(["PART_OF fighting"]);
+    expect(parentsOf("under-the-stones")).toEqual(["PART_OF life-and-death"]);
+    expect(parentsOf("oshitsubushi")).toEqual(["PART_OF life-and-death"]);
+    expect(parentsOf("nose-tesuji")).toEqual(["IS_A double-threat"]);
+    expect(parentsOf("sending-two-returning-one")).toEqual(["PART_OF ko"]);
+    expect(edge("IS_A", "oshitsubushi", "capturing-tesuji")).toBe(false);
+  });
+
   it("links techniques to their components and goals", () => {
     expect(edge("USES", "snapback", "throw-in")).toBe(true);
     expect(edge("SERVES", "snapback", "capture")).toBe(true);
