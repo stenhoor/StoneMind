@@ -508,3 +508,32 @@ Decided in the code, where the design ("Files") and the plan leave it open:
 - **Listing during a write** (the file kit): Chromium's swap files (`<name>.crswap`) are left out of listings, and so
   is a file that disappears between being listed and being read. Before this, a refresh during an import could fail
   with "A requested file or directory could not be found", which Files showed as an error.
+
+## 32. A game against an engine: where it follows KataGo, and what it decides (apps/web, Milestone 3 step 1)
+
+The engine contract is KataGo's analysis protocol, with no `genmove`, so the app makes the choices GTP makes. Native
+KataGo 1.18 (its GTP and analysis code) is the reference; native KataGo answered the queries below on the owner's
+machine (2026-11-30). Decided in the code, where the plan leaves it open:
+- **Win rates from White's side:** every query sets `overrideSettings.reportAnalysisWinratesAs = WHITE`. KataGo's
+  analysis engine (and the browser engine) reloads that setting per query, so the values don't depend on the engine's
+  config. The plan proposed converting the reply to the engine's side; asking for White's side does the same with
+  nothing to convert, and KataGo's resignation works on White's values.
+- **No root noise:** every query sets `wideRootNoise = 0`, as KataGo's analysis config says to for playing games.
+  Everything else is the analysis engine's own default, which for `conservativePass` (true) is GTP's too.
+- **The engine's move** is `order` 0. With nothing searched, as at 1 visit (native KataGo then gives no `moveInfos`),
+  it is the legal move with the highest policy, as GTP plays; every move query asks for the policy for that. A move the
+  history kit finds illegal is an error, not skipped, because it means the engine and the kits disagree about the rules.
+- **Resigning** is KataGo's `shouldResign` with the example config's settings (the owner's decision), including its
+  handicap rule: White resigns a handicap game only after `1 + points / 5` moves, and only when further behind than
+  the handicap it is expected to have caught up by then, plus 5 points and 15% of it.
+- **Dead stones suggested** as KataGo's GTP decides them (`computeAnticipatedStatusesWithOwnership`): a chain is dead
+  when its average ownership for its colour is 0.2 or less, or its worst point's is -0.6 or less. The search uses at
+  least 100 visits (GTP uses at least 100), on the position before the passes that ended the game, so the engine
+  searches a game that isn't over. KataGo's GTP decides a finished territory game without ownership, after its
+  encore; StoneMind has no encore, so ownership is used for every rule set.
+- **Handicap:** KataGo's fixed placements (checked against its `fixed_handicap` on every board size it takes); 2 to 9
+  stones, none below 7×7, at most 4 on boards with an even side or a side of 7. A handicap of 1 isn't offered: a game
+  with no handicap stones and the komi the player chooses is the same thing.
+- **The record:** `RU` is the rule set's KataGo name, which the rules kit and KataGo both read back as the same rule set;
+  the handicap stones are `AB` in the root with `PL[W]`; a pass is an empty move; `RE` is the count with the marked dead
+  stones, `B+R` or `W+R`, or `Void` for no result, and absent while the game goes on.
