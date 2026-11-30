@@ -24,7 +24,8 @@
 // change to the new workspaces, and the lockfile's root entry may then list them too; any other root package.json
 // change affects everything.
 // Files under docs/ and Markdown files at the root affect nothing. Inside a workspace every file counts, Markdown
-// included (some tests read their package's Markdown).
+// included (the brand kit's tests read its BRAND.md), but a change of Markdown alone affects only that workspace: no
+// test or build reads another workspace's Markdown, so its dependents aren't affected.
 // With GITHUB_OUTPUT set, also writes `any`, `packages` (space-separated) and `gpu` there.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -146,18 +147,15 @@ for (const dir of added) {
 }
 if (!all && changed.size === 0 && files.some((f) => CI.some((re) => re.test(f)))) all = true;
 
-// Close over dependents: a workspace is affected if it changed or depends on an affected one.
+// Close over dependents: a workspace is affected if it changed, or depends on one affected by more than Markdown.
 const affected = new Map(all ? workspaces.map((w) => [w.name, true]) : changed);
 for (let grew = true; grew; ) {
   grew = false;
   for (const w of workspaces) {
     for (const d of w.deps) {
-      if (!names.has(d) || !affected.has(d)) continue;
-      const code = affected.get(d) || (affected.get(w.name) ?? false);
-      if (!affected.has(w.name) || affected.get(w.name) !== code) {
-        affected.set(w.name, code);
-        grew = true;
-      }
+      if (!names.has(d) || affected.get(d) !== true || affected.get(w.name) === true) continue;
+      affected.set(w.name, true);
+      grew = true;
     }
   }
 }
