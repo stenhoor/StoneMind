@@ -1,10 +1,13 @@
 # @stonemind/goban
 
-The goban kit: the board's logic, usable without drawing anything. It places stones, captures, keeps the ko point and
-judges suicide under a rule set from the rules kit, and places setup stones (SGF `AB`, `AW`, `AE`). The board's drawing
-(input, marks, coordinates, the cropped problem view) comes next, in this kit, under step 4 of
-`docs/StoneMind-App-Build-Plan-M2.md`. Ko across earlier positions (superko), turns and the end of the game are the
-history kit's (step 5).
+The goban kit, step 4 of `docs/StoneMind-App-Build-Plan-M2.md`. It has two parts:
+- **The board's logic** (`@stonemind/goban`), usable without drawing anything. It places stones, captures, keeps the
+  ko point and judges suicide under a rule set from the rules kit, and places setup stones (SGF `AB`, `AW`, `AE`).
+- **The board's drawing** (`@stonemind/goban/view` and `@stonemind/goban/goban.css`): SVG on the brand's board
+  tokens, with input, marks, the last move, candidate moves, ownership, coordinates and the cropped problem view.
+
+Ko across earlier positions (superko), turns and the end of the game are the history kit's (step 5). The goban panel
+that puts the drawing in a workspace comes with the panels (step 8).
 
 It works outside every engine, and is checked against native KataGo's board (`cpp/game/board.cpp`), which it follows
 but doesn't copy.
@@ -33,10 +36,39 @@ but doesn't copy.
   so far), **`toString`** (rows of `.`, `X` and `O`, top first), **`equals`**, and **`toJSON` / `Board.fromJSON`**
   (plain JSON data).
 
+### The drawing
+
+- **`new GobanView(document, options)`** gives an `element` to put in a tile. It fills the tile, keeps the board's
+  shape and stays centred. Load the brand's `tokens.css` and `components.css`, then `goban.css`.
+- **`update(state)`** draws a position:
+  - `board`;
+  - `lastMove`;
+  - `marks` (circle, square, triangle, cross, label, as SGF's `CR`, `SQ`, `TR`, `MA`, `LB`);
+  - `candidates` (with a short text);
+  - `ownership` (row by row, 1 black to -1 white, drawn on empty points);
+  - `toPlay`, which turns input on.
+- **`configure(options)`** changes the options:
+  - `coordinates` (along the top and left, outside the half-stone margin);
+  - `lastMove` (ring, dot or none);
+  - `region` (the cropped view: the real edges are drawn, and the lines run on past the other sides);
+  - `label`.
+- **Input:** a click on an empty point, or Enter or Space on the keyboard's cursor (Tab to the board, then the arrow
+  keys), sends a `goban-play` event with `{ point, color }`. The view judges nothing beyond the point being empty: the
+  caller plays the move with the logic. A stone of the player's colour shows under the pointer. The point under the
+  cursor is announced to screen readers.
+- **Colours** all come from tokens:
+  - **The board's ink** (coordinates, stone outlines, marks on the board) is `--text`.
+  - **Marks on stones** take the other stone's colour.
+  - **The accent** marks the last move and candidate moves, with a halo, because the accent is under 3:1 against the
+    board or one of the stones in every theme.
+- **The geometry** (`geometry`, `starPoints`, `columnName`, `pointName`, `pointAt`) is in the logic's entry point, so
+  it is tested without a browser.
+
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 64 tests, taking about 0.7 s with the
-build.
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 73 tests, taking about 0.8 s with the
+build. `npm run e2e`: the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI
+runs it). There are 7 tests a browser, taking about 5 s for Chromium and Firefox together.
 
 - **Against native KataGo:** `test/goldens/katago-board.json` holds 52 games, with 8280 positions in all. It was
   captured from KataGo 1.18.2 (Eigen) through its GTP by `scripts/capture-katago-goldens.mjs`. Each game is played
@@ -74,6 +106,22 @@ build.
   - tolerant play keeping the ko ban;
   - suicide not counted as captured;
   - setup removing nothing.
+- **The drawing's geometry** (node):
+  - column and point names;
+  - star points;
+  - the lines, edges and coordinates for the whole board and a cropped corner;
+  - finding the point under a place.
+- **The drawing's colours** (node): the pairs it puts on each other, from the brand's tokens, in every theme.
+  - Text must reach 4.5:1 and marks 3:1.
+  - The stylesheet must take every colour from a token.
+- **The drawing in browsers:**
+  - the board, stones, coordinates and star points, in the tokens' colours, in two themes;
+  - sizing to the tile and centring;
+  - clicks, the stone under the pointer, and occupied points;
+  - the keyboard and what's announced;
+  - every overlay and its colours;
+  - the cropped view;
+  - 52×52 and 1×1 boards.
 - **Speed:** about 5 µs a move on a 19×19 board, legality check included (40 random games in the tests).
 
 To capture the goldens again, run this on a machine with KataGo (the model only has to load):
@@ -85,9 +133,12 @@ node packages/goban/scripts/capture-katago-goldens.mjs --katago <katago> --model
 
 ## Depends on
 
-`@stonemind/rules`, for the rule set's type. No outside packages. Its golden capture script, which isn't part of the
-package, reads the sample files with `@stonemind/sgf` (a dev dependency).
+`@stonemind/rules`, for the rule set's type. No outside packages. Dev only:
+- `@stonemind/sgf`: the golden capture script, which isn't part of the package, reads the sample files with it.
+- `@stonemind/brand`: the contrast tests read its tokens, and the browser tests load its stylesheets. Pages that use
+  the drawing load the brand's stylesheets themselves.
+- `playwright` 1.65.0 (Apache-2.0): browser tests, as the file kit and the app use it.
 
 ## Used by
 
-Nothing yet. Planned: the history kit, the goban panel in `apps/web`, and problem checking.
+Nothing yet. Planned: the history kit, the goban panel and problem checking in `apps/web`.

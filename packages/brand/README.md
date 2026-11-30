@@ -10,7 +10,7 @@ None. No runtime or build dependencies: the token build and the tests use Node's
 
 ## Used by
 
-`apps/engine-bench` (stonemind.org's placeholder home page and the developer pages) and `apps/web` (the app, stonemind.app). Both copy `tokens.css`, `components.css` and the logos unchanged. Planned: `apps/site` (stonemind.org).
+`apps/engine-bench` (stonemind.org's placeholder home page and the developer pages) and `apps/web` (the app, stonemind.app). Both copy `tokens.css`, `components.css` and the logos unchanged. `@stonemind/goban` draws the board on its board tokens; its tests read `tokens.json` and load the stylesheets. Planned: `apps/site` (stonemind.org).
 
 ## Deployment
 

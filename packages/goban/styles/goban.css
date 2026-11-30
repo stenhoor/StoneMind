@@ -1,0 +1,97 @@
+/* The goban kit's drawing (src/view.ts), on the brand's tokens. Load after tokens.css and components.css.
+   Every colour is a token. The board's ink (coordinates, outlines, marks on empty points) is --text, which is at least
+   7.9:1 on --board in every theme (test/contrast.test.mjs). */
+
+.sm-goban {
+  --goban-ink: var(--text);
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The board sizes itself to its tile, keeping its shape, and stays centred. .sm-board gives the wood and its shadow. */
+.sm-goban-board {
+  display: block;
+  width: min(100cqw, 100cqh * var(--goban-aspect, 1));
+  height: auto;
+  aspect-ratio: var(--goban-aspect, 1);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sm-goban-board:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sm-goban-line { stroke: var(--board-line); stroke-width: 0.035; stroke-linecap: square; }
+.sm-goban-line.is-edge { stroke-width: 0.06; }
+.sm-goban-star { fill: var(--board-line); }
+.sm-goban-coordinate {
+  fill: var(--goban-ink);
+  font-family: var(--font-sans);
+  font-size: 0.36px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Stones are outlined in the board's ink: white stones are under 3:1 on the light boards, black on the dark one. */
+.sm-goban-stone { stroke: var(--goban-ink); stroke-width: 0.03; }
+.sm-goban-stone.is-black { fill: var(--stone-black); }
+.sm-goban-stone.is-white { fill: var(--stone-white); }
+.sm-goban-stone.is-ghost { opacity: 0.5; pointer-events: none; }
+
+.sm-goban-owner { stroke: var(--goban-ink); stroke-width: 0.02; }
+.sm-goban-owner.is-black { fill: var(--stone-black); }
+.sm-goban-owner.is-white { fill: var(--stone-white); }
+
+/* Marks take the colour that shows on what's under them: the other stone's colour on a stone, the ink on the board. */
+.sm-goban-mark { fill: none; stroke-width: 0.07; }
+.sm-goban-mark.on-black { stroke: var(--stone-white); --mark: var(--stone-white); }
+.sm-goban-mark.on-white { stroke: var(--stone-black); --mark: var(--stone-black); }
+.sm-goban-mark.on-empty { stroke: var(--goban-ink); --mark: var(--goban-ink); }
+.sm-goban-mark text,
+.sm-goban-candidate text {
+  stroke: none;
+  font-family: var(--font-sans);
+  font-size: 0.42px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.sm-goban-mark text { fill: var(--mark); }
+.sm-goban-clear { fill: var(--board); stroke: none; }
+
+/* The accent marks the last move and candidate moves. It falls under 3:1 against the board or a stone in every theme,
+   so each accent mark has a halo in the colour that shows on what's under it. */
+.sm-goban-halo { fill: none; stroke-width: 0.16; }
+.sm-goban-accent { fill: none; stroke: var(--accent); stroke-width: 0.08; }
+.sm-goban-halo.is-dot { fill: none; stroke-width: 0.06; }
+.sm-goban-accent.is-dot { fill: var(--accent); stroke: none; }
+.on-black > .sm-goban-halo { stroke: var(--stone-white); }
+.on-white > .sm-goban-halo { stroke: var(--stone-black); }
+.on-empty > .sm-goban-halo { stroke: var(--goban-ink); }
+
+.sm-goban-candidate circle { fill: var(--accent); stroke: var(--goban-ink); stroke-width: 0.04; }
+.sm-goban-candidate text { fill: var(--on-primary); font-size: 0.3px; }
+
+/* The keyboard's cursor, shown only while the board has keyboard focus. */
+.sm-goban-focus { fill: none; stroke: var(--focus); stroke-width: 0.06; }
+.sm-goban-cursor > .sm-goban-halo { stroke-width: 0.12; }
+.sm-goban-board:not(:focus-visible) .sm-goban-cursor { display: none; }
+
+/* Read by screen readers only: the point under the keyboard's cursor. */
+.sm-goban-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -408,3 +408,33 @@ goldens, `packages/goban/test/goldens/`):
   engines replaying a query.
 - **Sizes are 1 to 52 a side,** SGF's limit. The goldens cover only 2 to 19, because the owner's KataGo build refuses
   other sizes. Sizes outside that range are checked only by the hand-built tests.
+
+**The drawing** (`@stonemind/goban/view`), decided in the code where the design's Goban section leaves it open:
+- **Coordinates sit along the top and the left only,** to keep the board's footprint small. Columns are lettered A to
+  Z without I (as GTP and most Go programs letter them), then AA, AB and so on for boards wider than 25. Rows are
+  numbered from 1 at the bottom.
+- **Star points:**
+  - on the 4th line from each corner on boards 13 and wider, and on the 3rd line from 9 to 12;
+  - the centre where both sides are odd;
+  - the middle of each odd side 15 or longer (as on 19×19);
+  - none below 9.
+- **Ownership is drawn on empty points only;** a stone's owner (a dead stone) isn't shown yet. The view takes
+  ownership as 1 for black and -1 for white: the caller converts an engine's own convention.
+- **The view judges only that a point is empty.** Legality is the caller's, through the logic.
+- **The last move as a number,** one of the design's proposed settings, needs move numbers, which come with the history
+  kit; a label mark can show one meanwhile. Stone shading, wood grain and the other proposed player settings come with
+  the materials kit.
+- **Touch targets:** on a phone, a 19×19 board's points are smaller than the brand's 44px. The cropped view helps for
+  problems; zooming the board is not built.
+
+**For the owner: the accent on the board.** The brand gives the accent to board marks (the last move, a suggested move).
+But the accent falls under 3:1 against the board or one of the stones in every theme:
+- Washi: 2.79:1 on the board, 2.90:1 on black stones.
+- Hinoki: 1.72:1 on black stones.
+- Night: 2.21:1 on white stones.
+
+The drawing keeps the accent and gives each accent mark a halo in a colour that shows on what's under it: the other
+stone's colour on a stone, the board's ink on the board. The board's ink is `--text`, at least 7.9:1 on the board in
+every theme. White stones are under 3:1 on the light boards, and black stones on Night's, so stones are outlined in the
+same ink. A board-specific accent token, chosen to show on the board and both stones, would remove the need for halos;
+that is a brand decision.
