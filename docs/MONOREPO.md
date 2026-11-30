@@ -36,6 +36,7 @@ StoneMind/
 │   ├── domain/              @stonemind/domain
 │   ├── rules/               @stonemind/rules: the rules kit
 │   ├── sgf/                 @stonemind/sgf: the SGF kit
+│   ├── tree/                @stonemind/tree: the tree kit
 │   ├── storage/             @stonemind/storage
 │   ├── files/               @stonemind/files: the file kit (OPFS)
 │   ├── ontology/            @stonemind/ontology
@@ -65,6 +66,7 @@ from the root builds dependencies before dependents.
 | `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | none yet (planned: web, tree, goban, history) |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
+| `@stonemind/tree` | Library (the tree kit: navigation and the lane layout) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, history, web) |
 | `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |
 | `@stonemind/provider-sdk` | Library (contracts + registry) | npm package for third-party plugin authors | domain | none yet (future providers, engines, web app) |
 | `@stonemind/engine` | Library (contract + bridge client) | npm package; loaded in pages through an import map | none | katago-bridge, engine-webgpu, engine-bench, web |

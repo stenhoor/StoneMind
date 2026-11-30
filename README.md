@@ -51,6 +51,7 @@ package.json, version, README, build and tests. All interdependencies are docume
 | [`packages/domain`](packages/domain) | Data model types |
 | [`packages/rules`](packages/rules) | The rules kit: Go rule sets as data, SGF `RU[]` values mapped to them, and each rule set in each engine's form |
 | [`packages/sgf`](packages/sgf) | The SGF kit: reading and writing SGF (FF[4]) game trees without losing anything, the values in them, and a file's game info |
+| [`packages/tree`](packages/tree) | The tree kit: navigation over any tree (parent, children, variations, main line, path) and the lane layout for drawing it |
 | [`packages/storage`](packages/storage) | Storage ports (Smaltworks/OPFS adapter planned) |
 | [`packages/ontology`](packages/ontology) | Ontology seed data, style dimensions, validation |
 | [`packages/provider-sdk`](packages/provider-sdk) | Provider/plugin contracts and consent-enforcing registry |
