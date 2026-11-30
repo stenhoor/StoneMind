@@ -38,6 +38,7 @@ StoneMind/
 │   ├── sgf/                 @stonemind/sgf: the SGF kit
 │   ├── tree/                @stonemind/tree: the tree kit
 │   ├── goban/               @stonemind/goban: the goban kit (the board)
+│   ├── history/             @stonemind/history: the history kit
 │   ├── storage/             @stonemind/storage
 │   ├── files/               @stonemind/files: the file kit (OPFS)
 │   ├── ontology/            @stonemind/ontology
@@ -63,12 +64,13 @@ from the root builds dependencies before dependents.
 |---|---|---|---|---|
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; goban (dev only: its tests); planned: site |
 | `@stonemind/domain` | Library (types) | npm package | none | ontology, provider-sdk |
-| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf, goban; web (served to the page for sgf); planned: history |
-| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); goban (dev only: its golden capture script); planned: tree, history |
+| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf, goban, history; web (served to the page for sgf) |
+| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); history (reading a record's line); goban (dev only: its golden capture script); planned: tree |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/tree` | Library (the tree kit: navigation and the lane layout) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, history, web) |
-| `@stonemind/goban` | Library (the goban kit: the board's logic, checked against native KataGo, and its drawing in SVG) | npm package; loaded in pages without a bundler (`.` the logic, `./view` the drawing, `./goban.css` its styles) | rules (types only); dev only: sgf (golden capture script), brand (contrast tests, browser test page), playwright 1.65.0 (browser tests) | none yet (planned: history, web) |
+| `@stonemind/goban` | Library (the goban kit: the board's logic, checked against native KataGo, and its drawing in SVG) | npm package; loaded in pages without a bundler (`.` the logic, `./view` the drawing, `./goban.css` its styles) | rules (types only); dev only: sgf (golden capture script), brand (contrast tests, browser test page), playwright 1.65.0 (browser tests) | history; planned: web |
+| `@stonemind/history` | Library (the history kit: positions along a line, superko, passes, the end and the button, and reading a record's line; checked against native KataGo) | npm package; loaded in pages without a bundler | goban, rules, sgf | none yet (planned: web) |
 | `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |
 | `@stonemind/provider-sdk` | Library (contracts + registry) | npm package for third-party plugin authors | domain | none yet (future providers, engines, web app) |
 | `@stonemind/engine` | Library (contract + bridge client) | npm package; loaded in pages through an import map | none | katago-bridge, engine-webgpu, engine-bench, web |

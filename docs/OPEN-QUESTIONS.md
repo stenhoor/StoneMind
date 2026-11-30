@@ -438,3 +438,27 @@ stone's colour on a stone, the board's ink on the board. The board's ink is `--t
 every theme. White stones are under 3:1 on the light boards, and black stones on Night's, so stones are outlined in the
 same ink. A board-specific accent token, chosen to show on the board and both stones, would remove the need for halos;
 that is a brand decision.
+
+## 30. The history kit: where it follows KataGo, and where it doesn't (packages/history)
+
+Decided in the code, following native KataGo's `BoardHistory` (`cpp/game/boardhistory.cpp`) and checked against it
+(111 games of goldens, `packages/history/test/goldens/`):
+- **What superko remembers:**
+  - every position since the history started;
+  - taking the button starts the memory afresh;
+  - under simple ko, so does every pass (KataGo uses this to judge long cycles, which simple ko doesn't ban).
+- **The game's end:**
+  - two passes in a row;
+  - under simple ko, a pass in a position where the same player passed before;
+  - under simple ko, the same position with the same player to move a third time since the last pass, which ends
+    with no result.
+  - A move after the end carries the game on, as KataGo does.
+- **Starting afresh:** setup in a record, a change of turn (`PL`), or a move out of turn starts the history afresh:
+  its memory, passes and button. KataGo's GTP and SGF reader do the same.
+- **The button's half point, the handicap bonus and counting** belong to counting, which comes next.
+
+**Where it doesn't follow KataGo: territory scoring.** At two passes under territory scoring, KataGo plays on into an
+"encore". The encore is two more phases with their own ko rules, which KataGo uses to settle dead stones in self-play.
+A player's game record has no encore: the players agree on dead stones. So the history ends at two passes under every
+scoring rule, and counting will take dead stones marked by the player (the plan's proposal). An engine asked about a
+territory game after two passes may still answer from its encore.

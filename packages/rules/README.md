@@ -60,5 +60,5 @@ Nothing. No outside packages.
 
 ## Used by
 
-`@stonemind/sgf` (its game info maps `RU[]`); `@stonemind/goban` (the type of the rules its board takes); `apps/web`
-serves it to the page for the SGF kit. Planned: the history kit, and `apps/web` itself (Files' inspector, and the engines' rules).
+`@stonemind/sgf` (its game info maps `RU[]`); `@stonemind/goban` (the type of the rules its board takes); `@stonemind/history`
+(the ko rule, the button and suicide); `apps/web` serves it to the page for the SGF kit. Planned: `apps/web` itself (Files' inspector, and the engines' rules).
