@@ -60,5 +60,6 @@ info. It doesn't play moves: the goban and history kits do (`docs/StoneMind-App-
 
 ## Used by
 
-`apps/web`: Files tells a game from a problem with `parseRootNode` and `sgfKind`. Planned: the tree, goban and
-history kits.
+`apps/web`: Files tells a game from a problem with `parseRootNode` and `sgfKind`. `@stonemind/goban`'s golden capture
+script reads the sample files with it (a dev dependency). Planned: the tree and history kits, and the goban kit's
+reading of games.

@@ -390,3 +390,21 @@ staircase. Each connector drops down a column that the previous move's variation
 lanes avoids a crossing. A 300-move game reviewed with an engine line at every move draws 300 lanes deep. If that's
 not wanted, the drawing itself would have to change (for example, letting a connector run along the variation's lane
 instead of straight down); the layout follows the design as written until then.
+
+## 29. The goban kit: the board's rules where the specs leave them open (packages/goban)
+
+Decided in the code, following native KataGo's board (`cpp/game/board.cpp`) and checked against it (52 games of
+goldens, `packages/goban/test/goldens/`):
+- **The ko point** is set when a move captures exactly one stone and the capturing stone is alone with one liberty.
+  As in KataGo, it bans that point to the next move whichever colour plays it; turn order is the history kit's.
+- **A single stone's suicide is always illegal;** a group's follows the rule set's `multiStoneSuicide`. Suicided
+  stones count as captured, as KataGo counts them.
+- **Setup stones are placed as given;** then every group left without a liberty is removed, all at once, and the
+  removed stones are returned, so a reader can warn. KataGo's SGF reader does the same, with a warning
+  (`dataio/sgf.cpp`). Setup clears the ko point. A point in both `AB` and `AW` takes `AW`. The SGF specification
+  forbids that, so the choice only matters for a broken file.
+- **Tolerant play** (for records that break their own rules) ignores the ko point and allows a group's suicide. It
+  refuses only an occupied point or a single stone's suicide. That is KataGo's tolerant replay, and the plan's rule for
+  engines replaying a query.
+- **Sizes are 1 to 52 a side,** SGF's limit. The goldens cover only 2 to 19, because the owner's KataGo build refuses
+  other sizes. Sizes outside that range are checked only by the hand-built tests.

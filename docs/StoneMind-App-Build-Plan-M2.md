@@ -157,8 +157,8 @@ kit, since it is now in this milestone.
   - A game with setup stones after its first move is sent as the board at that point plus the moves since. The
     history before it, which ko and superko depend on, isn't sent.
   - The browser engine refuses a starting stone on a point holding the other colour, and boards larger than 25 a side.
-  - Native KataGo's size limit is set when it is built. Assumption: not checked on the owner's build; confirm with a
-    query.
+  - Native KataGo's size limit is set when it is built. Checked 2026-11-30: the owner's build (KataGo 1.18.2, Eigen)
+    refuses boards larger than 19 a side ("Board::MAX_LEN is 19"), and its GTP refuses boards smaller than 2.
 
 # Milestone 2 is done when
 

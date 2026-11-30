@@ -1,0 +1,34 @@
+{
+  "name": "@stonemind/goban",
+  "version": "0.0.1",
+  "description": "The goban kit: the board's logic (stones, captures, the ko point, suicide and setup, under a rule set), usable without drawing; later, the board's drawing.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "stonemind-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run build -w @stonemind/rules && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm run test",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@stonemind/rules": "0.0.1"
+  },
+  "devDependencies": {
+    "@stonemind/sgf": "0.0.1",
+    "typescript": "^5.9.3"
+  }
+}
