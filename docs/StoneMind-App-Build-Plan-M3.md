@@ -79,6 +79,11 @@ GTP does. See `docs/OPEN-QUESTIONS.md` §32.
 with a legal move): start a game, play, pass, mark and count, save. One game against the real browser engine, with the
 small test network, where the engine's own browser tests already run.
 
+**Built (2026-11-30):** as proposed. Play opens like a singleton (Files, Engines) and keeps its game for the visit; it
+plays the engines running in Engines; the record goes to the top of Files' storage, as Files has no open folder while
+Play is open. Marking dead stones needed one addition to the goban kit, picking stones (`pickStones`). See
+`docs/OPEN-QUESTIONS.md` §33.
+
 # Milestone 3 is done when
 
 In every target browser where the browser engine runs:

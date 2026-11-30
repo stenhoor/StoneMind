@@ -13,10 +13,11 @@
   </style>
   <script type="module">
     // The browser tests drive the goban kit through window.goban: mount(options) puts a view in the tile, and every
-    // goban-play event is kept in window.plays.
+    // goban-play event is kept in window.plays, and every goban-pick event in window.picks.
     import * as logic from '../../dist/index.js';
     import { GobanView } from '../../dist/view.js';
     window.plays = [];
+    window.picks = [];
     window.goban = {
       ...logic,
       GobanView,
@@ -30,6 +31,7 @@
       },
     };
     document.getElementById('tile').addEventListener('goban-play', (e) => window.plays.push(e.detail));
+    document.getElementById('tile').addEventListener('goban-pick', (e) => window.picks.push(e.detail));
     document.body.dataset.ready = 'true';
   </script>
 </head>

@@ -141,9 +141,10 @@ for (const name of BROWSERS) {
       await page.close();
     });
 
-    test('gobans and panels say they are not built yet, and cannot be pressed', async () => {
+    test('gobans and panels not built yet cannot be pressed; Play can', async () => {
       const { page } = await open();
-      for (const n of ['Review', 'Play', 'Problems', 'Game tree', 'Analysis', 'Notes']) {
+      assert.equal(await page.locator('#bar-apps').getByRole('button', { name: 'Play' }).isDisabled(), false);
+      for (const n of ['Review', 'Problems', 'Game tree', 'Analysis', 'Notes']) {
         assert.ok(await page.locator('#bar-apps').getByRole('button', { name: n }).isDisabled(), n);
       }
       await page.close();

@@ -8,12 +8,15 @@ import type { Menu } from './frame/menu.js';
 import { applyBackdrop, applyTheme, loadBackdrop, loadTheme } from './frame/settings.js';
 import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
+import { PlayApp } from './play/app.js';
 
-type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
+// Play opens like a singleton until the workspace kit gives it a workspace (build plan, Milestone 3, step 2).
+type SingletonId = 'files' | 'engines' | 'play' | 'layouts' | 'settings' | 'about';
 
 const SINGLETONS: Readonly<Record<SingletonId, string>> = {
   files: 'Files',
   engines: 'Engines',
+  play: 'Play',
   layouts: 'Layouts',
   settings: 'Settings',
   about: 'About StoneMind',
@@ -98,6 +101,8 @@ menuBar.stoneMindMenu = [
 let files: FilesView | null = null;
 // The Engines app lasts the whole visit, so its logs and graphs survive closing and reopening it.
 let enginesApp: EnginesApp | null = null;
+// Play keeps its game for the whole visit, so closing it to look at Files or Engines doesn't lose the game.
+let playApp: PlayApp | null = null;
 
 let opener: HTMLElement | null = null;
 
@@ -156,9 +161,12 @@ function sheetBody(id: SingletonId): Node[] {
     case 'engines':
       enginesApp ??= new EnginesApp();
       return [enginesApp.element];
+    case 'play':
+      playApp ??= new PlayApp({ openEngines: () => openSheet('engines') });
+      return [playApp.element];
     case 'about':
       return [
-        el('p', {}, 'StoneMind is a Go coaching companion in early development. This is the app’s first frame: Files, Engines and the gobans are still to come.'),
+        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, and Play, a game against an engine; Review, Problems and the panels are still to come.'),
       ];
     default:
       return [el('p', { className: 'sm-secondary' }, `${SINGLETONS[id]} is not built yet.`)];
@@ -192,7 +200,7 @@ function renderSheet(): void {
   sheet.dataset['app'] = id;
   sheetHost.replaceChildren(sheet);
   sheetHost.hidden = false;
-  if (activeKey && id !== 'files' && id !== 'engines') {
+  if (activeKey && id !== 'files' && id !== 'engines' && id !== 'play') {
     for (const c of sheet.querySelectorAll<HTMLElement>('input, button')) {
       if ((c.getAttribute('value') ?? c.textContent) === activeKey) {
         c.focus();

@@ -8,7 +8,7 @@
 import { OpfsFileStore } from '@stonemind/files';
 import { loadCatalog, walk } from '../files/catalog.js';
 import { formatBytes } from '../files/weights.js';
-import { EngineHostClient } from './client.js';
+import { type EngineHostClient, hostClient } from './client.js';
 import type { EngineStats } from './protocol.js';
 import { DEFAULT_SETTINGS, type EngineDefinition, EngineWorkspace, parsePairingLink } from './workspace.js';
 
@@ -70,7 +70,7 @@ export class EnginesApp {
 
   async #open(): Promise<void> {
     try {
-      const [client, store] = await Promise.all([EngineHostClient.connect('auto'), OpfsFileStore.open()]);
+      const [client, store] = await Promise.all([hostClient(), OpfsFileStore.open()]);
       this.#client = client;
       const catalog = await loadCatalog(store);
       const files = (await walk(store)).filter((e) => e.kind === 'file');
