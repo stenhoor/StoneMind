@@ -351,7 +351,9 @@ Decided in the code, where the specs leave it open:
   and files name them apart. Each is sent to KataGo by its own shorthand.
 
 Still open: what OGS writes for New Zealand and Ing games (none found), and what KGS and Fox write for rules other than
-Japanese.
+Japanese. **The owner's decision (2026-11-30):** no need to search further now. The rules kit already maps those names,
+and the board and history goldens cover their ko and suicide rules through KataGo. Look again only if a reading bug
+appears.
 
 ## 27. The SGF kit: what it accepts beyond FF[4], and how it reads values (packages/sgf)
 
@@ -410,7 +412,8 @@ goldens, `packages/goban/test/goldens/`):
   other sizes. Sizes outside that range are checked only by the hand-built tests.
 
 **The drawing** (`@stonemind/goban/view`), decided in the code where the design's Goban section leaves it open:
-- **Coordinates sit along the top and the left only,** to keep the board's footprint small. Columns are lettered A to
+- **Coordinates sit along the top and the left only,** to keep the board's footprint small (the owner's decision,
+  2026-11-30). Columns are lettered A to
   Z without I (as GTP and most Go programs letter them), then AA, AB and so on for boards wider than 25. Rows are
   numbered from 1 at the bottom.
 - **Star points:**
@@ -418,16 +421,19 @@ goldens, `packages/goban/test/goldens/`):
   - the centre where both sides are odd;
   - the middle of each odd side 15 or longer (as on 19×19);
   - none below 9.
-- **Ownership is drawn on empty points only;** a stone's owner (a dead stone) isn't shown yet. The view takes
+- **Ownership is drawn on empty points only;** a stone's owner (a dead stone) isn't shown yet. **The owner's
+  decision (2026-11-30):** dead stones are marked when counting is shown: stones marked dead, or dead by the engine's
+  ownership, are drawn faded with their owner's square. The view takes
   ownership as 1 for black and -1 for white: the caller converts an engine's own convention.
 - **The view judges only that a point is empty.** Legality is the caller's, through the logic.
 - **The last move as a number,** one of the design's proposed settings, needs move numbers, which come with the history
   kit; a label mark can show one meanwhile. Stone shading, wood grain and the other proposed player settings come with
   the materials kit.
 - **Touch targets:** on a phone, a 19×19 board's points are smaller than the brand's 44px. The cropped view helps for
-  problems; zooming the board is not built.
+  problems. **The owner's decision (2026-11-30):** confirm-tap, built with the goban panel (step 8). On touch, the
+  first tap shows the stone with its coordinate; a second tap on it plays, and a tap elsewhere moves it. No zoom.
 
-**For the owner: the accent on the board.** The brand gives the accent to board marks (the last move, a suggested move).
+**The accent on the board** (the owner's decision, 2026-11-30: keep the halos). The brand gives the accent to board marks (the last move, a suggested move).
 But the accent falls under 3:1 against the board or one of the stones in every theme:
 - Washi: 2.79:1 on the board, 2.90:1 on black stones.
 - Hinoki: 1.72:1 on black stones.
@@ -436,8 +442,8 @@ But the accent falls under 3:1 against the board or one of the stones in every t
 The drawing keeps the accent and gives each accent mark a halo in a colour that shows on what's under it: the other
 stone's colour on a stone, the board's ink on the board. The board's ink is `--text`, at least 7.9:1 on the board in
 every theme. White stones are under 3:1 on the light boards, and black stones on Night's, so stones are outlined in the
-same ink. A board-specific accent token, chosen to show on the board and both stones, would remove the need for halos;
-that is a brand decision.
+same ink. A board-specific accent token, chosen to show on the board and both stones, would have removed the need for
+halos. The owner chose to keep the accent with halos.
 
 ## 30. The history kit: where it follows KataGo, and where it doesn't (packages/history)
 
@@ -455,10 +461,29 @@ Decided in the code, following native KataGo's `BoardHistory` (`cpp/game/boardhi
   - A move after the end carries the game on, as KataGo does.
 - **Starting afresh:** setup in a record, a change of turn (`PL`), or a move out of turn starts the history afresh:
   its memory, passes and button. KataGo's GTP and SGF reader do the same.
-- **The button's half point, the handicap bonus and counting** belong to counting, which comes next.
+- **The button's half point, the handicap bonus and counting** belong to counting (below).
 
-**Where it doesn't follow KataGo: territory scoring.** At two passes under territory scoring, KataGo plays on into an
+**Where it doesn't follow KataGo: territory scoring** (the owner's decision, 2026-11-30: end at two passes). At two passes under territory scoring, KataGo plays on into an
 "encore". The encore is two more phases with their own ko rules, which KataGo uses to settle dead stones in self-play.
 A player's game record has no encore: the players agree on dead stones. So the history ends at two passes under every
-scoring rule, and counting will take dead stones marked by the player (the plan's proposal). An engine asked about a
+scoring rule, and counting takes dead stones marked by the player (the plan's proposal). An engine asked about a
 territory game after two passes may still answer from its encore.
+
+**Counting** (`count` in `packages/history`). The owner's decision on scope (2026-11-30): area and territory scoring,
+with dead stones the player marks, komi, the button's half point and White's handicap bonus. Decided in the code:
+- **Who owns each point** is KataGo's area count (`Board::calculateArea`), in the goban kit as `areaOwners`, after the
+  marked dead stones come off. It uses Benson's algorithm: stones inside the other colour's pass-alive territory are
+  dead whatever is played, and come off without being marked. Every other stone counts as alive. An empty region
+  belongs to the colour that alone borders it; one bordering both is no one's. Under area scoring with no stones
+  marked, the count matches KataGo's own on 72 finished games (`test/goldens/katago-counts.json`).
+- **Territory scoring** uses the same owners. A player's points are the points they own that aren't their own stones,
+  plus their prisoners: the stones they captured (the other colour's suicided stones included, as KataGo counts them)
+  and the dead stones taken off. It isn't checked against KataGo, which scores territory only after its encore.
+- **Komi** comes from the game (SGF `KM`), passed in by the caller, not from the rule set.
+- **The button:** if no one took it, the half point goes to the player to move at the end, as in KataGo.
+- **The handicap** is counted as KataGo counts it, from where the line last started afresh (the start, setup, a change
+  of turn, or a move out of turn): the black stones there, if there are no white ones, plus Black's moves in a row
+  from there, with White's passes between them. One stone or move is no handicap. So Black's free placement, played as
+  moves out of turn, counts, and so does setup with White to move. `HA` isn't read: KataGo doesn't read it either.
+- **Not handled yet:** the rule sets' taxes (no points in seki under `tax: seki`; two points a group under `tax: all`).
+  These need eye and seki detection. A count under such a rule set says so (`taxNotApplied`).

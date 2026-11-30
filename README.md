@@ -53,7 +53,7 @@ package.json, version, README, build and tests. All interdependencies are docume
 | [`packages/sgf`](packages/sgf) | The SGF kit: reading and writing SGF (FF[4]) game trees without losing anything, the values in them, and a file's game info |
 | [`packages/tree`](packages/tree) | The tree kit: navigation over any tree (parent, children, variations, main line, path) and the lane layout for drawing it |
 | [`packages/goban`](packages/goban) | The goban kit: the board's logic (stones, captures, the ko point, suicide and setup, under a rule set), checked against native KataGo, and its drawing in SVG |
-| [`packages/history`](packages/history) | The history kit: a game's positions along a line of play, with superko, passes, the end of the game and the button, checked against native KataGo, and a record's line read from SGF |
+| [`packages/history`](packages/history) | The history kit: a game's positions along a line of play, with superko, passes, the end of the game and the button, checked against native KataGo, a record's line read from SGF, and counting at the end |
 | [`packages/storage`](packages/storage) | Storage ports (Smaltworks/OPFS adapter planned) |
 | [`packages/ontology`](packages/ontology) | Ontology seed data, style dimensions, validation |
 | [`packages/provider-sdk`](packages/provider-sdk) | Provider/plugin contracts and consent-enforcing registry |
