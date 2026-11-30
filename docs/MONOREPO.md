@@ -162,7 +162,9 @@ the dependency's compiled `dist/`. That is why build order matters.
 CI runs only the checks a change needs (`scripts/ci-affected.mjs`):
 - **Affected sub-projects:** the ones whose files changed, plus every sub-project that depends on one of them,
   directly or not. Dependencies are read from each package's `package.json`, so declaring them there (step 3 above)
-  is what keeps CI correct.
+  is what keeps CI correct. A change of Markdown alone in a sub-project (a README's "Used by", say) runs only that
+  sub-project's checks, not its dependents': no test or build reads another sub-project's Markdown. (Its own tests
+  may: the brand kit's read `BRAND.md`.)
 - **The GPU check** runs only when a file changed that no other check tests: the WebGPU network and the code it uses
   (`src/gpu`, `src/model`, `src/reference`), the check's page and script, its test network and goldens, or the
   package's build settings (the list is `GPU_ONLY` in `scripts/ci-affected.mjs`). The node tests compare the rest of
