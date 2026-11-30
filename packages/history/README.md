@@ -156,5 +156,6 @@ No outside packages.
 
 ## Used by
 
-`apps/web`: Files plays a game's main line with `readSgfLine` for its board preview. Planned: the goban panel and game
-tree in `apps/web`.
+`apps/web`: Files plays a game's main line with `readSgfLine` for its board preview. A game against an engine
+(`src/play/`) checks moves with `History`, counts with `count`, and reckons the engine's resignation in a handicap game
+with `handicapStones`. Planned: the goban panel and game tree in `apps/web`.

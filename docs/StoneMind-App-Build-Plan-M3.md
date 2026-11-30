@@ -53,6 +53,10 @@ a package, and `docs/MONOREPO.md` gets it.
 **Tests:** `node --test` with a scripted engine: a whole game, illegal moves refused, the engine's pass, the end and the
 count, handicap games, and the SGF read back by the SGF kit to the same game.
 
+**Built (2026-11-30):** in `apps/web/src/play/`, as proposed. The engine is asked for win rates from White's side
+rather than converting them, and with nothing searched (1 visit) it plays the policy's best legal move, as KataGo's
+GTP does. See `docs/OPEN-QUESTIONS.md` §32.
+
 ## Step 2: The Play goban
 
 **Builds**, **Proposed:**
