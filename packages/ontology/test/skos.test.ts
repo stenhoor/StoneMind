@@ -19,7 +19,9 @@ describe("SKOS JSON-LD export", () => {
   });
 
   it("exports each active node as a SKOS concept of its kind", () => {
-    expect(at("snapback")).toBeUndefined();
+    expect(at("kikashi")).toBeUndefined();
+    expect(at("snapback")["@type"]).toEqual(["skos:Concept", "sm:Technique"]);
+    expect(at("atari")["@type"]).toEqual(["skos:Concept", "sm:Pattern"]);
     expect(at("sente")["@type"]).toEqual(["skos:Concept", "sm:Concept"]);
     expect(at("reduction")["@type"]).toEqual(["skos:Concept", "sm:Technique"]);
     expect(at("ko")["@type"]).toEqual(["skos:Concept", "sm:Domain"]);

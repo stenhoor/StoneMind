@@ -20,10 +20,10 @@ const SEED_V0_1 = [
  * deliberate decision; when a gap is closed, shrink the list.
  */
 const KNOWN_UNCITED = [
-  "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "fundamentals", "initiative",
+  "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "initiative",
   "principles", "whole-board-strategy",
 ];
-const KNOWN_MISSING_TERMS = { ja: 18, "zh-Hans": 22, "zh-Hant": 22, ko: 28 };
+const KNOWN_MISSING_TERMS = { ja: 31, "zh-Hans": 31, "zh-Hant": 31, ko: 52 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -199,6 +199,65 @@ describe("OntologyIndex", () => {
 
   it("returns only active records", () => {
     expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
-    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(46);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(75);
+  });
+});
+
+describe("Phase 1, slice 1a: capturing, fundamentals, connection, goals and move forms", () => {
+  const edge = (type: string, from: string, to: string) => ONTOLOGY.edges.some((e) => e.type === type && e.from === from && e.to === to && e.status === "active");
+
+  it("has the goals, one pattern and the move forms", () => {
+    expect(index.nodes("Goal").map((n) => n.id).sort()).toEqual([
+      "capture", "connect", "cut", "escape", "gain-liberties", "gain-tempo", "kill", "live", "make-seki", "shrink-eye-space", "win-ko",
+    ]);
+    expect(index.nodes("Pattern").map((n) => n.id)).toEqual(["atari"]);
+    expect(index.nodes("MoveForm").map((n) => n.id).sort()).toEqual([
+      "attachment", "clamp", "crawl", "cutting-move", "descent", "extension", "hane", "knights-move", "one-space-jump", "peep", "placement",
+      "self-atari", "wedge",
+    ]);
+  });
+
+  it("gives patterns and move forms no estimate and no polarity, and goals no parent", () => {
+    for (const n of [...index.nodes("Pattern"), ...index.nodes("MoveForm")]) {
+      expect(n.assessment, n.id).toBeUndefined();
+      expect(n.polarity, n.id).toBeUndefined();
+    }
+    for (const g of index.nodes("Goal")) expect(index.parentsOf(g.id), g.id).toEqual([]);
+  });
+
+  it("groups the capturing techniques in families under tesuji", () => {
+    for (const family of ["capturing-tesuji", "sacrifice-tesuji", "liberty-tesuji", "connection-tesuji"]) {
+      expect(edge("IS_A", family, "tesuji"), family).toBe(true);
+    }
+    expect(edge("IS_A", "snapback", "capturing-tesuji")).toBe(true);
+    expect(edge("IS_A", "throw-in", "sacrifice-tesuji")).toBe(true);
+    expect(edge("IS_A", "squeeze", "capturing-tesuji")).toBe(true);
+    expect(edge("IS_A", "squeeze", "sacrifice-tesuji")).toBe(true);
+    expect(index.ancestorsOf("snapback")).toEqual(expect.arrayContaining(["capturing-tesuji", "tesuji", "capturing", "fundamentals"]));
+  });
+
+  it("links techniques to their components and goals", () => {
+    expect(edge("USES", "snapback", "throw-in")).toBe(true);
+    expect(edge("SERVES", "snapback", "capture")).toBe(true);
+    expect(edge("APPLIED_IN", "throw-in", "life-and-death")).toBe(true);
+    expect(edge("REQUIRES", "connect-and-die", "shortage-of-liberties")).toBe(true);
+    expect(edge("IS_A", "double-atari", "double-threat")).toBe(true);
+  });
+
+  it("treats atari as a pattern that exercises liberties and the capture and escape goals", () => {
+    const targets = index.edgesFrom("atari", "EXERCISES").map((e) => e.to).sort();
+    expect(targets).toEqual(["capture", "escape", "liberties"]);
+  });
+
+  it("names a node's alternatives as terms, with a sense where a term has two meanings", () => {
+    expect(index.termsOf("cutting-move", "en").map((t) => t.written)).toContain("Cut");
+    expect(index.termsOf("cut", "en").map((t) => t.written)).toContain("Cut");
+    expect(index.termsOf("watari", "en").map((t) => t.written)).toContain("Undercut");
+  });
+
+  it("keeps the ids the design said must differ between goals and other nodes", () => {
+    expect(index.node("shrink-eye-space")?.kind).toBe("Goal");
+    expect(index.node("cutting-move")?.kind).toBe("MoveForm");
+    expect(index.node("cut")?.kind).toBe("Goal");
   });
 });
