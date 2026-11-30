@@ -2,8 +2,9 @@
 //
 // A kind is what a file is (a game, a problem, a KataGo network, a KataGo config), not where it is kept: folders are
 // the player's own grouping, and a file of any kind can sit in any folder. A file whose name and content match none of
-// the kinds is refused. Games and problems are both SGF; the content decides which (below), and the player can change
-// it afterwards.
+// the kinds is refused. Games and problems are both SGF; the SGF kit's reading of the root node decides which
+// (`sgfKind`, OPEN-QUESTIONS 20), and the player can change it afterwards.
+import { parseRootNode, sgfKind } from '@stonemind/sgf';
 import { readWeightsHeader } from './weights.js';
 
 export type FileKind = 'game' | 'problem' | 'weights' | 'config';
@@ -27,21 +28,9 @@ const WEIGHTS = /\.(bin|txt)\.gz$/i;
 const CONFIG = /\.cfg$/i;
 
 /** The first `bytes` of a file as text. */
-async function head(file: Blob, bytes = 64 * 1024): Promise<string> {
+const HEAD = 64 * 1024;
+async function head(file: Blob, bytes = HEAD): Promise<string> {
   return new TextDecoder('utf-8', { fatal: false }).decode(await file.slice(0, bytes).arrayBuffer());
-}
-
-/**
- * Whether an SGF is a game or a problem, from its root properties: players (PB, PW) or a result (RE) make it a game;
- * otherwise setup stones (AB, AW) make it a problem; anything else is a game.
- */
-export function sgfKind(text: string): { kind: 'game' | 'problem'; why: string } {
-  const has = (prop: string) => new RegExp(`(^|[^A-Z])${prop}\\s*\\[`).test(text);
-  const named = [['PB', 'Black player'], ['PW', 'White player'], ['RE', 'result']].filter(([p]) => has(p as string));
-  if (named.length) return { kind: 'game', why: `It names the ${named.map(([p, what]) => `${what} (${p})`).join(', ')}.` };
-  const setup = ['AB', 'AW'].filter(has);
-  if (setup.length) return { kind: 'problem', why: `It sets up stones (${setup.join(', ')}) and names no players or result.` };
-  return { kind: 'game', why: 'It names no players, and sets up no stones.' };
 }
 
 // Keys every KataGo config is built from; a config names at least one of them.
@@ -58,7 +47,19 @@ export async function evaluateKind(name: string, file: Blob): Promise<Evaluation
   if (SGF.test(name)) {
     const text = await head(file);
     if (!/^﻿?\s*\(\s*;/.test(text)) return { refused: `${name} is named .sgf but does not start like an SGF file.` };
-    return sgfKind(text);
+    // Only the root node is read, so the file's first part is enough, unless its root node is longer than that.
+    const kind = (part: string) => sgfKind(parseRootNode(part).node);
+    const refused = (error: unknown) => ({ refused: `${name} is named .sgf but its first node can't be read: ${(error as Error).message}.` });
+    try {
+      return kind(text);
+    } catch (error) {
+      if (file.size <= HEAD) return refused(error);
+    }
+    try {
+      return kind(await head(file, file.size));
+    } catch (error) {
+      return refused(error);
+    }
   }
   if (WEIGHTS.test(name)) {
     try {

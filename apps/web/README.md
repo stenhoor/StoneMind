@@ -147,6 +147,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   network that its `npm run fixtures` fetches.
 - `@stonemind/files`: the file kit (`OpfsFileStore`, import, download, storage), its compiled modules copied into
   `dist/site/vendor/files/` and loaded through an import map.
+- `@stonemind/sgf`: the SGF kit (`parseRootNode`, `sgfKind`), with which Files tells a game from a problem. Its compiled
+  modules, and those of `@stonemind/rules`, which it imports, are copied into `dist/site/vendor/sgf/` and
+  `dist/site/vendor/rules/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.

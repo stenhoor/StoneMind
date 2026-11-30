@@ -61,8 +61,8 @@ from the root builds dependencies before dependents.
 |---|---|---|---|---|
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; planned: site |
 | `@stonemind/domain` | Library (types) | npm package | none | ontology, provider-sdk |
-| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf; planned: goban, history, web |
-| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | none yet (planned: web, tree, goban, history) |
+| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf; web (served to the page for sgf); planned: goban, history |
+| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); planned: tree, goban, history |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |
@@ -70,7 +70,7 @@ from the root builds dependencies before dependents.
 | `@stonemind/engine` | Library (contract + bridge client) | npm package; loaded in pages through an import map | none | katago-bridge, engine-webgpu, engine-bench, web |
 | `@stonemind/engine-webgpu` | Library (the browser engine) | npm package; loaded in pages without a bundler | engine (the `AnalysisEngine` contract; only the `./session` entry point loads it when run) | engine-bench (its site build publishes the GPU check page), web (its engine host worker) |
 | `@stonemind/katago-bridge` | Local tool (Node CLI) | Run from a checkout on the player's computer | engine | players running native KataGo; web (dev: browser tests) |
-| `@stonemind/web` | App (static pages) | Runs locally (`npm run serve -w @stonemind/web`); an unlisted preview on GitHub Pages, at https://stonemind.org/app/ (the Pages site's custom domain; temporary until stonemind.app works), for checking it on devices (HTTPS); planned at **stonemind.app** | brand, files, engine, engine-webgpu; dev only: katago-bridge (browser tests), playwright 1.65.0 (Apache-2.0, approved 2026-11-27, browser tests) | none |
+| `@stonemind/web` | App (static pages) | Runs locally (`npm run serve -w @stonemind/web`); an unlisted preview on GitHub Pages, at https://stonemind.org/app/ (the Pages site's custom domain; temporary until stonemind.app works), for checking it on devices (HTTPS); planned at **stonemind.app** | brand, files, sgf (and rules, which it loads), engine, engine-webgpu; dev only: katago-bridge (browser tests), playwright 1.65.0 (Apache-2.0, approved 2026-11-27, browser tests) | none |
 | `@stonemind/engine-bench` | App (static page) | GitHub Pages at https://stonemind.org/ (a placeholder home page), /engine-bench/, /gpu-check/ and /ort-bench/ | engine, brand, engine-webgpu; outside: onnxruntime-web 1.31.1 (MIT, benchmark-only, approved 2026-11-25), copied into /ort-bench/ only | none |
 
 ```text
