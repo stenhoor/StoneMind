@@ -23,7 +23,7 @@ const KNOWN_UNCITED = [
   "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "initiative",
   "principles", "whole-board-strategy",
 ];
-const KNOWN_MISSING_TERMS = { ja: 31, "zh-Hans": 31, "zh-Hant": 31, ko: 52 };
+const KNOWN_MISSING_TERMS = { ja: 43, "zh-Hans": 46, "zh-Hant": 46, ko: 72 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -199,7 +199,7 @@ describe("OntologyIndex", () => {
 
   it("returns only active records", () => {
     expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
-    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(75);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(99);
   });
 });
 
@@ -210,7 +210,7 @@ describe("Phase 1, slice 1a: capturing, fundamentals, connection, goals and move
     expect(index.nodes("Goal").map((n) => n.id).sort()).toEqual([
       "capture", "connect", "cut", "escape", "gain-liberties", "gain-tempo", "kill", "live", "make-seki", "shrink-eye-space", "win-ko",
     ]);
-    expect(index.nodes("Pattern").map((n) => n.id)).toEqual(["atari"]);
+    expect(index.nodes("Pattern").map((n) => n.id)).toContain("atari");
     expect(index.nodes("MoveForm").map((n) => n.id).sort()).toEqual([
       "attachment", "clamp", "crawl", "cutting-move", "descent", "extension", "hane", "knights-move", "one-space-jump", "peep", "placement",
       "self-atari", "wedge",
@@ -270,5 +270,66 @@ describe("Phase 1, slice 1a: capturing, fundamentals, connection, goals and move
     expect(index.node("shrink-eye-space")?.kind).toBe("Goal");
     expect(index.node("cutting-move")?.kind).toBe("MoveForm");
     expect(index.node("cut")?.kind).toBe("Goal");
+  });
+});
+
+describe("Phase 1, slice 1b: life and death", () => {
+  const edge = (type: string, from: string, to: string) => ONTOLOGY.edges.some((e) => e.type === type && e.from === from && e.to === to && e.status === "active");
+  const SHAPES = [
+    "straight-three", "bent-three", "square-four", "pyramid-four", "bulky-five", "crossed-five", "rabbity-six", "rectangular-six",
+    "bent-four-in-corner", "second-line-group", "third-line-group", "l-group", "j-group", "tripod-group", "carpenters-square",
+    "comb-formation", "door-group", "two-headed-dragon",
+  ];
+
+  it("has the core concepts under life-and-death", () => {
+    for (const id of ["group-status", "eye", "false-eye", "half-eye", "eye-space", "two-eyes", "seki", "nakade", "killing", "living"]) {
+      expect(edge("PART_OF", id, "life-and-death"), id).toBe(true);
+    }
+    expect(edge("PART_OF", "seki", "capturing-race")).toBe(true);
+    expect(edge("IS_A", "eye-tesuji", "tesuji")).toBe(true);
+  });
+
+  it("holds the eighteen named shapes as patterns with no estimate", () => {
+    for (const id of SHAPES) {
+      const n = index.node(id)!;
+      expect(n.kind, id).toBe("Pattern");
+      expect(n.assessment, id).toBeUndefined();
+      expect(n.polarity, id).toBeUndefined();
+      expect(index.edgesFrom(id, "EXERCISES").length, `${id} exercises a concept`).toBeGreaterThan(0);
+    }
+  });
+
+  it("sends evidence from a shape to the concepts it exercises, never to the shape", () => {
+    const targets = (id: string) => index.edgesFrom(id, "EXERCISES").map((e) => e.to);
+    expect(targets("bulky-five")).toEqual(expect.arrayContaining(["nakade", "eye-space"]));
+    expect(targets("bent-four-in-corner")).toContain("ko");
+    expect(index.parentsOf("bulky-five")).toEqual([]);
+  });
+
+  it("notes where a shape's result depends on the rule set", () => {
+    expect(index.node("bent-four-in-corner")?.rulesNote?.length ?? 0).toBeGreaterThan(40);
+  });
+
+  it("files the killing and living techniques under their concepts", () => {
+    for (const id of ["reduce-eye-space", "eye-stealing-placement", "falsify-eye", "seal-in", "death-in-the-hane", "two-one-point", "descent-to-kill"]) {
+      expect(edge("PART_OF", id, "killing"), id).toBe(true);
+    }
+    for (const id of ["enlarge-eye-space", "make-eye-shape", "live-in-seki", "live-or-connect", "gain-tempo-to-live"]) {
+      expect(edge("PART_OF", id, "living"), id).toBe(true);
+    }
+    expect(edge("CONTRASTS_WITH", "enlarge-eye-space", "reduce-eye-space")).toBe(true);
+    expect(edge("SERVES", "reduce-eye-space", "shrink-eye-space")).toBe(true);
+  });
+
+  it("lets one term name two nodes: Undercut for watari and for reduce-eye-space, seki for the concept and its goal", () => {
+    const undercut = index.meaningsOf("term-en-undercut").map((m) => m.node).sort();
+    expect(undercut).toEqual(["reduce-eye-space", "watari"]);
+    const seki = index.meaningsOf("term-ja-seki").map((m) => m.node).sort();
+    expect(seki).toEqual(["make-seki", "seki"]);
+  });
+
+  it("closed the links slice 1a had to leave open", () => {
+    expect(edge("APPLIED_IN", "vital-point", "eye-space")).toBe(true);
+    expect(index.edgesFrom("nakade", "OVERLAPS_WITH").some((e) => e.to === "vital-point" && (e.note?.length ?? 0) > 20)).toBe(true);
   });
 });
