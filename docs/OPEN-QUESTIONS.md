@@ -619,7 +619,7 @@ another workspace needs the same line.
 Interim: `packages/ontology/vitest.config.ts`.
 
 
-## 33. Play: the page's choices (apps/web, Milestone 3 step 2)
+## 41. Play: the page's choices (apps/web, Milestone 3 step 2)
 
 Decided in the code, where the plan and the design leave it open:
 - **Where Play lives:** it opens from the Apps bar like Files and Engines (one sheet filling the desk) until the
@@ -643,3 +643,31 @@ Decided in the code, where the plan and the design leave it open:
 - **The stand-in engine** of the browser tests plays the first point, from the top left, that no stone or move in the
   query has taken, and passes after a pass; its ownership gives each stone to its own colour. Its answers are not
   analysis; it lets the page be tested in every browser.
+
+## 42. The workspace kit's model: what it decides (packages/workspace, Milestone 4 step 1)
+
+Decided in the code, where the design ("Tiling and layout presets", "Device profiles") and the Milestone 4 plan leave
+it open:
+- **Splits are binary.** Each split has two parts and a ratio, the first part's share; three tiles in a row are two
+  splits. One ratio per split makes dragging and Reset splits simple, and any tiling of rectangles by cuts can be
+  written this way.
+- **"Horizontal or vertical" is written as where the second part goes:** `right` or `below`, the editor's own words
+  ("split it right or below"), since "a horizontal split" is read both ways.
+- **Ratios stay between 0.05 and 0.95**, so no part disappears. The view fits a dragged ratio further, so no tile is
+  smaller than its minimum size (`fitRatio`); where the space is too small for both sides, it is shared in proportion
+  to what each needs.
+- **A panel is in one tile only, and a tile always has a panel.** Removing a tile's last panel removes the tile; the
+  last panel of the last tile can't be removed.
+- **The workspace keeps its own copy of the layout,** not ratios beside the preset's, because it also keeps its own
+  tabs and the panels added to it. Reset splits puts the preset's ratios back on the splits both still have.
+- **Switching preset:** the layout becomes the preset's. The workspace's panels the preset has no tile for become tabs
+  of its last tile, as the design does for an added panel. The panel showing in the focused tile stays showing, and
+  its tile takes the focus.
+- **The starting presets live in the app, not the kit.** The kit holds no Go knowledge, and the presets name panels
+  (goban, game panel) that the app defines. They come with step 3, where Play first uses them.
+- **Minimise** isn't modelled: the design gives it a meaning only for a panel moved to a tab of its own, which the
+  owner put with the panels (Milestone 4 plan, answer 3).
+- **Export and import are in the model now** (`writeExport`, `readExport`), as they are only reading and writing
+  JSON; the buttons come with step 4.
+- **The profile widths** (760 and 1180) are the kit's defaults, as the frame's `deviceProfile` already uses. The frame
+  switches to the kit's `profileFor` when the app first uses the kit (step 3).

@@ -82,7 +82,7 @@ small test network, where the engine's own browser tests already run.
 **Built (2026-11-30):** as proposed. Play opens like a singleton (Files, Engines) and keeps its game for the visit; it
 plays the engines running in Engines; the record goes to the top of Files' storage, as Files has no open folder while
 Play is open. Marking dead stones needed one addition to the goban kit, picking stones (`pickStones`). See
-`docs/OPEN-QUESTIONS.md` §33.
+`docs/OPEN-QUESTIONS.md` §41.
 
 # Milestone 3 is done when
 
