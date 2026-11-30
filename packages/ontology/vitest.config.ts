@@ -1,6 +1,9 @@
 import { defineConfig } from "vitest/config";
 
+const conditions = ["stonemind-source"];
+
 export default defineConfig({
-  resolve: { conditions: ["stonemind-source"] },
+  resolve: { conditions },
+  ssr: { resolve: { conditions } },
   test: { include: ["test/**/*.test.ts"] },
 });

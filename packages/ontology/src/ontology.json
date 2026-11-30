@@ -1,0 +1,7356 @@
+{
+  "format": "stonemind-ontology",
+  "formatVersion": 1,
+  "ontologyVersion": "0.2.0",
+  "nodes": [
+    {
+      "id": "fundamentals",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The basic tactical ideas that every other part of the game rests on: liberties, reading, tesuji and the vital points of a shape."
+      },
+      "detectability": "medium",
+      "detectionNote": "Liberty counts are exact; judging which tactical idea a move used needs a short search and an engine check.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "capturing",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Techniques whose aim is to capture stones, such as ladders, nets, snapbacks and throw-ins."
+      },
+      "detectability": "medium",
+      "detectionNote": "Ladders and snapbacks are found by board rules; nets and squeezes need a short capture search.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "connection-and-cutting",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Keeping stones connected and separating the opponent's: connectivity, cutting points and the techniques that link or cut groups."
+      },
+      "detectability": "high",
+      "detectionNote": "Connections and cutting points follow directly from the board.",
+      "sources": [
+        "src-ontology-design",
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "life-and-death",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Whether a group can make two eyes or be killed, including eye space and the techniques for killing and living."
+      },
+      "detectability": "medium",
+      "detectionNote": "Settled status comes from engine ownership; unsettled groups need a local search.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-life-and-death"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "capturing-race",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Fights between two groups that cannot both live, decided by liberties, eyes and move order."
+      },
+      "detectability": "medium",
+      "detectionNote": "Liberty counts are exact; the outcome is checked against the engine.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-capturing-race"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "ko",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Repeated single-stone capture, ko fights and ko threats, and how ko interacts with life and death and whole-board play."
+      },
+      "detectability": "high",
+      "detectionNote": "Ko captures and the alternation of threats are visible in the move history.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-ko"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "shape",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "How a player's own stones fit together: efficiency, flexibility and weakness in local formations, always judged against the enemy stones nearby."
+      },
+      "detectability": "medium",
+      "detectionNote": "Shapes are recognised by board rules; whether a shape was right in its position is judged by engine evaluation.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-shape"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "fighting",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Conflict between groups: attacking, defending, running, sacrificing and trading."
+      },
+      "detectability": "medium",
+      "detectionNote": "Group strength comes from engine ownership.",
+      "sources": [
+        "src-ontology-design",
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "initiative",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Who has the move and what it is worth: sente and gote, forcing moves, timing and the possibilities a position still holds."
+      },
+      "sources": [
+        "src-ontology-design",
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "whole-board-strategy",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Plans for the whole board: the opening, direction of play, influence and territory, and judging the position."
+      },
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "endgame",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The final boundary plays once the main groups are settled, chosen by their size and by whether they keep the initiative."
+      },
+      "detectability": "medium",
+      "detectionNote": "Endgame values can be computed; the engine shows the loss from a wrong order.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-endgame"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "principles",
+      "kind": "Domain",
+      "status": "active",
+      "assessment": "knowledge-only",
+      "definition": {
+        "en": "General ideas that cut across the areas of play, such as efficiency, balance and flexibility."
+      },
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "efficiency",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Getting the most from each stone and each move with the least waste. Shape, thickness and direction of play are all judged partly by how efficiently they use their stones."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-efficiency"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "timing",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Choosing when to play a move, when to wait and how urgent a move is. The same move can be excellent or wasteful depending on when it is played."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-timing"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "balance",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "knowledge-only",
+      "definition": {
+        "en": "Weighing territory, influence, thickness and risk against each other so that none of them is overdone."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "flexibility",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "knowledge-only",
+      "definition": {
+        "en": "Keeping several options open and adapting to what the opponent does. It is closely tied to aji and to light shape."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "fuseki",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The opening: planning the whole board in the first moves, including how the corners and sides are developed."
+      },
+      "attributes": {
+        "aspects": [
+          "corner development",
+          "side development"
+        ]
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-fuseki"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "joseki",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Locally accepted sequences, usually in a corner, that leave both sides a fair result."
+      },
+      "detectability": "medium",
+      "detectionNote": "A known line can be matched exactly if a joseki source with a suitable licence is available; a departure from it is judged by engine evaluation.",
+      "commonMisunderstandings": [
+        "Knowing sequences without understanding their purpose."
+      ],
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-joseki"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "direction-of-play",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Choosing which part of the board to play in so that stones work together and the opponent's strength is not helped."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-direction-of-play"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "influence",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The effect that stones have on the area around them: it is easier for their owner to live or take territory there and harder for the opponent."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-influence"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "territory",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Points that one player has secured and will keep to the end of the game."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-territory"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "thickness",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Strong, well-connected stones that are hard to attack and give power to the area around them. They are used mainly to attack and to build influence, not to make territory directly."
+      },
+      "commonMisunderstandings": [
+        "Overconcentration: piling up stones for little gain."
+      ],
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-thickness"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "aji",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Latent possibilities left in a position, such as a weakness or a forcing move that can be used later."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-aji"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "good-shape",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "An arrangement of stones that uses them efficiently: it connects, makes eyes and gains liberties without waste. Whether a shape is good always depends on the position around it."
+      },
+      "detectability": "medium",
+      "detectionNote": "Shape patterns are found by board rules; whether the shape was the right move is judged by engine evaluation, never by the pattern alone.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-good-shape"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "bad-shape",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "direct",
+      "definition": {
+        "en": "An arrangement that wastes stones or leaves weaknesses. A shape is bad only where a better move was available in that position."
+      },
+      "detectability": "medium",
+      "detectionNote": "Judged by the loss against the engine's preferred move, not by the pattern.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-bad-shape"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "connectivity",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "How well stones work together as one group, and how easily they could be separated."
+      },
+      "detectability": "high",
+      "detectionNote": "Connection and separation follow from the board.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-connection"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "cutting-points",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Points where the opponent could separate stones. A weakness to fix when they are the player's own, and a target when they are the opponent's."
+      },
+      "detectability": "high",
+      "detectionNote": "Cutting points are found from the board.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-cutting-point"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "sabaki",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Settling a group that is under pressure by playing lightly: giving up the stones that are not needed and making shape with the rest."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-sabaki"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "attack",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Putting pressure on a group so that it has to run, live small or give something up, in order to profit. Killing is not the usual aim."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-attack"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "defense",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Protecting weak points and keeping a position safe, often with the lightest move that does the job."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-attack-and-defense"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "weak-group",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A group that has no secure eye space or base yet and needs attention. When it belongs to the opponent it is an opportunity."
+      },
+      "detectability": "medium",
+      "detectionNote": "Weak groups show as low or unsettled ownership in the engine's analysis.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-weak-group"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "strong-group",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A secure group that needs little maintenance and gives its owner freedom to play elsewhere."
+      },
+      "detectability": "medium",
+      "detectionNote": "Strong groups show as settled ownership in the engine's analysis.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-strong-group"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "sacrifice",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Giving up stones on purpose to gain something larger. The skill is telling which stones are needed and which can be given up."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-sacrifice"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "reduction",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Limiting an opponent's potential territory with a shallow, safe move instead of invading."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-reduction"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "invasion",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Entering an opponent's potential territory in order to live, escape or cause damage. It depends on skill at life and death."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-invasion"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "reading",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Picturing and checking sequences of moves ahead of time. Nearly every tactical skill depends on it."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-reading"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "tesuji",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A skilful local move or sequence that achieves more than it first appears to."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-tesuji"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "liberties",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The empty points next to a group. They are the basic resource in capturing, escaping and racing."
+      },
+      "band": "30k-20k",
+      "detectability": "high",
+      "detectionNote": "Counted exactly from the board.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-liberty"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "sente",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A move that the opponent must answer, so that the player keeps the initiative and can play elsewhere next."
+      },
+      "detectability": "medium",
+      "detectionNote": "Whether the opponent answers is visible; whether answering was necessary is judged by engine evaluation.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-sente"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "gote",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A move after which the opponent gets the next move. It can still be the right move when it is worth more than the initiative."
+      },
+      "detectability": "medium",
+      "detectionNote": "Judged together with sente.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-gote"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "counting",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Estimating the score during the game and judging how large each move is."
+      },
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-counting"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "yose",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Optimising the boundary plays at the end of the game by their size in points and by whether they keep sente."
+      },
+      "detectability": "medium",
+      "detectionNote": "Endgame values can be computed; the engine shows the loss from a wrong choice.",
+      "sources": [
+        "src-seed-v0-1",
+        "src-sl-endgame"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "moyo",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A large area where one player has influence and may still make territory, but has not secured it."
+      },
+      "sources": [
+        "src-ontology-design",
+        "src-sl-moyo"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "positional-judgment",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Estimating who is ahead and why, by weighing territory, influence, thickness and efficiency, in order to choose a strategy."
+      },
+      "sources": [
+        "src-ontology-design",
+        "src-sl-positional-judgment"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "endgame-order",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Choosing the order of endgame plays so that the biggest and most urgent are played first."
+      },
+      "detectability": "medium",
+      "detectionNote": "The engine shows the loss from playing a smaller move first.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "overconcentration",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Having too many stones in one area for what they achieve: thickness or solidity taken too far."
+      },
+      "sources": [
+        "src-ontology-design",
+        "src-sl-overconcentration"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "weak-groups",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "weak-group"
+      ],
+      "definition": {
+        "en": "Groups requiring attention."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "strong-groups",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "strong-group"
+      ],
+      "definition": {
+        "en": "Secure groups requiring little maintenance."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "endgame-prioritization",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "endgame-order"
+      ],
+      "definition": {
+        "en": "Selecting the highest-value endgame plays."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "framework",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "moyo"
+      ],
+      "definition": {
+        "en": "Potential territory."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "framework-development",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "moyo"
+      ],
+      "definition": {
+        "en": "Creating large-scale potential territory."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "whole-board-judgment",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "positional-judgment"
+      ],
+      "definition": {
+        "en": "Ability to evaluate the board as an integrated system."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "judgment",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "positional-judgment"
+      ],
+      "definition": {
+        "en": "Evaluation, decision making and prioritisation."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "corner-development",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "fuseki"
+      ],
+      "definition": {
+        "en": "Securing efficient corner positions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "side-development",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "fuseki"
+      ],
+      "definition": {
+        "en": "Expanding influence and territory along the sides."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "pattern-recognition",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Recognising recurring structures. Retired: study habits are not part of the Go ontology."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "conceptual-understanding",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Knowing why something works. Retired: study habits are not part of the Go ontology."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "practical-application",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Executing understanding during games. Retired: study habits are not part of the Go ontology."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "review-discipline",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Learning from games. Retired: study habits are not part of the Go ontology."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "reflection",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Active evaluation of learning. Retired: study habits are not part of the Go ontology."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "aggression",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "calm-fighting"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "stability",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "solidity-speed"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "territory-orientation",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "territory-influence"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "influence-orientation",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "territory-influence"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "tactical-orientation",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Retired style concept. Tactical against strategic is a skill, not a preference, so it has no style dimension."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "strategic-orientation",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [],
+      "definition": {
+        "en": "Retired style concept. Tactical against strategic is a skill, not a preference, so it has no style dimension."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "risk-tolerance",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "volatility"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "complexity-preference",
+      "kind": "Concept",
+      "status": "deprecated",
+      "replacedBy": [
+        "volatility"
+      ],
+      "definition": {
+        "en": "Retired style concept. Style now lives in the style dimensions."
+      },
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    }
+  ],
+  "terms": [
+    {
+      "id": "term-en-fundamentals",
+      "lang": "en",
+      "written": "Fundamentals",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-capturing",
+      "lang": "en",
+      "written": "Capturing",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-connection-and-cutting",
+      "lang": "en",
+      "written": "Connection and Cutting",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-life-and-death",
+      "lang": "en",
+      "written": "Life and Death",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "term-en-capturing-race",
+      "lang": "en",
+      "written": "Capturing Race",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "term-en-ko",
+      "lang": "en",
+      "written": "Ko",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "term-en-shape",
+      "lang": "en",
+      "written": "Shape",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-fighting",
+      "lang": "en",
+      "written": "Fighting",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-initiative",
+      "lang": "en",
+      "written": "Initiative",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.1.0"
+    },
+    {
+      "id": "term-en-whole-board-strategy",
+      "lang": "en",
+      "written": "Whole-Board Strategy",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-endgame",
+      "lang": "en",
+      "written": "Endgame",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-principles",
+      "lang": "en",
+      "written": "Principles",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-efficiency",
+      "lang": "en",
+      "written": "Efficiency",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-timing",
+      "lang": "en",
+      "written": "Timing",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-balance",
+      "lang": "en",
+      "written": "Balance",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-flexibility",
+      "lang": "en",
+      "written": "Flexibility",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-fuseki",
+      "lang": "en",
+      "written": "Fuseki",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-joseki",
+      "lang": "en",
+      "written": "Joseki",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-direction-of-play",
+      "lang": "en",
+      "written": "Direction of Play",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-influence",
+      "lang": "en",
+      "written": "Influence",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-territory",
+      "lang": "en",
+      "written": "Territory",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-thickness",
+      "lang": "en",
+      "written": "Thickness",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-aji",
+      "lang": "en",
+      "written": "Aji",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-good-shape",
+      "lang": "en",
+      "written": "Good Shape",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-bad-shape",
+      "lang": "en",
+      "written": "Bad Shape",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-connectivity",
+      "lang": "en",
+      "written": "Connectivity",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-cutting-points",
+      "lang": "en",
+      "written": "Cutting Points",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-sabaki",
+      "lang": "en",
+      "written": "Sabaki",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-attack",
+      "lang": "en",
+      "written": "Attack",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-defense",
+      "lang": "en",
+      "written": "Defense",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-weak-group",
+      "lang": "en",
+      "written": "Weak Group",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-strong-group",
+      "lang": "en",
+      "written": "Strong Group",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-sacrifice",
+      "lang": "en",
+      "written": "Sacrifice",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-reduction",
+      "lang": "en",
+      "written": "Reduction",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-invasion",
+      "lang": "en",
+      "written": "Invasion",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-reading",
+      "lang": "en",
+      "written": "Reading",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-tesuji",
+      "lang": "en",
+      "written": "Tesuji",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-liberties",
+      "lang": "en",
+      "written": "Liberties",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-sente",
+      "lang": "en",
+      "written": "Sente",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-gote",
+      "lang": "en",
+      "written": "Gote",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-counting",
+      "lang": "en",
+      "written": "Counting",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-yose",
+      "lang": "en",
+      "written": "Yose",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-moyo",
+      "lang": "en",
+      "written": "Moyo",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-positional-judgment",
+      "lang": "en",
+      "written": "Positional Judgment",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-endgame-order",
+      "lang": "en",
+      "written": "Endgame Order",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-overconcentration",
+      "lang": "en",
+      "written": "Overconcentration",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-defence",
+      "lang": "en",
+      "written": "Defence",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-weak-groups",
+      "lang": "en",
+      "written": "Weak Groups",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-strong-groups",
+      "lang": "en",
+      "written": "Strong Groups",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-whole-board-judgment",
+      "lang": "en",
+      "written": "Whole Board Judgment",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-positional-judgement",
+      "lang": "en",
+      "written": "Positional Judgement",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-framework",
+      "lang": "en",
+      "written": "Framework",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-liberty",
+      "lang": "en",
+      "written": "Liberty",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-en-endgame-prioritization",
+      "lang": "en",
+      "written": "Endgame Prioritization",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-sente",
+      "lang": "ja",
+      "written": "先手",
+      "reading": "せんて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sente",
+          "ascii": "sente"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-gote",
+      "lang": "ja",
+      "written": "後手",
+      "reading": "ごて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "gote",
+          "ascii": "gote"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-aji",
+      "lang": "ja",
+      "written": "味",
+      "reading": "あじ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "aji",
+          "ascii": "aji"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-atsumi",
+      "lang": "ja",
+      "written": "厚み",
+      "reading": "あつみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "atsumi",
+          "ascii": "atsumi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-joseki",
+      "lang": "ja",
+      "written": "定石",
+      "reading": "じょうせき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "jōseki",
+          "ascii": "joseki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-fuseki",
+      "lang": "ja",
+      "written": "布石",
+      "reading": "ふせき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "fuseki",
+          "ascii": "fuseki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-ko",
+      "lang": "ja",
+      "written": "劫",
+      "reading": "こう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kō",
+          "ascii": "ko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-sabaki",
+      "lang": "ja",
+      "written": "捌き",
+      "reading": "さばき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sabaki",
+          "ascii": "sabaki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-keshi",
+      "lang": "ja",
+      "written": "消し",
+      "reading": "けし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "keshi",
+          "ascii": "keshi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-moyo",
+      "lang": "ja",
+      "written": "模様",
+      "reading": "もよう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "moyō",
+          "ascii": "moyo"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-katachi",
+      "lang": "ja",
+      "written": "形",
+      "reading": "かたち",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "katachi",
+          "ascii": "katachi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-keisei-handan",
+      "lang": "ja",
+      "written": "形勢判断",
+      "reading": "けいせい はんだん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "keisei handan",
+          "ascii": "keisei handan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-korigatachi",
+      "lang": "ja",
+      "written": "凝り形",
+      "reading": "こりがたち",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "korigatachi",
+          "ascii": "korigatachi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-jakuseki",
+      "lang": "ja",
+      "written": "弱石",
+      "reading": "じゃくせき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "jakuseki",
+          "ascii": "jakuseki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-seme",
+      "lang": "ja",
+      "written": "攻め",
+      "reading": "せめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "seme",
+          "ascii": "seme"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-mokusan",
+      "lang": "ja",
+      "written": "目算",
+      "reading": "もくさん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "mokusan",
+          "ascii": "mokusan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-seiryoku",
+      "lang": "ja",
+      "written": "勢力",
+      "reading": "せいりょく",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "seiryoku",
+          "ascii": "seiryoku"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-tesuji",
+      "lang": "ja",
+      "written": "手筋",
+      "reading": "てすじ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "tesuji",
+          "ascii": "tesuji"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-yose",
+      "lang": "ja",
+      "written": "寄せ",
+      "reading": "よせ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "yose",
+          "ascii": "yose"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-sute-ishi",
+      "lang": "ja",
+      "written": "捨て石",
+      "reading": "すていし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "suteishi",
+          "ascii": "suteishi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-uchikomi",
+      "lang": "ja",
+      "written": "打ち込み",
+      "reading": "うちこみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "uchikomi",
+          "ascii": "uchikomi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-kokyuten",
+      "lang": "ja",
+      "written": "呼吸点",
+      "reading": "こきゅうてん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kokyūten",
+          "ascii": "kokyuten"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-danten",
+      "lang": "ja",
+      "written": "断点",
+      "reading": "だんてん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "danten",
+          "ascii": "danten"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-gukei",
+      "lang": "ja",
+      "written": "愚形",
+      "reading": "ぐけい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "gukei",
+          "ascii": "gukei"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-ji",
+      "lang": "ja",
+      "written": "地",
+      "reading": "じ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ji",
+          "ascii": "ji"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-shikatsu",
+      "lang": "ja",
+      "written": "死活",
+      "reading": "しかつ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "shikatsu",
+          "ascii": "shikatsu"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ja-semeai",
+      "lang": "ja",
+      "written": "攻め合い",
+      "reading": "せめあい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "semeai",
+          "ascii": "semeai"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-pae",
+      "lang": "ko",
+      "written": "패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "pae",
+          "ascii": "pae"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "P'ae",
+          "ascii": "pae",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-seonsu",
+      "lang": "ko",
+      "written": "선수",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "seonsu",
+          "ascii": "seonsu"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Sŏnsu",
+          "ascii": "sonsu",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-husu",
+      "lang": "ko",
+      "written": "후수",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "husu",
+          "ascii": "husu"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Husu",
+          "ascii": "husu",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-jeongseok",
+      "lang": "ko",
+      "written": "정석",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "jeongseok",
+          "ascii": "jeongseok"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Chŏngsŏk",
+          "ascii": "chongsok",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-poseok",
+      "lang": "ko",
+      "written": "포석",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "poseok",
+          "ascii": "poseok"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "P'osŏk",
+          "ascii": "posok",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-kkeunnaegi",
+      "lang": "ko",
+      "written": "끝내기",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "kkeunnaegi",
+          "ascii": "kkeunnaegi"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Kkŭnnaegi",
+          "ascii": "kkunnaegi",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-dwinmat",
+      "lang": "ko",
+      "written": "뒷맛",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "dwinmat",
+          "ascii": "dwinmat"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Twinmat",
+          "ascii": "twinmat",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-gyega",
+      "lang": "ko",
+      "written": "계가",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gyega",
+          "ascii": "gyega"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Kyega",
+          "ascii": "kyega",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-jungbok",
+      "lang": "ko",
+      "written": "중복",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "jungbok",
+          "ascii": "jungbok"
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-gonggyeok",
+      "lang": "ko",
+      "written": "공격",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gonggyeok",
+          "ascii": "gonggyeok"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Konggyŏk",
+          "ascii": "konggyok",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-chimip",
+      "lang": "ko",
+      "written": "침입",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "chimip",
+          "ascii": "chimip"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Ch'imip",
+          "ascii": "chimip",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-sakgam",
+      "lang": "ko",
+      "written": "삭감",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "sakgam",
+          "ascii": "sakgam"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Sakkam",
+          "ascii": "sakkam",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-sahwal",
+      "lang": "ko",
+      "written": "사활",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "sahwal",
+          "ascii": "sahwal"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Sahwal",
+          "ascii": "sahwal",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-susangjeon",
+      "lang": "ko",
+      "written": "수상전",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "susangjeon",
+          "ascii": "susangjeon"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Susangjŏn",
+          "ascii": "susangjon",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-moyang",
+      "lang": "ko",
+      "written": "모양",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "moyang",
+          "ascii": "moyang"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Moyang",
+          "ascii": "moyang",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-hwallo",
+      "lang": "ko",
+      "written": "활로",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "hwallo",
+          "ascii": "hwallo"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Hwallo",
+          "ascii": "hwallo",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-ko-maek",
+      "lang": "ko",
+      "written": "맥",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "maek",
+          "ascii": "maek"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Maek",
+          "ascii": "maek",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-xianshou",
+      "lang": "zh-Hans",
+      "written": "先手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiān shǒu",
+          "ascii": "xian shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-xianshou",
+      "lang": "zh-Hant",
+      "written": "先手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiān shǒu",
+          "ascii": "xian shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-houshou",
+      "lang": "zh-Hans",
+      "written": "后手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shǒu",
+          "ascii": "hou shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-houshou",
+      "lang": "zh-Hant",
+      "written": "後手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shǒu",
+          "ascii": "hou shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-dingshi",
+      "lang": "zh-Hans",
+      "written": "定式",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dìng shì",
+          "ascii": "ding shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-dingshi",
+      "lang": "zh-Hant",
+      "written": "定式",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dìng shì",
+          "ascii": "ding shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-buju",
+      "lang": "zh-Hans",
+      "written": "布局",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bù jú",
+          "ascii": "bu ju"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-buju",
+      "lang": "zh-Hant",
+      "written": "佈局",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bù jú",
+          "ascii": "bu ju"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-jie",
+      "lang": "zh-Hans",
+      "written": "劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié",
+          "ascii": "jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-jie",
+      "lang": "zh-Hant",
+      "written": "劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié",
+          "ascii": "jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-tengnuo",
+      "lang": "zh-Hans",
+      "written": "腾挪",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "téng nuó",
+          "ascii": "teng nuo"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-tengnuo",
+      "lang": "zh-Hant",
+      "written": "騰挪",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "téng nuó",
+          "ascii": "teng nuo"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-shoujin",
+      "lang": "zh-Hans",
+      "written": "手筋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shǒu jīn",
+          "ascii": "shou jin"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-shoujin",
+      "lang": "zh-Hant",
+      "written": "手筋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shǒu jīn",
+          "ascii": "shou jin"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-guanzi",
+      "lang": "zh-Hans",
+      "written": "官子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "guān zǐ",
+          "ascii": "guan zi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-guanzi",
+      "lang": "zh-Hant",
+      "written": "官子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "guān zǐ",
+          "ascii": "guan zi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-gongji",
+      "lang": "zh-Hans",
+      "written": "攻击",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gōng jī",
+          "ascii": "gong ji"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-gongji",
+      "lang": "zh-Hant",
+      "written": "攻擊",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gōng jī",
+          "ascii": "gong ji"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-weidao",
+      "lang": "zh-Hans",
+      "written": "味道",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wèi dào",
+          "ascii": "wei dao"
+        }
+      ],
+      "usageNote": "Listed as aji on Sensei's Library, together with 余味. It is also an everyday word for flavour.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-weidao",
+      "lang": "zh-Hant",
+      "written": "味道",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wèi dào",
+          "ascii": "wei dao"
+        }
+      ],
+      "usageNote": "Listed as aji on Sensei's Library, together with 余味. It is also an everyday word for flavour.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-yuwei",
+      "lang": "zh-Hans",
+      "written": "余味",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yú wèi",
+          "ascii": "yu wei"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-yuwei",
+      "lang": "zh-Hant",
+      "written": "餘味",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yú wèi",
+          "ascii": "yu wei"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-qixing",
+      "lang": "zh-Hans",
+      "written": "棋形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qí xíng",
+          "ascii": "qi xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-qixing",
+      "lang": "zh-Hant",
+      "written": "棋形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qí xíng",
+          "ascii": "qi xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-daru",
+      "lang": "zh-Hans",
+      "written": "打入",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dǎ rù",
+          "ascii": "da ru"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-daru",
+      "lang": "zh-Hant",
+      "written": "打入",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dǎ rù",
+          "ascii": "da ru"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-moyang",
+      "lang": "zh-Hans",
+      "written": "模样",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "mó yàng",
+          "ascii": "mo yang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-moyang",
+      "lang": "zh-Hant",
+      "written": "模樣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "mó yàng",
+          "ascii": "mo yang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-xingshi-panduan",
+      "lang": "zh-Hans",
+      "written": "形势判断",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xíng shì pàn duàn",
+          "ascii": "xing shi pan duan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-xingshi-panduan",
+      "lang": "zh-Hant",
+      "written": "形勢判斷",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xíng shì pàn duàn",
+          "ascii": "xing shi pan duan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-shili",
+      "lang": "zh-Hans",
+      "written": "势力",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shì lì",
+          "ascii": "shi li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-shili",
+      "lang": "zh-Hant",
+      "written": "勢力",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shì lì",
+          "ascii": "shi li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-ningxing",
+      "lang": "zh-Hans",
+      "written": "凝形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "níng xíng",
+          "ascii": "ning xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-ningxing",
+      "lang": "zh-Hant",
+      "written": "凝形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "níng xíng",
+          "ascii": "ning xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-ruoqi",
+      "lang": "zh-Hans",
+      "written": "弱棋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "ruò qí",
+          "ascii": "ruo qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-ruoqi",
+      "lang": "zh-Hant",
+      "written": "弱棋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "ruò qí",
+          "ascii": "ruo qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-dianmu",
+      "lang": "zh-Hans",
+      "written": "点目",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "diǎn mù",
+          "ascii": "dian mu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-dianmu",
+      "lang": "zh-Hant",
+      "written": "點目",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "diǎn mù",
+          "ascii": "dian mu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-qi",
+      "lang": "zh-Hans",
+      "written": "气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qì",
+          "ascii": "qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-qi",
+      "lang": "zh-Hant",
+      "written": "氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qì",
+          "ascii": "qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-qizi",
+      "lang": "zh-Hans",
+      "written": "弃子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qì zǐ",
+          "ascii": "qi zi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-qizi",
+      "lang": "zh-Hant",
+      "written": "棄子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qì zǐ",
+          "ascii": "qi zi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-huaixing",
+      "lang": "zh-Hans",
+      "written": "坏形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huài xíng",
+          "ascii": "huai xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-huaixing",
+      "lang": "zh-Hant",
+      "written": "壞形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huài xíng",
+          "ascii": "huai xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-duisha",
+      "lang": "zh-Hans",
+      "written": "对杀",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "duì shā",
+          "ascii": "dui sha"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-duisha",
+      "lang": "zh-Hant",
+      "written": "對殺",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "duì shā",
+          "ascii": "dui sha"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hans-sihuo",
+      "lang": "zh-Hans",
+      "written": "死活",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sǐ huó",
+          "ascii": "si huo"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "term-zh-hant-sihuo",
+      "lang": "zh-Hant",
+      "written": "死活",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sǐ huó",
+          "ascii": "si huo"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    }
+  ],
+  "edges": [
+    {
+      "id": "PART_OF|efficiency|principles",
+      "type": "PART_OF",
+      "from": "efficiency",
+      "to": "principles",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|timing|initiative",
+      "type": "PART_OF",
+      "from": "timing",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|timing|principles",
+      "type": "PART_OF",
+      "from": "timing",
+      "to": "principles",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|balance|principles",
+      "type": "PART_OF",
+      "from": "balance",
+      "to": "principles",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|flexibility|principles",
+      "type": "PART_OF",
+      "from": "flexibility",
+      "to": "principles",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|fuseki|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "fuseki",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|joseki|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "joseki",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|direction-of-play|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "direction-of-play",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|influence|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "influence",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|territory|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "territory",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|thickness|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "thickness",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|aji|initiative",
+      "type": "PART_OF",
+      "from": "aji",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|good-shape|shape",
+      "type": "PART_OF",
+      "from": "good-shape",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|bad-shape|shape",
+      "type": "PART_OF",
+      "from": "bad-shape",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|connectivity|connection-and-cutting",
+      "type": "PART_OF",
+      "from": "connectivity",
+      "to": "connection-and-cutting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|cutting-points|connection-and-cutting",
+      "type": "PART_OF",
+      "from": "cutting-points",
+      "to": "connection-and-cutting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|sabaki|fighting",
+      "type": "PART_OF",
+      "from": "sabaki",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|attack|fighting",
+      "type": "PART_OF",
+      "from": "attack",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|defense|fighting",
+      "type": "PART_OF",
+      "from": "defense",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|weak-group|fighting",
+      "type": "PART_OF",
+      "from": "weak-group",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|strong-group|fighting",
+      "type": "PART_OF",
+      "from": "strong-group",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|sacrifice|fundamentals",
+      "type": "PART_OF",
+      "from": "sacrifice",
+      "to": "fundamentals",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|sacrifice|fighting",
+      "type": "PART_OF",
+      "from": "sacrifice",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|reduction|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "reduction",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|invasion|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "invasion",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|reading|fundamentals",
+      "type": "PART_OF",
+      "from": "reading",
+      "to": "fundamentals",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|tesuji|fundamentals",
+      "type": "PART_OF",
+      "from": "tesuji",
+      "to": "fundamentals",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|liberties|fundamentals",
+      "type": "PART_OF",
+      "from": "liberties",
+      "to": "fundamentals",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|sente|initiative",
+      "type": "PART_OF",
+      "from": "sente",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|gote|initiative",
+      "type": "PART_OF",
+      "from": "gote",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|counting|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "counting",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|counting|endgame",
+      "type": "PART_OF",
+      "from": "counting",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|yose|endgame",
+      "type": "PART_OF",
+      "from": "yose",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|moyo|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "moyo",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|positional-judgment|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "positional-judgment",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|endgame-order|endgame",
+      "type": "PART_OF",
+      "from": "endgame-order",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "PART_OF|overconcentration|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "overconcentration",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|tesuji|capturing",
+      "type": "APPLIED_IN",
+      "from": "tesuji",
+      "to": "capturing",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|tesuji|life-and-death",
+      "type": "APPLIED_IN",
+      "from": "tesuji",
+      "to": "life-and-death",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|tesuji|capturing-race",
+      "type": "APPLIED_IN",
+      "from": "tesuji",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|tesuji|connection-and-cutting",
+      "type": "APPLIED_IN",
+      "from": "tesuji",
+      "to": "connection-and-cutting",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|tesuji|endgame",
+      "type": "APPLIED_IN",
+      "from": "tesuji",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|liberties|life-and-death",
+      "type": "APPLIED_IN",
+      "from": "liberties",
+      "to": "life-and-death",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "APPLIED_IN|liberties|capturing-race",
+      "type": "APPLIED_IN",
+      "from": "liberties",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|joseki|fuseki",
+      "type": "SUPPORTS",
+      "from": "joseki",
+      "to": "fuseki",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|fuseki|direction-of-play",
+      "type": "SUPPORTS",
+      "from": "fuseki",
+      "to": "direction-of-play",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|fuseki|moyo",
+      "type": "SUPPORTS",
+      "from": "fuseki",
+      "to": "moyo",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|fuseki|balance",
+      "type": "SUPPORTS",
+      "from": "fuseki",
+      "to": "balance",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|influence|attack",
+      "type": "SUPPORTS",
+      "from": "influence",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|influence|reduction",
+      "type": "SUPPORTS",
+      "from": "influence",
+      "to": "reduction",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|influence|moyo",
+      "type": "SUPPORTS",
+      "from": "influence",
+      "to": "moyo",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|territory|counting",
+      "type": "SUPPORTS",
+      "from": "territory",
+      "to": "counting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|territory|endgame",
+      "type": "SUPPORTS",
+      "from": "territory",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|thickness|attack",
+      "type": "SUPPORTS",
+      "from": "thickness",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|thickness|influence",
+      "type": "SUPPORTS",
+      "from": "thickness",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|aji|flexibility",
+      "type": "SUPPORTS",
+      "from": "aji",
+      "to": "flexibility",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|good-shape|flexibility",
+      "type": "SUPPORTS",
+      "from": "good-shape",
+      "to": "flexibility",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|good-shape|efficiency",
+      "type": "SUPPORTS",
+      "from": "good-shape",
+      "to": "efficiency",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|connectivity|defense",
+      "type": "SUPPORTS",
+      "from": "connectivity",
+      "to": "defense",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|cutting-points|attack",
+      "type": "SUPPORTS",
+      "from": "cutting-points",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|weak-group|attack",
+      "type": "SUPPORTS",
+      "from": "weak-group",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|strong-group|initiative",
+      "type": "SUPPORTS",
+      "from": "strong-group",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|life-and-death|attack",
+      "type": "SUPPORTS",
+      "from": "life-and-death",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|counting|endgame-order",
+      "type": "SUPPORTS",
+      "from": "counting",
+      "to": "endgame-order",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|counting|positional-judgment",
+      "type": "SUPPORTS",
+      "from": "counting",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "SUPPORTS|balance|positional-judgment",
+      "type": "SUPPORTS",
+      "from": "balance",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|direction-of-play|influence",
+      "type": "REQUIRES",
+      "from": "direction-of-play",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|direction-of-play|thickness",
+      "type": "REQUIRES",
+      "from": "direction-of-play",
+      "to": "thickness",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|positional-judgment|counting",
+      "type": "REQUIRES",
+      "from": "positional-judgment",
+      "to": "counting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|positional-judgment|influence",
+      "type": "REQUIRES",
+      "from": "positional-judgment",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|positional-judgment|territory",
+      "type": "REQUIRES",
+      "from": "positional-judgment",
+      "to": "territory",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|positional-judgment|thickness",
+      "type": "REQUIRES",
+      "from": "positional-judgment",
+      "to": "thickness",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|sabaki|good-shape",
+      "type": "REQUIRES",
+      "from": "sabaki",
+      "to": "good-shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|sabaki|flexibility",
+      "type": "REQUIRES",
+      "from": "sabaki",
+      "to": "flexibility",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|sabaki|reading",
+      "type": "REQUIRES",
+      "from": "sabaki",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|attack|thickness",
+      "type": "REQUIRES",
+      "from": "attack",
+      "to": "thickness",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|attack|reading",
+      "type": "REQUIRES",
+      "from": "attack",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|attack|weak-group",
+      "type": "REQUIRES",
+      "from": "attack",
+      "to": "weak-group",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|defense|good-shape",
+      "type": "REQUIRES",
+      "from": "defense",
+      "to": "good-shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|defense|positional-judgment",
+      "type": "REQUIRES",
+      "from": "defense",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|sacrifice|positional-judgment",
+      "type": "REQUIRES",
+      "from": "sacrifice",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|sacrifice|influence",
+      "type": "REQUIRES",
+      "from": "sacrifice",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|reduction|influence",
+      "type": "REQUIRES",
+      "from": "reduction",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|reduction|timing",
+      "type": "REQUIRES",
+      "from": "reduction",
+      "to": "timing",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|invasion|life-and-death",
+      "type": "REQUIRES",
+      "from": "invasion",
+      "to": "life-and-death",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|invasion|reading",
+      "type": "REQUIRES",
+      "from": "invasion",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|invasion|timing",
+      "type": "REQUIRES",
+      "from": "invasion",
+      "to": "timing",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|life-and-death|reading",
+      "type": "REQUIRES",
+      "from": "life-and-death",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|tesuji|reading",
+      "type": "REQUIRES",
+      "from": "tesuji",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|tesuji|good-shape",
+      "type": "REQUIRES",
+      "from": "tesuji",
+      "to": "good-shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|capturing-race|reading",
+      "type": "REQUIRES",
+      "from": "capturing-race",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|capturing-race|liberties",
+      "type": "REQUIRES",
+      "from": "capturing-race",
+      "to": "liberties",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|ko|reading",
+      "type": "REQUIRES",
+      "from": "ko",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|ko|positional-judgment",
+      "type": "REQUIRES",
+      "from": "ko",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|fighting|reading",
+      "type": "REQUIRES",
+      "from": "fighting",
+      "to": "reading",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|yose|counting",
+      "type": "REQUIRES",
+      "from": "yose",
+      "to": "counting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|yose|sente",
+      "type": "REQUIRES",
+      "from": "yose",
+      "to": "sente",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|yose|gote",
+      "type": "REQUIRES",
+      "from": "yose",
+      "to": "gote",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|endgame-order|counting",
+      "type": "REQUIRES",
+      "from": "endgame-order",
+      "to": "counting",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "REQUIRES|endgame-order|positional-judgment",
+      "type": "REQUIRES",
+      "from": "endgame-order",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "RESULTS_IN|moyo|reduction",
+      "type": "RESULTS_IN",
+      "from": "moyo",
+      "to": "reduction",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "RESULTS_IN|moyo|invasion",
+      "type": "RESULTS_IN",
+      "from": "moyo",
+      "to": "invasion",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "RESULTS_IN|bad-shape|cutting-points",
+      "type": "RESULTS_IN",
+      "from": "bad-shape",
+      "to": "cutting-points",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "RESULTS_IN|bad-shape|overconcentration",
+      "type": "RESULTS_IN",
+      "from": "bad-shape",
+      "to": "overconcentration",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|gote|sente",
+      "type": "CONTRASTS_WITH",
+      "from": "gote",
+      "to": "sente",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|influence|territory",
+      "type": "CONTRASTS_WITH",
+      "from": "influence",
+      "to": "territory",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|direction-of-play|positional-judgment",
+      "type": "OVERLAPS_WITH",
+      "from": "direction-of-play",
+      "to": "positional-judgment",
+      "status": "active",
+      "note": "Direction of play chooses where to play; positional judgment assesses who is ahead and why. Each informs the other, but neither is a step towards the other, so neither requires the other.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|invasion|reduction",
+      "type": "OVERLAPS_WITH",
+      "from": "invasion",
+      "to": "reduction",
+      "status": "active",
+      "note": "Both limit an opponent's potential territory. A reduction stays shallow and safe and only limits the area; an invasion goes deep to live or to cause damage and carries more risk.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|sente|timing",
+      "type": "OVERLAPS_WITH",
+      "from": "sente",
+      "to": "timing",
+      "status": "active",
+      "note": "Sente concerns who holds the initiative after a move; timing concerns when a move should be played at all. A move can be well timed and still be gote.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "FAILURE_OF|bad-shape|good-shape",
+      "type": "FAILURE_OF",
+      "from": "bad-shape",
+      "to": "good-shape",
+      "status": "active",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "FAILURE_OF|overconcentration|efficiency",
+      "type": "FAILURE_OF",
+      "from": "overconcentration",
+      "to": "efficiency",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "FAILURE_OF|overconcentration|thickness",
+      "type": "FAILURE_OF",
+      "from": "overconcentration",
+      "to": "thickness",
+      "status": "active",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|moyo|territory-influence",
+      "type": "EXPRESSES",
+      "from": "moyo",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|influence|territory-influence",
+      "type": "EXPRESSES",
+      "from": "influence",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|territory|territory-influence",
+      "type": "EXPRESSES",
+      "from": "territory",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|invasion|territory-influence",
+      "type": "EXPRESSES",
+      "from": "invasion",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.4,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|attack|calm-fighting",
+      "type": "EXPRESSES",
+      "from": "attack",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "EXPRESSES|sacrifice|save-trade",
+      "type": "EXPRESSES",
+      "from": "sacrifice",
+      "to": "save-trade",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|life-and-death|calm-fighting",
+      "type": "ENABLES",
+      "from": "life-and-death",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.7,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|capturing-race|calm-fighting",
+      "type": "ENABLES",
+      "from": "capturing-race",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.7,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|reading|calm-fighting",
+      "type": "ENABLES",
+      "from": "reading",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "right",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|sabaki|territory-influence",
+      "type": "ENABLES",
+      "from": "sabaki",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|invasion|territory-influence",
+      "type": "ENABLES",
+      "from": "invasion",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|life-and-death|territory-influence",
+      "type": "ENABLES",
+      "from": "life-and-death",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|positional-judgment|volatility",
+      "type": "ENABLES",
+      "from": "positional-judgment",
+      "to": "volatility",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "ENABLES|counting|volatility",
+      "type": "ENABLES",
+      "from": "counting",
+      "to": "volatility",
+      "status": "active",
+      "pole": "left",
+      "strength": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|cosmic|territory-influence",
+      "type": "LEANS",
+      "from": "cosmic",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.8,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|cosmic|solidity-speed",
+      "type": "LEANS",
+      "from": "cosmic",
+      "to": "solidity-speed",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|cosmic|volatility",
+      "type": "LEANS",
+      "from": "cosmic",
+      "to": "volatility",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.4,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|amashi|territory-influence",
+      "type": "LEANS",
+      "from": "amashi",
+      "to": "territory-influence",
+      "status": "active",
+      "pole": "left",
+      "weight": 0.7,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|amashi|calm-fighting",
+      "type": "LEANS",
+      "from": "amashi",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "left",
+      "weight": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|honte-classicist|solidity-speed",
+      "type": "LEANS",
+      "from": "honte-classicist",
+      "to": "solidity-speed",
+      "status": "active",
+      "pole": "left",
+      "weight": 0.8,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|honte-classicist|orthodox-novel",
+      "type": "LEANS",
+      "from": "honte-classicist",
+      "to": "orthodox-novel",
+      "status": "active",
+      "pole": "left",
+      "weight": 0.8,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|honte-classicist|calm-fighting",
+      "type": "LEANS",
+      "from": "honte-classicist",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "left",
+      "weight": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|fighter|calm-fighting",
+      "type": "LEANS",
+      "from": "fighter",
+      "to": "calm-fighting",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.9,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|fighter|volatility",
+      "type": "LEANS",
+      "from": "fighter",
+      "to": "volatility",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.6,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|trader|save-trade",
+      "type": "LEANS",
+      "from": "trader",
+      "to": "save-trade",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.9,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|trader|orthodox-novel",
+      "type": "LEANS",
+      "from": "trader",
+      "to": "orthodox-novel",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.5,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "LEANS|trader|solidity-speed",
+      "type": "LEANS",
+      "from": "trader",
+      "to": "solidity-speed",
+      "status": "active",
+      "pole": "right",
+      "weight": 0.4,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-fundamentals|fundamentals",
+      "type": "DENOTES",
+      "from": "term-en-fundamentals",
+      "to": "fundamentals",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-capturing|capturing",
+      "type": "DENOTES",
+      "from": "term-en-capturing",
+      "to": "capturing",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-connection-and-cutting|connection-and-cutting",
+      "type": "DENOTES",
+      "from": "term-en-connection-and-cutting",
+      "to": "connection-and-cutting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-life-and-death|life-and-death",
+      "type": "DENOTES",
+      "from": "term-en-life-and-death",
+      "to": "life-and-death",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-capturing-race|capturing-race",
+      "type": "DENOTES",
+      "from": "term-en-capturing-race",
+      "to": "capturing-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-ko|ko",
+      "type": "DENOTES",
+      "from": "term-en-ko",
+      "to": "ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-shape|shape",
+      "type": "DENOTES",
+      "from": "term-en-shape",
+      "to": "shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-fighting|fighting",
+      "type": "DENOTES",
+      "from": "term-en-fighting",
+      "to": "fighting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-initiative|initiative",
+      "type": "DENOTES",
+      "from": "term-en-initiative",
+      "to": "initiative",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-whole-board-strategy|whole-board-strategy",
+      "type": "DENOTES",
+      "from": "term-en-whole-board-strategy",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-endgame|endgame",
+      "type": "DENOTES",
+      "from": "term-en-endgame",
+      "to": "endgame",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-principles|principles",
+      "type": "DENOTES",
+      "from": "term-en-principles",
+      "to": "principles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-efficiency|efficiency",
+      "type": "DENOTES",
+      "from": "term-en-efficiency",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-timing|timing",
+      "type": "DENOTES",
+      "from": "term-en-timing",
+      "to": "timing",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-balance|balance",
+      "type": "DENOTES",
+      "from": "term-en-balance",
+      "to": "balance",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-flexibility|flexibility",
+      "type": "DENOTES",
+      "from": "term-en-flexibility",
+      "to": "flexibility",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-fuseki|fuseki",
+      "type": "DENOTES",
+      "from": "term-en-fuseki",
+      "to": "fuseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-joseki|joseki",
+      "type": "DENOTES",
+      "from": "term-en-joseki",
+      "to": "joseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-direction-of-play|direction-of-play",
+      "type": "DENOTES",
+      "from": "term-en-direction-of-play",
+      "to": "direction-of-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-influence|influence",
+      "type": "DENOTES",
+      "from": "term-en-influence",
+      "to": "influence",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-territory|territory",
+      "type": "DENOTES",
+      "from": "term-en-territory",
+      "to": "territory",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-thickness|thickness",
+      "type": "DENOTES",
+      "from": "term-en-thickness",
+      "to": "thickness",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-aji|aji",
+      "type": "DENOTES",
+      "from": "term-en-aji",
+      "to": "aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-good-shape|good-shape",
+      "type": "DENOTES",
+      "from": "term-en-good-shape",
+      "to": "good-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-bad-shape|bad-shape",
+      "type": "DENOTES",
+      "from": "term-en-bad-shape",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-connectivity|connectivity",
+      "type": "DENOTES",
+      "from": "term-en-connectivity",
+      "to": "connectivity",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-cutting-points|cutting-points",
+      "type": "DENOTES",
+      "from": "term-en-cutting-points",
+      "to": "cutting-points",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-sabaki|sabaki",
+      "type": "DENOTES",
+      "from": "term-en-sabaki",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-attack|attack",
+      "type": "DENOTES",
+      "from": "term-en-attack",
+      "to": "attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-defense|defense",
+      "type": "DENOTES",
+      "from": "term-en-defense",
+      "to": "defense",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-weak-group|weak-group",
+      "type": "DENOTES",
+      "from": "term-en-weak-group",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-strong-group|strong-group",
+      "type": "DENOTES",
+      "from": "term-en-strong-group",
+      "to": "strong-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-sacrifice|sacrifice",
+      "type": "DENOTES",
+      "from": "term-en-sacrifice",
+      "to": "sacrifice",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-reduction|reduction",
+      "type": "DENOTES",
+      "from": "term-en-reduction",
+      "to": "reduction",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-invasion|invasion",
+      "type": "DENOTES",
+      "from": "term-en-invasion",
+      "to": "invasion",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-reading|reading",
+      "type": "DENOTES",
+      "from": "term-en-reading",
+      "to": "reading",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-tesuji|tesuji",
+      "type": "DENOTES",
+      "from": "term-en-tesuji",
+      "to": "tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-liberties|liberties",
+      "type": "DENOTES",
+      "from": "term-en-liberties",
+      "to": "liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-sente|sente",
+      "type": "DENOTES",
+      "from": "term-en-sente",
+      "to": "sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-gote|gote",
+      "type": "DENOTES",
+      "from": "term-en-gote",
+      "to": "gote",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-counting|counting",
+      "type": "DENOTES",
+      "from": "term-en-counting",
+      "to": "counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-yose|yose",
+      "type": "DENOTES",
+      "from": "term-en-yose",
+      "to": "yose",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-moyo|moyo",
+      "type": "DENOTES",
+      "from": "term-en-moyo",
+      "to": "moyo",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-positional-judgment|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-en-positional-judgment",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-endgame-order|endgame-order",
+      "type": "DENOTES",
+      "from": "term-en-endgame-order",
+      "to": "endgame-order",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-overconcentration|overconcentration",
+      "type": "DENOTES",
+      "from": "term-en-overconcentration",
+      "to": "overconcentration",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-defence|defense",
+      "type": "DENOTES",
+      "from": "term-en-defence",
+      "to": "defense",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-weak-groups|weak-group",
+      "type": "DENOTES",
+      "from": "term-en-weak-groups",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-strong-groups|strong-group",
+      "type": "DENOTES",
+      "from": "term-en-strong-groups",
+      "to": "strong-group",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-whole-board-judgment|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-en-whole-board-judgment",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-positional-judgement|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-en-positional-judgement",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-framework|moyo",
+      "type": "DENOTES",
+      "from": "term-en-framework",
+      "to": "moyo",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-liberty|liberties",
+      "type": "DENOTES",
+      "from": "term-en-liberty",
+      "to": "liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-en-endgame-prioritization|endgame-order",
+      "type": "DENOTES",
+      "from": "term-en-endgame-prioritization",
+      "to": "endgame-order",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sente|sente",
+      "type": "DENOTES",
+      "from": "term-ja-sente",
+      "to": "sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-gote|gote",
+      "type": "DENOTES",
+      "from": "term-ja-gote",
+      "to": "gote",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-aji|aji",
+      "type": "DENOTES",
+      "from": "term-ja-aji",
+      "to": "aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-atsumi|thickness",
+      "type": "DENOTES",
+      "from": "term-ja-atsumi",
+      "to": "thickness",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-joseki|joseki",
+      "type": "DENOTES",
+      "from": "term-ja-joseki",
+      "to": "joseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-fuseki|fuseki",
+      "type": "DENOTES",
+      "from": "term-ja-fuseki",
+      "to": "fuseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ko|ko",
+      "type": "DENOTES",
+      "from": "term-ja-ko",
+      "to": "ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sabaki|sabaki",
+      "type": "DENOTES",
+      "from": "term-ja-sabaki",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-keshi|reduction",
+      "type": "DENOTES",
+      "from": "term-ja-keshi",
+      "to": "reduction",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-moyo|moyo",
+      "type": "DENOTES",
+      "from": "term-ja-moyo",
+      "to": "moyo",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-katachi|shape",
+      "type": "DENOTES",
+      "from": "term-ja-katachi",
+      "to": "shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-keisei-handan|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-ja-keisei-handan",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-korigatachi|overconcentration",
+      "type": "DENOTES",
+      "from": "term-ja-korigatachi",
+      "to": "overconcentration",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-jakuseki|weak-group",
+      "type": "DENOTES",
+      "from": "term-ja-jakuseki",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-seme|attack",
+      "type": "DENOTES",
+      "from": "term-ja-seme",
+      "to": "attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-mokusan|counting",
+      "type": "DENOTES",
+      "from": "term-ja-mokusan",
+      "to": "counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-seiryoku|influence",
+      "type": "DENOTES",
+      "from": "term-ja-seiryoku",
+      "to": "influence",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-tesuji|tesuji",
+      "type": "DENOTES",
+      "from": "term-ja-tesuji",
+      "to": "tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yose|yose",
+      "type": "DENOTES",
+      "from": "term-ja-yose",
+      "to": "yose",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yose|endgame",
+      "type": "DENOTES",
+      "from": "term-ja-yose",
+      "to": "endgame",
+      "status": "active",
+      "preferred": true,
+      "sense": "endgame as a phase of the game",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sute-ishi|sacrifice",
+      "type": "DENOTES",
+      "from": "term-ja-sute-ishi",
+      "to": "sacrifice",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-uchikomi|invasion",
+      "type": "DENOTES",
+      "from": "term-ja-uchikomi",
+      "to": "invasion",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kokyuten|liberties",
+      "type": "DENOTES",
+      "from": "term-ja-kokyuten",
+      "to": "liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-danten|cutting-points",
+      "type": "DENOTES",
+      "from": "term-ja-danten",
+      "to": "cutting-points",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-gukei|bad-shape",
+      "type": "DENOTES",
+      "from": "term-ja-gukei",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ji|territory",
+      "type": "DENOTES",
+      "from": "term-ja-ji",
+      "to": "territory",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-shikatsu|life-and-death",
+      "type": "DENOTES",
+      "from": "term-ja-shikatsu",
+      "to": "life-and-death",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ja-semeai|capturing-race",
+      "type": "DENOTES",
+      "from": "term-ja-semeai",
+      "to": "capturing-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-pae|ko",
+      "type": "DENOTES",
+      "from": "term-ko-pae",
+      "to": "ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-seonsu|sente",
+      "type": "DENOTES",
+      "from": "term-ko-seonsu",
+      "to": "sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-husu|gote",
+      "type": "DENOTES",
+      "from": "term-ko-husu",
+      "to": "gote",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-jeongseok|joseki",
+      "type": "DENOTES",
+      "from": "term-ko-jeongseok",
+      "to": "joseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-poseok|fuseki",
+      "type": "DENOTES",
+      "from": "term-ko-poseok",
+      "to": "fuseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-kkeunnaegi|yose",
+      "type": "DENOTES",
+      "from": "term-ko-kkeunnaegi",
+      "to": "yose",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-kkeunnaegi|endgame",
+      "type": "DENOTES",
+      "from": "term-ko-kkeunnaegi",
+      "to": "endgame",
+      "status": "active",
+      "preferred": true,
+      "sense": "endgame as a phase of the game",
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-dwinmat|aji",
+      "type": "DENOTES",
+      "from": "term-ko-dwinmat",
+      "to": "aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gyega|counting",
+      "type": "DENOTES",
+      "from": "term-ko-gyega",
+      "to": "counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-jungbok|overconcentration",
+      "type": "DENOTES",
+      "from": "term-ko-jungbok",
+      "to": "overconcentration",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gonggyeok|attack",
+      "type": "DENOTES",
+      "from": "term-ko-gonggyeok",
+      "to": "attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-chimip|invasion",
+      "type": "DENOTES",
+      "from": "term-ko-chimip",
+      "to": "invasion",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-sakgam|reduction",
+      "type": "DENOTES",
+      "from": "term-ko-sakgam",
+      "to": "reduction",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-sahwal|life-and-death",
+      "type": "DENOTES",
+      "from": "term-ko-sahwal",
+      "to": "life-and-death",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-susangjeon|capturing-race",
+      "type": "DENOTES",
+      "from": "term-ko-susangjeon",
+      "to": "capturing-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-moyang|shape",
+      "type": "DENOTES",
+      "from": "term-ko-moyang",
+      "to": "shape",
+      "status": "active",
+      "preferred": true,
+      "sense": "shape; the word is also used for the framework of a territory",
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-hwallo|liberties",
+      "type": "DENOTES",
+      "from": "term-ko-hwallo",
+      "to": "liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-ko-maek|tesuji",
+      "type": "DENOTES",
+      "from": "term-ko-maek",
+      "to": "tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-xianshou|sente",
+      "type": "DENOTES",
+      "from": "term-zh-hans-xianshou",
+      "to": "sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-xianshou|sente",
+      "type": "DENOTES",
+      "from": "term-zh-hant-xianshou",
+      "to": "sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-houshou|gote",
+      "type": "DENOTES",
+      "from": "term-zh-hans-houshou",
+      "to": "gote",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-houshou|gote",
+      "type": "DENOTES",
+      "from": "term-zh-hant-houshou",
+      "to": "gote",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-dingshi|joseki",
+      "type": "DENOTES",
+      "from": "term-zh-hans-dingshi",
+      "to": "joseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-dingshi|joseki",
+      "type": "DENOTES",
+      "from": "term-zh-hant-dingshi",
+      "to": "joseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-buju|fuseki",
+      "type": "DENOTES",
+      "from": "term-zh-hans-buju",
+      "to": "fuseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-buju|fuseki",
+      "type": "DENOTES",
+      "from": "term-zh-hant-buju",
+      "to": "fuseki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jie|ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jie",
+      "to": "ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jie|ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jie",
+      "to": "ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tengnuo|sabaki",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tengnuo",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tengnuo|sabaki",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tengnuo",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shoujin|tesuji",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shoujin",
+      "to": "tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shoujin|tesuji",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shoujin",
+      "to": "tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-guanzi|yose",
+      "type": "DENOTES",
+      "from": "term-zh-hans-guanzi",
+      "to": "yose",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-guanzi|endgame",
+      "type": "DENOTES",
+      "from": "term-zh-hans-guanzi",
+      "to": "endgame",
+      "status": "active",
+      "preferred": true,
+      "sense": "endgame as a phase of the game",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-guanzi|yose",
+      "type": "DENOTES",
+      "from": "term-zh-hant-guanzi",
+      "to": "yose",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-guanzi|endgame",
+      "type": "DENOTES",
+      "from": "term-zh-hant-guanzi",
+      "to": "endgame",
+      "status": "active",
+      "preferred": true,
+      "sense": "endgame as a phase of the game",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-gongji|attack",
+      "type": "DENOTES",
+      "from": "term-zh-hans-gongji",
+      "to": "attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-gongji|attack",
+      "type": "DENOTES",
+      "from": "term-zh-hant-gongji",
+      "to": "attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-weidao|aji",
+      "type": "DENOTES",
+      "from": "term-zh-hans-weidao",
+      "to": "aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-weidao|aji",
+      "type": "DENOTES",
+      "from": "term-zh-hant-weidao",
+      "to": "aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-yuwei|aji",
+      "type": "DENOTES",
+      "from": "term-zh-hans-yuwei",
+      "to": "aji",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-yuwei|aji",
+      "type": "DENOTES",
+      "from": "term-zh-hant-yuwei",
+      "to": "aji",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qixing|shape",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qixing",
+      "to": "shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qixing|shape",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qixing",
+      "to": "shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-daru|invasion",
+      "type": "DENOTES",
+      "from": "term-zh-hans-daru",
+      "to": "invasion",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-daru|invasion",
+      "type": "DENOTES",
+      "from": "term-zh-hant-daru",
+      "to": "invasion",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-moyang|moyo",
+      "type": "DENOTES",
+      "from": "term-zh-hans-moyang",
+      "to": "moyo",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-moyang|moyo",
+      "type": "DENOTES",
+      "from": "term-zh-hant-moyang",
+      "to": "moyo",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-xingshi-panduan|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-zh-hans-xingshi-panduan",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-xingshi-panduan|positional-judgment",
+      "type": "DENOTES",
+      "from": "term-zh-hant-xingshi-panduan",
+      "to": "positional-judgment",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shili|influence",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shili",
+      "to": "influence",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shili|influence",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shili",
+      "to": "influence",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ningxing|overconcentration",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ningxing",
+      "to": "overconcentration",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ningxing|overconcentration",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ningxing",
+      "to": "overconcentration",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ruoqi|weak-group",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ruoqi",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ruoqi|weak-group",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ruoqi",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-dianmu|counting",
+      "type": "DENOTES",
+      "from": "term-zh-hans-dianmu",
+      "to": "counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-dianmu|counting",
+      "type": "DENOTES",
+      "from": "term-zh-hant-dianmu",
+      "to": "counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qi|liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qi",
+      "to": "liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qi|liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qi",
+      "to": "liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qizi|sacrifice",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qizi",
+      "to": "sacrifice",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qizi|sacrifice",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qizi",
+      "to": "sacrifice",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-huaixing|bad-shape",
+      "type": "DENOTES",
+      "from": "term-zh-hans-huaixing",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-huaixing|bad-shape",
+      "type": "DENOTES",
+      "from": "term-zh-hant-huaixing",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-duisha|capturing-race",
+      "type": "DENOTES",
+      "from": "term-zh-hans-duisha",
+      "to": "capturing-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-duisha|capturing-race",
+      "type": "DENOTES",
+      "from": "term-zh-hant-duisha",
+      "to": "capturing-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-sihuo|life-and-death",
+      "type": "DENOTES",
+      "from": "term-zh-hans-sihuo",
+      "to": "life-and-death",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-sihuo|life-and-death",
+      "type": "DENOTES",
+      "from": "term-zh-hant-sihuo",
+      "to": "life-and-death",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.2.0"
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-seed-v0-1",
+      "kind": "editorial",
+      "title": "StoneMind Ontology Seed v0.1 (superseded)",
+      "locator": "docs/StoneMind-Ontology-Seed.md, in git history before the ontology plan's Phase 0"
+    },
+    {
+      "id": "src-ontology-design",
+      "kind": "editorial",
+      "title": "StoneMind Ontology Design Specification",
+      "locator": "docs/StoneMind-Ontology-Design.md"
+    },
+    {
+      "id": "src-sl-aji",
+      "kind": "web",
+      "title": "Sensei's Library: Aji",
+      "url": "https://senseis.xmp.net/?Aji"
+    },
+    {
+      "id": "src-sl-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Sente",
+      "url": "https://senseis.xmp.net/?Sente"
+    },
+    {
+      "id": "src-sl-gote",
+      "kind": "web",
+      "title": "Sensei's Library: Gote",
+      "url": "https://senseis.xmp.net/?Gote"
+    },
+    {
+      "id": "src-sl-thickness",
+      "kind": "web",
+      "title": "Sensei's Library: Thickness",
+      "url": "https://senseis.xmp.net/?Thickness"
+    },
+    {
+      "id": "src-sl-sabaki",
+      "kind": "web",
+      "title": "Sensei's Library: Sabaki",
+      "url": "https://senseis.xmp.net/?Sabaki"
+    },
+    {
+      "id": "src-sl-reduction",
+      "kind": "web",
+      "title": "Sensei's Library: Reduction",
+      "url": "https://senseis.xmp.net/?Reduction"
+    },
+    {
+      "id": "src-sl-invasion",
+      "kind": "web",
+      "title": "Sensei's Library: Invasion",
+      "url": "https://senseis.xmp.net/?Invasion"
+    },
+    {
+      "id": "src-sl-moyo",
+      "kind": "web",
+      "title": "Sensei's Library: Moyo",
+      "url": "https://senseis.xmp.net/?Moyo"
+    },
+    {
+      "id": "src-sl-overconcentration",
+      "kind": "web",
+      "title": "Sensei's Library: Overconcentration",
+      "url": "https://senseis.xmp.net/?Overconcentration"
+    },
+    {
+      "id": "src-sl-efficiency",
+      "kind": "web",
+      "title": "Sensei's Library: Efficiency",
+      "url": "https://senseis.xmp.net/?Efficiency"
+    },
+    {
+      "id": "src-sl-direction-of-play",
+      "kind": "web",
+      "title": "Sensei's Library: Direction of Play",
+      "url": "https://senseis.xmp.net/?DirectionOfPlay"
+    },
+    {
+      "id": "src-sl-timing",
+      "kind": "web",
+      "title": "Sensei's Library: Timing",
+      "url": "https://senseis.xmp.net/?Timing"
+    },
+    {
+      "id": "src-sl-weak-group",
+      "kind": "web",
+      "title": "Sensei's Library: Weak Group",
+      "url": "https://senseis.xmp.net/?WeakGroup"
+    },
+    {
+      "id": "src-sl-strong-group",
+      "kind": "web",
+      "title": "Sensei's Library: Strong Group",
+      "url": "https://senseis.xmp.net/?StrongGroup"
+    },
+    {
+      "id": "src-sl-attack",
+      "kind": "web",
+      "title": "Sensei's Library: Attack",
+      "url": "https://senseis.xmp.net/?Attack"
+    },
+    {
+      "id": "src-sl-attack-and-defense",
+      "kind": "web",
+      "title": "Sensei's Library: Attack and Defense",
+      "url": "https://senseis.xmp.net/?AttackAndDefense"
+    },
+    {
+      "id": "src-sl-influence",
+      "kind": "web",
+      "title": "Sensei's Library: Influence",
+      "url": "https://senseis.xmp.net/?Influence"
+    },
+    {
+      "id": "src-sl-positional-judgment",
+      "kind": "web",
+      "title": "Sensei's Library: Positional Judgment",
+      "url": "https://senseis.xmp.net/?PositionalJudgment"
+    },
+    {
+      "id": "src-sl-counting",
+      "kind": "web",
+      "title": "Sensei's Library: Counting",
+      "url": "https://senseis.xmp.net/?Counting"
+    },
+    {
+      "id": "src-sl-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Ko",
+      "url": "https://senseis.xmp.net/?Ko"
+    },
+    {
+      "id": "src-sl-sacrifice",
+      "kind": "web",
+      "title": "Sensei's Library: Sacrifice",
+      "url": "https://senseis.xmp.net/?Sacrifice"
+    },
+    {
+      "id": "src-sl-tesuji",
+      "kind": "web",
+      "title": "Sensei's Library: Tesuji",
+      "url": "https://senseis.xmp.net/?Tesuji"
+    },
+    {
+      "id": "src-sl-life-and-death",
+      "kind": "web",
+      "title": "Sensei's Library: Life and Death",
+      "url": "https://senseis.xmp.net/?LifeAndDeath"
+    },
+    {
+      "id": "src-sl-capturing-race",
+      "kind": "web",
+      "title": "Sensei's Library: Capturing Race",
+      "url": "https://senseis.xmp.net/?CapturingRace"
+    },
+    {
+      "id": "src-sl-joseki",
+      "kind": "web",
+      "title": "Sensei's Library: Joseki",
+      "url": "https://senseis.xmp.net/?Joseki"
+    },
+    {
+      "id": "src-sl-fuseki",
+      "kind": "web",
+      "title": "Sensei's Library: Fuseki",
+      "url": "https://senseis.xmp.net/?Fuseki"
+    },
+    {
+      "id": "src-sl-good-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Good Shape",
+      "url": "https://senseis.xmp.net/?GoodShape"
+    },
+    {
+      "id": "src-sl-bad-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Bad Shape",
+      "url": "https://senseis.xmp.net/?BadShape"
+    },
+    {
+      "id": "src-sl-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Shape",
+      "url": "https://senseis.xmp.net/?Shape"
+    },
+    {
+      "id": "src-sl-endgame",
+      "kind": "web",
+      "title": "Sensei's Library: Endgame",
+      "url": "https://senseis.xmp.net/?Endgame"
+    },
+    {
+      "id": "src-sl-liberty",
+      "kind": "web",
+      "title": "Sensei's Library: Liberty",
+      "url": "https://senseis.xmp.net/?Liberty"
+    },
+    {
+      "id": "src-sl-reading",
+      "kind": "web",
+      "title": "Sensei's Library: Reading",
+      "url": "https://senseis.xmp.net/?Reading"
+    },
+    {
+      "id": "src-sl-territory",
+      "kind": "web",
+      "title": "Sensei's Library: Territory",
+      "url": "https://senseis.xmp.net/?Territory"
+    },
+    {
+      "id": "src-sl-connection",
+      "kind": "web",
+      "title": "Sensei's Library: Connection",
+      "url": "https://senseis.xmp.net/?Connection"
+    },
+    {
+      "id": "src-sl-cutting-point",
+      "kind": "web",
+      "title": "Sensei's Library: Cutting Point",
+      "url": "https://senseis.xmp.net/?CuttingPoint"
+    },
+    {
+      "id": "src-sl-fast",
+      "kind": "web",
+      "title": "Sensei's Library: Fast",
+      "url": "https://senseis.xmp.net/?Fast"
+    },
+    {
+      "id": "src-sl-furikawari",
+      "kind": "web",
+      "title": "Sensei's Library: Furikawari",
+      "url": "https://senseis.xmp.net/?Furikawari"
+    },
+    {
+      "id": "src-sl-playing-style",
+      "kind": "web",
+      "title": "Sensei's Library: Playing Style",
+      "url": "https://senseis.xmp.net/?PlayingStyle"
+    },
+    {
+      "id": "src-sl-professional-styles",
+      "kind": "web",
+      "title": "Sensei's Library: Professional Players' Go Styles",
+      "url": "https://senseis.xmp.net/?ProfessionalPlayersGoStyles"
+    },
+    {
+      "id": "src-sl-japanese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Japanese Go Terms",
+      "url": "https://senseis.xmp.net/?JapaneseGoTerms"
+    },
+    {
+      "id": "src-sl-korean-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Korean Go Terms",
+      "url": "https://senseis.xmp.net/?KoreanGoTerms"
+    },
+    {
+      "id": "src-sl-chinese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Chinese Go Terms",
+      "url": "https://senseis.xmp.net/?ChineseGoTerms"
+    },
+    {
+      "id": "src-baudis-moudrik-2012",
+      "kind": "paper",
+      "title": "Baudiš and Moudřík, On Move Pattern Trends in a Large Go Games Corpus (2012)",
+      "url": "https://arxiv.org/abs/1209.5251"
+    },
+    {
+      "id": "src-moudrik-2015",
+      "kind": "paper",
+      "title": "Moudřík, Baudiš and Neruda, Evaluating Go Game Records for Prediction of Player Attributes (2015)",
+      "url": "https://arxiv.org/abs/1512.08969"
+    },
+    {
+      "id": "src-shin-2023",
+      "kind": "paper",
+      "title": "Shin, Kim, van Opheusden and Griffiths, Superhuman artificial intelligence can improve human decision-making by increasing novelty (PNAS, 2023)",
+      "url": "https://www.pnas.org/doi/10.1073/pnas.2214840120"
+    }
+  ],
+  "styleDimensions": [
+    {
+      "id": "territory-influence",
+      "name": "Territory ↔ Influence",
+      "leftExtreme": "Territory",
+      "rightExtreme": "Influence",
+      "description": "Whether the player prefers to secure points early or to build strength and potential that pays off later.",
+      "indicators": [
+        "Change in secured ownership (above 0.8) compared with potential (0.3 to 0.8) from the chosen move",
+        "Line height of opening moves",
+        "Undercut against pincer or cap responses",
+        "Early 3-3 entries",
+        "Depth of invasions and reductions"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-baudis-moudrik-2012",
+        "src-moudrik-2015"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "calm-fighting",
+      "name": "Calm ↔ Fighting",
+      "leftExtreme": "Calm",
+      "rightExtreme": "Fighting",
+      "description": "Whether the player prefers to keep the game quiet or to start and accept fights.",
+      "indicators": [
+        "Rate of contact, cut and attach moves",
+        "Moves that lower the minimum ownership of the opponent's groups",
+        "Number of unsettled groups the player creates or leaves"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-baudis-moudrik-2012",
+        "src-moudrik-2015"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "volatility",
+      "name": "Low ↔ High volatility",
+      "leftExtreme": "Low volatility",
+      "rightExtreme": "High volatility",
+      "description": "How much uncertainty the player is willing to carry: settled positions against open, double-edged ones. It includes appetite for ko and whether the player simplifies when ahead.",
+      "indicators": [
+        "Spread of outcomes after the chosen move compared with the alternatives",
+        "Ownership entropy after the move",
+        "Starting or accepting a ko",
+        "How these change when the player is ahead against when behind"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-sl-playing-style"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "solidity-speed",
+      "name": "Solidity ↔ Speed",
+      "leftExtreme": "Solidity (honte)",
+      "rightExtreme": "Speed",
+      "description": "Whether the player prefers the proper, thick move or the faster one that leaves some weakness behind.",
+      "indicators": [
+        "Defensive and connecting moves against tenuki",
+        "Cutting points and thin groups left behind",
+        "Rate of ending a sequence in gote voluntarily"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-sl-fast",
+        "src-baudis-moudrik-2012"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "local-tenuki",
+      "name": "Answer locally ↔ Tenuki",
+      "leftExtreme": "Answer locally",
+      "rightExtreme": "Tenuki",
+      "description": "Whether the player usually answers the opponent's last move nearby or plays elsewhere, when both are about equally good.",
+      "indicators": [
+        "Fraction of replies within a set distance of the opponent's last move when local and distant replies are close in value"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-sl-playing-style"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "orthodox-novel",
+      "name": "Orthodox ↔ Novel",
+      "leftExtreme": "Orthodox",
+      "rightExtreme": "Novel",
+      "description": "Whether the player's moves follow what players of their rank usually play or depart from it.",
+      "indicators": [
+        "How surprising the chosen move is under a model of human moves at the player's rank, against the baseline for the era and rank"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-baudis-moudrik-2012",
+        "src-shin-2023"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "save-trade",
+      "name": "Save stones ↔ Trade/sacrifice",
+      "leftExtreme": "Save stones",
+      "rightExtreme": "Trade/sacrifice",
+      "description": "Whether the player tends to keep every stone or is willing to give some up for something larger.",
+      "indicators": [
+        "Abandoning own stones without a loss in score",
+        "Trades: large swings in ownership in two regions within a few moves",
+        "Choosing a shallow reduction against a heavy rescue"
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-sl-furikawari",
+        "src-sl-sabaki"
+      ],
+      "since": "0.2.0"
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "cosmic",
+      "name": "Cosmic / Moyo",
+      "description": "Builds large frameworks in the centre and open areas, moves quickly and accepts open, uncertain positions.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-professional-styles"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "amashi",
+      "name": "Amashi / Shinogi",
+      "description": "Takes territory first, lets the opponent build, then reduces or invades and lives inside the framework. Stays calm.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-professional-styles"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "honte-classicist",
+      "name": "Honte classicist",
+      "description": "Prefers the proper, solid move and well-known lines, and keeps the game calm.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-professional-styles"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "description": "Looks for conflict and open positions where fighting decides the game.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-professional-styles"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "trader",
+      "name": "Trader",
+      "description": "Gives up stones readily for gains elsewhere, and likes fast and unusual play.",
+      "sources": [
+        "src-ontology-design",
+        "src-sl-professional-styles"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "description": "Shows no consistent lean on any dimension: values stay near the middle and choices vary little. It is defined by the absence of a lean, so it has no leans of its own.",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    }
+  ],
+  "contextFactors": [
+    {
+      "id": "score-state",
+      "name": "Score state",
+      "description": "Whether the player is ahead, level or behind, from the engine's estimate of the score.",
+      "levels": [
+        {
+          "id": "ahead",
+          "name": "Ahead"
+        },
+        {
+          "id": "even",
+          "name": "Even"
+        },
+        {
+          "id": "behind",
+          "name": "Behind"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "game-phase",
+      "name": "Game phase",
+      "description": "Opening, middle game or endgame.",
+      "levels": [
+        {
+          "id": "opening",
+          "name": "Opening"
+        },
+        {
+          "id": "middle-game",
+          "name": "Middle game"
+        },
+        {
+          "id": "endgame",
+          "name": "Endgame"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "handicap",
+      "name": "Handicap",
+      "description": "Whether the game is even or a handicap game.",
+      "levels": [
+        {
+          "id": "even",
+          "name": "Even"
+        },
+        {
+          "id": "handicap",
+          "name": "Handicap"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "colour",
+      "name": "Colour",
+      "description": "Whether the player has Black or White.",
+      "levels": [
+        {
+          "id": "black",
+          "name": "Black"
+        },
+        {
+          "id": "white",
+          "name": "White"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "opponent-strength",
+      "name": "Opponent strength",
+      "description": "How the opponent's strength compares with the player's.",
+      "levels": [
+        {
+          "id": "weaker",
+          "name": "Weaker"
+        },
+        {
+          "id": "similar",
+          "name": "Similar"
+        },
+        {
+          "id": "stronger",
+          "name": "Stronger"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "time-pressure",
+      "name": "Time pressure",
+      "description": "Whether the player has time to think or is short of it.",
+      "levels": [
+        {
+          "id": "relaxed",
+          "name": "Relaxed"
+        },
+        {
+          "id": "pressured",
+          "name": "Pressured"
+        }
+      ],
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.2.0"
+    },
+    {
+      "id": "reference-era",
+      "name": "Reference era",
+      "description": "Which era of play the baseline for novelty is taken from: before or after strong AI.",
+      "levels": [
+        {
+          "id": "before-ai",
+          "name": "Before AI"
+        },
+        {
+          "id": "after-ai",
+          "name": "After AI"
+        }
+      ],
+      "sources": [
+        "src-ontology-design",
+        "src-shin-2023"
+      ],
+      "since": "0.2.0"
+    }
+  ],
+  "changes": [
+    {
+      "op": "add",
+      "ids": [
+        "fundamentals",
+        "capturing",
+        "connection-and-cutting",
+        "shape",
+        "fighting",
+        "endgame",
+        "principles",
+        "whole-board-strategy",
+        "weak-group",
+        "strong-group",
+        "moyo",
+        "positional-judgment",
+        "endgame-order",
+        "overconcentration"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Domains and merged or renamed concepts that did not exist in the v0.1 seed."
+    },
+    {
+      "op": "add",
+      "ids": [
+        "territory-influence",
+        "calm-fighting",
+        "volatility",
+        "solidity-speed",
+        "local-tenuki",
+        "orthodox-novel",
+        "save-trade",
+        "cosmic",
+        "amashi",
+        "honte-classicist",
+        "fighter",
+        "trader",
+        "balanced",
+        "score-state",
+        "game-phase",
+        "handicap",
+        "colour",
+        "opponent-strength",
+        "time-pressure",
+        "reference-era"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style dimensions, archetypes and context factors, replacing the seed's style concepts."
+    },
+    {
+      "op": "edit",
+      "ids": [
+        "initiative",
+        "life-and-death",
+        "capturing-race",
+        "ko"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Promoted from Concept to Domain; the id and the meaning are unchanged."
+    },
+    {
+      "op": "deprecate",
+      "id": "weak-groups",
+      "replacedBy": [
+        "weak-group"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Renamed to the singular."
+    },
+    {
+      "op": "deprecate",
+      "id": "strong-groups",
+      "replacedBy": [
+        "strong-group"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Renamed to the singular."
+    },
+    {
+      "op": "deprecate",
+      "id": "endgame-prioritization",
+      "replacedBy": [
+        "endgame-order"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Renamed."
+    },
+    {
+      "op": "merge",
+      "from": [
+        "framework",
+        "framework-development"
+      ],
+      "into": "moyo",
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "The seed's two framework concepts overlapped."
+    },
+    {
+      "op": "merge",
+      "from": [
+        "whole-board-judgment",
+        "judgment"
+      ],
+      "into": "positional-judgment",
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Judgment was the same skill as whole-board judgment, and it removes the seed's cycle with direction of play."
+    },
+    {
+      "op": "merge",
+      "from": [
+        "corner-development",
+        "side-development"
+      ],
+      "into": "fuseki",
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Now aspects of the opening."
+    },
+    {
+      "op": "deprecate",
+      "id": "pattern-recognition",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Study habits are not part of the Go ontology."
+    },
+    {
+      "op": "deprecate",
+      "id": "conceptual-understanding",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Study habits are not part of the Go ontology."
+    },
+    {
+      "op": "deprecate",
+      "id": "practical-application",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Study habits are not part of the Go ontology."
+    },
+    {
+      "op": "deprecate",
+      "id": "review-discipline",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Study habits are not part of the Go ontology."
+    },
+    {
+      "op": "deprecate",
+      "id": "reflection",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Study habits are not part of the Go ontology."
+    },
+    {
+      "op": "deprecate",
+      "id": "aggression",
+      "replacedBy": [
+        "calm-fighting"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "stability",
+      "replacedBy": [
+        "solidity-speed"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "territory-orientation",
+      "replacedBy": [
+        "territory-influence"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "influence-orientation",
+      "replacedBy": [
+        "territory-influence"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "tactical-orientation",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "strategic-orientation",
+      "replacedBy": [],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "risk-tolerance",
+      "replacedBy": [
+        "volatility"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    },
+    {
+      "op": "deprecate",
+      "id": "complexity-preference",
+      "replacedBy": [
+        "volatility"
+      ],
+      "version": "0.2.0",
+      "at": "2026-11-30",
+      "note": "Style concepts moved to the style dimensions."
+    }
+  ]
+}

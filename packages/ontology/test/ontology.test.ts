@@ -1,84 +1,204 @@
 import { describe, expect, it } from "vitest";
-import {
-  findDependencyCycles,
-  resolveSeed,
-  SEED,
-  STYLE_DIMENSIONS,
-  validateOntology,
-} from "../src/index.js";
+import { ONTOLOGY, OntologyIndex, STYLE_DIMENSIONS, errorsOf, incompleteOf, validateOntology } from "../src/index.js";
 
-const ontology = resolveSeed();
+const issues = validateOntology(ONTOLOGY);
+const index = new OntologyIndex(ONTOLOGY);
+
+/** The 54 concept ids of the v0.1 seed, as they were in `seed.json`. Each must still resolve (see the change log). */
+const SEED_V0_1 = [
+  "efficiency", "timing", "balance", "flexibility", "judgment", "fuseki", "joseki", "corner-development", "side-development",
+  "framework-development", "direction-of-play", "influence", "territory", "thickness", "aji", "whole-board-judgment", "good-shape",
+  "bad-shape", "connectivity", "cutting-points", "sabaki", "attack", "defense", "weak-groups", "strong-groups", "sacrifice",
+  "initiative", "reduction", "invasion", "framework", "reading", "life-and-death", "tesuji", "capturing-race", "liberties", "ko",
+  "sente", "gote", "counting", "yose", "endgame-prioritization", "pattern-recognition", "conceptual-understanding",
+  "practical-application", "review-discipline", "reflection", "aggression", "stability", "territory-orientation",
+  "influence-orientation", "tactical-orientation", "strategic-orientation", "risk-tolerance", "complexity-preference",
+];
 
 /**
- * Known open issues in Ontology Seed v0.1, recorded in docs/OPEN-QUESTIONS.md.
- * When the seed is fixed, shrink these lists. A new entry here must be a deliberate decision.
+ * Known gaps in the Phase 0 content, to be closed by the content release (Phase 1). A new entry here must be a
+ * deliberate decision; when a gap is closed, shrink the list.
  */
-const KNOWN_CYCLES = [["direction-of-play", "whole-board-judgment"]];
-const KNOWN_UNRESOLVED_TARGETS = new Set([
-  "Shape", "Fighting", "Endgame", "Opening Balance", "Scoring", "Tactics",
-  "Future Development", "Weaknesses", "Overconcentration", "Strategic Pressure",
-  "Reduction Decisions", "Invasion Decisions", "Shape Recognition", "Endgame Decisions",
-  "Strategic Decisions", "Memorization", "Experience", "Improvement", "Self-Awareness",
-  "Secure Profit", "Tactical Variation",
-]);
+const KNOWN_UNCITED = [
+  "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "fundamentals", "initiative",
+  "principles", "whole-board-strategy",
+];
+const KNOWN_MISSING_TERMS = { ja: 18, "zh-Hans": 22, "zh-Hant": 22, ko: 28 };
 
-describe("ontology seed", () => {
-  it("covers every seed concept", () => {
-    expect(ontology.concepts).toHaveLength(SEED.concepts.length);
-    expect(ontology.concepts.length).toBeGreaterThan(50);
+describe("the shipped ontology", () => {
+  it("has no structural errors", () => {
+    expect(errorsOf(issues)).toEqual([]);
   });
 
-  it("uses kebab-case ids", () => {
-    for (const c of ontology.concepts) expect(c.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  it("has only the known completeness gaps", () => {
+    const rest = incompleteOf(issues).filter((i) => i.kind !== "missing-term" && i.kind !== "no-literature-source");
+    expect(rest).toEqual([]);
+
+    expect(incompleteOf(issues).filter((i) => i.kind === "no-literature-source").map((i) => i.id).sort()).toEqual(KNOWN_UNCITED);
+
+    const missing: Record<string, number> = {};
+    for (const i of incompleteOf(issues).filter((x) => x.kind === "missing-term")) {
+      const lang = i.message.replace(/ term\.$/, "").split(" ").pop()!;
+      missing[lang] = (missing[lang] ?? 0) + 1;
+    }
+    expect(missing).toEqual(KNOWN_MISSING_TERMS);
   });
 
-  it("has no structural issues other than known dependency cycles", () => {
-    const issues = validateOntology(ontology).filter((i) => i.kind !== "dependency-cycle");
-    expect(issues).toEqual([]);
+  it("is plain JSON, so every record can be exported", () => {
+    expect(JSON.parse(JSON.stringify(ONTOLOGY))).toEqual(ONTOLOGY);
   });
 
-  it("has only the known dependency cycles", () => {
-    expect(findDependencyCycles(ontology.relationships)).toEqual(KNOWN_CYCLES);
+  it("has the twelve domains", () => {
+    expect(index.nodes("Domain").map((n) => n.id).sort()).toEqual([
+      "capturing", "capturing-race", "connection-and-cutting", "endgame", "fighting", "fundamentals", "initiative",
+      "ko", "life-and-death", "principles", "shape", "whole-board-strategy",
+    ]);
   });
 
-  it("introduces no new unresolved concept references", () => {
-    const fresh = ontology.unresolved.filter((u) => !KNOWN_UNRESOLVED_TARGETS.has(u.target));
-    expect(fresh).toEqual([]);
+  it("carries every concept of the v0.1 seed forward, as active or retired with a log entry", () => {
+    for (const id of SEED_V0_1) {
+      const resolved = index.resolve(id);
+      expect(resolved, `${id} should resolve`).toBeDefined();
+      for (const target of resolved!) expect(index.node(target)?.status, `${id} -> ${target}`).not.toBe("deprecated");
+    }
+    expect(ONTOLOGY.nodes.filter((n) => n.status === "deprecated")).toHaveLength(22);
   });
 
-  it("aliases point at real concepts", () => {
-    const ids = new Set(ontology.concepts.map((c) => c.id));
-    for (const targets of Object.values(SEED.aliases)) {
-      for (const id of targets) expect(ids).toContain(id);
+  it("settles the seed's open questions", () => {
+    // OQ 1: direction of play and whole-board judgment no longer depend on each other.
+    expect(index.prerequisitesOf("direction-of-play")).not.toContain("positional-judgment");
+    expect(index.prerequisitesOf("positional-judgment")).not.toContain("direction-of-play");
+    expect(index.resolve("whole-board-judgment")).toEqual(["positional-judgment"]);
+    // OQ 2 and 4: Shape, Fighting and Endgame are domains; the two framework concepts are one.
+    for (const id of ["shape", "fighting", "endgame"]) expect(index.node(id)?.kind).toBe("Domain");
+    expect(index.resolve("framework")).toEqual(["moyo"]);
+    expect(index.resolve("framework-development")).toEqual(["moyo"]);
+    // OQ 5: one dependency type, in one direction.
+    expect(ONTOLOGY.edges.some((e) => (e.type as string) === "DEPENDS_ON" || (e.type as string) === "PREREQUISITE_FOR")).toBe(false);
+    // OQ 6: style concepts are retired in favour of the dimensions.
+    expect(index.resolve("aggression")).toEqual(["calm-fighting"]);
+    expect(index.resolve("risk-tolerance")).toEqual(["volatility"]);
+    expect(index.resolve("tactical-orientation")).toEqual([]);
+  });
+
+  it("drops the study-habit concepts", () => {
+    for (const id of ["pattern-recognition", "conceptual-understanding", "practical-application", "review-discipline", "reflection"]) {
+      expect(index.resolve(id)).toEqual([]);
     }
   });
 
-  it("expands multi-target aliases (Sente/Gote Evaluation)", () => {
-    const yose = ontology.relationships.filter(
-      (r) => r.sourceConcept === "yose" && r.relationshipType === "DEPENDS_ON",
-    );
-    expect(yose.map((r) => r.targetConcept).sort()).toEqual(["counting", "gote", "sente"]);
+  it("has the seven revised style dimensions", () => {
+    expect(STYLE_DIMENSIONS.map((d) => d.id)).toEqual([
+      "territory-influence", "calm-fighting", "volatility", "solidity-speed", "local-tenuki", "orthodox-novel", "save-trade",
+    ]);
+    expect(STYLE_DIMENSIONS.find((d) => d.id === "tactical-strategic")).toBeUndefined();
+    for (const d of STYLE_DIMENSIONS) expect(d.indicators.length).toBeGreaterThan(0);
+  });
+
+  it("has archetypes and context factors", () => {
+    expect(ONTOLOGY.archetypes.map((a) => a.id)).toEqual(["cosmic", "amashi", "honte-classicist", "fighter", "trader", "balanced"]);
+    expect(ONTOLOGY.contextFactors.map((c) => c.id)).toEqual([
+      "score-state", "game-phase", "handicap", "colour", "opponent-strength", "time-pressure", "reference-era",
+    ]);
+    expect(ONTOLOGY.edges.filter((e) => e.type === "LEANS" && e.from === "balanced")).toEqual([]);
+  });
+
+  it("makes the overlaps it keeps explicit", () => {
+    const overlaps = ONTOLOGY.edges.filter((e) => e.type === "OVERLAPS_WITH");
+    expect(overlaps.length).toBeGreaterThan(0);
+    for (const e of overlaps) expect(e.note?.length ?? 0).toBeGreaterThan(20);
+  });
+
+  it("marks error forms and links them to the skill they fail", () => {
+    const errors = ONTOLOGY.nodes.filter((n) => n.polarity === "error").map((n) => n.id).sort();
+    expect(errors).toEqual(["bad-shape", "overconcentration"]);
+    expect(index.edgesFrom("overconcentration", "FAILURE_OF").map((e) => e.to).sort()).toEqual(["efficiency", "thickness"]);
+  });
+
+  it("gives every active node an English name", () => {
+    for (const n of index.nodes()) expect(index.preferredTerm(n.id, "en"), n.id).toBeDefined();
   });
 });
 
-describe("dependency cycle detection", () => {
-  const rel = (s: string, t: string, type: "DEPENDS_ON" | "PREREQUISITE_FOR" = "DEPENDS_ON") => ({
-    id: `${s}-${t}`, sourceConcept: s, targetConcept: t, relationshipType: type,
+describe("terms in the shipped ontology", () => {
+  it("keeps the romanizations of the Sensei's Library forms", () => {
+    const joseki = ONTOLOGY.terms.find((t) => t.id === "term-ja-joseki")!;
+    expect(joseki.romanizations).toEqual([{ scheme: "hepburn", text: "jōseki", ascii: "joseki" }]);
+    const endgame = ONTOLOGY.terms.find((t) => t.id === "term-ko-kkeunnaegi")!;
+    expect(endgame.romanizations?.[0]).toEqual({ scheme: "revised-romanization", text: "kkeunnaegi", ascii: "kkeunnaegi" });
+    expect(endgame.romanizations?.[1]).toMatchObject({ scheme: "mccune-reischauer", text: "Kkŭnnaegi", ascii: "kkunnaegi" });
   });
 
-  it("treats DEPENDS_ON and PREREQUISITE_FOR as inverse directions", () => {
-    // a depends on b, and a is a prerequisite for b => cycle
-    expect(findDependencyCycles([rel("a", "b"), rel("a", "b", "PREREQUISITE_FOR")])).toEqual([["a", "b"]]);
+  it("holds Simplified and Traditional Chinese as separate terms", () => {
+    const hans = ONTOLOGY.terms.find((t) => t.id === "term-zh-hans-buju")!;
+    const hant = ONTOLOGY.terms.find((t) => t.id === "term-zh-hant-buju")!;
+    expect([hans.written, hant.written]).toEqual(["布局", "佈局"]);
+    expect(hans.romanizations).toEqual(hant.romanizations);
   });
 
-  it("accepts a DAG", () => {
-    expect(findDependencyCycles([rel("c", "b"), rel("b", "a"), rel("c", "a")])).toEqual([]);
+  it("lets one term name two things, with a sense for the second", () => {
+    expect(index.meaningsOf("term-ja-yose")).toEqual([
+      { node: "yose", preferred: true },
+      { node: "endgame", preferred: true, sense: "endgame as a phase of the game" },
+    ]);
   });
 });
 
-describe("style dimensions", () => {
-  it("defines the seven Style Model dimensions with unique ids", () => {
-    expect(STYLE_DIMENSIONS).toHaveLength(7);
-    expect(new Set(STYLE_DIMENSIONS.map((d) => d.id)).size).toBe(7);
+describe("OntologyIndex", () => {
+  it("finds a node's parents with the weight of each link type", () => {
+    expect(index.parentsOf("sacrifice")).toEqual([
+      { parent: "fundamentals", type: "PART_OF", weight: 0.7 },
+      { parent: "fighting", type: "PART_OF", weight: 0.7 },
+    ]);
+    const liberties = index.parentsOf("liberties");
+    expect(liberties.find((p) => p.parent === "life-and-death")).toEqual({ parent: "life-and-death", type: "APPLIED_IN", weight: 0.3 });
+    expect(liberties.find((p) => p.parent === "fundamentals")?.weight).toBe(0.7);
+  });
+
+  it("lets an edge's own weight replace the default", () => {
+    const doc = structuredClone(ONTOLOGY);
+    doc.edges.find((e) => e.id === "PART_OF|sacrifice|fighting")!.weight = 0.2;
+    expect(new OntologyIndex(doc).parentsOf("sacrifice").find((p) => p.parent === "fighting")?.weight).toBe(0.2);
+  });
+
+  it("lists children and ancestors", () => {
+    expect(index.childrenOf("initiative", "PART_OF").sort()).toEqual(["aji", "gote", "sente", "timing"]);
+    expect(index.ancestorsOf("sacrifice")).toEqual(["fundamentals", "fighting"]);
+    expect(index.ancestorsOf("fighting")).toEqual([]);
+  });
+
+  it("follows prerequisites to any depth, nearest first", () => {
+    expect(index.prerequisitesOf("yose", 1).sort()).toEqual(["counting", "gote", "sente"]);
+    const defense = index.prerequisitesOf("defense");
+    expect(defense).toEqual(expect.arrayContaining(["good-shape", "positional-judgment", "counting", "influence", "territory", "thickness"]));
+    expect(defense.indexOf("positional-judgment")).toBeLessThan(defense.indexOf("counting"));
+    expect(index.prerequisitesOf("reading")).toEqual([]);
+  });
+
+  it("names nodes in a language, falling back to English", () => {
+    expect(index.name("whole-board-strategy")).toBe("Whole-Board Strategy");
+    expect(index.name("sente", "ja")).toBe("先手");
+    expect(index.name("efficiency", "ko")).toBe("Efficiency");
+    expect(index.name("calm-fighting")).toBe("Calm ↔ Fighting");
+    expect(index.name("no-such-id")).toBe("no-such-id");
+  });
+
+  it("lists terms with the preferred one first", () => {
+    expect(index.termsOf("positional-judgment", "en").map((t) => t.written)).toEqual(["Positional Judgment", "Whole Board Judgment", "Positional Judgement"]);
+    expect(index.termsOf("aji", "zh-Hans").map((t) => t.written)).toEqual(["味道", "余味"]);
+    expect(index.preferredTerm("aji", "ko")?.romanizations?.[0]?.text).toBe("dwinmat");
+  });
+
+  it("resolves retired ids to what replaced them", () => {
+    expect(index.resolve("sente")).toEqual(["sente"]);
+    expect(index.resolve("weak-groups")).toEqual(["weak-group"]);
+    expect(index.resolve("judgment")).toEqual(["positional-judgment"]);
+    expect(index.resolve("calm-fighting")).toEqual(["calm-fighting"]);
+    expect(index.resolve("no-such-id")).toBeUndefined();
+  });
+
+  it("returns only active records", () => {
+    expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(46);
   });
 });

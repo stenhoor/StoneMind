@@ -10,82 +10,71 @@ updating the relevant specification and then the code.
 
 # Ontology
 
+Sections 1–7 were resolved by the ontology plan, Phase 0 (2026-11-30). The specification is
+`docs/StoneMind-Ontology-Design.md` and the data is `packages/ontology/src/ontology.json`. The questions are kept here
+with their resolutions, so the history of the decision stays visible.
+
 ## 1. Dependency cycle: Direction of Play ↔ Whole Board Judgment
 
-The Ontology Seed says Direction of Play *depends on* Whole Board Judgment, and Whole Board
-Judgment *depends on* Direction of Play. Learning dependencies need to be acyclic to derive
-learning paths. One of these should probably be `RELATED_TO` or `REINFORCES`.
-
-Interim: recorded as a known cycle in `packages/ontology/test/ontology.test.ts`.
+**Resolved.** `direction-of-play` REQUIRES `influence` and `thickness`; `positional-judgment` (the merge of Whole Board
+Judgment and Judgment) REQUIRES `counting`, `influence`, `territory` and `thickness`; the two are linked by
+`OVERLAPS_WITH`, whose note says how they differ. The validator rejects any cycle in `REQUIRES`, and the test that fixed
+the known cycle is gone.
 
 ## 2. Concepts referenced but never defined
 
-The seed refers to 21 names that are not concepts: **Shape** (used 8 times and listed as a
-root dependency), **Fighting**, **Endgame**, Tactics, Opening Balance, Scoring, Future
-Development, Weaknesses, Overconcentration, Strategic Pressure, Reduction Decisions,
-Invasion Decisions, Shape Recognition, Endgame Decisions, Strategic Decisions,
-Memorization, Experience, Improvement, Self-Awareness, Secure Profit, Tactical Variation.
-
-Decide for each one: add a concept, alias it to an existing concept, or drop it.
-"Shape", "Fighting" and "Endgame" are also seed *category* names, so they may need to be
-concepts in their own right.
-
-Interim: `resolveSeed()` reports them as `unresolved`, and the tests fail if a new one appears.
+**Resolved.** Shape, Fighting and Endgame became domains. Tactics maps to the tactical domains. Opening Balance →
+`balance`; Scoring and Endgame Decisions → `counting` and `endgame-order`; Weaknesses → `cutting-points` and
+`weak-group`; Overconcentration became a node (an error form of efficiency and thickness); Strategic Pressure →
+`attack`; Reduction and Invasion Decisions → `reduction` and `invasion`; Shape Recognition → `good-shape`; Strategic
+Decisions → `positional-judgment`; Secure Profit → `territory`; Tactical Variation → the volatility style dimension;
+Future Development → `aji`. Memorization, Experience, Improvement and Self-Awareness were dropped with the learning
+concepts. Every edge's endpoints are now checked, so a dangling name is an error.
 
 ## 3. Aliases chosen during encoding
 
-These seed names were mapped to existing concepts and need expert confirmation:
-Framework Building → Framework Development; Corners → Corner Development;
-Influence Evaluation → Influence; Whole Board Evaluation → Whole Board Judgment;
-Weak Group Identification → Weak Groups; Sente/Gote Evaluation → Sente + Gote;
-Frameworks → Framework; plural forms (Capturing Races, Invasions).
-
-Interim: the `aliases` block in `packages/ontology/src/seed.json`.
+**Resolved.** The `aliases` block and name resolution are gone. Records refer to each other by id, and alternative
+names are dictionary terms (`term-en-framework` denotes `moyo`, for example).
 
 ## 4. Framework vs. Framework Development
 
-"Framework" (territorial) and "Framework Development" (opening) overlap. Merge them, or
-define how they differ.
+**Resolved.** Merged into `moyo`. Both retired ids resolve to it (`OntologyIndex.resolve`).
 
 ## 5. Relationship taxonomy
 
-- The Data Model lists `DEPENDS_ON` and `PREREQUISITE_FOR`. These are the same relation in
-  opposite directions. Pick one canonical direction.
-- The Ontology Design spec does not list `DEPENDS_ON`.
-- The seed uses relations no spec defines: Related / Related To, Produces, Leads To,
-  Critical Dependency For, Concerns.
-
-Interim: `RELATED_TO`, `PRODUCES` and `LEADS_TO` were added to `RelationshipType`.
-"Critical Dependency For" is encoded as `PREREQUISITE_FOR`, and "Concerns" as a text field.
+**Resolved.** One dependency type, `REQUIRES`, in one direction; `DEPENDS_ON` and `PREREQUISITE_FOR` are gone.
+`RELATED_TO`, `PRODUCES` and `LEADS_TO` are gone: each use became `OVERLAPS_WITH`, `SUPPORTS`, `CONTRASTS_WITH` or
+`RESULTS_IN`. `BROADER` is split into `IS_A`, `PART_OF` and `APPLIED_IN`. The full set, with allowed kinds, is in the
+specification and in `EDGE_RULES` (`packages/ontology/src/rules.ts`).
 
 ## 6. Style concepts vs. style dimensions
 
-The seed's Style Concepts (Aggression, Stability, ...) duplicate the Style Model
-dimensions. Decide whether style lives in the ontology, in the Style Graph only, or in both
-with explicit links.
+**Resolved.** Style lives in the style graph. The seed's eight style concepts are retired (each resolves to the
+dimension that replaced it, or to nothing), and ontology concepts link to the dimensions with `EXPRESSES` and `ENABLES`.
 
 # Style Model
 
 ## 7. Inconsistent dimension names and count
 
-- Complexity ↔ Simplification (Style Model), Complexity ↔ Simplicity (Ontology Design),
-  Complicated ↔ Simplifying (Data Model, Roadmap).
-- The Data Model lists six dimensions and omits Initiative ↔ Stability.
-
-Interim: `STYLE_DIMENSIONS` follows the Style Model's seven dimensions and names.
+**Resolved.** Seven revised dimensions: territory-influence, calm-fighting, volatility, solidity-speed, local-tenuki,
+orthodox-novel and save-trade. Tactical ↔ Strategic was removed because it is a skill, not a preference. The Style
+Model, Data Model and Roadmap now agree. The dimensions are in `packages/ontology/src/ontology.json`
+(`STYLE_DIMENSIONS`).
 
 # Data Model
 
 ## 8. Fields added while typing the model
 
-The Data Model sketches have no field types. Interim choices in `packages/domain`:
-- Confidence uses `low | moderate | high` (from the Heuristics spec), not a number.
-- Understanding and application use `[0, 1]`. A style value uses `[-1, +1]`.
-- Fields added: `Goal.playerId`, `Game.playerId` / `playerColor`, `Recommendation.title` /
-  `assumptions` / `createdDate` (needed for the explainability requirement),
-  `Weakness.status` (from the Heuristics spec), `Weakness.limitsStyleDimensionId`,
-  `Strength.amplifiesStyleDimensionId`, and the `Indicator` and `Hypothesis` entities
-  (from the inference pipeline).
+The Data Model sketches had no field types, so `packages/domain` made interim choices. Several were replaced by the
+ontology plan (2026-11-30):
+- **Replaced.** Understanding and application as `[0, 1]` numbers; a style value as `[-1, +1]` with no spread;
+  `Weakness.limitsStyleDimensionId` and `Strength.amplifiesStyleDimensionId`. Ability is now a rank-anchored estimate
+  (`AbilityEstimate`), the report view is `ConceptAssessment`, a style assessment has a `spread` and a `context`, and
+  the style links are `StyleImpact` paths (`limitsStyle`, `amplifiesStyle`).
+- **Kept.** Confidence as `low | moderate | high` (now the report label for a posterior); `Goal.playerId`,
+  `Game.playerId` / `playerColor`, `Recommendation.title` / `assumptions` / `createdDate` (the explainability
+  requirement), `Weakness.status`, and the `Indicator` and `Hypothesis` entities. `EvidenceRecord` has no per-concept
+  weights and outcomes yet; they are refined when the evidence engine is built.
 
 # Architecture and Providers
 
@@ -390,3 +379,95 @@ staircase. Each connector drops down a column that the previous move's variation
 lanes avoids a crossing. A 300-move game reviewed with an engine line at every move draws 300 lanes deep. If that's
 not wanted, the drawing itself would have to change (for example, letting a connector run along the variation's lane
 instead of straight down); the layout follows the design as written until then.
+
+---
+
+# Ontology plan, Phase 0
+
+Decisions the code made where the specifications left a question open. The tests carry them.
+
+## 29. Ontology: what the validator treats as an error, and what as unfinished
+
+Phase 0's validator separates `error` (structure: the document must have none) from `incomplete` (sound but not
+finished). Missing sources, missing parents and missing definitions are errors; a missing term in Japanese, Chinese or
+Korean, a node cited only to the project's own notes, and a `direct` node with no `detectability` are completeness
+findings. The shipped ontology has no errors, and its completeness findings are pinned in
+`packages/ontology/test/ontology.test.ts` (90 missing terms, 10 nodes with no literature source) for Phase 1 to close.
+A node whose language has no term in use says so with `noTerm` and a source.
+
+Interim: `packages/ontology/src/validate.ts`.
+
+## 30. Ontology: ids, versions and retired ids
+
+- **Ids** are plain kebab-case and unique across every kind of record (nodes, terms, style records, sources). Terms
+  start with `term-` and sources with `src-`.
+- **The shipped version is 0.2.0.** The v0.1 seed (54 concepts, never used by player data) was migrated in one step. The
+  22 ids that no longer exist as active nodes (renamed, merged, dropped or moved to the style graph) stay as deprecated
+  nodes, each with a change-log entry, so the ids cannot be reused and the log shows the migration.
+- **`defense` keeps its id and its spelling** (the repository writes "Defense"); "Defence" is an alternative English
+  term. The seed's plural `weak-groups` and `strong-groups` became `weak-group` and `strong-group`.
+- **`initiative`, `life-and-death`, `capturing-race` and `ko`** were concepts in the seed and are domains now. They keep
+  their ids and meaning (an `edit` entry in the change log).
+- **Goals have no `IS_A` or `PART_OF` parent** (they take the overall level as their only parent), and **domains are
+  roots**. Every other estimated node needs one.
+- **The `balanced` archetype has no `LEANS` links**: it is defined by the absence of a lean.
+- **Phase 1 id collisions.** `reduce-eye-space` is both a goal and a technique, and `cut` is both a goal and a move
+  form. Ids are unique across kinds, so Phase 1 must give one of each pair a different id.
+
+Interim: `packages/ontology/src/ontology.json` (`changes`), `packages/ontology/test/ontology.test.ts`.
+
+## 31. Ontology: Phase 0 content is migrated, not yet reviewed against the literature
+
+The 46 active nodes carry definitions rewritten from the seed's own text, each citing the seed and, where Sensei's
+Library has a page on the idea, that page. The citations show where to read about a concept; they are not a review of the
+definitions, which Phase 1 does. Assessment modes and detectability are provisional: they follow the plan's draft where it
+named one (for example `joseki` is `direct`) and are otherwise `pooled`.
+
+The style edges (`EXPRESSES`, `ENABLES`, `LEANS`) and their strengths and weights are design judgments, cited to the
+specification, not to the literature.
+
+The term data was taken from Sensei's Library's Japanese, Chinese and Korean term pages. The Japanese and Korean terms in the
+tactics research report that those pages do not list were not entered.
+
+## 32. Ontology: starting weights for the hierarchy
+
+`PARENT_LINK_WEIGHTS` gives `IS_A` 1.0, `PART_OF` 0.7 and `APPLIED_IN` 0.3, applied before normalising (an edge's own
+`weight` replaces it). These are provisional defaults, to be tuned in the player-graph simulation study (Phase 2), with
+the other tuning values named in `docs/StoneMind-Heuristics-and-Inference-Engine.md`.
+
+Interim: `packages/ontology/src/rules.ts`.
+
+## 33. Ontology: the SKOS namespace
+
+`exportSkosJsonLd` puts the ontology under `https://stonemind.org/ontology/` unless told otherwise. That is a placeholder: the
+ontology's identity on the web (the namespace, whether the ontology is served at it, and how versions are addressed) is not
+decided. Edge properties are dropped in the export.
+
+Interim: `packages/ontology/src/skos.ts` (`DEFAULT_BASE_IRI`).
+
+## 34. Romanization checks: what they can and cannot see
+
+Hepburn is recomputed from the kana reading, with macrons kept, and Revised Romanization from Hangul by pronunciation
+(liaison, final-consonant neutralisation, nasal and liquid assimilation, and aspiration around ㅎ). Not handled: palatalisation across
+a suffix (같이 → *gachi*), ㄴ-insertion, and Hangul mixed with Chinese characters. Such a form is marked `reviewed`
+instead. Tensification is deliberately not written, as the standard says. Pinyin and McCune–Reischauer are checked for shape and
+consistency only. A word list or CC-CEDICT would need the owner's approval.
+
+Interim: `packages/ontology/src/romanization.ts`.
+
+## 35. Package versions after the domain change (packages/domain, ontology, provider-sdk)
+
+The domain types changed in a way that breaks every user of the ontology types, so `docs/MONOREPO.md` calls for a major
+bump. Both packages are before 1.0, so the bump is a minor one: `@stonemind/domain` and `@stonemind/ontology` are 0.1.0.
+`@stonemind/provider-sdk` uses none of the changed types; it takes the new pinned dependency and a patch bump (0.0.2).
+
+## 36. vitest and the `stonemind-source` condition (packages/ontology)
+
+The packages' vitest configs set `resolve.conditions` to `stonemind-source`, which vite applies to the client environment
+only. The tests had never needed it, because they imported only types from `@stonemind/domain`. The ontology package now
+imports its constants at run time, so its config also sets `ssr.resolve.conditions`, and the tests run against the source
+of `@stonemind/domain`. CI builds first, so it was unaffected either way. Any package that imports run-time values from
+another workspace needs the same line.
+
+Interim: `packages/ontology/vitest.config.ts`.
+

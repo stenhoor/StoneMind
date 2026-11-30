@@ -29,7 +29,7 @@ Status: **Milestone 0, Project Foundation.** The specifications are drafts and t
 | [Knowledge Base](docs/StoneMind-Knowledge-Base.md) | Why StoneMind exists; core insights |
 | [Technical Architecture](docs/StoneMind-Technical-Architecture.md) | Runtime, storage, engines, V1 scope |
 | [Data Model](docs/StoneMind-Data-Model-Specification.md) | Core entities |
-| [Ontology Design](docs/StoneMind-Ontology-Design.md) / [Seed](docs/StoneMind-Ontology-Seed.md) | Go concept graph |
+| [Ontology Design](docs/StoneMind-Ontology-Design.md) | Go concept graph, terms dictionary, ability model (the seed it replaced is [archived](docs/StoneMind-Ontology-Seed.md)) |
 | [Style Model](docs/StoneMind-Style-Model.md) | Style dimensions |
 | [Heuristics & Inference](docs/StoneMind-Heuristics-and-Inference-Engine.md) | Evidence → understanding |
 | [Goal Management](docs/StoneMind-Goal-Management.md) | Player-defined goals |

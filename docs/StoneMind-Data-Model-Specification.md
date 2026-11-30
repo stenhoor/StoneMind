@@ -1,8 +1,8 @@
 # StoneMind Data Model Specification
 
-Version: 0.1
+Version: 0.2
 
-Status: Foundational Draft
+Status: Foundational Draft, revised for the ontology plan (Phase 0)
 
 ---
 
@@ -206,93 +206,334 @@ Personal Enjoyment
 
 Represents StoneMind's understanding of Go.
 
+The ontology is shared, versioned and open data. It is one document of flat lists: nodes, terms, edges and sources, plus the style dimensions, archetypes and context factors, and a change log.
+
+The rules (node kinds, edge types and their allowed kinds, acyclicity, assessment modes, the hierarchy rule) are in `docs/StoneMind-Ontology-Design.md`.
+
+The exact types are in `packages/domain/src/ontology.ts`. The sketches below name the fields only.
+
 ---
 
-## Concept
+## Ontology Document
 
 ```yaml
-Concept:
-  id:
+OntologyDocument:
+  format:            # "stonemind-ontology"
+  formatVersion:     # 1
+  ontologyVersion:   # semver of the content
 
-  name:
+  nodes:
+  terms:
+  edges:
+  sources:
 
-  description:
+  styleDimensions:
+  archetypes:
+  contextFactors:
 
-  category:
-
-  difficulty:
-
-  metadata:
+  changes:           # append-only change log
 ```
+
+Every record has a stable id that is never reused.
+
+Records refer to each other by id, never by name.
+
+Nothing is nested, so the same JSON can load into a graph database later.
+
+---
+
+## Ontology Node
+
+```yaml
+OntologyNode:
+  id:                # kebab-case, unique across every kind of record
+
+  kind:              # Domain | Concept | Technique | Goal | Pattern | MoveForm
+
+  status:            # active | draft | deprecated
+  replacedBy:        # only when deprecated
+
+  polarity:          # skill | error (absent on patterns and move forms)
+
+  assessment:        # direct | pooled | knowledge-only (estimated kinds only)
+
+  definition:        # original text per language
+
+  band:
+  detectability:
+  detectionNote:
+  rulesNote:
+  commonMisunderstandings:
+
+  noTerm:            # languages with no term in use, each with a source
+
+  attributes:        # flat values only
+  externalMatches:
+
+  sources:
+  since:             # the ontology version that introduced it
+```
+
+Domains, concepts, techniques and goals carry an ability estimate.
+
+Patterns and move forms do not. They are used to detect what is on the board and to explain reviews.
+
+Nodes carry no names. Names come from terms.
 
 Examples:
 
 ```text
-Thickness
+thickness        Concept
 
-Influence
+influence        Concept
 
-Reduction
+reduction        Technique
 
-Invasion
+invasion         Technique
 
-Joseki
+joseki           Concept
 
-Fuseki
+fuseki           Concept
 
-Shape
+shape            Domain
 
-Sabaki
+sabaki           Concept
+
+snapback         Technique
+
+kill             Goal
+
+bulky-five       Pattern
+
+hane             MoveForm
 ```
 
 ---
 
-## Concept Relationship
+## Ontology Edge
 
 ```yaml
-Relationship:
-  id:
+OntologyEdge:
+  id:                # "TYPE|from|to"
 
-  sourceConcept:
+  type:
 
-  targetConcept:
+  from:
+  to:
 
-  relationshipType:
+  status:
 
-  strength:
+  weight:            # IS_A, PART_OF, APPLIED_IN mixing weight; EXERCISES, SERVES evidence weight
+  strength:          # EXPRESSES, ENABLES
+  pole:              # left | right (EXPRESSES, ENABLES, LEANS)
+  preferred:         # DENOTES: the default term for its language
+  sense:             # DENOTES: which sense of the term
+  note:              # required on OVERLAPS_WITH: how the two differ
+
+  sources:
+  since:
 ```
+
+Each edge type has one canonical direction and is stored once.
+
+Symmetric types are stored with `from` before `to`.
 
 ---
 
-## Relationship Types
-
-Examples:
+## Edge Types
 
 ```text
+IS_A
+
+PART_OF
+
+APPLIED_IN
+
+SERVES
+
+REQUIRES
+
+USES
+
+EXERCISES
+
+RESULTS_IN
+
 SUPPORTS
 
-INFLUENCES
-
-PREREQUISITE_FOR
-
-REINFORCES
-
-EMERGES_FROM
+FAILURE_OF
 
 CONTRASTS_WITH
 
-DEPENDS_ON
+OVERLAPS_WITH
+
+EXPRESSES
+
+ENABLES
+
+LEANS
+
+DENOTES
 ```
+
+Meaning, direction and allowed kinds of each type are defined in `docs/StoneMind-Ontology-Design.md`.
+
+Replaced from version 0.1: `INFLUENCES`, `REINFORCES` and `EMERGES_FROM` were dropped; `PREREQUISITE_FOR` and `DEPENDS_ON` became `REQUIRES`.
+
+---
+
+## Term
+
+A word or phrase in one language, kept apart from the nodes it names.
+
+```yaml
+Term:
+  id:                # starts with "term-"
+
+  lang:              # en | ja | zh-Hans | zh-Hant | ko
+
+  written:           # in the language's own script
+  reading:           # Japanese kana reading
+
+  romanizations:
+
+  literalMeaning:
+  usageNote:
+
+  definition:        # only for terms that name no node
+
+  status:
+  sources:
+  since:
+```
+
+A term's meaning comes from `DENOTES` edges. One term can denote several nodes, and one node has several terms.
+
+---
+
+## Romanization
+
+```yaml
+Romanization:
+  scheme:            # hepburn | pinyin | revised-romanization | mccune-reischauer
+  text:              # with marks (shichō)
+  ascii:             # without marks (shicho)
+  reviewed:          # checked by hand
+```
+
+---
+
+## Source
+
+```yaml
+Source:
+  id:
+
+  kind:              # book | web | game-commentary | editorial | paper
+
+  title:
+
+  url:
+
+  locator:           # page, section or chapter
+```
+
+Every node, term and edge cites at least one source.
+
+---
+
+## Ontology Change
+
+An append-only log of changes to the ontology.
+
+```yaml
+OntologyChange:
+  op:                # add | edit | deprecate | split | merge
+
+  ids / id / from / into / replacedBy / weights:
+
+  version:
+
+  at:
+
+  note:
+```
+
+Player data records the ontology version it was built on.
+
+When the ontology changes, a migrator replays the changes after that version.
+
+A split copies the parent's estimate to each child with a larger sigma. A merge combines estimates by precision weighting.
 
 ---
 
 # Domain: Player Understanding
 
-Represents the player's relationship with concepts.
+Represents the player's ability on each concept.
+
+Ability is one number per concept on a rank scale, with uncertainty.
+
+Each evidence source has a measured offset from it. The player's own games anchor the scale.
+
+The exact types are in `packages/domain/src/understanding.ts`. The inference model is in `docs/StoneMind-Heuristics-and-Inference-Engine.md`.
+
+---
+
+## Ability Scale
+
+```yaml
+AbilityScale:
+  id:
+
+  description:
+
+  version:
+```
+
+Version 1: 1 unit = 1 stone, 1k = 0, 1d = 1, no gap. The axis is KGS-like.
+
+---
+
+## Ability Estimate
+
+The stored record. Append-only: history is never overwritten.
+
+```yaml
+AbilityEstimate:
+  id:
+
+  playerId:
+
+  targetKind:        # overall | concept | source-offset | collection-offset | server-offset
+  targetId:          # absent only for overall
+
+  scaleId:
+
+  mu:                # posterior mean, in scale units
+  sigma:             # posterior standard deviation
+
+  validAt:           # when the ability held (the game date)
+  recordedAt:        # when StoneMind computed it
+
+  modelVersion:
+  ontologyVersion:
+
+  basedOn:           # evidence record ids
+
+  supersedes:
+
+  origin:            # prior | inference | migration | self-report
+```
+
+The current estimate is the latest record per player and target.
+
+The joint model state is a cache. It can be rebuilt from the evidence.
 
 ---
 
 ## Concept Assessment
+
+A report view, derived from estimates. Never stored as the source of truth.
 
 ```yaml
 ConceptAssessment:
@@ -301,9 +542,17 @@ ConceptAssessment:
 
   conceptId:
 
-  understanding:
+  mode:                  # direct | pooled | knowledge-only, from the ontology node
 
-  application:
+  application:           # games view: rank with 80% range
+
+  understanding:         # isolated-solving view: rank with 80% range
+
+  relativeToOverall:     # concept minus overall level
+
+  probabilityStronger:   # P(concept is stronger than the overall level)
+
+  finding:               # strength | weakness | no-difference | insufficient-evidence
 
   confidence:
 
@@ -312,6 +561,8 @@ ConceptAssessment:
   lastUpdated:
 ```
 
+Each range is a `RankInterval` (`mu`, `low`, `high`).
+
 ---
 
 # Understanding
@@ -319,10 +570,16 @@ ConceptAssessment:
 Measures:
 
 ```text
-Conceptual understanding
+Solving in isolation
 ```
 
-Can the player demonstrate knowledge?
+Can the player find the answer when the problem is set apart from a game?
+
+The understanding view is the concept's ability plus the measured tsumego offset.
+
+It is absent until there is problem evidence.
+
+It does not measure whether the player can explain a concept. That would need teaching-dialogue evidence, which is a later phase.
 
 ---
 
@@ -336,6 +593,17 @@ Practical execution
 
 Can the player use the concept in games?
 
+The application view is the concept's ability itself. The player's own games anchor the scale, so games have no offset.
+
+Example:
+
+```text
+Life and death, understanding:   3k (1k–5k)
+Life and death, application:     5k (3k–7k)
+```
+
+"You solve life-and-death like 3k but play it like 5k."
+
 ---
 
 # Confidence
@@ -346,7 +614,11 @@ Measures:
 How certain StoneMind is.
 ```
 
-High confidence requires substantial evidence.
+The posterior's `sigma` gives the number: the narrower the range, the more certain.
+
+The report label stays `ConfidenceLevel`: low, moderate or high.
+
+A strength or weakness is called only when the probability is above about 0.8 and the node's mode is `direct`. Otherwise StoneMind says "not enough evidence yet".
 
 ---
 
@@ -355,6 +627,10 @@ High confidence requires substantial evidence.
 Represents how the player chooses to play.
 
 Style is separate from skill.
+
+Style records preferences among moves of about equal value. See `docs/StoneMind-Style-Model.md`.
+
+The exact types are in `packages/domain/src/style.ts`.
 
 ---
 
@@ -369,23 +645,79 @@ StyleDimension:
   leftExtreme:
 
   rightExtreme:
+
+  description:
+
+  indicators:
+
+  sources:
+
+  since:
 ```
 
-Examples:
+The seven dimensions:
 
 ```text
-Aggressive ↔ Conservative
+territory-influence    Territory ↔ Influence
 
-Tactical ↔ Strategic
+calm-fighting          Calm ↔ Fighting
 
-Territory ↔ Influence
+volatility             Low ↔ High
 
-Complicated ↔ Simplifying
+solidity-speed         Solidity (honte) ↔ Speed
 
-Local ↔ Whole Board
+local-tenuki           Answer locally ↔ Tenuki
 
-Risk Seeking ↔ Risk Avoiding
+orthodox-novel         Orthodox ↔ Novel
+
+save-trade             Save stones ↔ Trade / sacrifice
 ```
+
+---
+
+## Archetype
+
+A named style, derived from the dimensions through `LEANS` edges.
+
+```yaml
+Archetype:
+  id:
+
+  name:
+
+  description:
+
+  sources:
+
+  since:
+```
+
+A player is described by distance to each archetype, never assigned to one.
+
+---
+
+## Style Context Factor
+
+A situation a style estimate can be sliced by. Not a dimension.
+
+```yaml
+StyleContextFactor:
+  id:
+
+  name:
+
+  description:
+
+  levels:            # e.g. ahead | even | behind
+
+  sources:
+
+  since:
+```
+
+Factors: score state, game phase, handicap, colour, opponent strength, time pressure, reference era.
+
+A context reference is a `factorId` and a `levelId`.
 
 ---
 
@@ -398,27 +730,58 @@ StyleAssessment:
 
   dimensionId:
 
-  value:
+  context:           # absent: pooled over all contexts
+
+  value:             # -1..+1
+
+  spread:            # consistency, same units
 
   confidence:
 
   trend:
 
   evidenceCount:
+
+  stability:         # stable | experimental | unknown
 ```
 
 ---
 
-## Style Evolution
+## Style Estimate
 
-Tracks changes over time.
+Tracks changes over time. Append-only: the assessment is the latest record per player, dimension and context.
 
-Examples:
+```yaml
+StyleEstimate:
+  id:
+
+  playerId:
+
+  dimensionId:
+
+  context:
+
+  mu:                # location, -1..+1
+  sigma:             # uncertainty about the location
+  spread:            # consistency
+
+  validAt:
+  recordedAt:
+
+  modelVersion:
+  ontologyVersion:
+
+  basedOn:           # evidence record ids
+
+  note:
+```
+
+Examples of evolution:
 
 ```text
-Increasing aggression
+Increasing appetite for fighting
 
-Improving strategic focus
+Simplifying more when ahead
 
 Experimenting with influence-based play
 ```
@@ -428,6 +791,8 @@ Experimenting with influence-based play
 # Domain: Strengths
 
 Represents demonstrated capabilities.
+
+A strength is a derived record. It is computed from ability estimates, not entered by hand.
 
 ---
 
@@ -446,6 +811,8 @@ Strength:
   confidence:
 
   impact:
+
+  amplifiesStyle:    # StyleImpact paths, when it amplifies the preferred style
 ```
 
 ---
@@ -453,6 +820,8 @@ Strength:
 # Domain: Weaknesses
 
 Represents recurring limitations.
+
+A weakness is a derived record. It is computed from ability estimates, not entered by hand.
 
 ---
 
@@ -471,6 +840,10 @@ Weakness:
   confidence:
 
   impact:
+
+  status:            # not-a-weakness | potential | confirmed
+
+  limitsStyle:       # StyleImpact paths, when it limits the preferred style
 ```
 
 ---
@@ -483,14 +856,31 @@ Definition:
 
 A weakness that directly prevents a player from successfully expressing their preferred style.
 
+It is not a flag set by hand. It is computed from the graph and carries the path that links the two.
+
+```yaml
+StyleImpact:
+  dimensionId:
+
+  pole:              # left | right
+
+  viaEdgeId:         # the ENABLES edge
+
+  evidenceIds:       # evidence behind both ends
+```
+
+A weakness with a `limitsStyle` path is style-limiting. A strength with an `amplifiesStyle` path is style-amplifying.
+
+The rule is in `docs/StoneMind-Style-Model.md`.
+
 Example:
 
 ```text
 Player Style:
-Aggressive Fighting
+Fighting (calm-fighting, right pole)
 
 Weakness:
-Reading Accuracy
+Reading (ENABLES calm-fighting, right pole)
 
 Impact:
 Attacks often fail.
@@ -565,6 +955,8 @@ Evidence:
 
   confidence:
 ```
+
+`AbilityEstimate.basedOn` and `StyleEstimate.basedOn` reference `EvidenceRecord` ids. The per-concept weights and outcomes of `EvidenceRecord` are refined when the evidence engine is built.
 
 ---
 
@@ -870,21 +1262,30 @@ Player
     │
     ├── Goals
     │
-    ├── Concept Assessments
+    ├── Ability Estimates     (append-only)
+    │       └── Concept Assessments   (derived view)
     │
-    ├── Style Assessments
+    ├── Style Estimates       (append-only)
+    │       └── Style Assessments     (derived view)
     │
-    ├── Strengths
+    ├── Strengths             (derived, with amplifiesStyle paths)
     │
-    ├── Weaknesses
+    ├── Weaknesses            (derived, with limitsStyle paths)
     │
     ├── Recommendations
     │
     └── Study Plans
 
-Concepts
+Ontology Document
     │
-    ├── Relationships
+    ├── Nodes
+    ├── Edges
+    ├── Terms
+    ├── Sources
+    ├── Style Dimensions, Archetypes, Context Factors
+    └── Changes
+
+Ontology Nodes
     │
     └── Resources
 
