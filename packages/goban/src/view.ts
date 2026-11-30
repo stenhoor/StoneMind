@@ -47,6 +47,11 @@ export interface GobanOptions {
   readonly region?: Region;
   /** The board's accessible name (default "Go board, 19 by 19" and so on). */
   readonly label?: string;
+  /**
+   * Whether the board takes moves (default true). A board that never does, such as a preview, is an image to assistive
+   * technology, and never takes focus; one that does is an application, focusable while a player is to move.
+   */
+  readonly interactive?: boolean;
 }
 
 export interface PlayDetail {
@@ -77,8 +82,6 @@ export class GobanView {
     this.element.className = 'sm-goban';
     this.svg = doc.createElementNS(SVG, 'svg');
     this.svg.setAttribute('class', 'sm-board sm-goban-board');
-    this.svg.setAttribute('role', 'application');
-    this.svg.setAttribute('aria-roledescription', 'board');
     this.status = doc.createElement('p');
     this.status.className = 'sm-goban-status';
     this.status.setAttribute('aria-live', 'polite');
@@ -118,13 +121,23 @@ export class GobanView {
   update(state: GobanState): void {
     const { board } = state;
     const sized = this.g && this.g.width === board.width && this.g.height === board.height;
-    this.state = state;
+    const interactive = this.options.interactive ?? true;
+    // A board that takes no moves ignores whose turn it is: no ghost stone, cursor or plays.
+    const { toPlay: _ignored, ...still } = state;
+    this.state = interactive ? state : still;
     if (!sized) this.layout(board.width, board.height);
     const g = this.g!;
-    const enabled = state.toPlay !== undefined;
-    this.svg.setAttribute('tabindex', enabled ? '0' : '-1');
-    if (enabled) this.svg.removeAttribute('aria-disabled');
-    else this.svg.setAttribute('aria-disabled', 'true');
+    const enabled = this.state.toPlay !== undefined;
+    if (interactive) {
+      this.svg.setAttribute('role', 'application');
+      this.svg.setAttribute('aria-roledescription', 'board');
+      this.svg.setAttribute('tabindex', enabled ? '0' : '-1');
+      if (enabled) this.svg.removeAttribute('aria-disabled');
+      else this.svg.setAttribute('aria-disabled', 'true');
+    } else {
+      this.svg.setAttribute('role', 'img');
+      for (const a of ['aria-roledescription', 'tabindex', 'aria-disabled']) this.svg.removeAttribute(a);
+    }
     this.drawStones(g, board);
     this.drawOwnership(g, board, state.ownership);
     this.drawMarks(g, board, state);

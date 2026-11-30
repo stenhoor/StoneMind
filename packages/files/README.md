@@ -15,6 +15,10 @@ records) in the browser.
   - **Change events:** after a change, a `change` event (`{ paths, remote }`) fires in this tab and, through a
     BroadcastChannel, in every other tab's store.
   - **Moves** use the browser's own move where it has one, and otherwise copy and remove.
+  - **Listing** gives only finished files. Chromium's `createWritable` writes through a swap file beside the file
+    (`<name>.crswap`), there only while the write is open; it is left out. A file that disappears between being listed
+    and being read (removed, moved, or a swap file closed meanwhile) is left out too, so a listing during writes never
+    fails.
 - **Paths** (`src/paths.ts`): `normalize`, `join`, `parentOf`, `nameOf`, `isWithin`. Paths start with `/`; empty, `.`
   and `..` segments, `\` and control characters are refused.
 - **Browser helpers** (`src/browser.ts`): `pickFiles` (the file picker), `filesFromDrop`, `importFiles` (streams files
@@ -29,7 +33,7 @@ BROWSERS=chromium,firefox,webkit npm run e2e -w @stonemind/files   # as CI runs 
 ```
 
 The browser tests drive `test/browser/index.html` and check each write method where the browser has it: reading,
-listing, moving and removing; a 48 MB streamed write with progress; an aborted write; two tabs writing the same file at
+listing, moving and removing; listing a folder while files are written in it; a 48 MB streamed write with progress; an aborted write; two tabs writing the same file at
 once (the result is one write or the other, never a mix); change events between tabs; download; and storage info.
 `STONEMIND_CHROMIUM` points them at another Chromium.
 
@@ -40,4 +44,4 @@ once (the result is one write or the other, never a mix); change events between 
 
 ## Used by
 
-- `apps/web`: the Files app (build plan step 4). Planned: the Engines app's weights (step 6).
+- `apps/web`: the Files app (build plan step 4), and the Engines app's weights.

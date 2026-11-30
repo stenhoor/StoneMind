@@ -319,7 +319,7 @@ sm-menu-bar { display: block; }
 .files-table td { padding: 0 var(--space-2); border-bottom: 1px solid var(--glass-edge); white-space: nowrap; }
 .files-table .files-num { text-align: right; font-variant-numeric: tabular-nums; }
 .files-sort { background: none; border: 0; padding: 0; min-height: 44px; color: inherit; font: inherit; cursor: pointer; }
-.files-table td:first-child { white-space: normal; }
+.files-table td:first-child { white-space: normal; min-width: 12em; }
 .files-name { background: none; border: 0; padding: var(--space-1) 0; min-height: 44px; width: 100%; text-align: left; color: var(--text); font: inherit; cursor: pointer; overflow-wrap: anywhere; }
 .files-selected td { background: var(--glass-active); }
 .files-inspector-title { margin: 0; font: 700 16px/1.3 var(--font-sans); overflow-wrap: anywhere; }
@@ -327,6 +327,14 @@ sm-menu-bar { display: block; }
 .files-details dt { color: var(--text-2); font-size: 14px; margin-top: var(--space-2); }
 .files-details dd { margin: 0; overflow-wrap: anywhere; }
 .files-hash { font-size: 12px; overflow-wrap: anywhere; }
+/* A game's board preview: the goban kit's drawing, as wide as the inspector, with the board's own proportions. */
+.files-preview { width: 100%; max-width: 360px; aspect-ratio: var(--files-preview-aspect, 1); flex: none; }
+/* Rules StoneMind doesn't know are flagged in the danger colour, with a cross so the colour isn't the only sign. */
+.files-preview-block { display: flex; flex-direction: column; gap: var(--space-1); flex: none; }
+.files-steps { display: flex; gap: var(--space-1); }
+.files-preview-caption { margin: 0; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.files-flag { color: var(--danger); font-weight: 600; }
+.files-warnings { margin: 0; padding-left: 1.2em; font-size: 14px; }
 /* Dialogs are opaque: they sit over the glass sheet, and glass never sits on glass. */
 .files-dialog { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); padding: var(--space-5); width: min(420px, calc(100vw - 32px)); box-sizing: border-box; box-shadow: 0 18px 50px var(--glass-shadow); }
 .files-dialog::backdrop { background: rgb(0 0 0 / 0.3); }
@@ -337,7 +345,9 @@ sm-menu-bar { display: block; }
 @container (max-width: 900px) {
   .files-body { grid-template-columns: 180px minmax(0, 1fr); grid-template-rows: none; overflow: auto; }
   .files-inspector { grid-column: 1 / -1; overflow: visible; }
-  .files-main, .files-side { overflow: visible; }
+  /* Stacked, each part is as tall as its content and the whole body scrolls: a row squeezed below its content would
+     let the next one (a tall inspector with a board preview) overlap it. */
+  .files-main, .files-side, .files-inspector { overflow: visible; min-height: auto; }
 }
 @container (max-width: 600px) {
   .files-body { grid-template-columns: minmax(0, 1fr); }

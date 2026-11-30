@@ -150,6 +150,24 @@ for (const name of BROWSERS) {
       ]);
     });
 
+    test('a board that takes no moves is an image: no focus, ghost stone or plays, even with a player to move', async () => {
+      await open();
+      const board = page.locator('#tile svg');
+      await draw(empty(9), { toPlay: 'B' });
+      assert.deepEqual([await board.getAttribute('role'), await board.getAttribute('tabindex')], ['application', '0']);
+      await draw(empty(9), { toPlay: 'B' }, { interactive: false, label: 'Preview' });
+      assert.deepEqual([await board.getAttribute('role'), await board.getAttribute('tabindex'), await board.getAttribute('aria-roledescription')], ['img', null, null]);
+      assert.equal(await page.getByRole('img', { name: 'Preview' }).count(), 1);
+      const e5 = await centre({ x: 4, y: 4 });
+      await page.mouse.move(e5.x, e5.y);
+      await page.mouse.click(e5.x, e5.y);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      assert.equal(await count('.sm-goban-stone.is-ghost'), 0);
+      assert.deepEqual(await page.evaluate(() => window.plays), []);
+      assert.deepEqual(errors, []);
+    });
+
     test('the keyboard: Tab to the board, arrows move a cursor, Enter plays; the point is announced', async () => {
       await open();
       await draw(empty(9), { toPlay: 'B' });
