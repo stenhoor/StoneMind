@@ -4,7 +4,8 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 [docs/StoneMind-App-Build-Plan.md](../../docs/StoneMind-App-Build-Plan.md), from the
 [App Interface Design](../../docs/StoneMind-App-Interface-Design.md). It runs locally for now.
 
-So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5).
+So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
+Files' games (Milestone 2, step 6), and the logic of a game against an engine (Milestone 3, step 1), which has no page yet.
 
 The frame:
 
@@ -39,6 +40,17 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   problem and back in the inspector. Kinds are kept in `/.stonemind/catalog.json` (docs/OPEN-QUESTIONS.md, 20).
 - A path, and columns sorted by name, size or date: each file's kind, and, when networks are shown, the network's
   size from its name.
+- **Games and problems** (Milestone 2, step 6; `src/files/games.ts`), read with the SGF kit:
+  - **Columns,** when games or problems are shown: the SGF's own fields, as the file gives them. They are Black and
+    White (with their ranks), Result, Date, Time (`TM`, as players say it, and `OT`), Rules (`RU`), Komi, Handicap,
+    Event and Place. Each column sorts; files without a value stay last.
+  - **The inspector** shows the same fields and `RU[]` beside the rule set the rules kit maps it to. Rules StoneMind
+    doesn't know are flagged. It also shows the moves along the main line, properties whose values can't be read, and
+    any warnings from reading the file.
+  - **The board preview** is the main line's last position, drawn by the goban kit, with controls to play the game
+    through: first, back, forward and last. Each position gives its move number and the stones each player has
+    captured. The history kit plays the line, so captures and ko are as native KataGo's goldens say. A file that holds
+    several games shows the first.
 - An inspector for the selected file. For KataGo weights: the training run, the network (blocks, channels, kind), the
   training samples (`s`) and rows of training data (`d`) from the name, the format, and the model version read from
   the start of the file; a SHA-256 on request.
@@ -94,6 +106,22 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
      machine. Not ported: KataGo's Elo estimate and thread auto-tuning (`src/engines/benchmark.ts` lists the small
      differences).
 
+**A game against an engine** (Milestone 3, step 1; `src/play/`), with no page yet: plain TypeScript with no DOM,
+following KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
+
+- **A new game:** board size, one of the rules kit's named rule sets, komi, the player's colour, a handicap in
+  KataGo's standard places (2 to 9 stones; White moves first), and the engine's strength in visits a move (1, 10, 100
+  or 1000 offered).
+- **The player's moves** are checked by the history kit. **The engine's move** comes from an analysis query (the
+  engine contract has no `genmove`): the move it ranks first, or with nothing searched (1 visit), the policy's best
+  legal move. Every query asks for win rates from White's side and no root noise.
+- **The end:** two passes in a row, or a resignation by either side. The engine resigns as KataGo's GTP does with its
+  example settings: its win rate under 5% on 3 of its turns in a row, and in a handicap game, White only after a
+  fifth of the board's points in moves and when well behind.
+- **The count:** with the dead stones the player marks. The engine's ownership suggests them, as KataGo's GTP decides
+  them.
+- **The record:** the game as SGF, which the SGF kit reads back as the same game.
+
 **The capability page** (Milestone 1, step 2), at `/capabilities/`, opened from the StoneMind menu (Browser Info), checks what this
 browser offers: WebGPU in the page, a dedicated worker and a shared worker (with the default adapter, the adapter given
 for `high-performance`, `shader-f16` and buffer limits); OPFS with `createWritable` and, in a worker, `createSyncAccessHandle`; the storage quota and persistence; Web
@@ -131,15 +159,18 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   `fake.ts` (a stand-in engine for the browser tests, never offered to players); `app.ts` (the Engines app and its
   tabs), `workspace.ts` (one engine's tab), `chart.ts` (the performance charts), `benchmark.ts` (the benchmark, free of
   the DOM).
+- `src/play/`: a game against an engine, free of the DOM: `game.ts` (the game and the engine's turn), `engine.ts`
+  (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts` and `record.ts` (the SGF).
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
-- `test/*.test.mjs`: logic tests. `test/e2e/*.test.mjs`: browser tests.
+- `test/*.test.mjs`: logic tests. `test/e2e/*.test.mjs`: browser tests. `test/fixtures/katago-handicap.json`: native
+  KataGo's handicap placements, for the play tests.
 
 ## Depends on
 
 - `@stonemind/brand`: `tokens.css`, `components.css` and the logos, copied unchanged into `dist/site/brand/`.
-- `@stonemind/engine`: `JsonLineSession` and the `AnalysisEngine` contract, for the tabs, copied into
+- `@stonemind/engine`: `JsonLineSession` and the `AnalysisEngine` contract, for the tabs and for a game's queries, copied into
   `dist/site/vendor/engine/` and named in the page's import map.
 - `@stonemind/engine-webgpu`: the browser engine (`KataGoAnalysisLines`, `loadModel`, `GpuNetwork`,
   `requestEngineDevice`, `loadPositionHashes`), loaded only by the host worker from `dist/site/vendor/engine-webgpu/`
@@ -147,9 +178,16 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   network that its `npm run fixtures` fetches.
 - `@stonemind/files`: the file kit (`OpfsFileStore`, import, download, storage), its compiled modules copied into
   `dist/site/vendor/files/` and loaded through an import map.
-- `@stonemind/sgf`: the SGF kit (`parseRootNode`, `sgfKind`), with which Files tells a game from a problem. Its compiled
-  modules, and those of `@stonemind/rules`, which it imports, are copied into `dist/site/vendor/sgf/` and
-  `dist/site/vendor/rules/` and named in the page's import map.
+- `@stonemind/sgf`: the SGF kit (`parseRootNode`, `sgfKind`, `gameInfo`, `decodeSgf`, `parseSgf`), with which Files
+  tells a game from a problem and reads its game information. Its compiled modules, and those of `@stonemind/rules`,
+  which it imports, are copied into `dist/site/vendor/sgf/` and `dist/site/vendor/rules/` and named in the page's
+  import map. A game against an engine is written with `writeSgf`.
+- `@stonemind/rules`: the rules kit, for the rule set a game's `RU[]` maps to (`namedRuleSet`), and a game's rule set
+  in KataGo's form (`toKataGoRules`).
+- `@stonemind/goban` and `@stonemind/history`: the board preview in Files. The goban kit draws it (`GobanView`, with
+  `goban.css`); the history kit plays the main line (`readSgfLine`). A game against an engine uses the board and point
+  names from the goban kit, and the history kit's `History`, `count` and `handicapStones`. Their compiled modules are copied into
+  `dist/site/vendor/goban/` and `dist/site/vendor/history/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.

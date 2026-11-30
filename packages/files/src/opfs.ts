@@ -26,6 +26,9 @@ export interface ChangeDetail {
 }
 
 /** A path that does not exist, or exists as the other kind (a file where a folder was expected, or the reverse). */
+// The suffix of the swap file Chromium writes through beside a file while `createWritable` is open; never the player's.
+const SWAP_SUFFIX = '.crswap';
+
 export class NotFoundError extends Error {
   override readonly name = 'NotFoundError';
 }
@@ -150,7 +153,16 @@ export class OpfsFileStore extends EventTarget implements FileStore {
     for await (const [name, handle] of (d as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) {
       const path = join(base, name);
       if (handle.kind === 'file') {
-        const f = await (handle as FileSystemFileHandle).getFile();
+        // Chromium writes through a swap file beside the file (`<name>.crswap`), there only while the write is open.
+        if (name.endsWith(SWAP_SUFFIX)) continue;
+        let f: File;
+        try {
+          f = await (handle as FileSystemFileHandle).getFile();
+        } catch (e) {
+          // Gone between being listed and being read (removed, moved, or a swap file closed meanwhile): left out.
+          if ((e as { name?: string })?.name === 'NotFoundError') continue;
+          throw e;
+        }
         out.push({ path, name, kind: 'file', size: f.size, lastModified: f.lastModified });
       } else out.push({ path, name, kind: 'directory' });
     }

@@ -340,7 +340,9 @@ Decided in the code, where the specs leave it open:
   and files name them apart. Each is sent to KataGo by its own shorthand.
 
 Still open: what OGS writes for New Zealand and Ing games (none found), and what KGS and Fox write for rules other than
-Japanese.
+Japanese. **The owner's decision (2026-11-30):** no need to search further now. The rules kit already maps those names,
+and the board and history goldens cover their ko and suicide rules through KataGo. Look again only if a reading bug
+appears.
 
 ## 27. The SGF kit: what it accepts beyond FF[4], and how it reads values (packages/sgf)
 
@@ -380,13 +382,158 @@ lanes avoids a crossing. A 300-move game reviewed with an engine line at every m
 not wanted, the drawing itself would have to change (for example, letting a connector run along the variation's lane
 instead of straight down); the layout follows the design as written until then.
 
+## 29. The goban kit: the board's rules where the specs leave them open (packages/goban)
+
+Decided in the code, following native KataGo's board (`cpp/game/board.cpp`) and checked against it (52 games of
+goldens, `packages/goban/test/goldens/`):
+- **The ko point** is set when a move captures exactly one stone and the capturing stone is alone with one liberty.
+  As in KataGo, it bans that point to the next move whichever colour plays it; turn order is the history kit's.
+- **A single stone's suicide is always illegal;** a group's follows the rule set's `multiStoneSuicide`. Suicided
+  stones count as captured, as KataGo counts them.
+- **Setup stones are placed as given;** then every group left without a liberty is removed, all at once, and the
+  removed stones are returned, so a reader can warn. KataGo's SGF reader does the same, with a warning
+  (`dataio/sgf.cpp`). Setup clears the ko point. A point in both `AB` and `AW` takes `AW`. The SGF specification
+  forbids that, so the choice only matters for a broken file.
+- **Tolerant play** (for records that break their own rules) ignores the ko point and allows a group's suicide. It
+  refuses only an occupied point or a single stone's suicide. That is KataGo's tolerant replay, and the plan's rule for
+  engines replaying a query.
+- **Sizes are 1 to 52 a side,** SGF's limit. The goldens cover only 2 to 19, because the owner's KataGo build refuses
+  other sizes. Sizes outside that range are checked only by the hand-built tests.
+
+**The drawing** (`@stonemind/goban/view`), decided in the code where the design's Goban section leaves it open:
+- **Coordinates sit along the top and the left only,** to keep the board's footprint small (the owner's decision,
+  2026-11-30). Columns are lettered A to
+  Z without I (as GTP and most Go programs letter them), then AA, AB and so on for boards wider than 25. Rows are
+  numbered from 1 at the bottom.
+- **Star points:**
+  - on the 4th line from each corner on boards 13 and wider, and on the 3rd line from 9 to 12;
+  - the centre where both sides are odd;
+  - the middle of each odd side 15 or longer (as on 19×19);
+  - none below 9.
+- **Ownership is drawn on empty points only;** a stone's owner (a dead stone) isn't shown yet. **The owner's
+  decision (2026-11-30):** dead stones are marked when counting is shown: stones marked dead, or dead by the engine's
+  ownership, are drawn faded with their owner's square. The view takes
+  ownership as 1 for black and -1 for white: the caller converts an engine's own convention.
+- **The view judges only that a point is empty.** Legality is the caller's, through the logic.
+- **The last move as a number,** one of the design's proposed settings, needs move numbers, which come with the history
+  kit; a label mark can show one meanwhile. Stone shading, wood grain and the other proposed player settings come with
+  the materials kit.
+- **Touch targets:** on a phone, a 19×19 board's points are smaller than the brand's 44px. The cropped view helps for
+  problems. **The owner's decision (2026-11-30):** confirm-tap, built with the goban panel (step 8). On touch, the
+  first tap shows the stone with its coordinate; a second tap on it plays, and a tap elsewhere moves it. No zoom.
+
+**The accent on the board** (the owner's decision, 2026-11-30: keep the halos). The brand gives the accent to board marks (the last move, a suggested move).
+But the accent falls under 3:1 against the board or one of the stones in every theme:
+- Washi: 2.79:1 on the board, 2.90:1 on black stones.
+- Hinoki: 1.72:1 on black stones.
+- Night: 2.21:1 on white stones.
+
+The drawing keeps the accent and gives each accent mark a halo in a colour that shows on what's under it: the other
+stone's colour on a stone, the board's ink on the board. The board's ink is `--text`, at least 7.9:1 on the board in
+every theme. White stones are under 3:1 on the light boards, and black stones on Night's, so stones are outlined in the
+same ink. A board-specific accent token, chosen to show on the board and both stones, would have removed the need for
+halos. The owner chose to keep the accent with halos.
+
+## 30. The history kit: where it follows KataGo, and where it doesn't (packages/history)
+
+Decided in the code, following native KataGo's `BoardHistory` (`cpp/game/boardhistory.cpp`) and checked against it
+(111 games of goldens, `packages/history/test/goldens/`):
+- **What superko remembers:**
+  - every position since the history started;
+  - taking the button starts the memory afresh;
+  - under simple ko, so does every pass (KataGo uses this to judge long cycles, which simple ko doesn't ban).
+- **The game's end:**
+  - two passes in a row;
+  - under simple ko, a pass in a position where the same player passed before;
+  - under simple ko, the same position with the same player to move a third time since the last pass, which ends
+    with no result.
+  - A move after the end carries the game on, as KataGo does.
+- **Starting afresh:** setup in a record, a change of turn (`PL`), or a move out of turn starts the history afresh:
+  its memory, passes and button. KataGo's GTP and SGF reader do the same.
+- **The button's half point, the handicap bonus and counting** belong to counting (below).
+
+**Where it doesn't follow KataGo: territory scoring** (the owner's decision, 2026-11-30: end at two passes). At two passes under territory scoring, KataGo plays on into an
+"encore". The encore is two more phases with their own ko rules, which KataGo uses to settle dead stones in self-play.
+A player's game record has no encore: the players agree on dead stones. So the history ends at two passes under every
+scoring rule, and counting takes dead stones marked by the player (the plan's proposal). An engine asked about a
+territory game after two passes may still answer from its encore.
+
+**Counting** (`count` in `packages/history`). The owner's decision on scope (2026-11-30): area and territory scoring,
+with dead stones the player marks, komi, the button's half point and White's handicap bonus. Decided in the code:
+- **Who owns each point** is KataGo's area count (`Board::calculateArea`), in the goban kit as `areaOwners`, after the
+  marked dead stones come off. It uses Benson's algorithm: stones inside the other colour's pass-alive territory are
+  dead whatever is played, and come off without being marked. Every other stone counts as alive. An empty region
+  belongs to the colour that alone borders it; one bordering both is no one's. Under area scoring with no stones
+  marked, the count matches KataGo's own on 72 finished games (`test/goldens/katago-counts.json`).
+- **Territory scoring** uses the same owners. A player's points are the points they own that aren't their own stones,
+  plus their prisoners: the stones they captured (the other colour's suicided stones included, as KataGo counts them)
+  and the dead stones taken off. It isn't checked against KataGo, which scores territory only after its encore.
+- **Komi** comes from the game (SGF `KM`), passed in by the caller, not from the rule set.
+- **The button:** if no one took it, the half point goes to the player to move at the end, as in KataGo.
+- **The handicap** is counted as KataGo counts it, from where the line last started afresh (the start, setup, a change
+  of turn, or a move out of turn): the black stones there, if there are no white ones, plus Black's moves in a row
+  from there, with White's passes between them. One stone or move is no handicap. So Black's free placement, played as
+  moves out of turn, counts, and so does setup with White to move. `HA` isn't read: KataGo doesn't read it either.
+- **Not handled yet:** the rule sets' taxes (no points in seki under `tax: seki`; two points a group under `tax: all`).
+  These need eye and seki detection. A count under such a rule set says so (`taxNotApplied`).
+
+## 31. Files: what it shows for games and problems (apps/web, Milestone 2 step 6)
+
+Decided in the code, where the design ("Files") and the plan leave it open:
+- **Players and ranks share a column:** Black is `PB` with `BR` in brackets, and White likewise, so the list has ten
+  game columns, not twelve. The inspector shows them the same way.
+- **The columns show the SGF's values as written:** `RU` as the file gives it, not the rule set it maps to; `TM` in
+  hours, minutes and seconds, with `OT` after it. The inspector shows `RU[]` beside its rule set, and flags rules
+  StoneMind doesn't know.
+- **Sorting a game column** puts files without a value last, whichever way it is sorted, with ties by name. Text
+  columns start from A; size and date start with the largest and newest, as before.
+- **Game information is read again only when a file changes** (its size or date). The columns read only the first
+  node; the inspector's preview reads the whole file.
+- **A file with several games** shows the first game's information and preview, and says how many games it holds.
+- **The board preview** is the main line (each node's first child) at its last position, with controls to play it
+  through. Under rules StoneMind doesn't know, the line is played under Japanese rules (the rules kit's default for a
+  file without rules), and the preview's name says so. The preview takes no moves; it is an image to assistive
+  technology (the goban kit's `interactive: false`).
+- **Listing during a write** (the file kit): Chromium's swap files (`<name>.crswap`) are left out of listings, and so
+  is a file that disappears between being listed and being read. Before this, a refresh during an import could fail
+  with "A requested file or directory could not be found", which Files showed as an error.
+
+## 32. A game against an engine: where it follows KataGo, and what it decides (apps/web, Milestone 3 step 1)
+
+The engine contract is KataGo's analysis protocol, with no `genmove`, so the app makes the choices GTP makes. Native
+KataGo 1.18 (its GTP and analysis code) is the reference; native KataGo answered the queries below on the owner's
+machine (2026-11-30). Decided in the code, where the plan leaves it open:
+- **Win rates from White's side:** every query sets `overrideSettings.reportAnalysisWinratesAs = WHITE`. KataGo's
+  analysis engine (and the browser engine) reloads that setting per query, so the values don't depend on the engine's
+  config. The plan proposed converting the reply to the engine's side; asking for White's side does the same with
+  nothing to convert, and KataGo's resignation works on White's values.
+- **No root noise:** every query sets `wideRootNoise = 0`, as KataGo's analysis config says to for playing games.
+  Everything else is the analysis engine's own default, which for `conservativePass` (true) is GTP's too.
+- **The engine's move** is `order` 0. With nothing searched, as at 1 visit (native KataGo then gives no `moveInfos`),
+  it is the legal move with the highest policy, as GTP plays; every move query asks for the policy for that. A move the
+  history kit finds illegal is an error, not skipped, because it means the engine and the kits disagree about the rules.
+- **Resigning** is KataGo's `shouldResign` with the example config's settings (the owner's decision), including its
+  handicap rule: White resigns a handicap game only after `1 + points / 5` moves, and only when further behind than
+  the handicap it is expected to have caught up by then, plus 5 points and 15% of it.
+- **Dead stones suggested** as KataGo's GTP decides them (`computeAnticipatedStatusesWithOwnership`): a chain is dead
+  when its average ownership for its colour is 0.2 or less, or its worst point's is -0.6 or less. The search uses at
+  least 100 visits (GTP uses at least 100), on the position before the passes that ended the game, so the engine
+  searches a game that isn't over. KataGo's GTP decides a finished territory game without ownership, after its
+  encore; StoneMind has no encore, so ownership is used for every rule set.
+- **Handicap:** KataGo's fixed placements (checked against its `fixed_handicap` on every board size it takes); 2 to 9
+  stones, none below 7×7, at most 4 on boards with an even side or a side of 7. A handicap of 1 isn't offered: a game
+  with no handicap stones and the komi the player chooses is the same thing.
+- **The record:** `RU` is the rule set's KataGo name, which the rules kit and KataGo both read back as the same rule set;
+  the handicap stones are `AB` in the root with `PL[W]`; a pass is an empty move; `RE` is the count with the marked dead
+  stones, `B+R` or `W+R`, or `Void` for no result, and absent while the game goes on.
+
 ---
 
 # Ontology plan, Phase 0
 
 Decisions the code made where the specifications left a question open. The tests carry them.
 
-## 29. Ontology: what the validator treats as an error, and what as unfinished
+## 33. Ontology: what the validator treats as an error, and what as unfinished
 
 Phase 0's validator separates `error` (structure: the document must have none) from `incomplete` (sound but not
 finished). Missing sources, missing parents and missing definitions are errors; a missing term in Japanese, Chinese or
@@ -397,7 +544,7 @@ A node whose language has no term in use says so with `noTerm` and a source.
 
 Interim: `packages/ontology/src/validate.ts`.
 
-## 30. Ontology: ids, versions and retired ids
+## 34. Ontology: ids, versions and retired ids
 
 - **Ids** are plain kebab-case and unique across every kind of record (nodes, terms, style records, sources). Terms
   start with `term-` and sources with `src-`.
@@ -416,7 +563,7 @@ Interim: `packages/ontology/src/validate.ts`.
 
 Interim: `packages/ontology/src/ontology.json` (`changes`), `packages/ontology/test/ontology.test.ts`.
 
-## 31. Ontology: Phase 0 content is migrated, not yet reviewed against the literature
+## 35. Ontology: Phase 0 content is migrated, not yet reviewed against the literature
 
 The 46 active nodes carry definitions rewritten from the seed's own text, each citing the seed and, where Sensei's
 Library has a page on the idea, that page. The citations show where to read about a concept; they are not a review of the
@@ -429,7 +576,7 @@ specification, not to the literature.
 The term data was taken from Sensei's Library's Japanese, Chinese and Korean term pages. The Japanese and Korean terms in the
 tactics research report that those pages do not list were not entered.
 
-## 32. Ontology: starting weights for the hierarchy
+## 36. Ontology: starting weights for the hierarchy
 
 `PARENT_LINK_WEIGHTS` gives `IS_A` 1.0, `PART_OF` 0.7 and `APPLIED_IN` 0.3, applied before normalising (an edge's own
 `weight` replaces it). These are provisional defaults, to be tuned in the player-graph simulation study (Phase 2), with
@@ -437,7 +584,7 @@ the other tuning values named in `docs/StoneMind-Heuristics-and-Inference-Engine
 
 Interim: `packages/ontology/src/rules.ts`.
 
-## 33. Ontology: the SKOS namespace
+## 37. Ontology: the SKOS namespace
 
 `exportSkosJsonLd` puts the ontology under `https://stonemind.org/ontology/` unless told otherwise. That is a placeholder: the
 ontology's identity on the web (the namespace, whether the ontology is served at it, and how versions are addressed) is not
@@ -445,7 +592,7 @@ decided. Edge properties are dropped in the export.
 
 Interim: `packages/ontology/src/skos.ts` (`DEFAULT_BASE_IRI`).
 
-## 34. Romanization checks: what they can and cannot see
+## 38. Romanization checks: what they can and cannot see
 
 Hepburn is recomputed from the kana reading, with macrons kept, and Revised Romanization from Hangul by pronunciation
 (liaison, final-consonant neutralisation, nasal and liquid assimilation, and aspiration around ㅎ). Not handled: palatalisation across
@@ -455,13 +602,13 @@ consistency only. A word list or CC-CEDICT would need the owner's approval.
 
 Interim: `packages/ontology/src/romanization.ts`.
 
-## 35. Package versions after the domain change (packages/domain, ontology, provider-sdk)
+## 39. Package versions after the domain change (packages/domain, ontology, provider-sdk)
 
 The domain types changed in a way that breaks every user of the ontology types, so `docs/MONOREPO.md` calls for a major
 bump. Both packages are before 1.0, so the bump is a minor one: `@stonemind/domain` and `@stonemind/ontology` are 0.1.0.
 `@stonemind/provider-sdk` uses none of the changed types; it takes the new pinned dependency and a patch bump (0.0.2).
 
-## 36. vitest and the `stonemind-source` condition (packages/ontology)
+## 40. vitest and the `stonemind-source` condition (packages/ontology)
 
 The packages' vitest configs set `resolve.conditions` to `stonemind-source`, which vite applies to the client environment
 only. The tests had never needed it, because they imported only types from `@stonemind/domain`. The ontology package now

@@ -1,0 +1,35 @@
+{
+  "name": "@stonemind/history",
+  "version": "0.0.1",
+  "description": "The history kit: a game's positions along one line of play, with the rules that need earlier positions (turns, superko, passes and the end of the game, the button), and a record's line read from SGF.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "stonemind-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run build -w @stonemind/goban -w @stonemind/sgf && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "check": "npm run typecheck && npm run test",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@stonemind/goban": "0.0.1",
+    "@stonemind/rules": "0.0.1",
+    "@stonemind/sgf": "0.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

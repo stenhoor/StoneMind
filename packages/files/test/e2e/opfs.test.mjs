@@ -115,6 +115,59 @@ for (const name of BROWSERS) {
           await page.close();
         });
 
+        test('a folder listed while files are written shows only finished files, and never fails', async (t) => {
+          if (!supported) return t.skip(`${name} has no ${method} write`);
+          // A fresh profile afterwards: in CI's WebKit, the 48 MB worker write that followed this test once hung in the same
+          // profile, so nothing this test leaves behind reaches another one. (It writes in a folder of its own.)
+          t.after(fresh);
+          const { page, errors } = await open();
+          const result = await page.evaluate(async (m) => {
+            const s = await files.OpfsFileStore.open({ writeMethod: m });
+            await s.write('/listing/done.sgf', '(;GM[1])');
+            // A write held open after its first chunk: Chromium's swap file for it is in the folder meanwhile.
+            let release;
+            const held = new Promise((r) => (release = r));
+            let first;
+            const started = new Promise((r) => (first = r));
+            const stream = new ReadableStream({
+              async pull(c) {
+                if (!first.done) {
+                  first.done = true;
+                  c.enqueue(new Uint8Array(1024));
+                  first();
+                  return;
+                }
+                await held;
+                c.close();
+              },
+            });
+            const writing = s.write('/listing/open.sgf', stream);
+            await started;
+            await new Promise((r) => setTimeout(r, 50));
+            const during = (await s.list('/listing')).map((e) => e.name);
+            release();
+            await writing;
+            // Many small writes while the folder is listed over and over: a file that vanishes between being listed and
+            // being read (a swap file, say) is left out, not an error.
+            const failures = [];
+            let listing = true;
+            const lists = (async () => {
+              while (listing) await s.list('/listing').catch((e) => failures.push(e.name));
+            })();
+            for (let i = 0; i < 40; i++) await s.write(`/listing/many-${i}.sgf`, '(;GM[1])');
+            listing = false;
+            await lists;
+            const after = (await s.list('/listing')).map((e) => e.name);
+            return { during, failures, swap: after.filter((n) => !n.endsWith('.sgf')), count: after.length };
+          }, method);
+          assert.ok(result.during.every((n) => n === 'done.sgf' || n === 'open.sgf'), result.during.join(', '));
+          assert.deepEqual(result.failures, []);
+          assert.deepEqual(result.swap, []);
+          assert.equal(result.count, 42);
+          assert.deepEqual(errors, []);
+          await page.close();
+        });
+
         test('a large file streams in, with progress, and reads back the same', async (t) => {
           if (!supported) return t.skip(`${name} has no ${method} write`);
           const { page } = await open();

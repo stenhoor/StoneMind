@@ -37,6 +37,8 @@ StoneMind/
 │   ├── rules/               @stonemind/rules: the rules kit
 │   ├── sgf/                 @stonemind/sgf: the SGF kit
 │   ├── tree/                @stonemind/tree: the tree kit
+│   ├── goban/               @stonemind/goban: the goban kit (the board)
+│   ├── history/             @stonemind/history: the history kit
 │   ├── storage/             @stonemind/storage
 │   ├── files/               @stonemind/files: the file kit (OPFS)
 │   ├── ontology/            @stonemind/ontology
@@ -60,19 +62,21 @@ from the root builds dependencies before dependents.
 
 | Sub-project | Kind | Deployed as | Depends on | Used by |
 |---|---|---|---|---|
-| `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; planned: site |
+| `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; goban (dev only: its tests); planned: site |
 | `@stonemind/domain` | Library (types, and the constant lists the ontology's checks use) | npm package | none | ontology, provider-sdk |
-| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf; web (served to the page for sgf); planned: goban, history |
-| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); planned: tree, goban, history |
+| `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf, goban, history, web |
+| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); history (reading a record's line); goban (dev only: its golden capture script); planned: tree |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/tree` | Library (the tree kit: navigation and the lane layout) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, history, web) |
+| `@stonemind/goban` | Library (the goban kit: the board's logic, checked against native KataGo, and its drawing in SVG) | npm package; loaded in pages without a bundler (`.` the logic, `./view` the drawing, `./goban.css` its styles) | rules (types only); dev only: sgf (golden capture script), brand (contrast tests, browser test page), playwright 1.65.0 (browser tests) | history, web (Files' board preview) |
+| `@stonemind/history` | Library (the history kit: positions along a line, superko, passes, the end and the button, reading a record's line, and counting; checked against native KataGo) | npm package; loaded in pages without a bundler | goban, rules, sgf | web (Files' board preview) |
 | `@stonemind/ontology` | Library (the Go Ontology: data, validation, queries, romanization checks, SKOS/JSON-LD export) | npm package; `ontology.json` is also a standalone data artifact (the `@stonemind/ontology/ontology.json` export) | domain | none yet (planned: evidence-engine, player-graph, style-engine, tactics, web) |
 | `@stonemind/provider-sdk` | Library (contracts + registry) | npm package for third-party plugin authors | domain | none yet (future providers, engines, web app) |
 | `@stonemind/engine` | Library (contract + bridge client) | npm package; loaded in pages through an import map | none | katago-bridge, engine-webgpu, engine-bench, web |
 | `@stonemind/engine-webgpu` | Library (the browser engine) | npm package; loaded in pages without a bundler | engine (the `AnalysisEngine` contract; only the `./session` entry point loads it when run) | engine-bench (its site build publishes the GPU check page), web (its engine host worker) |
 | `@stonemind/katago-bridge` | Local tool (Node CLI) | Run from a checkout on the player's computer | engine | players running native KataGo; web (dev: browser tests) |
-| `@stonemind/web` | App (static pages) | Runs locally (`npm run serve -w @stonemind/web`); an unlisted preview on GitHub Pages, at https://stonemind.org/app/ (the Pages site's custom domain; temporary until stonemind.app works), for checking it on devices (HTTPS); planned at **stonemind.app** | brand, files, sgf (and rules, which it loads), engine, engine-webgpu; dev only: katago-bridge (browser tests), playwright 1.65.0 (Apache-2.0, approved 2026-11-27, browser tests) | none |
+| `@stonemind/web` | App (static pages) | Runs locally (`npm run serve -w @stonemind/web`); an unlisted preview on GitHub Pages, at https://stonemind.org/app/ (the Pages site's custom domain; temporary until stonemind.app works), for checking it on devices (HTTPS); planned at **stonemind.app** | brand, files, sgf, rules, goban, history, engine, engine-webgpu; dev only: katago-bridge (browser tests), playwright 1.65.0 (Apache-2.0, approved 2026-11-27, browser tests) | none |
 | `@stonemind/engine-bench` | App (static page) | GitHub Pages at https://stonemind.org/ (a placeholder home page), /engine-bench/, /gpu-check/ and /ort-bench/ | engine, brand, engine-webgpu; outside: onnxruntime-web 1.31.1 (MIT, benchmark-only, approved 2026-11-25), copied into /ort-bench/ only | none |
 
 ```text
@@ -92,7 +96,7 @@ from the root builds dependencies before dependents.
 | katago-bridge → KataGo | The analysis engine's `-override-config` (applied before the config is read; an empty value removes a key) and its stderr line "Started, ready to begin handling requests" (KataGo 1.18.2, `cpp/command/analysis.cpp`) | If KataGo changes the line, a restart waits 5 minutes and fails; the bridge then starts KataGo with its own arguments |
 | katago-bridge → engine | `BRIDGE_PROTOCOL` (the WebSocket subprotocol) and the pairing link format read by `parsePairingFragment` | Changing either breaks pairing between a bridge and a page of a different version |
 | files → storage | The `FileStore` port and its types (`FileEntry`, `FileData`, `FileWriteOptions`) | Typecheck catches breaks; the file kit's browser tests exercise the port |
-| web → engine | `JsonLineSession`, `LineTransport` and the `AnalysisEngine` types, for each tab's side of the engine host; `BRIDGE_PROTOCOL` and `bridgeTokenProtocol`, loaded by the host worker from `vendor/engine/` for native KataGo; the package's `dist/`, copied to `vendor/engine/` and named in the page's import map | Typecheck catches API breaks; the engine host's browser tests run queries through it |
+| web → engine | `JsonLineSession`, `LineTransport` and the `AnalysisEngine` types, for each tab's side of the engine host and a game's queries (`src/play/`); `BRIDGE_PROTOCOL` and `bridgeTokenProtocol`, loaded by the host worker from `vendor/engine/` for native KataGo; the package's `dist/`, copied to `vendor/engine/` and named in the page's import map | Typecheck catches API breaks; the engine host's browser tests run queries through it |
 | web → engine-webgpu | `KataGoAnalysisLines`, `GpuNetwork`, `loadModel`, `requestEngineDevice` and `loadPositionHashes` from the main entry point (which imports nothing outside the package), loaded by the engine host worker from `vendor/engine-webgpu/`; the build rewrites the worker's bare import, and fails if it no longer finds it; the test network from `npm run fixtures` | Typecheck catches API breaks; a browser test runs the real engine with the test network in Chromium |
 | web → files | `OpfsFileStore`, `importFiles`, `pickFiles`, `filesFromDrop`, `downloadBlob`, `storageInfo`, `requestPersistence` and the path helpers; the layout of the package's `dist/` (all its `.js` files, the sync writer among them), copied to `vendor/files/` and named in the page's import map | Typecheck catches API breaks; the Files app's browser tests run on the copied modules |
 | web → brand | `tokens/tokens.css`, `styles/components.css` and `logos/`, copied unchanged by the app's build; the theme key `stonemind.theme` | Moving those files breaks the build; the browser tests load the page |
@@ -114,7 +118,7 @@ Expected dependencies are listed so they can be checked when each is created.
 | `@stonemind/storage-smaltworks` | `packages/storage-smaltworks` | Smaltworks + OPFS implementation of storage ports | storage, Smaltworks | M1 |
 | `@stonemind/provider-katago` | `packages/provider-katago` | KataGo analysis provider: puts an `AnalysisEngine` (browser or local) behind the provider SDK, with its data disclosure | provider-sdk, engine, domain, sgf | M1 |
 | `@stonemind/evidence-engine` | `packages/evidence-engine` | Observations → indicators → hypotheses pipeline; turns tsumego attempts and game moves into evidence on ontology nodes | domain, ontology, sgf; later tactics | M1–M2 |
-| `@stonemind/tactics` | `packages/tactics` | Rule-based board detectors (liberties, ko events, ladders, snapbacks, throw-ins, eye shapes, capturing-race liberty counts) that tag positions with ontology concepts | rules, domain | M2 |
+| `@stonemind/tactics` | `packages/tactics` | Rule-based board detectors (liberties, ko events, ladders, snapbacks, throw-ins, eye shapes, capturing-race liberty counts) that tag positions with ontology concepts | goban (the board's logic), rules, ontology (concept ids) | M2 |
 | `@stonemind/player-graph` | `packages/player-graph` | Player Understanding Graph engine | domain, ontology, storage | M2 |
 | `@stonemind/recommendation-engine` | `packages/recommendation-engine` | Goal-aware recommendations | domain, ontology, player-graph | M3 |
 | `@stonemind/style-engine` | `packages/style-engine` | Style Graph inference | domain, ontology | M4 |
@@ -153,7 +157,7 @@ Typecheck (`tsconfig.base.json` `customConditions`) and tests (`vitest.config.ts
 `resolve.conditions`) use it, so changes in a dependency are visible immediately without
 rebuilding. A package whose tests import run-time values from another workspace (not only types) must also set
 `ssr.resolve.conditions` in its `vitest.config.ts`, as `packages/ontology` does: vite applies `resolve.conditions` to
-the client environment only (`docs/OPEN-QUESTIONS.md` §36). `tsconfig.build.json` clears the condition, so builds and published consumers use
+the client environment only (`docs/OPEN-QUESTIONS.md` §40). `tsconfig.build.json` clears the condition, so builds and published consumers use
 the dependency's compiled `dist/`. That is why build order matters.
 
 ## CI
@@ -161,7 +165,9 @@ the dependency's compiled `dist/`. That is why build order matters.
 CI runs only the checks a change needs (`scripts/ci-affected.mjs`):
 - **Affected sub-projects:** the ones whose files changed, plus every sub-project that depends on one of them,
   directly or not. Dependencies are read from each package's `package.json`, so declaring them there (step 3 above)
-  is what keeps CI correct.
+  is what keeps CI correct. A change of Markdown alone in a sub-project (a README's "Used by", say) runs only that
+  sub-project's checks, not its dependents': no test or build reads another sub-project's Markdown. (Its own tests
+  may: the brand kit's read `BRAND.md`.)
 - **The GPU check** runs only when a file changed that no other check tests: the WebGPU network and the code it uses
   (`src/gpu`, `src/model`, `src/reference`), the check's page and script, its test network and goldens, or the
   package's build settings (the list is `GPU_ONLY` in `scripts/ci-affected.mjs`). The node tests compare the rest of

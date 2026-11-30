@@ -125,8 +125,8 @@ Chromium, Firefox and WebKit for the drawing and input.
 - legality that needs earlier positions: simple ko, and positional and situational superko;
 - passes and the end of the game;
 - the button;
-- **Proposed:** counting at the end of the game, under the rule set's scoring and tax, with dead stones marked by the
-  player.
+- counting at the end of the game, under the rule set's scoring, with dead stones marked by the player. The rule sets'
+  taxes aren't handled yet (owner's decision, 2026-11-30; see `docs/OPEN-QUESTIONS.md` §30).
 
 **Proposed: where it meets the tree kit.** A game's history is the path from the tree's root to a node. The tree kit
 holds the tree; the history kit holds the positions along one path, built from the goban kit's board.
@@ -135,11 +135,18 @@ holds the tree; the history kit holds the positions along one path, built from t
 
 ## Step 6: Files shows what the kits read
 
+**Decided (2026-11-30):** built before Milestone 3 (`docs/StoneMind-App-Build-Plan-M3.md`), so this milestone is
+finished first.
+
 **Builds:** in Files, a game's SGF columns and inspector (the game info, `RU[]` beside its mapped rule set or flagged as
 unknown); problems the same where they have game info. **Proposed:** the inspector's board preview, drawn by the goban
 kit, since it is now in this milestone.
 
 **Tests:** the Files browser tests in Chromium, Firefox and WebKit, with the sample files.
+
+**Built (2026-11-30):** the columns, the inspector with `RU[]` beside its rule set, and the board preview. The preview
+can also play the game through (first, back, forward, last), for this milestone's "done when" item 4, which no step
+had built. See `docs/OPEN-QUESTIONS.md` §31.
 
 # Checking against the engines
 
@@ -157,8 +164,8 @@ kit, since it is now in this milestone.
   - A game with setup stones after its first move is sent as the board at that point plus the moves since. The
     history before it, which ko and superko depend on, isn't sent.
   - The browser engine refuses a starting stone on a point holding the other colour, and boards larger than 25 a side.
-  - Native KataGo's size limit is set when it is built. Assumption: not checked on the owner's build; confirm with a
-    query.
+  - Native KataGo's size limit is set when it is built. Checked 2026-11-30: the owner's build (KataGo 1.18.2, Eigen)
+    refuses boards larger than 19 a side ("Board::MAX_LEN is 19"), and its GTP refuses boards smaller than 2.
 
 # Milestone 2 is done when
 

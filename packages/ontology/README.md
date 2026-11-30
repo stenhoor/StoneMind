@@ -45,8 +45,8 @@ npm run build      # emit dist/
 - Contributors editing the ontology touch `src/ontology.json` and run `npm test`. The tests validate the document, and pin the content still unfinished (missing terms in Japanese, Chinese and Korean; nodes cited only to the project's own notes). Close a gap, then shrink the pinned list in `test/ontology.test.ts`.
 - Ids are unique across every kind of record and never reused. Retire a node by setting it `deprecated` with `replacedBy`, and add a `deprecate`, `split` or `merge` entry to `changes`. Player data records the ontology version it was built on.
 - Names are not stored on nodes: each node's name in a language is its preferred dictionary term (`DENOTES` edge with `preferred: true`).
-- Hepburn is recomputed from the kana reading and Revised Romanization from Hangul. Pinyin and McCune–Reischauer are reviewed by hand. See `docs/OPEN-QUESTIONS.md` §34.
-- The tests import `@stonemind/domain` at run time, so `vitest.config.ts` sets `ssr.resolve.conditions` (`docs/OPEN-QUESTIONS.md` §36).
+- Hepburn is recomputed from the kana reading and Revised Romanization from Hangul. Pinyin and McCune–Reischauer are reviewed by hand. See `docs/OPEN-QUESTIONS.md` §38.
+- The tests import `@stonemind/domain` at run time, so `vitest.config.ts` sets `ssr.resolve.conditions` (`docs/OPEN-QUESTIONS.md` §40).
 - Content is original text. Cite sources, and copy no text or diagrams (docs/StoneMind-Ontology-Design.md, Content and Validation Rules).
 
 See `docs/MONOREPO.md` for how this package fits with the other sub-projects.
