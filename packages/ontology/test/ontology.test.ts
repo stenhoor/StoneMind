@@ -23,7 +23,7 @@ const KNOWN_UNCITED = [
   "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "initiative",
   "principles", "whole-board-strategy",
 ];
-const KNOWN_MISSING_TERMS = { ja: 43, "zh-Hans": 46, "zh-Hant": 46, ko: 72 };
+const KNOWN_MISSING_TERMS = { ja: 51, "zh-Hans": 52, "zh-Hant": 52, ko: 87 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -199,7 +199,7 @@ describe("OntologyIndex", () => {
 
   it("returns only active records", () => {
     expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
-    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(99);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(122);
   });
 });
 
@@ -331,5 +331,52 @@ describe("Phase 1, slice 1b: life and death", () => {
   it("closed the links slice 1a had to leave open", () => {
     expect(edge("APPLIED_IN", "vital-point", "eye-space")).toBe(true);
     expect(index.edgesFrom("nakade", "OVERLAPS_WITH").some((e) => e.to === "vital-point" && (e.note?.length ?? 0) > 20)).toBe(true);
+  });
+});
+
+describe("Phase 1, slice 1c: capturing races and ko", () => {
+  const edge = (type: string, from: string, to: string) => ONTOLOGY.edges.some((e) => e.type === type && e.from === from && e.to === to && e.status === "active");
+
+  it("builds the liberty-counting tree under capturing-race", () => {
+    expect(edge("PART_OF", "liberty-counting", "capturing-race")).toBe(true);
+    for (const id of ["outside-liberties", "shared-liberties", "eye-liberties", "big-eye-liberties"]) {
+      expect(edge("PART_OF", id, "liberty-counting"), id).toBe(true);
+    }
+    for (const id of ["approach-move", "eye-vs-no-eye", "big-eye-vs-small-eye", "no-eye-race", "fill-order"]) {
+      expect(edge("PART_OF", id, "capturing-race"), id).toBe(true);
+    }
+  });
+
+  it("files the two liberty techniques under the liberty-tesuji family", () => {
+    expect(edge("IS_A", "increase-liberties", "liberty-tesuji")).toBe(true);
+    expect(edge("IS_A", "reduce-liberties", "liberty-tesuji")).toBe(true);
+    expect(edge("SERVES", "increase-liberties", "gain-liberties")).toBe(true);
+  });
+
+  it("says what a capturing race can end in", () => {
+    expect(edge("RESULTS_IN", "no-eye-race", "seki")).toBe(true);
+    expect(edge("RESULTS_IN", "capturing-race", "seki")).toBe(true);
+  });
+
+  it("holds the ko concepts under ko, classified along one axis", () => {
+    const KO = ["ko-fight", "ko-threat-counting", "direct-ko", "approach-ko", "two-stage-ko", "ten-thousand-year-ko", "double-ko", "superko-cycles", "picnic-ko", "decisive-ko"];
+    for (const id of KO) expect(edge("PART_OF", id, "ko"), id).toBe(true);
+    expect(edge("PART_OF", "ko-threat", "ko-fight")).toBe(true);
+    expect(edge("SERVES", "ko-fight", "win-ko")).toBe(true);
+    for (const id of ["direct-ko", "approach-ko", "two-stage-ko", "ten-thousand-year-ko", "double-ko", "picnic-ko", "decisive-ko"]) {
+      expect(index.node(id)?.attributes?.["koTypesAxis"], id).toBeDefined();
+    }
+  });
+
+  it("records that superko results depend on the rule set", () => {
+    expect(index.node("superko-cycles")?.assessment).toBe("knowledge-only");
+    expect(index.node("superko-cycles")?.rulesNote?.length ?? 0).toBeGreaterThan(40);
+  });
+
+  it("states how overlapping ko and race concepts differ", () => {
+    const note = (from: string, to: string) => ONTOLOGY.edges.find((e) => e.type === "OVERLAPS_WITH" && e.from === from && e.to === to)?.note ?? "";
+    for (const [a, b] of [["approach-ko", "approach-move"], ["seki", "ten-thousand-year-ko"], ["sending-two-returning-one", "superko-cycles"]] as const) {
+      expect(note(a, b).length, `${a} / ${b}`).toBeGreaterThan(40);
+    }
   });
 });

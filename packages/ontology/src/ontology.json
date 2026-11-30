@@ -1710,7 +1710,8 @@
       "detectionNote": "Liberty counts are exact from the board, so a change can be measured; in problems the goal comes from the collection.",
       "sources": [
         "src-sl-liberty",
-        "src-sl-stretch"
+        "src-sl-stretch",
+        "src-sl-chinese-go-terms"
       ],
       "since": "0.3.0"
     },
@@ -2959,6 +2960,588 @@
       },
       "sources": [
         "src-sl-two-headed-dragon",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "liberty-counting",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Working out how many moves each side needs to capture the other in a capturing race, and comparing the two counts to see who wins, whether the side to move decides it, or whether the race ends in seki. A group's count is made up of its outside liberties, its eye liberties and whichever shared liberties count for it in that type of race, plus any approach moves the opponent must play first."
+      },
+      "band": "20k-12k",
+      "detectability": "high",
+      "detectionNote": "Liberty counts and the race result are exact from the board and a local search; a move that fills the wrong liberty or plays a lost race shows up as a count error.",
+      "commonMisunderstandings": [
+        "Counting the empty points next to each group and comparing them. In a race a liberty means a move needed to capture, which can be more (approach moves, big eyes) or fewer (shared liberties that count for the other side) than the empty points."
+      ],
+      "sources": [
+        "src-sl-capturing-race",
+        "src-sl-how-to-count-liberties",
+        "src-sl-liberty",
+        "src-sl-counting-liberties",
+        "src-sl-capturing-race-formula",
+        "src-sl-eye-vs-eye",
+        "src-sl-approach-liberty",
+        "src-sl-fighting-liberty",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "outside-liberties",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The liberties of a group in a capturing race that the opposing group in the race does not touch, so filling one takes a liberty from that group alone. Points that also touch other surrounding stones still count as outside liberties, since only the two racing groups decide what is inside, and approach moves the opponent needs are counted with them."
+      },
+      "band": "20k-12k",
+      "detectability": "high",
+      "detectionNote": "Once the two racing chains are identified, their liberties not adjacent to the other chain are found exactly from the board.",
+      "sources": [
+        "src-sl-outside-liberties",
+        "src-sl-fill-outside-liberties-first",
+        "src-sl-capturing-race",
+        "src-sl-approach-move",
+        "src-sl-exclusive-liberties",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "shared-liberties",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Empty points that touch both groups in a capturing race, so a move there takes a liberty from each. Who they count for depends on the type of race: they go to the side with an eye, or with the bigger eye, when only one side has that advantage, and when the eyes are equal (or both sides have none) enough of them make seki possible."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "Liberties adjacent to both racing chains are found exactly from the board; whom they count for follows from the eye status of the two groups.",
+      "commonMisunderstandings": [
+        "Counting the shared liberties for both groups. Richard Hunter reports this as a frequent error, even among dan players: in most races they count for one side only (Underdog)."
+      ],
+      "sources": [
+        "src-sl-inside-liberties",
+        "src-sl-underdog",
+        "src-sl-capturing-race-formula",
+        "src-sl-eye-vs-no-eye",
+        "src-sl-counting-liberties-book",
+        "src-sl-fill-outside-liberties-first",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "eye-liberties",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The liberties a group in a capturing race has inside its own eye. The opponent can fill them only from inside the eye, so they usually come near the end of the race. An eye of one to three points gives as many eye liberties as it has empty points, less any opposing stones already inside; a bigger eye gives more (see big eye liberties)."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "The eye's empty points and the opposing stones inside it are exact from the board; for eyes of four or more points use the big-eye count.",
+      "sources": [
+        "src-sl-eye-liberties",
+        "src-sl-small-eye-liberties",
+        "src-sl-capturing-race",
+        "src-sl-eye-vs-no-eye",
+        "src-sl-internal-liberties",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "big-eye-liberties",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "How many liberties a big eye (four or more points) is worth in a capturing race. It is more than the number of empty points, because the stones the attacker plays inside get captured and the attacker must then fill the smaller eye left behind. Sensei's Library gives 5 for four points, 8 for five, 12 for six and 17 for seven, counted before any opposing stone is inside; stones already inside lower the count, and an eye in the corner can be worth less."
+      },
+      "band": "10k-3k",
+      "detectability": "high",
+      "detectionNote": "The size and shape of the eye and the opposing stones inside it are exact from the board, and a local search gives the moves to capture.",
+      "attributes": {
+        "fourPoints": 5,
+        "fivePoints": 8,
+        "sixPoints": 12,
+        "sevenPoints": 17
+      },
+      "sources": [
+        "src-sl-big-eye-liberties",
+        "src-sl-eye-liberties",
+        "src-sl-killable-eyeshapes",
+        "src-sl-big-eye",
+        "src-sl-how-to-count-liberties",
+        "src-sl-eye-vs-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "approach-move",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "An extra move a player must make in a capturing race before a liberty of the opposing group can be filled, because filling that liberty at once would put the player's own stones in atari (usually because they are short of liberties). Each approach move needed counts as an extra outside liberty of the opposing group, so a group can have more liberties than the empty points around it."
+      },
+      "band": "8k-1d",
+      "detectability": "high",
+      "detectionNote": "For each liberty of the opposing chain, check whether filling it is self-atari for the filler; the extra moves needed to make it safe are found by a local search.",
+      "sources": [
+        "src-sl-approach-move",
+        "src-sl-capturing-race",
+        "src-sl-no-eye-vs-no-eye",
+        "src-sl-eye-vs-no-eye",
+        "src-sl-approach-liberty",
+        "src-sl-counting-liberties-book",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "eye-vs-no-eye",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A capturing race in which one group has an eye and the other has none. The shared liberties then count only for the group with the eye, so that group counts its outside, eye and shared liberties against the other group's outside liberties alone; with equal counts the side to move wins, and seki is not possible. The group with the eye usually wins, but it loses if the eyeless group has enough outside liberties."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "The eye status of both racing groups and the three liberty counts are exact from the board in simple cases; a local search confirms the result.",
+      "commonMisunderstandings": [
+        "Believing the group with the eye always wins. It can lose to a group with enough outside liberties, and making an eye can itself cost a liberty (Underdog; Eyes win semeais, which calls the usual English proverb deceptive; Eyes that lose liberties)."
+      ],
+      "sources": [
+        "src-sl-eye-vs-no-eye",
+        "src-sl-me-ari-me-nashi",
+        "src-sl-eyes-win-semeais",
+        "src-sl-underdog",
+        "src-sl-capturing-race-formula",
+        "src-sl-eyes-that-lose-liberties",
+        "src-sl-counting-liberties-book",
+        "src-hunter-counting-liberties",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "big-eye-vs-small-eye",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A capturing race in which both groups have an eye but one eye is bigger: a big eye (four or more points) against a small one, or two big eyes of different sizes. The group with the bigger eye counts the shared liberties as its own, as in an eye against no eye race, on top of the extra liberties its big eye holds; with equal counts the side to move wins, and in general seki is not possible."
+      },
+      "band": "10k-3k",
+      "detectability": "high",
+      "detectionNote": "Eye sizes, shapes and liberty counts of both groups are exact from the board; a local search confirms the result.",
+      "sources": [
+        "src-sl-eye-vs-eye",
+        "src-sl-big-eye-wins-semeai",
+        "src-sl-capturing-race-formula",
+        "src-sl-big-eye",
+        "src-sl-counting-liberties-book",
+        "src-hunter-counting-liberties",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "no-eye-race",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A capturing race in which neither group has an eye advantage: neither has an eye, or both have eyes of the same kind (two small eyes, or two big eyes of the same size). The side with more exclusive liberties is favoured, and seki becomes possible when there are enough shared liberties, at least two for eyeless groups and at least one for groups with eyes; with fewer, one group is captured, and equal counts are decided by who moves first."
+      },
+      "band": "15k-5k",
+      "detectability": "high",
+      "detectionNote": "Eye status, exclusive and shared liberty counts are exact from the board; whether the result is capture or seki is confirmed by a local search.",
+      "sources": [
+        "src-sl-no-eye-vs-no-eye",
+        "src-sl-eye-vs-eye",
+        "src-sl-capturing-race-formula",
+        "src-sl-underdog",
+        "src-sl-capturing-race",
+        "src-sl-counting-liberties-book",
+        "src-hunter-counting-liberties",
+        "src-sl-capturing-races-1"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "fill-order",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The order in which to fill liberties in a capturing race. The usual rule is outside liberties first and shared liberties as late as possible, because filling a shared liberty also removes one of one's own; against a group with an eye the shared liberties must be filled before its last eye liberty. There are exceptions, such as a move on a shared liberty that creates an extra approach move for the opponent."
+      },
+      "band": "15k-8k",
+      "detectability": "medium",
+      "detectionNote": "Classify each filling move in a race as outside, shared or eye liberty and compare with the result of a local search; this needs the race to be recognised first.",
+      "commonMisunderstandings": [
+        "Filling a shared liberty early, which takes a liberty from one's own group as well and can turn a seki or a win into a loss (Fill outside liberties first)."
+      ],
+      "sources": [
+        "src-sl-fill-outside-liberties-first",
+        "src-sl-capturing-race",
+        "src-sl-diagonal-to-first-line",
+        "src-sl-eye-vs-no-eye",
+        "src-sl-dont-take-away-own-liberties",
+        "src-sl-stretch-to-gain-a-liberty",
+        "src-sl-big-eye-wins-semeai"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "increase-liberties",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Moves that add liberties to one's own group in a capturing race or when short of liberties, such as a stretch toward open points, a descent, or a cut that the opponent must answer before filling a liberty. Sensei's Library advises playing such moves before filling the opponent's liberties, since the opponent may take the point first and remove a liberty instead."
+      },
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Compare the group's liberty count (in moves to capture) before and after the move and its answer; a net gain in a race is an instance.",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty",
+        "src-sl-cut-to-gain-a-liberty",
+        "src-sl-nose-point",
+        "src-sl-descent",
+        "src-sl-dont-take-away-own-liberties",
+        "src-sl-capturing-race",
+        "src-sl-give-me-liberties",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "reduce-liberties",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Filling an opposing group's liberties so that it loses them faster than it can gain new ones, for example with a throw-in that leaves the stones short of liberties, a squeeze that wrings them into a clumsy shape, an attachment that takes a liberty while making two follow-ups miai, or a play on the group's nose point that stops it extending."
+      },
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Compare the opposing group's liberty count (in moves to capture) before and after the sequence; a reduction greater than the moves spent is an instance.",
+      "sources": [
+        "src-sl-throw-in",
+        "src-sl-squeeze-tesuji",
+        "src-sl-belly-attachment",
+        "src-sl-nose-point",
+        "src-sl-two-stone-corner-squeeze",
+        "src-sl-capturing-race",
+        "src-sl-give-me-liberties",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ko-fight",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The contest over a ko in which each side, when barred from retaking, plays a ko threat elsewhere and retakes once the threat is answered, until one side ends the ko by ignoring a threat and the other takes compensation by carrying the threat out. Whether to fight, answer a threat or resolve the ko depends on the size of the ko compared with the threats and with the largest moves elsewhere."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "Ko captures alternating with answered moves elsewhere are visible in the move history; the end of the fight is the move that fills or captures to resolve the ko.",
+      "commonMisunderstandings": [
+        "Treating a ko as something that must be won at any price: when two moves elsewhere gain more than the ko is worth, letting the opponent win it can be the better result."
+      ],
+      "sources": [
+        "src-sl-ko-fight",
+        "src-sl-ko",
+        "src-sl-komaster",
+        "src-ontology-design",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ko-threat",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A move played elsewhere, after the opponent has taken a ko, that threatens a follow-up large enough that the opponent should answer it; once it is answered the ko may be retaken. Its purpose is to lift the ban on retaking, so it need not gain anything locally. The term also covers such moves kept in reserve before any ko arises, and a player's whole stock of them (ko material)."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "The pattern of a ko capture, a move elsewhere, an answer and a recapture is visible in the move history; whether the move was a real threat, and its size, needs engine evaluation.",
+      "commonMisunderstandings": [
+        "Playing out moves that are only useful as ko threats when no ko is being fought, which throws them away before they are needed.",
+        "Playing loss-making ko threats as if the ko were all that mattered, until the points lost outweigh the value of winning the ko."
+      ],
+      "attributes": {
+        "kinds": [
+          "local (internal)",
+          "non-local",
+          "loss-making",
+          "false (muko)",
+          "double (mutual)",
+          "primary",
+          "secondary",
+          "tertiary"
+        ]
+      },
+      "sources": [
+        "src-sl-ko-threat",
+        "src-sl-ko",
+        "src-sl-local-ko-threat",
+        "src-sl-loss-making-threats",
+        "src-sl-muko",
+        "src-sl-ko-threat-playing-order",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ko-threat-counting",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Comparing, before starting or accepting a ko, how many usable ko threats each side has and how large they are, taking account of local threats and of threats that would hand the opponent new ones. The side with more and larger threats can fight kos with confidence; the other may do better to avoid the ko, remove the opponent's threats first, or resolve it early."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Not visible in a move record; it can only be inferred by comparing a player's decisions to start, accept or resolve a ko with an engine's view of the threats available to each side.",
+      "sources": [
+        "src-sl-finding-ko-threats",
+        "src-sl-ko-threat",
+        "src-sl-komaster",
+        "src-sl-ko-threat-playing-order",
+        "src-sl-remove-double-threats"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "direct-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A ko that either side can end with one move once it chooses to ignore the opponent's ko threat, with no approach moves needed. It is the ordinary ko; the name is used mainly to set it apart from approach, multi-stage and double kos, or for the point at which an approach ko becomes a plain ko."
+      },
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "A board check: a ko shape exists and each side can resolve it in a single move (connecting or capturing) without first filling liberties.",
+      "attributes": {
+        "koTypesAxis": "nature of ko fight"
+      },
+      "sources": [
+        "src-sl-direct-ko",
+        "src-sl-ko-types",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "approach-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A ko in which one side must first play one or more approach moves, filling liberties, before the ko becomes direct for that side, so that side has to ignore at least two ko threats to win while the other side can end the ko at once. Each extra approach move owed makes the ko harder to win, and the value of the position depends on which side has the stronger ko threats."
+      },
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Recognising the ko is easy; telling how many approach moves each side owes needs the liberties of the stones at stake counted, which a liberty count on the board can do.",
+      "attributes": {
+        "koTypesAxis": "nature of ko fight",
+        "variants": [
+          "one-move approach ko",
+          "two-move approach ko",
+          "three-move approach ko"
+        ],
+        "hyperactive": true
+      },
+      "sources": [
+        "src-sl-approach-ko",
+        "src-sl-approach-move",
+        "src-sl-direct-ko",
+        "src-sl-hyperactive",
+        "src-sl-multi-stage-ko",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "two-stage-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A ko in which winning the first ko creates a second ko mouth next to it, which must also be won, so the fight moves from one ko to the other and the side that was behind can become the favourite. Between them the two sides need four successive moves to win; it is the commonest case of the multi-stage ko."
+      },
+      "detectability": "medium",
+      "detectionNote": "Detectable from the board as a ko whose capture leaves a new ko shape adjacent to it; judging who is ahead needs counting the moves each side needs.",
+      "attributes": {
+        "koTypesAxis": "nature of ko fight",
+        "stages": 2
+      },
+      "sources": [
+        "src-sl-multi-stage-ko",
+        "src-sl-ko-types",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ten-thousand-year-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A ko position that either side can turn into a direct ko, but the side that does so lets the opponent take the ko first, so neither is eager to start it; one or both sides can instead settle it as seki. It may stay unplayed to the end of the game, but it is also fought earlier, usually to the advantage of the side with fewer stones at stake, and its value depends on the ko threat situation."
+      },
+      "detectability": "medium",
+      "detectionNote": "The shapes that produce it (for example from the long L group or rectangular eight in the corner) can be matched on the board; whether it really is one depends on outside liberties and needs reading.",
+      "rulesNote": "Sensei's Library says that under the Japanese rules a ten thousand year ko left unplayed at the end of the game counts as seki (citing life and death example 12 of the Japanese rules).",
+      "attributes": {
+        "koTypesAxis": "nature of ko fight",
+        "hyperactive": true
+      },
+      "sources": [
+        "src-sl-ten-thousand-year-ko",
+        "src-sl-ko-types",
+        "src-sl-hyperactive",
+        "src-sl-approach-ko",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "double-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A position in which two kos together decide the status of a group, so that a capture in one ko can always be answered by a capture in the other. Depending on the shape the group can live, live in seki, or die in double ko, and an unsettled double ko gives one or both sides an unlimited supply of ko threats for kos elsewhere."
+      },
+      "detectability": "high",
+      "detectionNote": "Two ko shapes touching the same group can be matched on the board; which status results (life, seki or death) needs reading.",
+      "rulesNote": "Sensei's Library notes that the Ing rules may let the disadvantaged side use a double ko as a ko threat only twice. Where a double ko seki meets another ko the result can be a triple ko, whose handling depends on the rule set (see superko-cycles).",
+      "attributes": {
+        "koTypesAxis": "shape",
+        "outcomes": [
+          "life",
+          "seki",
+          "death"
+        ]
+      },
+      "sources": [
+        "src-sl-double-ko",
+        "src-sl-double-ko-seki",
+        "src-sl-ko-types",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "superko-cycles",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "knowledge-only",
+      "definition": {
+        "en": "Repeating sequences longer than the basic two-move ko, such as triple ko (three kos in play at once), quadruple ko, eternal life and round-robin ko, in which the whole-board position recurs and play could go on forever if neither side gives way. They are rare in games, and how they end is set by the rule set rather than by the basic ko rule."
+      },
+      "rulesNote": "The basic ko rule does not stop long cycles. Under Japanese and Korean rules a repeated position such as a triple ko makes the game no result, which usually means a replay (Sensei's Library notes that some rulings treat it as a draw). Superko rules forbid repeating an earlier position instead: positional superko (Chinese rules in theory, Tromp-Taylor), situational superko (AGA, New Zealand), and natural situational superko (BGA 2009); in practice the Chinese rules forbid repetition by basic ko or by sending two, returning one. The Ing rules use their own ko rule.",
+      "attributes": {
+        "koTypesAxis": "cycle",
+        "examples": [
+          "triple ko",
+          "quadruple ko",
+          "eternal life",
+          "eternal ko",
+          "round-robin ko"
+        ]
+      },
+      "sources": [
+        "src-sl-triple-ko",
+        "src-sl-superko",
+        "src-sl-cycle",
+        "src-sl-ko",
+        "src-sl-ko-types",
+        "src-sl-sending-two-returning-one",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "picnic-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A one-sided ko in which one side loses little if it loses the ko, often half a point, while the other side stands to suffer heavy damage. The favoured side gains either by winning the ko or, more often, from the follow-up of ko threats the opponent has to leave unanswered in order to keep fighting."
+      },
+      "detectability": "medium",
+      "detectionNote": "Needs an engine to compare what each side loses if it loses the ko; a large difference between the two marks the ko as one-sided.",
+      "attributes": {
+        "koTypesAxis": "positional context"
+      },
+      "sources": [
+        "src-sl-hanami-ko",
+        "src-sl-ko-types",
+        "src-sl-ko-pages-taxonomy",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "decisive-ko",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A ko so large that its result decides the game, so a side for whom losing it means losing the game must ignore every ko threat. It can be one-sided, where losing it loses the game but winning it does not secure the win, or two-sided, where whoever wins it wins."
+      },
+      "detectability": "low",
+      "detectionNote": "Requires an engine's win-rate estimate: a ko whose result swings the game outcome either way, with ko threats elsewhere ignored.",
+      "attributes": {
+        "koTypesAxis": "positional context",
+        "forms": [
+          "one-sided",
+          "two-sided"
+        ]
+      },
+      "sources": [
+        "src-sl-game-deciding-ko",
+        "src-sl-ko-types",
+        "src-sl-ko-pages-taxonomy",
         "src-sl-japanese-go-terms",
         "src-sl-chinese-go-terms"
       ],
@@ -12037,6 +12620,1871 @@
       ],
       "sources": [
         "src-sl-two-headed-dragon"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-liberty-counting",
+      "lang": "en",
+      "written": "Liberty counting",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-counting-liberties",
+      "lang": "en",
+      "written": "Counting liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-bi-qi",
+      "lang": "zh-Hans",
+      "written": "比气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bǐ qì",
+          "ascii": "bi qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-bi-qi",
+      "lang": "zh-Hant",
+      "written": "比氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bǐ qì",
+          "ascii": "bi qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-outside-liberties",
+      "lang": "en",
+      "written": "Outside liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-external-liberties",
+      "lang": "en",
+      "written": "External liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sotodame",
+      "lang": "ja",
+      "written": "外ダメ",
+      "reading": "そとだめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sotodame",
+          "ascii": "sotodame"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-wai-qi",
+      "lang": "zh-Hans",
+      "written": "外气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wài qì",
+          "ascii": "wai qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-wai-qi",
+      "lang": "zh-Hant",
+      "written": "外氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wài qì",
+          "ascii": "wai qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-shared-liberties",
+      "lang": "en",
+      "written": "Shared liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-inside-liberties",
+      "lang": "en",
+      "written": "Inside liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-mutual-liberties",
+      "lang": "en",
+      "written": "Mutual liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kyotsudame",
+      "lang": "ja",
+      "written": "共通ダメ",
+      "reading": "きょうつうだめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kyōtsūdame",
+          "ascii": "kyotsudame"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-uchidame",
+      "lang": "ja",
+      "written": "内ダメ",
+      "reading": "うちだめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "uchidame",
+          "ascii": "uchidame"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-gong-qi",
+      "lang": "zh-Hans",
+      "written": "公气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gōng qì",
+          "ascii": "gong qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-gong-qi",
+      "lang": "zh-Hant",
+      "written": "公氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gōng qì",
+          "ascii": "gong qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-gongqi",
+      "lang": "zh-Hans",
+      "written": "共气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gòngqì",
+          "ascii": "gongqi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-gongqi",
+      "lang": "zh-Hant",
+      "written": "共气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gòngqì",
+          "ascii": "gongqi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-eye-liberties",
+      "lang": "en",
+      "written": "Eye liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-yan-qi-2",
+      "lang": "zh-Hans",
+      "written": "眼气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǎn qì",
+          "ascii": "yan qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-yan-qi-2",
+      "lang": "zh-Hant",
+      "written": "眼氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǎn qì",
+          "ascii": "yan qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-nei-qi",
+      "lang": "zh-Hans",
+      "written": "内气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nèi qì",
+          "ascii": "nei qi"
+        }
+      ],
+      "usageNote": "Glossed on the Chinese Go Terms page as liberties surrounded only by one player's stones, which may be wider than the liberties of an eye.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-nei-qi",
+      "lang": "zh-Hant",
+      "written": "內氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nèi qì",
+          "ascii": "nei qi"
+        }
+      ],
+      "usageNote": "Glossed on the Chinese Go Terms page as liberties surrounded only by one player's stones, which may be wider than the liberties of an eye.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-big-eye-liberties",
+      "lang": "en",
+      "written": "Big eye liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-approach-move",
+      "lang": "en",
+      "written": "Approach move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-damezume",
+      "lang": "ja",
+      "written": "ダメ詰め",
+      "reading": "だめづめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "damezume",
+          "ascii": "damezume"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-eye-vs-no-eye",
+      "lang": "en",
+      "written": "Eye versus no eye",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-one-eye-versus-no-eye",
+      "lang": "en",
+      "written": "One eye versus no eye",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-mearimenashi",
+      "lang": "ja",
+      "written": "眼アリ眼ナシ",
+      "reading": "めありめなし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "mearimenashi",
+          "ascii": "mearimenashi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-you-yan-sha-wu-yan",
+      "lang": "zh-Hans",
+      "written": "有眼杀无眼",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǒu yǎn shā wú yǎn",
+          "ascii": "you yan sha wu yan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-you-yan-sha-wu-yan",
+      "lang": "zh-Hant",
+      "written": "有眼殺無眼",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǒu yǎn shā wú yǎn",
+          "ascii": "you yan sha wu yan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-you-yan-sha-xia",
+      "lang": "zh-Hans",
+      "written": "有眼杀瞎",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǒu yǎn shā xiā",
+          "ascii": "you yan sha xia"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-you-yan-sha-xia",
+      "lang": "zh-Hant",
+      "written": "有眼殺瞎",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yǒu yǎn shā xiā",
+          "ascii": "you yan sha xia"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-yugamuga",
+      "lang": "ko",
+      "written": "유가무가",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "yugamuga",
+          "ascii": "yugamuga"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Yugamuga",
+          "ascii": "yugamuga",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-big-eye-vs-small-eye",
+      "lang": "en",
+      "written": "Big eye versus small eye",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-onakakonaka",
+      "lang": "ja",
+      "written": "大ナカ小ナカ",
+      "reading": "おおなかこなか",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ōnakakonaka",
+          "ascii": "onakakonaka"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-onakakonaka-2",
+      "lang": "ja",
+      "written": "大中小中",
+      "reading": "おおなかこなか",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ōnakakonaka",
+          "ascii": "onakakonaka"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-no-eye-race",
+      "lang": "en",
+      "written": "No eye versus no eye",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-fill-order",
+      "lang": "en",
+      "written": "Order of filling liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shen-qi",
+      "lang": "zh-Hans",
+      "written": "伸气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēn qì",
+          "ascii": "shen qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shen-qi",
+      "lang": "zh-Hant",
+      "written": "伸氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēn qì",
+          "ascii": "shen qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-song-qi",
+      "lang": "zh-Hans",
+      "written": "松气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sōng qì",
+          "ascii": "song qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-song-qi",
+      "lang": "zh-Hant",
+      "written": "鬆氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sōng qì",
+          "ascii": "song qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-reduce-liberties",
+      "lang": "en",
+      "written": "Reduce liberties",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jin-qi",
+      "lang": "zh-Hans",
+      "written": "紧气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn qì",
+          "ascii": "jin qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jin-qi",
+      "lang": "zh-Hant",
+      "written": "緊氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn qì",
+          "ascii": "jin qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shou-qi",
+      "lang": "zh-Hans",
+      "written": "收气",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shōu qì",
+          "ascii": "shou qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shou-qi",
+      "lang": "zh-Hant",
+      "written": "收氣",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shōu qì",
+          "ascii": "shou qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ko-fight",
+      "lang": "en",
+      "written": "Ko fight",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-koarasoi",
+      "lang": "ja",
+      "written": "コウ争い",
+      "reading": "こうあらそい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kōarasoi",
+          "ascii": "koarasoi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jie-zheng",
+      "lang": "zh-Hans",
+      "written": "劫争",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié zhēng",
+          "ascii": "jie zheng"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jie-zheng",
+      "lang": "zh-Hant",
+      "written": "劫争",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié zhēng",
+          "ascii": "jie zheng"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ko-threat",
+      "lang": "en",
+      "written": "Ko threat",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ko-material",
+      "lang": "en",
+      "written": "Ko material",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kodate",
+      "lang": "ja",
+      "written": "コウダテ",
+      "reading": "こうだて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kōdate",
+          "ascii": "kodate"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kozai",
+      "lang": "ja",
+      "written": "コウ材",
+      "reading": "こうざい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kōzai",
+          "ascii": "kozai"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jie-cai",
+      "lang": "zh-Hans",
+      "written": "劫材",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié cái",
+          "ascii": "jie cai"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jie-cai",
+      "lang": "zh-Hant",
+      "written": "劫材",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jié cái",
+          "ascii": "jie cai"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-paetgam",
+      "lang": "ko",
+      "written": "팻감",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "paetgam",
+          "ascii": "paetgam"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Paetkam",
+          "ascii": "paetkam",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ko-threat-counting",
+      "lang": "en",
+      "written": "Counting ko threats",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-direct-ko",
+      "lang": "en",
+      "written": "Direct ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-real-ko",
+      "lang": "en",
+      "written": "Real ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-honko",
+      "lang": "ja",
+      "written": "本コウ",
+      "reading": "ほんこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "honkō",
+          "ascii": "honko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-itteko",
+      "lang": "ja",
+      "written": "一手コウ",
+      "reading": "いってこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ittekō",
+          "ascii": "itteko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jin-qi-jie",
+      "lang": "zh-Hans",
+      "written": "紧气劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn qì jié",
+          "ascii": "jin qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jin-qi-jie",
+      "lang": "zh-Hant",
+      "written": "緊氣劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn qì jié",
+          "ascii": "jin qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jin-jie",
+      "lang": "zh-Hans",
+      "written": "紧劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn jié",
+          "ascii": "jin jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jin-jie",
+      "lang": "zh-Hant",
+      "written": "緊劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jǐn jié",
+          "ascii": "jin jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-yi-shou-jie",
+      "lang": "zh-Hans",
+      "written": "一手劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yī shǒu jié",
+          "ascii": "yi shou jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-yi-shou-jie",
+      "lang": "zh-Hant",
+      "written": "一手劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yī shǒu jié",
+          "ascii": "yi shou jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-approach-ko",
+      "lang": "en",
+      "written": "Approach ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-indirect-ko",
+      "lang": "en",
+      "written": "Indirect ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-yoseko",
+      "lang": "ja",
+      "written": "ヨセコウ",
+      "reading": "よせこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "yosekō",
+          "ascii": "yoseko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-huan-qi-jie",
+      "lang": "zh-Hans",
+      "written": "缓气劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huǎn qì jié",
+          "ascii": "huan qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-huan-qi-jie",
+      "lang": "zh-Hant",
+      "written": "緩氣劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huǎn qì jié",
+          "ascii": "huan qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-kuan-qi-jie",
+      "lang": "zh-Hans",
+      "written": "宽气劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kuān qì jié",
+          "ascii": "kuan qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-kuan-qi-jie",
+      "lang": "zh-Hant",
+      "written": "寬氣劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kuān qì jié",
+          "ascii": "kuan qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-song-qi-jie",
+      "lang": "zh-Hans",
+      "written": "松气劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sōng qì jié",
+          "ascii": "song qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-song-qi-jie",
+      "lang": "zh-Hant",
+      "written": "鬆氣劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sōng qì jié",
+          "ascii": "song qi jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-neureojin-pae",
+      "lang": "ko",
+      "written": "늘어진 패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "neureojin pae",
+          "ascii": "neureojin pae"
+        }
+      ],
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-two-stage-ko",
+      "lang": "en",
+      "written": "Two-stage ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-two-step-ko",
+      "lang": "en",
+      "written": "Two-step ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-nidanko",
+      "lang": "ja",
+      "written": "二段コウ",
+      "reading": "にだんこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "nidankō",
+          "ascii": "nidanko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-liang-shou-jie",
+      "lang": "zh-Hans",
+      "written": "两手劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "liǎng shǒu jié",
+          "ascii": "liang shou jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-liang-shou-jie",
+      "lang": "zh-Hant",
+      "written": "兩手劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "liǎng shǒu jié",
+          "ascii": "liang shou jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-tao-jie",
+      "lang": "zh-Hans",
+      "written": "套劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tào jié",
+          "ascii": "tao jie"
+        }
+      ],
+      "usageNote": "Multi-stage ko in general, of which the two-stage ko is the usual case.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-tao-jie",
+      "lang": "zh-Hant",
+      "written": "套劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tào jié",
+          "ascii": "tao jie"
+        }
+      ],
+      "usageNote": "Multi-stage ko in general, of which the two-stage ko is the usual case.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-idanpae",
+      "lang": "ko",
+      "written": "이단패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "idanpae",
+          "ascii": "idanpae"
+        }
+      ],
+      "sources": [
+        "src-sl-multi-stage-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ten-thousand-year-ko",
+      "lang": "en",
+      "written": "Ten thousand year ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-thousand-year-ko",
+      "lang": "en",
+      "written": "Thousand year ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-mannenko",
+      "lang": "ja",
+      "written": "万年コウ",
+      "reading": "まんねんこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "mannenkō",
+          "ascii": "mannenko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-wan-nian-jie",
+      "lang": "zh-Hans",
+      "written": "万年劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wàn nián jié",
+          "ascii": "wan nian jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-wan-nian-jie",
+      "lang": "zh-Hant",
+      "written": "萬年劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wàn nián jié",
+          "ascii": "wan nian jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-mannyeonpae",
+      "lang": "ko",
+      "written": "만년패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "mannyeonpae",
+          "ascii": "mannyeonpae"
+        }
+      ],
+      "sources": [
+        "src-sl-ten-thousand-year-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-double-ko",
+      "lang": "en",
+      "written": "Double ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ryoko",
+      "lang": "ja",
+      "written": "両コウ",
+      "reading": "りょうこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ryōkō",
+          "ascii": "ryoko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shuang-jie",
+      "lang": "zh-Hans",
+      "written": "双劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāng jié",
+          "ascii": "shuang jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shuang-jie",
+      "lang": "zh-Hant",
+      "written": "雙劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāng jié",
+          "ascii": "shuang jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-lian-huan-jie",
+      "lang": "zh-Hans",
+      "written": "连环劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "lián huán jié",
+          "ascii": "lian huan jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-lian-huan-jie",
+      "lang": "zh-Hant",
+      "written": "連環劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "lián huán jié",
+          "ascii": "lian huan jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-yangpae",
+      "lang": "ko",
+      "written": "양패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "yangpae",
+          "ascii": "yangpae"
+        }
+      ],
+      "sources": [
+        "src-sl-double-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-superko-cycles",
+      "lang": "en",
+      "written": "Long cycle",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-triple-ko",
+      "lang": "en",
+      "written": "Triple ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-quadruple-ko",
+      "lang": "en",
+      "written": "Quadruple ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sanko",
+      "lang": "ja",
+      "written": "三コウ",
+      "reading": "さんこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sankō",
+          "ascii": "sanko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-san-jie",
+      "lang": "zh-Hans",
+      "written": "三劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān jié",
+          "ascii": "san jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-san-jie",
+      "lang": "zh-Hant",
+      "written": "三劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān jié",
+          "ascii": "san jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-san-jie-xun-huan",
+      "lang": "zh-Hans",
+      "written": "三劫循环",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān jié xún huán",
+          "ascii": "san jie xun huan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-san-jie-xun-huan",
+      "lang": "zh-Hant",
+      "written": "三劫循環",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān jié xún huán",
+          "ascii": "san jie xun huan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-sampae",
+      "lang": "ko",
+      "written": "삼패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "sampae",
+          "ascii": "sampae"
+        }
+      ],
+      "sources": [
+        "src-sl-triple-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-picnic-ko",
+      "lang": "en",
+      "written": "Picnic ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-flower-viewing-ko",
+      "lang": "en",
+      "written": "Flower-viewing ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-hanamiko",
+      "lang": "ja",
+      "written": "花見コウ",
+      "reading": "はなみこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "hanamikō",
+          "ascii": "hanamiko"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hua-jian-jie",
+      "lang": "zh-Hans",
+      "written": "花见劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huā jiàn jié",
+          "ascii": "hua jian jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hua-jian-jie",
+      "lang": "zh-Hant",
+      "written": "花見劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "huā jiàn jié",
+          "ascii": "hua jian jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-wu-you-jie",
+      "lang": "zh-Hans",
+      "written": "无忧劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wú yōu jié",
+          "ascii": "wu you jie"
+        }
+      ],
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-wu-you-jie",
+      "lang": "zh-Hant",
+      "written": "無憂劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wú yōu jié",
+          "ascii": "wu you jie"
+        }
+      ],
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-kan-hua-jie",
+      "lang": "zh-Hans",
+      "written": "看花劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kàn huā jié",
+          "ascii": "kan hua jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-kan-hua-jie",
+      "lang": "zh-Hant",
+      "written": "看花劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kàn huā jié",
+          "ascii": "kan hua jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-kkonnoripae",
+      "lang": "ko",
+      "written": "꽃놀이패",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "kkonnoripae",
+          "ascii": "kkonnoripae"
+        }
+      ],
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-decisive-ko",
+      "lang": "en",
+      "written": "Game-deciding ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-all-dominating-ko",
+      "lang": "en",
+      "written": "All-dominating ko",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-tenkako",
+      "lang": "ja",
+      "written": "天下コウ",
+      "reading": "てんかこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "tenkakō",
+          "ascii": "tenkako"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ippatsuko",
+      "lang": "ja",
+      "written": "一発コウ",
+      "reading": "いっぱつこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ippatsukō",
+          "ascii": "ippatsuko"
+        }
+      ],
+      "usageNote": "Colloquial.",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-tian-xia-jie",
+      "lang": "zh-Hans",
+      "written": "天下劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tiān xià jié",
+          "ascii": "tian xia jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-tian-xia-jie",
+      "lang": "zh-Hant",
+      "written": "天下劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tiān xià jié",
+          "ascii": "tian xia jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-sheng-si-jie",
+      "lang": "zh-Hans",
+      "written": "生死劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēng sǐ jié",
+          "ascii": "sheng si jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-sheng-si-jie",
+      "lang": "zh-Hant",
+      "written": "生死劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēng sǐ jié",
+          "ascii": "sheng si jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-tian-xia-da-jie",
+      "lang": "zh-Hans",
+      "written": "天下大劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tiān xià dà jié",
+          "ascii": "tian xia da jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-tian-xia-da-jie",
+      "lang": "zh-Hant",
+      "written": "天下大劫",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tiān xià dà jié",
+          "ascii": "tian xia da jie"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
       ],
       "since": "0.3.0"
     }
@@ -24684,6 +27132,2424 @@
         "src-ontology-design"
       ],
       "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|liberty-counting|capturing-race",
+      "type": "PART_OF",
+      "from": "liberty-counting",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-capturing-race"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|liberty-counting|liberties",
+      "type": "REQUIRES",
+      "from": "liberty-counting",
+      "to": "liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-capturing-race"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-liberty-counting|liberty-counting",
+      "type": "DENOTES",
+      "from": "term-en-liberty-counting",
+      "to": "liberty-counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-counting-liberties|liberty-counting",
+      "type": "DENOTES",
+      "from": "term-en-counting-liberties",
+      "to": "liberty-counting",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-bi-qi|liberty-counting",
+      "type": "DENOTES",
+      "from": "term-zh-hans-bi-qi",
+      "to": "liberty-counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-bi-qi|liberty-counting",
+      "type": "DENOTES",
+      "from": "term-zh-hant-bi-qi",
+      "to": "liberty-counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|outside-liberties|liberty-counting",
+      "type": "PART_OF",
+      "from": "outside-liberties",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-outside-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|outside-liberties|shared-liberties",
+      "type": "CONTRASTS_WITH",
+      "from": "outside-liberties",
+      "to": "shared-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-outside-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-outside-liberties|outside-liberties",
+      "type": "DENOTES",
+      "from": "term-en-outside-liberties",
+      "to": "outside-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-external-liberties|outside-liberties",
+      "type": "DENOTES",
+      "from": "term-en-external-liberties",
+      "to": "outside-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sotodame|outside-liberties",
+      "type": "DENOTES",
+      "from": "term-ja-sotodame",
+      "to": "outside-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-wai-qi|outside-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-wai-qi",
+      "to": "outside-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-wai-qi|outside-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-wai-qi",
+      "to": "outside-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|shared-liberties|liberty-counting",
+      "type": "PART_OF",
+      "from": "shared-liberties",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-inside-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-shared-liberties|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-en-shared-liberties",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-inside-liberties|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-en-inside-liberties",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-mutual-liberties|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-en-mutual-liberties",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kyotsudame|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-ja-kyotsudame",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-uchidame|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-ja-uchidame",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-gong-qi|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-gong-qi",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-gong-qi|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-gong-qi",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-gongqi|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-gongqi",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-gongqi|shared-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-gongqi",
+      "to": "shared-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|eye-liberties|liberty-counting",
+      "type": "PART_OF",
+      "from": "eye-liberties",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|eye-liberties|eye",
+      "type": "REQUIRES",
+      "from": "eye-liberties",
+      "to": "eye",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|eye-liberties|shared-liberties",
+      "type": "OVERLAPS_WITH",
+      "from": "eye-liberties",
+      "to": "shared-liberties",
+      "status": "active",
+      "note": "Both are liberties on the inside of the race, and some writers call both 'inside' or 'internal' liberties. Eye liberties are enclosed by one group alone and count only for that group; shared liberties touch both groups, and whom they count for depends on the eyes.",
+      "sources": [
+        "src-sl-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-eye-liberties|eye-liberties",
+      "type": "DENOTES",
+      "from": "term-en-eye-liberties",
+      "to": "eye-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-yan-qi-2|eye-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-yan-qi-2",
+      "to": "eye-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-yan-qi-2|eye-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-yan-qi-2",
+      "to": "eye-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-nei-qi|eye-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-nei-qi",
+      "to": "eye-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-nei-qi|eye-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-nei-qi",
+      "to": "eye-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|big-eye-liberties|liberty-counting",
+      "type": "PART_OF",
+      "from": "big-eye-liberties",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-big-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|big-eye-liberties|eye-space",
+      "type": "REQUIRES",
+      "from": "big-eye-liberties",
+      "to": "eye-space",
+      "status": "active",
+      "sources": [
+        "src-sl-big-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|big-eye-liberties|eye-liberties",
+      "type": "REQUIRES",
+      "from": "big-eye-liberties",
+      "to": "eye-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-big-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|big-eye-liberties|nakade",
+      "type": "OVERLAPS_WITH",
+      "from": "big-eye-liberties",
+      "to": "nakade",
+      "status": "active",
+      "note": "Both concern a dead eye shape filled from inside, and Sensei's Library uses 'nakade liberties' as another name for eye liberties. Nakade is the killing play that makes the shape dead; big eye liberties counts how many moves the capture then takes in a race.",
+      "sources": [
+        "src-sl-big-eye-liberties"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-big-eye-liberties|big-eye-liberties",
+      "type": "DENOTES",
+      "from": "term-en-big-eye-liberties",
+      "to": "big-eye-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|approach-move|capturing-race",
+      "type": "PART_OF",
+      "from": "approach-move",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-approach-move"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|approach-move|liberty-counting",
+      "type": "REQUIRES",
+      "from": "approach-move",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-approach-move"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|approach-move|shortage-of-liberties",
+      "type": "OVERLAPS_WITH",
+      "from": "approach-move",
+      "to": "shortage-of-liberties",
+      "status": "active",
+      "note": "A shortage of liberties in the attacker's own stones is the usual reason an approach move is needed. Shortage of liberties is the weakness; the approach move is the extra move it costs in the race.",
+      "sources": [
+        "src-sl-approach-move"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-approach-move|approach-move",
+      "type": "DENOTES",
+      "from": "term-en-approach-move",
+      "to": "approach-move",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-damezume|approach-move",
+      "type": "DENOTES",
+      "from": "term-ja-damezume",
+      "to": "approach-move",
+      "status": "active",
+      "preferred": true,
+      "sense": "approach move in a capturing race (sense 1 on the Japanese Go Terms page; sense 2 is filling neutral points before the end of the game)",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|eye-vs-no-eye|capturing-race",
+      "type": "PART_OF",
+      "from": "eye-vs-no-eye",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|eye-vs-no-eye|liberty-counting",
+      "type": "REQUIRES",
+      "from": "eye-vs-no-eye",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|eye-vs-no-eye|eye",
+      "type": "REQUIRES",
+      "from": "eye-vs-no-eye",
+      "to": "eye",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-eye-vs-no-eye|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-en-eye-vs-no-eye",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-one-eye-versus-no-eye|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-en-one-eye-versus-no-eye",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-mearimenashi|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-ja-mearimenashi",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-you-yan-sha-wu-yan|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-zh-hans-you-yan-sha-wu-yan",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-you-yan-sha-wu-yan|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-zh-hant-you-yan-sha-wu-yan",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-you-yan-sha-xia|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-zh-hans-you-yan-sha-xia",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-you-yan-sha-xia|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-zh-hant-you-yan-sha-xia",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-yugamuga|eye-vs-no-eye",
+      "type": "DENOTES",
+      "from": "term-ko-yugamuga",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|big-eye-vs-small-eye|capturing-race",
+      "type": "PART_OF",
+      "from": "big-eye-vs-small-eye",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|big-eye-vs-small-eye|big-eye-liberties",
+      "type": "REQUIRES",
+      "from": "big-eye-vs-small-eye",
+      "to": "big-eye-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|big-eye-vs-small-eye|eye-vs-no-eye",
+      "type": "REQUIRES",
+      "from": "big-eye-vs-small-eye",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "sources": [
+        "src-sl-eye-vs-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|big-eye-vs-small-eye|eye-vs-no-eye",
+      "type": "OVERLAPS_WITH",
+      "from": "big-eye-vs-small-eye",
+      "to": "eye-vs-no-eye",
+      "status": "active",
+      "note": "The same principle, that the favoured side counts the shared liberties, applies to both. In eye versus no eye the advantage is having an eye at all; here both sides have one and the advantage is the bigger eye.",
+      "sources": [
+        "src-sl-eye-vs-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-big-eye-vs-small-eye|big-eye-vs-small-eye",
+      "type": "DENOTES",
+      "from": "term-en-big-eye-vs-small-eye",
+      "to": "big-eye-vs-small-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-onakakonaka|big-eye-vs-small-eye",
+      "type": "DENOTES",
+      "from": "term-ja-onakakonaka",
+      "to": "big-eye-vs-small-eye",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-onakakonaka-2|big-eye-vs-small-eye",
+      "type": "DENOTES",
+      "from": "term-ja-onakakonaka-2",
+      "to": "big-eye-vs-small-eye",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|no-eye-race|capturing-race",
+      "type": "PART_OF",
+      "from": "no-eye-race",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-no-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "RESULTS_IN|no-eye-race|seki",
+      "type": "RESULTS_IN",
+      "from": "no-eye-race",
+      "to": "seki",
+      "status": "active",
+      "sources": [
+        "src-sl-no-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|no-eye-race|shared-liberties",
+      "type": "REQUIRES",
+      "from": "no-eye-race",
+      "to": "shared-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-no-eye-vs-no-eye"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-no-eye-race|no-eye-race",
+      "type": "DENOTES",
+      "from": "term-en-no-eye-race",
+      "to": "no-eye-race",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|fill-order|capturing-race",
+      "type": "PART_OF",
+      "from": "fill-order",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-fill-outside-liberties-first"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|fill-order|liberty-counting",
+      "type": "REQUIRES",
+      "from": "fill-order",
+      "to": "liberty-counting",
+      "status": "active",
+      "sources": [
+        "src-sl-fill-outside-liberties-first"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-fill-order|fill-order",
+      "type": "DENOTES",
+      "from": "term-en-fill-order",
+      "to": "fill-order",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|increase-liberties|liberty-tesuji",
+      "type": "IS_A",
+      "from": "increase-liberties",
+      "to": "liberty-tesuji",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|increase-liberties|gain-liberties",
+      "type": "SERVES",
+      "from": "increase-liberties",
+      "to": "gain-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|increase-liberties|capturing-race",
+      "type": "APPLIED_IN",
+      "from": "increase-liberties",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|increase-liberties|descent",
+      "type": "USES",
+      "from": "increase-liberties",
+      "to": "descent",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|increase-liberties|cutting-move",
+      "type": "USES",
+      "from": "increase-liberties",
+      "to": "cutting-move",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|increase-liberties|reduce-liberties",
+      "type": "CONTRASTS_WITH",
+      "from": "increase-liberties",
+      "to": "reduce-liberties",
+      "status": "active",
+      "sources": [
+        "src-sl-stretch-to-gain-a-liberty"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-increase-liberties|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-en-increase-liberties",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-chang-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-chang-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": true,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-chang-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-chang-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": true,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-yan-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-yan-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-yan-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-yan-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-kuan-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-kuan-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-kuan-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-kuan-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "the technique of gaining liberties",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shen-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shen-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shen-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shen-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-song-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-song-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-song-qi|increase-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-song-qi",
+      "to": "increase-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|reduce-liberties|liberty-tesuji",
+      "type": "IS_A",
+      "from": "reduce-liberties",
+      "to": "liberty-tesuji",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|reduce-liberties|capture",
+      "type": "SERVES",
+      "from": "reduce-liberties",
+      "to": "capture",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|reduce-liberties|capturing-race",
+      "type": "APPLIED_IN",
+      "from": "reduce-liberties",
+      "to": "capturing-race",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|reduce-liberties|throw-in",
+      "type": "USES",
+      "from": "reduce-liberties",
+      "to": "throw-in",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|reduce-liberties|squeeze",
+      "type": "USES",
+      "from": "reduce-liberties",
+      "to": "squeeze",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|reduce-liberties|attachment",
+      "type": "USES",
+      "from": "reduce-liberties",
+      "to": "attachment",
+      "status": "active",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|reduce-liberties|shortage-of-liberties",
+      "type": "OVERLAPS_WITH",
+      "from": "reduce-liberties",
+      "to": "shortage-of-liberties",
+      "status": "active",
+      "note": "Reducing liberties often works by creating a shortage of liberties, as the throw-in does. Shortage of liberties is the state of the stones; reduce liberties is the technique of taking liberties away efficiently.",
+      "sources": [
+        "src-sl-throw-in"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-reduce-liberties|reduce-liberties",
+      "type": "DENOTES",
+      "from": "term-en-reduce-liberties",
+      "to": "reduce-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jin-qi|reduce-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jin-qi",
+      "to": "reduce-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jin-qi|reduce-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jin-qi",
+      "to": "reduce-liberties",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shou-qi|reduce-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shou-qi",
+      "to": "reduce-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shou-qi|reduce-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shou-qi",
+      "to": "reduce-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shen-qi|gain-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shen-qi",
+      "to": "gain-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shen-qi|gain-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shen-qi",
+      "to": "gain-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-song-qi|gain-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hans-song-qi",
+      "to": "gain-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-song-qi|gain-liberties",
+      "type": "DENOTES",
+      "from": "term-zh-hant-song-qi",
+      "to": "gain-liberties",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|ko-fight|ko",
+      "type": "PART_OF",
+      "from": "ko-fight",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-ko-fight"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|ko-fight|win-ko",
+      "type": "SERVES",
+      "from": "ko-fight",
+      "to": "win-ko",
+      "status": "active",
+      "sources": [
+        "src-sl-ko-fight"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|ko-fight|volatility",
+      "type": "EXPRESSES",
+      "from": "ko-fight",
+      "to": "volatility",
+      "status": "active",
+      "strength": 0.5,
+      "pole": "right",
+      "sources": [
+        "src-sl-ko-fight"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ko-fight|ko-fight",
+      "type": "DENOTES",
+      "from": "term-en-ko-fight",
+      "to": "ko-fight",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-koarasoi|ko-fight",
+      "type": "DENOTES",
+      "from": "term-ja-koarasoi",
+      "to": "ko-fight",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jie-zheng|ko-fight",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jie-zheng",
+      "to": "ko-fight",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jie-zheng|ko-fight",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jie-zheng",
+      "to": "ko-fight",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|ko-threat|ko-fight",
+      "type": "PART_OF",
+      "from": "ko-threat",
+      "to": "ko-fight",
+      "status": "active",
+      "sources": [
+        "src-sl-ko-threat"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|ko-threat|sente",
+      "type": "OVERLAPS_WITH",
+      "from": "ko-threat",
+      "to": "sente",
+      "status": "active",
+      "note": "Both are moves the opponent is expected to answer. Sente describes any move that keeps the initiative; a ko threat is played to lift a ko ban and is judged by whether it lets the player retake the ko, and Sensei's Library warns against playing threats merely because they are sente.",
+      "sources": [
+        "src-sl-ko-threat"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ko-threat|ko-threat",
+      "type": "DENOTES",
+      "from": "term-en-ko-threat",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ko-material|ko-threat",
+      "type": "DENOTES",
+      "from": "term-en-ko-material",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kodate|ko-threat",
+      "type": "DENOTES",
+      "from": "term-ja-kodate",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kozai|ko-threat",
+      "type": "DENOTES",
+      "from": "term-ja-kozai",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jie-cai|ko-threat",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jie-cai",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jie-cai|ko-threat",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jie-cai",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-paetgam|ko-threat",
+      "type": "DENOTES",
+      "from": "term-ko-paetgam",
+      "to": "ko-threat",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|ko-threat-counting|ko",
+      "type": "PART_OF",
+      "from": "ko-threat-counting",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-finding-ko-threats"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|ko-threat-counting|positional-judgment",
+      "type": "PART_OF",
+      "from": "ko-threat-counting",
+      "to": "positional-judgment",
+      "status": "active",
+      "sources": [
+        "src-sl-finding-ko-threats"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|ko-threat-counting|ko-threat",
+      "type": "REQUIRES",
+      "from": "ko-threat-counting",
+      "to": "ko-threat",
+      "status": "active",
+      "sources": [
+        "src-sl-finding-ko-threats"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ko-threat-counting|ko-threat-counting",
+      "type": "DENOTES",
+      "from": "term-en-ko-threat-counting",
+      "to": "ko-threat-counting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|direct-ko|ko",
+      "type": "PART_OF",
+      "from": "direct-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-direct-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-direct-ko|direct-ko",
+      "type": "DENOTES",
+      "from": "term-en-direct-ko",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-real-ko|direct-ko",
+      "type": "DENOTES",
+      "from": "term-en-real-ko",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-honko|direct-ko",
+      "type": "DENOTES",
+      "from": "term-ja-honko",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-itteko|direct-ko",
+      "type": "DENOTES",
+      "from": "term-ja-itteko",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jin-qi-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jin-qi-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jin-qi-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jin-qi-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jin-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jin-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jin-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jin-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-yi-shou-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-yi-shou-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-yi-shou-jie|direct-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-yi-shou-jie",
+      "to": "direct-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|approach-ko|ko",
+      "type": "PART_OF",
+      "from": "approach-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|approach-ko|direct-ko",
+      "type": "REQUIRES",
+      "from": "approach-ko",
+      "to": "direct-ko",
+      "status": "active",
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|approach-ko|ten-thousand-year-ko",
+      "type": "OVERLAPS_WITH",
+      "from": "approach-ko",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "note": "Both involve a kind of approach move before a direct ko exists. In an approach ko the approaching side is the one that wants to win the ko; in a ten thousand year ko the side that converts it to a direct ko hands the opponent the first capture, so neither side wants to start it.",
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|approach-ko|two-stage-ko",
+      "type": "OVERLAPS_WITH",
+      "from": "approach-ko",
+      "to": "two-stage-ko",
+      "status": "active",
+      "note": "Both need more than one ignored ko threat to win. In an approach ko all the fighting stays at one ko mouth and the underdog can at best make it direct; in a two-stage ko winning one ko opens a new ko mouth, so the underdog can become the favourite.",
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-approach-ko|approach-ko",
+      "type": "DENOTES",
+      "from": "term-en-approach-ko",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-indirect-ko|approach-ko",
+      "type": "DENOTES",
+      "from": "term-en-indirect-ko",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yoseko|approach-ko",
+      "type": "DENOTES",
+      "from": "term-ja-yoseko",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-huan-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-huan-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-huan-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-huan-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-kuan-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-kuan-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-kuan-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-kuan-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-song-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-song-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-song-qi-jie|approach-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-song-qi-jie",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-neureojin-pae|approach-ko",
+      "type": "DENOTES",
+      "from": "term-ko-neureojin-pae",
+      "to": "approach-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|two-stage-ko|ko",
+      "type": "PART_OF",
+      "from": "two-stage-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-multi-stage-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-two-stage-ko|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-en-two-stage-ko",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-two-step-ko|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-en-two-step-ko",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-nidanko|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-ja-nidanko",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-liang-shou-jie|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-liang-shou-jie",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-liang-shou-jie|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-liang-shou-jie",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tao-jie|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tao-jie",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tao-jie|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tao-jie",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-idanpae|two-stage-ko",
+      "type": "DENOTES",
+      "from": "term-ko-idanpae",
+      "to": "two-stage-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-multi-stage-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|ten-thousand-year-ko|ko",
+      "type": "PART_OF",
+      "from": "ten-thousand-year-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-ten-thousand-year-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ten-thousand-year-ko|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-en-ten-thousand-year-ko",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-thousand-year-ko|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-en-thousand-year-ko",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-mannenko|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-ja-mannenko",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-wan-nian-jie|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-wan-nian-jie",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-wan-nian-jie|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-wan-nian-jie",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-mannyeonpae|ten-thousand-year-ko",
+      "type": "DENOTES",
+      "from": "term-ko-mannyeonpae",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-ten-thousand-year-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|double-ko|ko",
+      "type": "PART_OF",
+      "from": "double-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-double-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|double-ko|seki",
+      "type": "OVERLAPS_WITH",
+      "from": "double-ko",
+      "to": "seki",
+      "status": "active",
+      "note": "A double ko seki is both: seki is the general state of mutual life, while double ko is the two-ko shape that can produce it, and can equally give life or death.",
+      "sources": [
+        "src-sl-double-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|double-ko|superko-cycles",
+      "type": "OVERLAPS_WITH",
+      "from": "double-ko",
+      "to": "superko-cycles",
+      "status": "active",
+      "note": "A double ko on its own is not a long cycle, but a double ko seki combined with one more ko gives a triple ko, which is one of the long cycles.",
+      "sources": [
+        "src-sl-double-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-double-ko|double-ko",
+      "type": "DENOTES",
+      "from": "term-en-double-ko",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ryoko|double-ko",
+      "type": "DENOTES",
+      "from": "term-ja-ryoko",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shuang-jie|double-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shuang-jie",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shuang-jie|double-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shuang-jie",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-lian-huan-jie|double-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-lian-huan-jie",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-lian-huan-jie|double-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-lian-huan-jie",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-yangpae|double-ko",
+      "type": "DENOTES",
+      "from": "term-ko-yangpae",
+      "to": "double-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-double-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|superko-cycles|ko",
+      "type": "PART_OF",
+      "from": "superko-cycles",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-triple-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-superko-cycles|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-en-superko-cycles",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-triple-ko|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-en-triple-ko",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-quadruple-ko|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-en-quadruple-ko",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sanko|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-ja-sanko",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-san-jie|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-zh-hans-san-jie",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-san-jie|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-zh-hant-san-jie",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-san-jie-xun-huan|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-zh-hans-san-jie-xun-huan",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-san-jie-xun-huan|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-zh-hant-san-jie-xun-huan",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-sampae|superko-cycles",
+      "type": "DENOTES",
+      "from": "term-ko-sampae",
+      "to": "superko-cycles",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-triple-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|picnic-ko|ko",
+      "type": "PART_OF",
+      "from": "picnic-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-picnic-ko|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-en-picnic-ko",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-flower-viewing-ko|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-en-flower-viewing-ko",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-hanamiko|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-ja-hanamiko",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hua-jian-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hua-jian-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hua-jian-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hua-jian-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-wu-you-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-wu-you-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-wu-you-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-wu-you-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-kan-hua-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-kan-hua-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-kan-hua-jie|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-kan-hua-jie",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-kkonnoripae|picnic-ko",
+      "type": "DENOTES",
+      "from": "term-ko-kkonnoripae",
+      "to": "picnic-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-hanami-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|decisive-ko|ko",
+      "type": "PART_OF",
+      "from": "decisive-ko",
+      "to": "ko",
+      "status": "active",
+      "sources": [
+        "src-sl-game-deciding-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-decisive-ko|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-en-decisive-ko",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-all-dominating-ko|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-en-all-dominating-ko",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-tenkako|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-ja-tenkako",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ippatsuko|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-ja-ippatsuko",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tian-xia-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tian-xia-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tian-xia-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tian-xia-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-sheng-si-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-sheng-si-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-sheng-si-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-sheng-si-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tian-xia-da-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tian-xia-da-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tian-xia-da-jie|decisive-ko",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tian-xia-da-jie",
+      "to": "decisive-ko",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|approach-ko|approach-move",
+      "type": "OVERLAPS_WITH",
+      "from": "approach-ko",
+      "to": "approach-move",
+      "status": "active",
+      "note": "Sensei's Library (Approach Move) calls a ko that needs one or more approach moves to win an approach ko. The approach move is the extra move itself, in a race or a ko; an approach ko is the kind of ko that needs it. Source: src-sl-approach-move.",
+      "sources": [
+        "src-sl-approach-ko"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|sending-two-returning-one|superko-cycles",
+      "type": "OVERLAPS_WITH",
+      "from": "sending-two-returning-one",
+      "to": "superko-cycles",
+      "status": "active",
+      "note": "Sending two, returning one is one specific three-move cycle made by a self-atari of two stones, filed as a technique; this node covers long cycles in general, mostly made of several kos, and the rules treat the two differently (Chinese superko in practice names sending two, returning one explicitly).",
+      "sources": [
+        "src-sl-sending-two-returning-one"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|seki|ten-thousand-year-ko",
+      "type": "OVERLAPS_WITH",
+      "from": "seki",
+      "to": "ten-thousand-year-ko",
+      "status": "active",
+      "note": "A ten thousand year ko is a ko position that either side can avoid by settling it as seki, and under Japanese rules it counts as seki if left unplayed; seki is the settled state of mutual life, while the ten thousand year ko can still be turned into a direct ko and fought.",
+      "sources": [
+        "src-sl-seki"
+      ],
+      "since": "0.3.0"
     }
   ],
   "sources": [
@@ -25922,6 +30788,342 @@
       "kind": "book",
       "title": "Davies, Life and Death (Elementary Go Series)",
       "locator": "chapters 29 and 30 ('The Carpenter's Square', 'The Weak Carpenter's Square'), per the Sensei's Library table of contents (Life And Death - the book) and the Carpenter's Square page"
+    },
+    {
+      "id": "src-sl-how-to-count-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: How to count liberties",
+      "url": "https://senseis.xmp.net/?HowToCountLiberties"
+    },
+    {
+      "id": "src-sl-counting-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Counting Liberties",
+      "url": "https://senseis.xmp.net/?CountingLiberties"
+    },
+    {
+      "id": "src-sl-capturing-race-formula",
+      "kind": "web",
+      "title": "Sensei's Library: Capturing race formula",
+      "url": "https://senseis.xmp.net/?CapturingRaceFormula"
+    },
+    {
+      "id": "src-sl-outside-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Outside Liberties",
+      "url": "https://senseis.xmp.net/?OutsideLiberties"
+    },
+    {
+      "id": "src-sl-inside-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Inside liberties",
+      "url": "https://senseis.xmp.net/?InsideLiberties"
+    },
+    {
+      "id": "src-sl-exclusive-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Exclusive liberties",
+      "url": "https://senseis.xmp.net/?ExclusiveLiberties"
+    },
+    {
+      "id": "src-sl-internal-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Internal liberties",
+      "url": "https://senseis.xmp.net/?InternalLiberties"
+    },
+    {
+      "id": "src-sl-eye-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Eye liberties",
+      "url": "https://senseis.xmp.net/?EyeLiberties"
+    },
+    {
+      "id": "src-sl-small-eye-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Small eye liberties",
+      "url": "https://senseis.xmp.net/?SmallEyeLiberties"
+    },
+    {
+      "id": "src-sl-big-eye-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Big Eye Liberties",
+      "url": "https://senseis.xmp.net/?BigEyeLiberties"
+    },
+    {
+      "id": "src-sl-big-eye",
+      "kind": "web",
+      "title": "Sensei's Library: Big Eye",
+      "url": "https://senseis.xmp.net/?BigEye"
+    },
+    {
+      "id": "src-sl-approach-move",
+      "kind": "web",
+      "title": "Sensei's Library: Approach Move",
+      "url": "https://senseis.xmp.net/?ApproachMove"
+    },
+    {
+      "id": "src-sl-approach-liberty",
+      "kind": "web",
+      "title": "Sensei's Library: Approach liberty",
+      "url": "https://senseis.xmp.net/?ApproachLiberty"
+    },
+    {
+      "id": "src-sl-fighting-liberty",
+      "kind": "web",
+      "title": "Sensei's Library: Fighting Liberty",
+      "url": "https://senseis.xmp.net/?FightingLiberty"
+    },
+    {
+      "id": "src-sl-eye-vs-no-eye",
+      "kind": "web",
+      "title": "Sensei's Library: Eye versus No Eye Capturing Race",
+      "url": "https://senseis.xmp.net/?EyeVersusNoEye"
+    },
+    {
+      "id": "src-sl-me-ari-me-nashi",
+      "kind": "web",
+      "title": "Sensei's Library: me-ari-me-nashi",
+      "url": "https://senseis.xmp.net/?MeAriMeNashi"
+    },
+    {
+      "id": "src-sl-eyes-win-semeais",
+      "kind": "web",
+      "title": "Sensei's Library: Eyes win semeais",
+      "url": "https://senseis.xmp.net/?EyesWinSemeais"
+    },
+    {
+      "id": "src-sl-eyes-that-lose-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Eyes that lose liberties",
+      "url": "https://senseis.xmp.net/?EyesThatLoseLiberties"
+    },
+    {
+      "id": "src-sl-eye-vs-eye",
+      "kind": "web",
+      "title": "Sensei's Library: Eye versus Eye Capturing Race",
+      "url": "https://senseis.xmp.net/?EyeVersusEyeCapturingRace"
+    },
+    {
+      "id": "src-sl-big-eye-wins-semeai",
+      "kind": "web",
+      "title": "Sensei's Library: Big Eye Wins Semeai",
+      "url": "https://senseis.xmp.net/?BigEyeWinsSemeai"
+    },
+    {
+      "id": "src-sl-no-eye-vs-no-eye",
+      "kind": "web",
+      "title": "Sensei's Library: No Eye versus No Eye Capturing Race",
+      "url": "https://senseis.xmp.net/?NoEyeVersusNoEyeCapturingRace"
+    },
+    {
+      "id": "src-sl-underdog",
+      "kind": "web",
+      "title": "Sensei's Library: Underdog",
+      "url": "https://senseis.xmp.net/?Underdog"
+    },
+    {
+      "id": "src-sl-fill-outside-liberties-first",
+      "kind": "web",
+      "title": "Sensei's Library: Fill outside liberties first",
+      "url": "https://senseis.xmp.net/?FillOutsideLibertiesFirst"
+    },
+    {
+      "id": "src-sl-diagonal-to-first-line",
+      "kind": "web",
+      "title": "Sensei's Library: Diagonal to the first line",
+      "url": "https://senseis.xmp.net/?DiagonalToTheFirstLine"
+    },
+    {
+      "id": "src-sl-dont-take-away-own-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: Don't take away your own liberties",
+      "url": "https://senseis.xmp.net/?DontTakeAwayYourOwnLiberties"
+    },
+    {
+      "id": "src-sl-stretch-to-gain-a-liberty",
+      "kind": "web",
+      "title": "Sensei's Library: Stretch to gain a liberty",
+      "url": "https://senseis.xmp.net/?StretchToGainALiberty"
+    },
+    {
+      "id": "src-sl-cut-to-gain-a-liberty",
+      "kind": "web",
+      "title": "Sensei's Library: Cut to gain a liberty",
+      "url": "https://senseis.xmp.net/?CutToGainALiberty"
+    },
+    {
+      "id": "src-sl-nose-point",
+      "kind": "web",
+      "title": "Sensei's Library: Nose point",
+      "url": "https://senseis.xmp.net/?NosePoint"
+    },
+    {
+      "id": "src-sl-squeeze-tesuji",
+      "kind": "web",
+      "title": "Sensei's Library: Squeeze tesuji",
+      "url": "https://senseis.xmp.net/?SqueezeTesuji"
+    },
+    {
+      "id": "src-sl-two-stone-corner-squeeze",
+      "kind": "web",
+      "title": "Sensei's Library: Two Stone Corner Squeeze",
+      "url": "https://senseis.xmp.net/?TwoStoneCornerSqueeze"
+    },
+    {
+      "id": "src-sl-counting-liberties-book",
+      "kind": "web",
+      "title": "Sensei's Library: Counting Liberties and Winning Capturing Races",
+      "url": "https://senseis.xmp.net/?CountingLibertiesAndWinningCapturingRaces"
+    },
+    {
+      "id": "src-sl-capturing-races-1",
+      "kind": "web",
+      "title": "Sensei's Library: Capturing Races 1",
+      "url": "https://senseis.xmp.net/?CapturingRaces1"
+    },
+    {
+      "id": "src-hunter-counting-liberties",
+      "kind": "book",
+      "title": "Hunter, Counting Liberties and Winning Capturing Races (Slate and Shell, 2003)",
+      "locator": "chapter 1, the six types of capturing race, per the Sensei's Library book page"
+    },
+    {
+      "id": "src-sl-ko-fight",
+      "kind": "web",
+      "title": "Sensei's Library: Ko fight",
+      "url": "https://senseis.xmp.net/?KoFight"
+    },
+    {
+      "id": "src-sl-ko-threat",
+      "kind": "web",
+      "title": "Sensei's Library: Ko Threat",
+      "url": "https://senseis.xmp.net/?KoThreat"
+    },
+    {
+      "id": "src-sl-ko-types",
+      "kind": "web",
+      "title": "Sensei's Library: Ko Types",
+      "url": "https://senseis.xmp.net/?KoTypes"
+    },
+    {
+      "id": "src-sl-ko-pages-taxonomy",
+      "kind": "web",
+      "title": "Sensei's Library: Ko Pages - Taxonomy",
+      "url": "https://senseis.xmp.net/?KoPagesTaxonomy"
+    },
+    {
+      "id": "src-sl-direct-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Direct ko",
+      "url": "https://senseis.xmp.net/?DirectKo"
+    },
+    {
+      "id": "src-sl-approach-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Approach Ko",
+      "url": "https://senseis.xmp.net/?ApproachKo"
+    },
+    {
+      "id": "src-sl-multi-stage-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Multi-stage ko",
+      "url": "https://senseis.xmp.net/?MultiStageKo"
+    },
+    {
+      "id": "src-sl-ten-thousand-year-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Ten Thousand Year Ko",
+      "url": "https://senseis.xmp.net/?TenThousandYearKo"
+    },
+    {
+      "id": "src-sl-hyperactive",
+      "kind": "web",
+      "title": "Sensei's Library: Hyperactive position",
+      "url": "https://senseis.xmp.net/?HyperActive"
+    },
+    {
+      "id": "src-sl-komaster",
+      "kind": "web",
+      "title": "Sensei's Library: Ko master",
+      "url": "https://senseis.xmp.net/?Komaster"
+    },
+    {
+      "id": "src-sl-double-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Double Ko",
+      "url": "https://senseis.xmp.net/?DoubleKo"
+    },
+    {
+      "id": "src-sl-double-ko-seki",
+      "kind": "web",
+      "title": "Sensei's Library: Double ko seki",
+      "url": "https://senseis.xmp.net/?DoubleKoSeki"
+    },
+    {
+      "id": "src-sl-triple-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Triple Ko",
+      "url": "https://senseis.xmp.net/?TripleKo"
+    },
+    {
+      "id": "src-sl-superko",
+      "kind": "web",
+      "title": "Sensei's Library: Superko",
+      "url": "https://senseis.xmp.net/?Superko"
+    },
+    {
+      "id": "src-sl-cycle",
+      "kind": "web",
+      "title": "Sensei's Library: Cycle",
+      "url": "https://senseis.xmp.net/?Cycle"
+    },
+    {
+      "id": "src-sl-hanami-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Hanami Ko",
+      "url": "https://senseis.xmp.net/?PicnicKo"
+    },
+    {
+      "id": "src-sl-game-deciding-ko",
+      "kind": "web",
+      "title": "Sensei's Library: Game-deciding Ko",
+      "url": "https://senseis.xmp.net/?AllDominatingKo"
+    },
+    {
+      "id": "src-sl-local-ko-threat",
+      "kind": "web",
+      "title": "Sensei's Library: Local Ko Threat",
+      "url": "https://senseis.xmp.net/?LocalKoThreat"
+    },
+    {
+      "id": "src-sl-loss-making-threats",
+      "kind": "web",
+      "title": "Sensei's Library: Loss-Making Threats",
+      "url": "https://senseis.xmp.net/?LosingKoThreat"
+    },
+    {
+      "id": "src-sl-muko",
+      "kind": "web",
+      "title": "Sensei's Library: Muko",
+      "url": "https://senseis.xmp.net/?FalseKoThreat"
+    },
+    {
+      "id": "src-sl-finding-ko-threats",
+      "kind": "web",
+      "title": "Sensei's Library: Finding ko threats",
+      "url": "https://senseis.xmp.net/?FindingKoThreats"
+    },
+    {
+      "id": "src-sl-ko-threat-playing-order",
+      "kind": "web",
+      "title": "Sensei's Library: Ko Threat - Playing Order",
+      "url": "https://senseis.xmp.net/?KoThreatPlayingOrder"
+    },
+    {
+      "id": "src-sl-remove-double-threats",
+      "kind": "web",
+      "title": "Sensei's Library: Remove double threats before you first capture the ko",
+      "url": "https://senseis.xmp.net/?RemoveDoubleThreatsBeforeYouFirstCaptureTheKo"
     }
   ],
   "styleDimensions": [
@@ -26625,6 +31827,46 @@
       "version": "0.3.0",
       "at": "2026-11-30",
       "note": "Phase 1, slice 1b."
+    },
+    {
+      "op": "add",
+      "ids": [
+        "liberty-counting",
+        "outside-liberties",
+        "shared-liberties",
+        "eye-liberties",
+        "big-eye-liberties",
+        "approach-move",
+        "eye-vs-no-eye",
+        "big-eye-vs-small-eye",
+        "no-eye-race",
+        "fill-order",
+        "increase-liberties",
+        "reduce-liberties",
+        "ko-fight",
+        "ko-threat",
+        "ko-threat-counting",
+        "direct-ko",
+        "approach-ko",
+        "two-stage-ko",
+        "ten-thousand-year-ko",
+        "double-ko",
+        "superko-cycles",
+        "picnic-ko",
+        "decisive-ko"
+      ],
+      "version": "0.3.0",
+      "at": "2026-11-30",
+      "note": "Phase 1, slice 1c."
+    },
+    {
+      "op": "edit",
+      "ids": [
+        "gain-liberties"
+      ],
+      "version": "0.3.0",
+      "at": "2026-11-30",
+      "note": "Phase 1, slice 1c: terms added."
     }
   ]
 }
