@@ -135,6 +135,9 @@ holds the tree; the history kit holds the positions along one path, built from t
 
 ## Step 6: Files shows what the kits read
 
+**Decided (2026-11-30):** built before Milestone 3 (`docs/StoneMind-App-Build-Plan-M3.md`), so this milestone is
+finished first.
+
 **Builds:** in Files, a game's SGF columns and inspector (the game info, `RU[]` beside its mapped rule set or flagged as
 unknown); problems the same where they have game info. **Proposed:** the inspector's board preview, drawn by the goban
 kit, since it is now in this milestone.

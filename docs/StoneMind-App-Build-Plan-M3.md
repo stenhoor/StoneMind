@@ -1,7 +1,7 @@
 # StoneMind App Build Plan: Milestone 3 (Playing KataGo in the browser)
 
-**Status:** a draft for the owner's approval. The owner approves the plan by merging it, and nothing in it is built
-before then. Each item is marked **Decided** (by the owner, with the date), **Proposed** (by this plan, approved with
+**Status:** approved by the owner (merged 2026-11-30). The owner answered the draft's open questions the same day; this
+update records the answers. Each item is marked **Decided** (by the owner, with the date), **Proposed** (by this plan, approved with
 it) or **Open** (a question for the owner).
 
 # Purpose
@@ -11,8 +11,8 @@ before the workspace kit and the panels. The design's order of work puts the thr
 "Order of work": 7. workspace kit, 8. panels, 9. the three uses). This milestone builds a plain Play goban ahead of them,
 to be fitted into workspaces when the workspace kit exists.
 
-**Open: Milestone 2's step 6** (Files shows what the kits read) isn't built. Playing doesn't need it.
-**Proposed:** it is moved after this milestone, and the Milestone 2 plan says so, so it isn't left looking done.
+**Decided (2026-11-30): Milestone 2's step 6 comes first.** Files shows what the kits read (Milestone 2 plan, step 6)
+is built and merged before this milestone's step 1, so Milestone 2 is finished before Play starts.
 
 # What exists to build on
 
@@ -37,8 +37,12 @@ One pull request per step.
   player, the moves, the board's size, the rule set in KataGo's form (the rules kit), komi and White's handicap bonus.
 - **The engine's move:** the move KataGo ranks first (`order` 0), which is the move KataGo's `genmove` plays when it
   doesn't randomise. A pass when that is its choice.
-- **The game:** whose turn it is, a move by the player checked by the history kit, the engine's reply, passing, resigning
-  (the player's), and the end at two passes (as the owner decided for every rule set, 2026-11-30).
+- **The game:** whose turn it is, a move by the player checked by the history kit, the engine's reply, passing,
+  resigning, and the end at two passes (as the owner decided for every rule set, 2026-11-30).
+- **The engine resigns** (**Decided**, 2026-11-30), as KataGo's GTP does with its example settings (`allowResignation`,
+  `resignThreshold = -0.90`, `resignConsecTurns = 3`): when its win/loss value stays under -0.90 on a scale of -1 to 1
+  (a win rate under 5%) for 3 of its turns in a row. **Proposed:** the analysis reply's win rate is converted to the
+  engine's own side first, since the analysis protocol may report it from Black's side.
 - **The end:** the player marks dead stones, with the engine's ownership as a suggestion, and the history kit counts.
 - **The record:** the game as SGF (`writeSgf`), with the players, rules (`RU`), komi (`KM`), handicap (`HA`), date and
   result.
@@ -61,7 +65,8 @@ count, handicap games, and the SGF read back by the SGF kit to the same game.
   - handicap, with the standard placements;
   - which engine (from Engines), and its strength.
 - **The game:** the board (the goban kit's drawing) with the last move marked, captures, whose turn it is, the engine
-  thinking, Pass and Resign. The engine's move appears when its search ends.
+  thinking, Pass and Resign. The engine's move appears when its search ends. When the engine resigns, the game says so
+  and ends.
 - **The end:** dead stones marked by clicking them, the engine's suggestion first; the count and result shown.
 - **Save to Files:** the game as an SGF in the open folder of Files' storage, where Files shows it as a game.
 - **Brand:** plain HTML and CSS on the brand's tokens and components, as the rest of the app.
@@ -77,16 +82,15 @@ In every target browser where the browser engine runs:
 1. A player can start a game against the browser engine from the Apps bar, choosing size, rules, komi, colour,
    handicap and strength.
 2. Their moves are checked by the kits; the engine answers with its move.
-3. The game ends at two passes or a resignation, and is counted with the dead stones the player marks.
+3. The game ends at two passes, or a resignation by either side, and is counted with the dead stones the player marks.
 4. The game is saved to Files as SGF, and the SGF kit reads it back as the same game.
 
-# Open questions for the owner
+# The owner's answers (2026-11-30)
 
-1. **Strength.** **Proposed:** visits only, as a setting with a few levels (for example 1, 10, 100 and 1000 visits). The
+1. **Strength: Decided,** visits only, as a setting with a few levels (for example 1, 10, 100 and 1000 visits). The
    human-like network (KataGo's human SL model, its own weights file) comes later.
-2. **Teaching games** (hints, a warning after a big mistake, take-backs). **Proposed:** not in this milestone: normal
+2. **Teaching games** (hints, a warning after a big mistake, take-backs): **Decided,** not in this milestone. Normal
    games only.
-3. **Clocks.** **Proposed:** none in this milestone.
-4. **The engine resigning.** **Proposed:** the engine doesn't resign in this milestone; it passes when its best move is
-   a pass.
-5. **Milestone 2's step 6.** **Proposed:** after this milestone (Purpose, above).
+3. **Clocks:** none in this milestone (proposed, approved with the plan).
+4. **The engine resigning: Decided,** it resigns at KataGo's threshold (step 1).
+5. **Milestone 2's step 6: Decided,** before this milestone (Purpose).
