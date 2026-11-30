@@ -125,8 +125,8 @@ Chromium, Firefox and WebKit for the drawing and input.
 - legality that needs earlier positions: simple ko, and positional and situational superko;
 - passes and the end of the game;
 - the button;
-- **Proposed:** counting at the end of the game, under the rule set's scoring and tax, with dead stones marked by the
-  player.
+- counting at the end of the game, under the rule set's scoring, with dead stones marked by the player. The rule sets'
+  taxes aren't handled yet (owner's decision, 2026-11-30; see `docs/OPEN-QUESTIONS.md` §30).
 
 **Proposed: where it meets the tree kit.** A game's history is the path from the tree's root to a node. The tree kit
 holds the tree; the history kit holds the positions along one path, built from the goban kit's board.

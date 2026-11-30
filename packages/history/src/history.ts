@@ -83,6 +83,11 @@ export class History {
   readonly button: Color | undefined;
   /** How the game ended, if this move ended it. */
   readonly end: GameEnd | undefined;
+  /**
+   * Where this line last started afresh: the start, setup, a change of turn, or a move out of turn (then, the position
+   * before that move). Counting finds the handicap from here.
+   */
+  readonly origin: History;
   // The situations a move may not recreate (superko), or count towards a long cycle (simple ko), newest first.
   private readonly memory: Situation;
   // Under simple ko: the situations in which each player passed.
@@ -96,6 +101,7 @@ export class History {
       memory: Situation;
       passedIn: Situation | undefined;
       occupied: Uint8Array | undefined;
+      origin: History | undefined;
     },
   ) {
     this.rules = fields.rules;
@@ -110,6 +116,7 @@ export class History {
     this.memory = fields.memory;
     this.passedIn = fields.passedIn;
     this.occupied = fields.occupied;
+    this.origin = fields.origin ?? this;
   }
 
   /** A history starting from a board (with any setup stones on it), with a player to move. */
@@ -127,6 +134,7 @@ export class History {
       memory: { board, toPlay, older: undefined },
       passedIn: undefined,
       occupied: occupiedBy(board, rules),
+      origin: undefined,
     });
   }
 
@@ -182,7 +190,7 @@ export class History {
   setup(stones: Parameters<Board['setup']>[0], toPlay: Color = this.toPlay): { history: History; removed: Point[] } {
     const { board, removed } = this.board.setup(stones);
     const history = this.restart(board, toPlay);
-    return { history: new History({ ...history.fields(), parent: this, played: undefined, moveNumber: this.moveNumber }), removed };
+    return { history: new History({ ...history.fields(), parent: this, played: undefined, moveNumber: this.moveNumber, origin: undefined }), removed };
   }
 
   private fields() {
@@ -199,6 +207,7 @@ export class History {
       memory: this.memory,
       passedIn: this.passedIn,
       occupied: this.occupied,
+      origin: this.origin as History | undefined,
     };
   }
 
@@ -214,6 +223,7 @@ export class History {
       memory: { board, toPlay, older: undefined },
       passedIn: undefined,
       occupied: occupiedBy(board, this.rules),
+      origin: undefined,
     });
   }
 
@@ -263,6 +273,7 @@ export class History {
       memory,
       passedIn,
       occupied,
+      origin: this.origin,
     });
     return { ok: true, history, captured: result.captured, suicided: result.suicided };
   }

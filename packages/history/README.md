@@ -10,9 +10,10 @@ alone can't judge these:
 It also reads a game record's line from SGF into positions, so a viewer can show the position at any node. It is
 step 5 of `docs/StoneMind-App-Build-Plan-M2.md`.
 
+It counts the game at the end, with the dead stones the players mark.
+
 It works outside every engine. It builds on the goban kit's board, and is checked against native KataGo's history
-(`cpp/game/boardhistory.cpp`), which it follows but doesn't copy. Counting at the end of the game (proposed in the
-plan) is not built yet.
+(`cpp/game/boardhistory.cpp`) and its count, which it follows but doesn't copy.
 
 ## What it has
 
@@ -49,10 +50,27 @@ plan) is not built yet.
 - **`readSgfLine(path, rules)`** reads a path of SGF nodes, root first: the board's size (`SZ`), then each node's setup,
   turn and move. It gives the history after each node. It reads tolerantly. A move that can't be read or played is
   left out, with a warning; so is setup that leaves stones without a liberty.
+- **`count(history, {komi, dead?})`** counts the game as it stands, under the rule set's scoring:
+  - **Area:** each player's stones plus the points they surround.
+  - **Territory:** the points each player surrounds plus their prisoners: stones captured during the game and dead
+    stones taken off at the end.
+  - **Who owns each point** is the goban kit's `areaOwners`, KataGo's area count, after the stones marked `dead` come
+    off. Stones inside the other colour's pass-alive territory come off without being marked; every other stone counts
+    as alive. Points bordering both colours, such as a seki's shared liberties, are no one's.
+  - **Added to the board's count:** `komi` (from the game's `KM`); the button's half point, under a rule set with it
+    (to the player to move, if no one took it); and White's handicap bonus (`whiteHandicapBonus`: none, N or N-1).
+  - **It gives:** each side's points, stones, territory, prisoners and dead stones; the komi, button and handicap
+    bonus; the score (White minus Black); the result as SGF writes it (`B+3.5`, `W+0.5`, `Draw`); and each point's
+    owner.
+  - **Not handled yet:** the rule sets' taxes (no points in seki; two points a group). `taxNotApplied` says when the
+    rule set has one.
+- **`handicapStones(history)`** counts the handicap as KataGo does, from where the line last started afresh
+  (`history.origin`): the black stones there, if there are no white ones, plus Black's moves in a row from there, with
+  White's passes between them. One stone or move is no handicap.
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 118 tests, taking about 0.8 s, plus the
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 195 tests, taking about 0.75 s, plus the
 goban and SGF kits' builds.
 
 - **Against native KataGo:** `test/goldens/katago-history.json` holds 111 games, with 14314 positions in all. It was
@@ -78,13 +96,36 @@ goban and SGF kits' builds.
     - 2 ends by a repeated pass;
     - 3 ends with no result.
   - **Refused, then played tolerantly:** 9 sample moves, each for a reason KataGo agrees with.
+- **Counting against native KataGo:** `test/goldens/katago-counts.json` holds 72 random games played to their end
+  under area scoring, with KataGo's count (`final_score`), captured by `scripts/capture-katago-counts.mjs`. With no
+  stones marked dead, the kit's count must be KataGo's in every game.
+  - **The games vary:** the board (5×5 to 9×9, square and rectangular), komi, the ko rule, suicide, the button and
+    the handicap bonus (none, N, N-1).
+  - **The starts:** an empty board; black handicap stones set up, then White or Black to move; or Black playing
+    several moves in a row (with a white pass between, now and then).
+  - **What the goldens hold:**
+    - 36 games with the button;
+    - 25 with a handicap bonus: 18 games count the handicap from Black's moves and 19 from setup;
+    - 20 with dead stones taken off unmarked;
+    - 57 with points owned by no one;
+    - 36 with multi-stone suicide legal.
 - **Hand-built lines:**
   - turns, lines and shared parents;
   - passes, the end and moves after it, under area and territory scoring;
   - the button;
   - setup, changes of turn, and moves out of turn starting the history afresh;
   - the samples read with `readSgfLine`, which must reach KataGo's positions;
-  - a broken record's warnings.
+  - a broken record's warnings;
+  - counting: area and territory scoring, captured and marked dead stones, a draw, the button, and the handicap from
+    setup, from Black's moves, and from setup during the game.
+- **Counting's breaks:** seven deliberate breaks were each caught by the goldens:
+  - a region kept vital for a group when multi-stone suicide is legal though it doesn't touch every stone in it;
+  - a small region meaning one with no inside point;
+  - every group pass-alive;
+  - no territory for groups that aren't pass-alive;
+  - the button's half point to the wrong player;
+  - a white pass breaking Black's handicap run;
+  - N-1 counted as N.
 - **The tests can fail:** seven deliberate breaks of the built kit were each caught:
   - situational superko compared as positional;
   - the button's pass counting towards the end;
@@ -95,18 +136,19 @@ goban and SGF kits' builds.
   - simple-ko passes keeping the memory.
 - **Speed:** every point's legality at every position of a 300-move 19×19 game under positional superko takes about
   0.1 ms a position. A legal move on a point that never held a stone can't recreate a position, so it needs no search,
-  as in KataGo.
+  as in KataGo. Counting a 250-move 19×19 game takes about 0.2 ms.
 
 To capture the goldens again, run this on a machine with KataGo (the model only has to load):
 
 ```bash
 npm run build -w @stonemind/history
 node packages/history/scripts/capture-katago-goldens.mjs --katago <katago> --model <model.bin.gz> --config <gtp.cfg>
+node packages/history/scripts/capture-katago-counts.mjs --katago <katago> --model <model.bin.gz> --config <gtp.cfg>
 ```
 
 ## Depends on
 
-- `@stonemind/goban`: the board.
+- `@stonemind/goban`: the board, and who owns each point at the count.
 - `@stonemind/rules`: the rule set's type.
 - `@stonemind/sgf`: reading a record's line.
 

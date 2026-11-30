@@ -36,6 +36,14 @@ but doesn't copy.
   so far), **`toString`** (rows of `.`, `X` and `O`, top first), **`equals`**, and **`toJSON` / `Board.fromJSON`**
   (plain JSON data).
 - **`hash`** (of the stones alone), **`sameStones`** and **`withoutKo`**, for the history kit's repeated positions.
+- **`areaOwners(board, rules)`** gives each point's owner when the game is counted as it stands, as native KataGo's
+  area count has it (Benson's algorithm for unconditional life):
+  - stones inside the other colour's pass-alive territory are that colour's: they are dead whatever is played;
+  - every other stone is its own colour's;
+  - an empty region is the colour's that alone borders it, and no one's if it borders both.
+
+  Stones that are dead but could still fight count as alive here: the history kit's counting takes the ones the
+  players mark.
 
 ### The drawing
 
@@ -67,8 +75,7 @@ but doesn't copy.
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 74 tests, taking about 0.8 s with the
-build. `npm run e2e`: the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 77 tests, taking about 0.7 s. `npm run e2e`: the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI
 runs it). There are 7 tests a browser, taking about 5 s for Chromium and Firefox together.
 
 - **Against native KataGo:** `test/goldens/katago-board.json` holds 52 games, with 8280 positions in all. It was
@@ -99,7 +106,9 @@ runs it). There are 7 tests a browser, taking about 5 s for Chromium and Firefox
   - the rules kit's named rule sets;
   - setup, including two groups without liberties removed together;
   - groups;
-  - the JSON form.
+  - the JSON form;
+  - who owns each point at the count (`areaOwners`). The count it gives is checked against KataGo's in the history
+    kit's counting goldens.
 - **The tests can fail:** six deliberate breaks of the built kit were each caught:
   - a ko point when the capturing stone has more liberties;
   - a single stone's suicide allowed;
@@ -142,5 +151,5 @@ node packages/goban/scripts/capture-katago-goldens.mjs --katago <katago> --model
 
 ## Used by
 
-`@stonemind/history`: its histories are built from the board. Planned: the goban panel and problem checking in
+`@stonemind/history`: its histories are built from the board, and its counting uses `areaOwners`. Planned: the goban panel and problem checking in
 `apps/web`.
