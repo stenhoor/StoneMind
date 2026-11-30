@@ -1,7 +1,7 @@
 # StoneMind App Build Plan: Milestone 4 (Workspaces, tiling and device profiles)
 
-**Status:** draft, for the owner's review. The owner approves the plan by merging it, and nothing in it is built
-before then. Each item is marked **Decided** (by the owner, with the date), **Proposed** (by this plan, approved with
+**Status:** approved by the owner (merged 2026-11-30). The owner answered the draft's open questions the same day;
+this update records the answers. Each item is marked **Decided** (by the owner, with the date), **Proposed** (by this plan, approved with
 it) or **Open** (a question for the owner).
 
 # Purpose
@@ -13,8 +13,8 @@ work") goes on with:
 - 8. panels: game tree, notes, analysis, territory;
 - 9. the three uses: review, play, problems.
 
-**Proposed: the scope is step 7, the workspace kit,** ending with Play in a workspace of its own. The panels (step 8)
-and Review and Problems (step 9) get their own plan. See Open question 1.
+**Decided (2026-11-30): the scope is step 7, the workspace kit,** ending with Play in a workspace of its own. The
+panels (step 8) and Review and Problems (step 9) get their own plan.
 
 # What is already decided
 
@@ -99,10 +99,14 @@ and keyboard splits, tabs, maximise and restore, and sizes at each profile's wid
 - **The Layouts bar:** the current workspace's presets, Reset splits, the device profile, and the workspace's engine
   (design, "The three bars").
 - **Singleton apps** open over the workspaces and close back to them (design, "The three bars").
+- **Decided (2026-11-30): workspaces come back after a reload.** The open workspaces, their splits, showing tabs and
+  maximised tile, and a game in progress are saved as JSON in OPFS, as the presets are, and restored when the page
+  loads again or the browser restarts. **Proposed:** they are saved as they change, a game after each move.
 - **Engines** gains its "which workspace uses which" column (OPEN-QUESTIONS §24).
 
 **Tests:** browser tests in all three browsers: two Play workspaces with different games, switching by card and by
-key, splits kept per workspace, Reset splits, closing, and Play's existing tests passing in a workspace.
+key, splits kept per workspace, Reset splits, closing, the workspaces and a game in progress restored after a reload,
+and Play's existing tests passing in a workspace.
 
 ## Step 4: Device profiles, and the preset editor
 
@@ -123,13 +127,14 @@ new workspace, and the profile changing with the width.
 - **Rules** that choose a new workspace's preset by source or profile (design, "Tiling"): each type opens with its
   default until there is more than one source per type.
 - **A panel in a browser tab of its own** (design, "Tabs and panels"), with the session kept in step by
-  `BroadcastChannel`: see Open question 3.
+  `BroadcastChannel`: **Decided (2026-11-30),** with the panels, as only the goban and the game panel exist now.
 - **Syncing profiles across devices** stays an open question in the design.
 
 # Milestone 4 is done when
 
 In Chromium, Firefox and WebKit:
-1. Play opens in a workspace, and two Play workspaces can run side by side, each with its own game.
+1. Play opens in a workspace, and two Play workspaces can run side by side, each with its own game. Open workspaces,
+   and a game in progress, come back after a reload.
 2. The player moves between workspaces by the Workspaces bar, by keys 1 to 9, and through the strip.
 3. Each workspace's tiles follow a preset; every split can be dragged or moved by keyboard; tiles can be tabbed,
    maximised and restored; Reset splits returns to the preset.
@@ -137,11 +142,8 @@ In Chromium, Firefox and WebKit:
    visits.
 5. Profiles can be exported to a JSON file and imported back.
 
-# Open questions for the owner
+# The owner's answers (2026-11-30)
 
-1. **Scope:** the workspace kit alone (proposed), or the workspace kit and the panels together?
-2. **Across a reload:** should the open workspaces, and a game in progress, come back when the page reloads or the
-   browser restarts? Proposed: yes. They would be stored as JSON in OPFS like the presets, since Play now keeps its
-   game only for the visit.
-3. **A panel in a tab of its own:** in this milestone, or with the panels? Proposed: with the panels, as only the
-   goban and the game panel exist now.
+1. **Scope: Decided,** the workspace kit alone (Purpose). The panels, Review and Problems get the next plan.
+2. **Across a reload: Decided,** open workspaces and a game in progress come back (step 3).
+3. **A panel in a tab of its own: Decided,** with the panels, not in this milestone (Not in this milestone).
