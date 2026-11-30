@@ -618,3 +618,28 @@ another workspace needs the same line.
 
 Interim: `packages/ontology/vitest.config.ts`.
 
+
+## 33. Play: the page's choices (apps/web, Milestone 3 step 2)
+
+Decided in the code, where the plan and the design leave it open:
+- **Where Play lives:** it opens from the Apps bar like Files and Engines (one sheet filling the desk) until the
+  workspace kit gives it a workspace, and keeps its game for the whole visit, so looking at Files or Engines doesn't
+  lose it.
+- **Which engines:** the ones running in Engines, by their names there. Play doesn't start engines; with none running
+  it says so and offers Engines. Engines and Play share one connection to the engine host, so the host counts the page
+  as one tab.
+- **A new game's defaults:** 19×19, Japanese rules, Black, no handicap, 100 visits a move. Komi follows the rule set
+  (its own komi), or is half a point with a handicap, whenever the rule set or handicap changes; the player can then
+  change it.
+- **Resigning** asks first ("Resign this game?"), since it can't be undone.
+- **The end:** the engine's suggested dead stones are crossed, and picking any stone of a group marks the whole group
+  dead or alive again. Territory is drawn with the goban kit's ownership squares at half size, so the stones stay the
+  clearest thing on the board.
+- **Saving:** the plan says "the open folder of Files' storage", but only one app sheet is open at a time, so Files has
+  no open folder while Play is open. The record goes to the top of the storage, named from when the game started
+  (`Play 2026-11-30 14.05.sgf`, with " (2)" and so on if taken). Files works out its kind (a game) as for any new file.
+- **The record's names:** the player is `Player` (StoneMind has no player name yet); the engine is its name in Engines
+  with its strength, such as `Browser engine (100 visits a move)`.
+- **The stand-in engine** of the browser tests plays the first point, from the top left, that no stone or move in the
+  query has taken, and passes after a pass; its ownership gives each stone to its own colour. Its answers are not
+  analysis; it lets the page be tested in every browser.

@@ -5,7 +5,7 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 [App Interface Design](../../docs/StoneMind-App-Interface-Design.md). It runs locally for now.
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
-Files' games (Milestone 2, step 6), and the logic of a game against an engine (Milestone 3, step 1), which has no page yet.
+Files' games (Milestone 2, step 6), and Play, a game against an engine (Milestone 3, steps 1 and 2).
 
 The frame:
 
@@ -106,8 +106,24 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
      machine. Not ported: KataGo's Elo estimate and thread auto-tuning (`src/engines/benchmark.ts` lists the small
      differences).
 
-**A game against an engine** (Milestone 3, step 1; `src/play/`), with no page yet: plain TypeScript with no DOM,
-following KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
+**Play** (Milestone 3, step 2; `src/play/app.ts`) opens from the Apps bar and fills the desk, as Files does, until the
+workspace kit gives it a workspace. It keeps its game for the whole visit
+([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 33):
+
+- **A new game:** board size (9, 13 or 19), rule set, komi (the rule set's own, or half a point with a handicap),
+  colour, handicap, and an engine running in Engines with its strength. With no engine running, Play says so and
+  offers Engines.
+- **The game:** the goban kit's board, with the last move marked; each player's captures; whose turn it is, or that
+  the engine is thinking; Pass, and Resign, which asks first. The engine's move appears when its search ends; when it
+  resigns or passes, Play says so. A refused move says why.
+- **The end:** after two passes the engine suggests the dead stones, crossed on the board. The player picks a stone
+  to mark its group dead or alive again, and the count (each player's points, komi, any bonus or button) and the
+  result follow, with territory shown on the board.
+- **Save to Files:** the record goes to the top of Files' storage, named from when the game started (such as
+  `Play 2026-11-30 14.05.sgf`), and Files shows it as a game.
+
+Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
+KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
 
 - **A new game:** board size, one of the rules kit's named rule sets, komi, the player's colour, a handicap in
   KataGo's standard places (2 to 9 stones; White moves first), and the engine's strength in visits a move (1, 10, 100
@@ -156,11 +172,13 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   free of the DOM.
 - `src/engines/`: the engine host: `protocol.ts` (messages and query-id rewriting) and `host.ts` (engines and tabs),
   both free of the DOM; `host-worker.ts` (the worker, and the engines it starts); `client.ts` (a tab's side);
-  `fake.ts` (a stand-in engine for the browser tests, never offered to players); `app.ts` (the Engines app and its
+  `fake.ts` (a stand-in engine for the browser tests, never offered to players, that plays a free point and passes
+  after a pass); `app.ts` (the Engines app and its
   tabs), `workspace.ts` (one engine's tab), `chart.ts` (the performance charts), `benchmark.ts` (the benchmark, free of
   the DOM).
-- `src/play/`: a game against an engine, free of the DOM: `game.ts` (the game and the engine's turn), `engine.ts`
-  (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts` and `record.ts` (the SGF).
+- `src/play/`: Play. `app.ts` is the page; the rest is free of the DOM: `game.ts` (the game and the engine's turn),
+  `engine.ts` (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts`, `record.ts` (the SGF) and
+  `words.ts` (what the page says, and its defaults).
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
@@ -186,7 +204,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   in KataGo's form (`toKataGoRules`).
 - `@stonemind/goban` and `@stonemind/history`: the board preview in Files. The goban kit draws it (`GobanView`, with
   `goban.css`); the history kit plays the main line (`readSgfLine`). A game against an engine uses the board and point
-  names from the goban kit, and the history kit's `History`, `count` and `handicapStones`. Their compiled modules are copied into
+  names from the goban kit, and the history kit's `History`, `count` and `handicapStones`; Play draws its board with
+  `GobanView`, whose stone picking marks the dead stones. Their compiled modules are copied into
   `dist/site/vendor/goban/` and `dist/site/vendor/history/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu

@@ -55,7 +55,8 @@ but doesn't copy.
   - `marks` (circle, square, triangle, cross, label, as SGF's `CR`, `SQ`, `TR`, `MA`, `LB`);
   - `candidates` (with a short text);
   - `ownership` (row by row, 1 black to -1 white, drawn on empty points);
-  - `toPlay`, which turns input on.
+  - `toPlay`, which turns input on;
+  - `pickStones`, which turns input on for picking stones instead of playing (as when dead stones are marked).
 - **`configure(options)`** changes the options:
   - `coordinates` (along the top and left, outside the half-stone margin);
   - `lastMove` (ring, dot or none);
@@ -66,7 +67,8 @@ but doesn't copy.
 - **Input:** a click on an empty point, or Enter or Space on the keyboard's cursor (Tab to the board, then the arrow
   keys), sends a `goban-play` event with `{ point, color }`. The view judges nothing beyond the point being empty: the
   caller plays the move with the logic. A stone of the player's colour shows under the pointer. The point under the
-  cursor is announced to screen readers.
+  cursor is announced to screen readers. While stones are picked, a click on a stone, or Enter or Space on one, sends a
+  `goban-pick` event with `{ point }` instead, and no stone shows under the pointer.
 - **Colours** all come from tokens:
   - **The board's ink** (coordinates, stone outlines, marks on the board) is `--text`.
   - **Marks on stones** take the other stone's colour.
@@ -78,7 +80,7 @@ but doesn't copy.
 ## How it's checked
 
 `npm run check`: typecheck, build, then `node --test` on `dist/`. There are 77 tests, taking about 0.7 s. `npm run e2e`: the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI
-runs it). There are 8 tests a browser, taking about 5 s for Chromium and Firefox together.
+runs it). There are 9 tests a browser, taking about 5 s for Chromium and Firefox together.
 
 - **Against native KataGo:** `test/goldens/katago-board.json` holds 52 games, with 8280 positions in all. It was
   captured from KataGo 1.18.2 (Eigen) through its GTP by `scripts/capture-katago-goldens.mjs`. Each game is played
@@ -132,6 +134,7 @@ runs it). There are 8 tests a browser, taking about 5 s for Chromium and Firefox
   - clicks, the stone under the pointer, and occupied points;
   - the keyboard and what's announced;
   - a board that takes no moves (`interactive: false`);
+  - picking stones (`pickStones`);
   - every overlay and its colours;
   - the cropped view;
   - 52×52 and 1×1 boards.
@@ -155,5 +158,6 @@ node packages/goban/scripts/capture-katago-goldens.mjs --katago <katago> --model
 ## Used by
 
 - `@stonemind/history`: its histories are built from the board, and its counting uses `areaOwners`.
-- `apps/web`: the drawing, for the board preview in Files; the board and `pointName`, for a game against an engine. Planned: the goban panel and problem checking in
+- `apps/web`: the drawing, for the board preview in Files and Play's board, where picking marks dead stones; the board
+  and `pointName`, for a game against an engine. Planned: the goban panel and problem checking in
 `apps/web`.

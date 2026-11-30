@@ -314,3 +314,37 @@ test('an aborted engine turn throws, and the game is unchanged', async () => {
   await assert.rejects(engineTurn(game, engine, 'a', abort.signal), { name: 'AbortError' });
   assert.equal(game.turn, 'engine');
 });
+
+test('the Play app’s words: defaults, strengths, results, refused moves, the count and the record’s name', async () => {
+  const words = await import('../dist/js/play/words.js');
+  assert.deepEqual(words.BOARD_SIZES, [9, 13, 19]);
+  assert.equal(words.defaultKomi('japanese', 0), 6.5);
+  assert.equal(words.defaultKomi('chinese', 0), 7.5);
+  assert.equal(words.defaultKomi('aga-button', 0), 7);
+  assert.equal(words.defaultKomi('chinese', 4), 0.5);
+  assert.deepEqual(STRENGTHS.map(words.strengthText), ['1 visit a move', '10 visits a move', '100 visits a move', '1,000 visits a move']);
+  assert.equal(words.resultText('B+3.5'), 'Black wins by 3.5 points');
+  assert.equal(words.resultText('W+1'), 'White wins by 1 point');
+  assert.equal(words.resultText('W+R'), 'White wins by resignation');
+  assert.equal(words.resultText('Draw'), 'A draw');
+  assert.match(words.resultText('Void'), /^No result/);
+  for (const r of ['occupied', 'ko', 'superko', 'suicide', 'off-board', 'turn', 'over']) assert.ok(words.refusedText(r).endsWith('.'), r);
+  // The count of the whole game in the earlier test: area, then territory scoring, with the button and a bonus.
+  const area = { scoring: 'area', points: { B: 15, W: 10 }, stones: { B: 5, W: 5 }, territory: { B: 10, W: 5 }, prisoners: { B: 0, W: 1 }, komi: 7.5, handicapBonus: 0, button: 0, taxNotApplied: false };
+  assert.deepEqual(words.countLines(area), ['Black: 15 points (5 stones and 10 territory)', 'White: 10 points (5 stones and 5 territory)', 'Komi: 7.5 to White']);
+  const territory = { ...area, scoring: 'territory', points: { B: 1, W: 6 }, territory: { B: 1, W: 5 }, prisoners: { B: 0, W: 1 }, handicapBonus: 2, button: -0.5, taxNotApplied: true };
+  assert.deepEqual(words.countLines(territory), [
+    'Black: 1 point (1 territory and 0 prisoners)',
+    'White: 6 points (5 territory and 1 prisoner)',
+    'Komi: 7.5 to White',
+    'Handicap bonus: 2 to White',
+    'Button: half a point to Black',
+    'These rules count seki differently, which this count doesn’t do yet.',
+  ]);
+  const when = new Date(2026, 10, 30, 9, 5);
+  assert.equal(words.isoDate(when), '2026-11-30');
+  assert.equal(words.recordName(when), 'Play 2026-11-30 09.05.sgf');
+  const taken = new Set(['a.sgf', 'a (2).sgf']);
+  assert.equal(words.freeName('a.sgf', (n) => taken.has(n)), 'a (3).sgf');
+  assert.equal(words.freeName('b.sgf', (n) => taken.has(n)), 'b.sgf');
+});

@@ -263,7 +263,7 @@ sm-menu-bar { display: block; }
 
 /* ------------------------------------------------------------ Files app */
 /* Finder-like: a library sidebar, the folder's contents, and an inspector for the selection. */
-.sheet[data-app="files"], .sheet[data-app="engines"] { width: 100%; height: 100%; box-sizing: border-box; min-height: 0; }
+.sheet[data-app="files"], .sheet[data-app="engines"], .sheet[data-app="play"] { width: 100%; height: 100%; box-sizing: border-box; min-height: 0; }
 
 /* Files fills the desk: the sheet takes all the space under the bars, and the list and inspector scroll inside it. */
 .files { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; flex: 1 1 auto; min-height: 0; }
@@ -464,4 +464,45 @@ sm-menu-bar { display: block; }
   .cap-table .cap-group { grid-column: 1 / -1; }
   .cap-table .cap-detail { grid-column: 1 / -1; padding-top: 0; }
   .cap-table .cap-detail:empty { display: none; }
+}
+
+/* ------------------------------------------------------------- Play app */
+/* A new-game form; then the board, filling what the side column leaves, beside the players, status and controls. */
+.play { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; overflow: auto; }
+.play-setup { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--space-3) var(--space-4); align-items: start; max-width: 720px; }
+.play-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.play-input { font: inherit; min-height: 44px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg); color: var(--text); box-sizing: border-box; width: 100%; }
+.play-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
+.play-choices > legend { padding: 0; margin-bottom: var(--space-1); }
+.play-choice { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; }
+.play-choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+.play-note { margin: 0; color: var(--text-2); font-size: 14px; }
+.play-error { margin: 0; color: var(--danger); font-weight: 600; overflow-wrap: anywhere; }
+.play-error::before { content: "✗ "; }
+.play-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.play-no-engine { align-items: flex-start; }
+.play-game { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-4); }
+.play-board { position: relative; min-width: 0; min-height: 320px; }
+.play-board > .sm-goban { position: absolute; inset: 0; }
+.play-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.play-players { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.play-player { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); border: 2px solid transparent; }
+.play-player-text { display: flex; flex-direction: column; min-width: 0; }
+.play-player.is-to-play { border-color: var(--primary); }
+.play-player-name { font-weight: 600; overflow-wrap: anywhere; }
+.play-captures { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.play-stone { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--board-line); }
+.play-stone.is-black { background: var(--stone-black); }
+.play-stone.is-white { background: var(--stone-white); }
+.play-status { font-weight: 600; }
+.play-problem { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.play-confirm { flex-basis: 100%; font-weight: 600; }
+.play-end { display: flex; flex-direction: column; gap: var(--space-2); }
+.play-count { margin: 0; padding-left: 1.2em; font-variant-numeric: tabular-nums; }
+.play-result { font: 700 18px/1.3 var(--font-brand); }
+@container (max-width: 700px) {
+  /* Stacked: the board, then the side, each its own height; Play scrolls when they don't fit. */
+  .play-game { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .play-board { min-height: 0; aspect-ratio: 1; }
+  .play-side { min-height: auto; }
 }

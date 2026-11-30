@@ -47,6 +47,22 @@ async function pageHasWebGpu(): Promise<boolean> {
   }
 }
 
+let pageClient: Promise<EngineHostClient> | undefined;
+
+/**
+ * This page's one connection to the engine host (`auto`), shared by its apps (Engines and Play), so the host sees the
+ * page as one tab. A failed connection is tried again on the next call.
+ */
+export function hostClient(): Promise<EngineHostClient> {
+  if (!pageClient) {
+    pageClient = EngineHostClient.connect('auto');
+    pageClient.catch(() => {
+      pageClient = undefined;
+    });
+  }
+  return pageClient;
+}
+
 export class EngineHostClient extends EventTarget {
   #channel: Channel;
   #status: HostStatus | null = null;

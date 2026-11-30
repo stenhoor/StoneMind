@@ -122,7 +122,7 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
-    test('the real browser engine runs a KataGo network from this browser’s storage where WebGPU works, and says plainly where it doesn’t', async () => {
+    test('the real browser engine runs a KataGo network from this browser’s storage where WebGPU works, and says plainly where it doesn’t; Play plays it', async () => {
       // KataGo's own small test network (b6c96), which the engine package fetches for its tests.
       const network = readFileSync(join(import.meta.dirname, '..', '..', '..', '..', 'packages', 'engine-webgpu', 'test', 'fixtures', 'g170-b6c96-s175395328-d26788732.bin.gz'));
       const context = await newContext();
@@ -146,6 +146,18 @@ for (const name of BROWSERS) {
           assert.deepEqual(results, [16]);
           const version = await page.evaluate(() => window.host.engine('browser').action({ action: 'query_version' }));
           assert.match(version.version, /^1\.\d+/);
+          // A game in Play against it (Milestone 3, step 2), here so the engine is started once: Black at E5, and the
+          // engine's reply, with nothing searched at 1 visit, is the network's choice.
+          await page.locator('#bar-apps').getByRole('button', { name: 'Play' }).click();
+          await page.getByRole('radio', { name: '9×9' }).check();
+          await page.getByLabel('Strength').selectOption({ label: '1 visit a move' });
+          await page.getByRole('button', { name: 'Start game' }).click();
+          await page.locator('.play .sm-goban-board').focus();
+          await page.keyboard.press('ArrowUp');
+          await page.keyboard.press('Enter');
+          await page.locator('.play .sm-goban-stone.is-white').waitFor({ timeout: 60_000 });
+          await page.locator('.play-status', { hasText: 'Your move.' }).waitFor();
+          assert.equal(await page.locator('.play-error').count(), 0);
         } else assert.match(s.error, /WebGPU|adapter/i, `${name}: a failed start says why: ${s.error}`);
       } else {
         assert.equal(s.state, 'failed');

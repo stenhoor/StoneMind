@@ -192,6 +192,33 @@ for (const name of BROWSERS) {
       assert.equal(await page.locator('#tile .sm-goban-board').getAttribute('aria-disabled'), 'true');
     });
 
+    test('stones are picked, by click and by keyboard, when the board asks for them; empty points and plays are not', async () => {
+      await open();
+      await draw(['X.O..', '.....', '.....', '.....', '.....'], { pickStones: true });
+      const board = page.locator('#tile .sm-goban-board');
+      assert.equal(await board.getAttribute('tabindex'), '0', 'picking takes the keyboard, with no player to move');
+      for (const p of [{ x: 0, y: 0 }, { x: 1, y: 0 }]) {
+        const c = await centre(p);
+        await page.mouse.move(c.x, c.y);
+        await page.mouse.click(c.x, c.y);
+      }
+      assert.equal(await count('.sm-goban-stone.is-ghost'), 0, 'no ghost stone while picking');
+      // The keyboard: from the centre (C3) up two and right one is D5, empty; left again is the white stone on C5.
+      await board.focus();
+      for (const key of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'Enter', 'ArrowLeft', 'Enter']) await page.keyboard.press(key);
+      assert.equal(await page.locator('#tile .sm-goban-status').textContent(), 'C5, white stone');
+      assert.deepEqual(await page.evaluate(() => window.picks), [{ point: { x: 0, y: 0 } }, { point: { x: 2, y: 0 } }]);
+      // Even with a player to move, picking sends no plays; a board that takes no moves sends no picks.
+      await draw(['X.O..', '.....', '.....', '.....', '.....'], { pickStones: true, toPlay: 'B' });
+      const empty = await centre({ x: 3, y: 3 });
+      await page.mouse.click(empty.x, empty.y);
+      await draw(['X.O..', '.....', '.....', '.....', '.....'], { pickStones: true }, { interactive: false });
+      const black = await centre({ x: 0, y: 0 });
+      await page.mouse.click(black.x, black.y);
+      assert.deepEqual(await page.evaluate(() => [window.plays.length, window.picks.length]), [0, 2]);
+      assert.deepEqual(errors, []);
+    });
+
     test('overlays: the last move, marks, candidate moves and ownership, each in colours that show', async () => {
       await open();
       const rows = ['X.O..', '.....', '.....', '.....', '.....'];

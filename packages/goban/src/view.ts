@@ -4,7 +4,9 @@
  *
  * Load `goban.css` (this kit's stylesheet) after the brand's `tokens.css` and `components.css`. The view sizes itself
  * to the element it's put in and stays centred there. It holds no game: give it a board with `update`, and listen for
- * `goban-play` events, whose detail is `{ point, color }`, when a player chooses an empty point.
+ * `goban-play` events, whose detail is `{ point, color }`, when a player chooses an empty point. While stones can be
+ * picked (`pickStones`, as when dead stones are marked at the end of a game), choosing a stone sends a `goban-pick`
+ * event instead, whose detail is `{ point }`.
  */
 import type { Board, Color, Point } from './board.js';
 import { geometry, pointAt, pointName, type Geometry, type Region } from './geometry.js';
@@ -34,8 +36,10 @@ export interface GobanState {
    * Who owns each point, row by row from the top: 1 black, -1 white, 0 neither. Drawn on the points without a stone.
    */
   readonly ownership?: ArrayLike<number>;
-  /** Whose move it is. Input is on only when it's given. */
+  /** Whose move it is. Input is on when it's given, or when stones can be picked. */
   readonly toPlay?: Color;
+  /** Whether the player picks stones, by pointer or keyboard, rather than playing (default false). */
+  readonly pickStones?: boolean;
 }
 
 export interface GobanOptions {
@@ -57,6 +61,10 @@ export interface GobanOptions {
 export interface PlayDetail {
   readonly point: Point;
   readonly color: Color;
+}
+
+export interface PickDetail {
+  readonly point: Point;
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -122,12 +130,12 @@ export class GobanView {
     const { board } = state;
     const sized = this.g && this.g.width === board.width && this.g.height === board.height;
     const interactive = this.options.interactive ?? true;
-    // A board that takes no moves ignores whose turn it is: no ghost stone, cursor or plays.
-    const { toPlay: _ignored, ...still } = state;
+    // A board that takes no moves ignores whose turn it is: no ghost stone, cursor, plays or picks.
+    const { toPlay: _ignored, pickStones: _neither, ...still } = state;
     this.state = interactive ? state : still;
     if (!sized) this.layout(board.width, board.height);
     const g = this.g!;
-    const enabled = this.state.toPlay !== undefined;
+    const enabled = this.inputOn();
     if (interactive) {
       this.svg.setAttribute('role', 'application');
       this.svg.setAttribute('aria-roledescription', 'board');
@@ -144,6 +152,11 @@ export class GobanView {
     this.drawCandidates(g, state.candidates ?? []);
     this.drawGhost();
     this.drawCursor();
+  }
+
+  // Whether the board takes input now: a move, or a stone picked.
+  private inputOn(): boolean {
+    return this.state?.toPlay !== undefined || this.state?.pickStones === true;
   }
 
   /** A point's centre, in the page's client pixels, or undefined if it isn't drawn. */
@@ -278,7 +291,7 @@ export class GobanView {
     layer.replaceChildren();
     const s = this.state;
     const p = this.hover;
-    if (!s?.toPlay || !p || s.board.at(p)) return;
+    if (!s?.toPlay || s.pickStones || !p || s.board.at(p)) return;
     this.el('circle', { cx: p.x, cy: p.y, r: STONE, class: `sm-goban-stone is-ghost ${s.toPlay === 'B' ? 'is-black' : 'is-white'}` }, layer);
   }
 
@@ -286,8 +299,9 @@ export class GobanView {
     const layer = this.layers.cursor;
     layer.replaceChildren();
     const p = this.cursor;
-    if (!p || !this.state?.toPlay) return;
-    const group = this.el('g', { class: `sm-goban-cursor ${this.under(this.state.board, p)}`, 'data-x': p.x, 'data-y': p.y }, layer);
+    const s = this.state;
+    if (!p || !s || !this.inputOn()) return;
+    const group = this.el('g', { class: `sm-goban-cursor ${this.under(s.board, p)}`, 'data-x': p.x, 'data-y': p.y }, layer);
     this.el('rect', { x: p.x - 0.5, y: p.y - 0.5, width: 1, height: 1, class: 'sm-goban-halo' }, group);
     this.el('rect', { x: p.x - 0.5, y: p.y - 0.5, width: 1, height: 1, class: 'sm-goban-focus' }, group);
   }
@@ -307,6 +321,10 @@ export class GobanView {
 
   private play(p: Point): void {
     const s = this.state;
+    if (s?.pickStones) {
+      if (s.board.at(p)) this.element.dispatchEvent(new CustomEvent<PickDetail>('goban-pick', { detail: { point: p }, bubbles: true }));
+      return;
+    }
     if (!s?.toPlay || s.board.at(p)) return;
     const detail: PlayDetail = { point: p, color: s.toPlay };
     this.element.dispatchEvent(new CustomEvent<PlayDetail>('goban-play', { detail, bubbles: true }));
@@ -320,7 +338,7 @@ export class GobanView {
 
   private key(e: KeyboardEvent): void {
     const g = this.g;
-    if (!g || !this.state?.toPlay) return;
+    if (!g || !this.inputOn()) return;
     const { left, top, right, bottom } = g.region;
     const step: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const move = step[e.key];
