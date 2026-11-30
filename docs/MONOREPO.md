@@ -63,7 +63,7 @@ from the root builds dependencies before dependents.
 | Sub-project | Kind | Deployed as | Depends on | Used by |
 |---|---|---|---|---|
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; goban (dev only: its tests); planned: site |
-| `@stonemind/domain` | Library (types) | npm package | none | ontology, provider-sdk |
+| `@stonemind/domain` | Library (types, and the constant lists the ontology's checks use) | npm package | none | ontology, provider-sdk |
 | `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf, goban, history, web |
 | `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); history (reading a record's line); goban (dev only: its golden capture script); planned: tree |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
@@ -71,7 +71,7 @@ from the root builds dependencies before dependents.
 | `@stonemind/tree` | Library (the tree kit: navigation and the lane layout) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, history, web) |
 | `@stonemind/goban` | Library (the goban kit: the board's logic, checked against native KataGo, and its drawing in SVG) | npm package; loaded in pages without a bundler (`.` the logic, `./view` the drawing, `./goban.css` its styles) | rules (types only); dev only: sgf (golden capture script), brand (contrast tests, browser test page), playwright 1.65.0 (browser tests) | history, web (Files' board preview) |
 | `@stonemind/history` | Library (the history kit: positions along a line, superko, passes, the end and the button, reading a record's line, and counting; checked against native KataGo) | npm package; loaded in pages without a bundler | goban, rules, sgf | web (Files' board preview) |
-| `@stonemind/ontology` | Library (data + logic) | npm package; `seed.json` is also a standalone data artifact | domain | none yet (future ontology engine, web app) |
+| `@stonemind/ontology` | Library (the Go Ontology: data, validation, queries, romanization checks, SKOS/JSON-LD export) | npm package; `ontology.json` is also a standalone data artifact (the `@stonemind/ontology/ontology.json` export) | domain | none yet (planned: evidence-engine, player-graph, style-engine, tactics, web) |
 | `@stonemind/provider-sdk` | Library (contracts + registry) | npm package for third-party plugin authors | domain | none yet (future providers, engines, web app) |
 | `@stonemind/engine` | Library (contract + bridge client) | npm package; loaded in pages through an import map | none | katago-bridge, engine-webgpu, engine-bench, web |
 | `@stonemind/engine-webgpu` | Library (the browser engine) | npm package; loaded in pages without a bundler | engine (the `AnalysisEngine` contract; only the `./session` entry point loads it when run) | engine-bench (its site build publishes the GPU check page), web (its engine host worker) |
@@ -90,7 +90,7 @@ from the root builds dependencies before dependents.
 
 | From → To | What is relied on | Breaking-change impact |
 |---|---|---|
-| ontology → domain | `Concept`, `ConceptRelationship`, `RelationshipType`, `ConceptCategory`, `StyleDimension` | Renaming a relationship type or category invalidates `seed.json` |
+| ontology → domain | Types: `OntologyDocument`, `OntologyNode`, `OntologyEdge`, `Term`, `Romanization`, `Source`, `OntologyChange`, `StyleDimension`, `Archetype`, `StyleContextFactor`. Run-time lists: `ONTOLOGY_NODE_KINDS`, `ESTIMATED_NODE_KINDS`, `EDGE_TYPES`, `TERM_LANGUAGES`, `ROMANIZATION_SCHEMES` | Renaming a node kind, edge type, language or scheme invalidates `ontology.json` and its validator; the ontology's tests catch it. Changes here need a domain version bump and a pinned-dependency update in the ontology (and in provider-sdk) |
 | apps → brand (planned) | `tokens.css` custom properties, `components.css` classes (`sm-*`), logo file names | Renaming a token or class breaks every app; change brand first, then each app, in the same release |
 | web → katago-bridge (dev) | `startBridge` and `test/fake-katago.mjs`, for the browser tests of the native engine kind; at run time only the WebSocket protocol, through `BRIDGE_PROTOCOL` and `bridgeTokenProtocol` from engine, and the bridge's `bridge_restart` action, which the benchmark uses | The native engine's browser tests fail; a bridge from before `bridge_restart` refuses the action, and the benchmark stops with that error |
 | katago-bridge → KataGo | The analysis engine's `-override-config` (applied before the config is read; an empty value removes a key) and its stderr line "Started, ready to begin handling requests" (KataGo 1.18.2, `cpp/command/analysis.cpp`) | If KataGo changes the line, a restart waits 5 minutes and fails; the bridge then starts KataGo with its own arguments |
@@ -117,7 +117,8 @@ Expected dependencies are listed so they can be checked when each is created.
 | `@stonemind/site` | `apps/site` | Project website, deployed to **stonemind.org**: research, specifications, docs, community | brand (may render content from `docs/`) | M0–M1 |
 | `@stonemind/storage-smaltworks` | `packages/storage-smaltworks` | Smaltworks + OPFS implementation of storage ports | storage, Smaltworks | M1 |
 | `@stonemind/provider-katago` | `packages/provider-katago` | KataGo analysis provider: puts an `AnalysisEngine` (browser or local) behind the provider SDK, with its data disclosure | provider-sdk, engine, domain, sgf | M1 |
-| `@stonemind/evidence-engine` | `packages/evidence-engine` | Observations → indicators → hypotheses pipeline | domain, ontology | M1–M2 |
+| `@stonemind/evidence-engine` | `packages/evidence-engine` | Observations → indicators → hypotheses pipeline; turns tsumego attempts and game moves into evidence on ontology nodes | domain, ontology, sgf; later tactics | M1–M2 |
+| `@stonemind/tactics` | `packages/tactics` | Rule-based board detectors (liberties, ko events, ladders, snapbacks, throw-ins, eye shapes, capturing-race liberty counts) that tag positions with ontology concepts | goban (the board's logic), rules, ontology (concept ids) | M2 |
 | `@stonemind/player-graph` | `packages/player-graph` | Player Understanding Graph engine | domain, ontology, storage | M2 |
 | `@stonemind/recommendation-engine` | `packages/recommendation-engine` | Goal-aware recommendations | domain, ontology, player-graph | M3 |
 | `@stonemind/style-engine` | `packages/style-engine` | Style Graph inference | domain, ontology | M4 |
@@ -154,7 +155,9 @@ migration and export path first.
 Each package's `exports` has a `stonemind-source` condition pointing at `src/index.ts`.
 Typecheck (`tsconfig.base.json` `customConditions`) and tests (`vitest.config.ts`
 `resolve.conditions`) use it, so changes in a dependency are visible immediately without
-rebuilding. `tsconfig.build.json` clears the condition, so builds and published consumers use
+rebuilding. A package whose tests import run-time values from another workspace (not only types) must also set
+`ssr.resolve.conditions` in its `vitest.config.ts`, as `packages/ontology` does: vite applies `resolve.conditions` to
+the client environment only (`docs/OPEN-QUESTIONS.md` §40). `tsconfig.build.json` clears the condition, so builds and published consumers use
 the dependency's compiled `dist/`. That is why build order matters.
 
 ## CI

@@ -51,6 +51,7 @@ npm run check -w @stonemind/ontology   # one sub-project
 - No sub-project may require a specific AI or cloud provider. External calls go through
   `@stonemind/provider-sdk` providers, which declare a `DataDisclosure` and require consent.
 - Storage goes through `@stonemind/storage` ports. Smaltworks isn't available as a dependency yet.
-- Ontology edits go in `packages/ontology/src/seed.json`. Run its tests afterwards.
-  Known seed issues are listed in the tests and in `docs/OPEN-QUESTIONS.md`.
+- Ontology edits go in `packages/ontology/src/ontology.json`. Run its tests afterwards. The rules are in
+  `docs/StoneMind-Ontology-Design.md`; content still to write is pinned in the tests. Cite a source for every node, edge
+  and term, and write definitions in original text.
 - When the code has to make a decision the specs leave open, record it in `docs/OPEN-QUESTIONS.md`.

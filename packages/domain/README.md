@@ -1,8 +1,8 @@
 # @stonemind/domain
 
-The StoneMind data model as TypeScript types: player, goals, ontology, understanding, style, evidence, games, tsumego, teaching sessions, resources, recommendations and study plans.
+The StoneMind data model as TypeScript types: player, goals, the ontology document (nodes, terms, edges, sources, change log), ability estimates, style, evidence, games, tsumego, teaching sessions, resources, recommendations and study plans.
 
-Specification: docs/StoneMind-Data-Model-Specification.md
+Specification: docs/StoneMind-Data-Model-Specification.md (the ontology document model: docs/StoneMind-Ontology-Design.md)
 
 ## Depends on
 
@@ -14,7 +14,7 @@ None.
 
 ## Deployment
 
-Published as an npm package. Almost entirely types; the only runtime export is `DEPENDENCY_RELATIONSHIP_TYPES`.
+Published as an npm package. Almost entirely types. The only run-time exports are the constant lists the ontology's checks use: `ONTOLOGY_NODE_KINDS`, `ESTIMATED_NODE_KINDS`, `EDGE_TYPES`, `TERM_LANGUAGES` and `ROMANIZATION_SCHEMES`.
 
 ## Development
 

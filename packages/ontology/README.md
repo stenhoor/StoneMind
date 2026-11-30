@@ -1,20 +1,35 @@
 # @stonemind/ontology
 
-The Go Ontology seed (`src/seed.json`, encoded from `docs/StoneMind-Ontology-Seed.md`), the seven style dimensions, and validation: name resolution, dangling references, duplicates, and learning-dependency cycle detection.
+The Go Ontology: its data (`src/ontology.json`), the checks that keep it sound, queries over it, romanization checks for the Go terms dictionary, and a SKOS/JSON-LD export.
 
-Specification: docs/StoneMind-Ontology-Seed.md, docs/StoneMind-Ontology-Design.md, docs/StoneMind-Style-Model.md
+The ontology is a property graph written as flat JSON lists: nodes (domains, concepts, techniques, goals, patterns, move forms), dictionary terms in five languages, typed edges, sources, style dimensions, archetypes, context factors and an append-only change log. Estimated nodes carry a rank-anchored ability estimate for each player; patterns and move forms do not.
+
+Specification: docs/StoneMind-Ontology-Design.md. Style: docs/StoneMind-Style-Model.md. Ability model: docs/StoneMind-Heuristics-and-Inference-Engine.md.
+
+## What it exports
+
+| Export | What it is |
+|---|---|
+| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.2.0) and its seven style dimensions |
+| `validateOntology`, `errorsOf`, `incompleteOf`, `findCycles` | The checks. `error` findings must be none; `incomplete` findings are content still to write |
+| `EDGE_RULES`, `ACYCLIC_GROUPS`, `PARENT_LINK_WEIGHTS` | Which kinds each edge type connects, which types must be acyclic, and the starting weight of each parent link |
+| `OntologyIndex` | Named queries: `parentsOf`, `childrenOf`, `ancestorsOf`, `prerequisitesOf`, `termsOf`, `preferredTerm`, `name`, `meaningsOf`, `resolve` (retired id → active ids) |
+| `hepburn`, `revisedRomanization`, `stripDiacritics`, `normalizeRomanization`, `isPinyinSyllables`, `romanizationConsistent` | The romanization code the validator uses |
+| `exportSkosJsonLd` | SKOS / JSON-LD view of the ontology, for other tools. Not the store |
+
+`@stonemind/ontology/ontology.json` is the data on its own, an open-format artifact.
 
 ## Depends on
 
-`@stonemind/domain`: `Concept`, `ConceptRelationship`, `RelationshipType`, `ConceptCategory`, `StyleDimension`.
+`@stonemind/domain`: the document types (`OntologyDocument`, `OntologyNode`, `OntologyEdge`, `Term`, `Source`, `StyleDimension`, and the others) and the run-time lists `ONTOLOGY_NODE_KINDS`, `ESTIMATED_NODE_KINDS`, `EDGE_TYPES`, `TERM_LANGUAGES` and `ROMANIZATION_SCHEMES`.
 
 ## Used by
 
-Nothing yet. Planned: the ontology engine, the evidence engine, the player graph and the web app.
+Nothing yet. Planned: the evidence engine, the player graph, the style engine, the board detectors (`@stonemind/tactics`) and the web app.
 
 ## Deployment
 
-Published as an npm package. `src/seed.json` is also usable on its own as an open-format data artifact (it is copied to `dist/seed.json`).
+Published as an npm package. `src/ontology.json` is copied to `dist/ontology.json` and exported as `@stonemind/ontology/ontology.json`.
 
 ## Development
 
@@ -27,8 +42,11 @@ npm run build      # emit dist/
 
 ## Notes
 
-- `seed.json` relation targets are concept **names** as written in the seed doc. `resolveSeed()` maps them to ids, using `aliases` where needed, and reports any it cannot resolve.
-- The tests fix the current known issues (one cycle, 21 unresolved names) so that new problems fail CI. See `docs/OPEN-QUESTIONS.md` §1–6.
-- Contributors editing the ontology should only need to touch `src/seed.json` and run `npm test`.
+- Contributors editing the ontology touch `src/ontology.json` and run `npm test`. The tests validate the document, and pin the content still unfinished (missing terms in Japanese, Chinese and Korean; nodes cited only to the project's own notes). Close a gap, then shrink the pinned list in `test/ontology.test.ts`.
+- Ids are unique across every kind of record and never reused. Retire a node by setting it `deprecated` with `replacedBy`, and add a `deprecate`, `split` or `merge` entry to `changes`. Player data records the ontology version it was built on.
+- Names are not stored on nodes: each node's name in a language is its preferred dictionary term (`DENOTES` edge with `preferred: true`).
+- Hepburn is recomputed from the kana reading and Revised Romanization from Hangul. Pinyin and McCune–Reischauer are reviewed by hand. See `docs/OPEN-QUESTIONS.md` §38.
+- The tests import `@stonemind/domain` at run time, so `vitest.config.ts` sets `ssr.resolve.conditions` (`docs/OPEN-QUESTIONS.md` §40).
+- Content is original text. Cite sources, and copy no text or diagrams (docs/StoneMind-Ontology-Design.md, Content and Validation Rules).
 
 See `docs/MONOREPO.md` for how this package fits with the other sub-projects.

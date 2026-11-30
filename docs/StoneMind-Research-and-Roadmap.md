@@ -24,6 +24,8 @@ Questions:
 - How are prerequisites represented?
 - How are expert opinions reconciled?
 
+The current specifications are `docs/StoneMind-Ontology-Design.md` and `docs/StoneMind-Style-Model.md`.
+
 Deliverable:
 
 Go Ontology v1
@@ -45,11 +47,15 @@ Questions:
 
 Examples:
 
-- Tactical ↔ Strategic
-- Aggressive ↔ Conservative
-- Territorial ↔ Influence
-- Local ↔ Whole Board
-- Complicated ↔ Simplifying
+- Territory ↔ Influence
+- Calm ↔ Fighting
+- Volatility: Low ↔ High
+- Solidity (honte) ↔ Speed
+- Answer locally ↔ Tenuki
+- Orthodox ↔ Novel
+- Save stones ↔ Trade / sacrifice
+
+The current specifications are `docs/StoneMind-Style-Model.md` and `docs/StoneMind-Ontology-Design.md`.
 
 Deliverable:
 
