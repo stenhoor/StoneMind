@@ -39,6 +39,17 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
   problem and back in the inspector. Kinds are kept in `/.stonemind/catalog.json` (docs/OPEN-QUESTIONS.md, 20).
 - A path, and columns sorted by name, size or date: each file's kind, and, when networks are shown, the network's
   size from its name.
+- **Games and problems** (Milestone 2, step 6; `src/files/games.ts`), read with the SGF kit:
+  - **Columns,** when games or problems are shown: the SGF's own fields, as the file gives them. They are Black and
+    White (with their ranks), Result, Date, Time (`TM`, as players say it, and `OT`), Rules (`RU`), Komi, Handicap,
+    Event and Place. Each column sorts; files without a value stay last.
+  - **The inspector** shows the same fields and `RU[]` beside the rule set the rules kit maps it to. Rules StoneMind
+    doesn't know are flagged. It also shows the moves along the main line, properties whose values can't be read, and
+    any warnings from reading the file.
+  - **The board preview** is the main line's last position, drawn by the goban kit, with controls to play the game
+    through: first, back, forward and last. Each position gives its move number and the stones each player has
+    captured. The history kit plays the line, so captures and ko are as native KataGo's goldens say. A file that holds
+    several games shows the first.
 - An inspector for the selected file. For KataGo weights: the training run, the network (blocks, channels, kind), the
   training samples (`s`) and rows of training data (`d`) from the name, the format, and the model version read from
   the start of the file; a SHA-256 on request.
@@ -147,9 +158,14 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   network that its `npm run fixtures` fetches.
 - `@stonemind/files`: the file kit (`OpfsFileStore`, import, download, storage), its compiled modules copied into
   `dist/site/vendor/files/` and loaded through an import map.
-- `@stonemind/sgf`: the SGF kit (`parseRootNode`, `sgfKind`), with which Files tells a game from a problem. Its compiled
-  modules, and those of `@stonemind/rules`, which it imports, are copied into `dist/site/vendor/sgf/` and
-  `dist/site/vendor/rules/` and named in the page's import map.
+- `@stonemind/sgf`: the SGF kit (`parseRootNode`, `sgfKind`, `gameInfo`, `decodeSgf`, `parseSgf`), with which Files
+  tells a game from a problem and reads its game information. Its compiled modules, and those of `@stonemind/rules`,
+  which it imports, are copied into `dist/site/vendor/sgf/` and `dist/site/vendor/rules/` and named in the page's
+  import map.
+- `@stonemind/rules`: the rules kit, for the rule set a game's `RU[]` maps to (`namedRuleSet`).
+- `@stonemind/goban` and `@stonemind/history`: the board preview in Files. The goban kit draws it (`GobanView`, with
+  `goban.css`); the history kit plays the main line (`readSgfLine`). Their compiled modules are copied into
+  `dist/site/vendor/goban/` and `dist/site/vendor/history/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.

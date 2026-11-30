@@ -487,3 +487,24 @@ with dead stones the player marks, komi, the button's half point and White's han
   moves out of turn, counts, and so does setup with White to move. `HA` isn't read: KataGo doesn't read it either.
 - **Not handled yet:** the rule sets' taxes (no points in seki under `tax: seki`; two points a group under `tax: all`).
   These need eye and seki detection. A count under such a rule set says so (`taxNotApplied`).
+
+## 31. Files: what it shows for games and problems (apps/web, Milestone 2 step 6)
+
+Decided in the code, where the design ("Files") and the plan leave it open:
+- **Players and ranks share a column:** Black is `PB` with `BR` in brackets, and White likewise, so the list has ten
+  game columns, not twelve. The inspector shows them the same way.
+- **The columns show the SGF's values as written:** `RU` as the file gives it, not the rule set it maps to; `TM` in
+  hours, minutes and seconds, with `OT` after it. The inspector shows `RU[]` beside its rule set, and flags rules
+  StoneMind doesn't know.
+- **Sorting a game column** puts files without a value last, whichever way it is sorted, with ties by name. Text
+  columns start from A; size and date start with the largest and newest, as before.
+- **Game information is read again only when a file changes** (its size or date). The columns read only the first
+  node; the inspector's preview reads the whole file.
+- **A file with several games** shows the first game's information and preview, and says how many games it holds.
+- **The board preview** is the main line (each node's first child) at its last position, with controls to play it
+  through. Under rules StoneMind doesn't know, the line is played under Japanese rules (the rules kit's default for a
+  file without rules), and the preview's name says so. The preview takes no moves; it is an image to assistive
+  technology (the goban kit's `interactive: false`).
+- **Listing during a write** (the file kit): Chromium's swap files (`<name>.crswap`) are left out of listings, and so
+  is a file that disappears between being listed and being read. Before this, a refresh during an import could fail
+  with "A requested file or directory could not be found", which Files showed as an error.

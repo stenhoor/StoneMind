@@ -11,13 +11,27 @@
 // KataGo networks: the network from its name, the model version from its header, a SHA-256 on request); import from the
 // file picker or by dropping files, streamed with progress and a Cancel button; new folder, move, rename, download and
 // delete (with a confirmation).
+//
+// For games and problems (Milestone 2, step 6), the list adds the SGF's own columns (games.ts), and the inspector shows
+// the game information, `RU[]` beside the rule set it maps to, and a board preview of the main line's last position.
+import { GobanView } from '@stonemind/goban/view';
 import { type FileEntry, NotFoundError, OpfsFileStore, type StorageInfo, downloadBlob, filesFromDrop, importFiles, join, nameOf, normalize, parentOf, requestPersistence, storageInfo } from '@stonemind/files';
 import type { Menu } from '../frame/menu.js';
 import { type CatalogData, emptyCatalog, isAppPath, loadCatalog, saveCatalog, walk, withEntry, withMove, without } from './catalog.js';
+import { GAME_COLUMNS, type GameField, type GamePreview, type GameSummary, readGamePreview, readGameSummary, rulesText, timeText } from './games.js';
 import { ACCEPTED, type FileKind, KINDS, KIND_NAMES, evaluateKind } from './kinds.js';
 import { type WeightsHeader, describeNetwork, formatBytes, grouped, parseWeightsName, readWeightsHeader, sha256 } from './weights.js';
 
-type SortKey = 'name' | 'size' | 'modified';
+type SortKey = 'name' | 'size' | 'modified' | GameField;
+
+// What was read from a file, kept while its size and date stay the same.
+interface Read<T> {
+  readonly stamp: string;
+  readonly value?: T;
+  readonly error?: string;
+}
+const stampOf = (e: FileEntry): string => `${e.size ?? 0}:${e.lastModified ?? 0}`;
+const isGameKind = (k: FileKind | undefined): boolean => k === 'game' || k === 'problem';
 
 interface ImportTask {
   name: string;
@@ -34,6 +48,12 @@ interface Column {
   readonly numeric?: boolean;
   readonly cell: (e: FileEntry) => string;
 }
+
+// Folders first, then the order chosen; files without a value for a game column after those with one.
+const compare = (x: string | number | undefined, y: string | number | undefined): number => {
+  if (x === undefined || y === undefined) return x === y ? 0 : x === undefined ? 1 : -1;
+  return x < y ? -1 : x > y ? 1 : 0;
+};
 
 // The empty folders an earlier version of this app made at the top of this browser's storage, when it took kinds for
 // folders. They are removed once if still empty; anything the player put in them stays.
@@ -80,6 +100,10 @@ export class FilesView {
   #task: ImportTask | null = null;
   #header = new Map<string, WeightsHeader | string>();
   #checksums = new Map<string, string>();
+  #summaries = new Map<string, Read<GameSummary>>();
+  #previews = new Map<string, Read<GamePreview>>();
+  #previewing = new Set<string>();
+  #steps = new Map<string, number>();
   #onChange: () => void;
   #shown = '';
 
@@ -142,6 +166,7 @@ export class FilesView {
       this.#entries = (await store.list('/')).filter((e) => !isAppPath(e.path));
     }
     if (this.#selected && !this.#visible().some((e) => e.path === this.#selected)) this.#selected = null;
+    await this.#readSummaries(store);
     this.#storage = await storageInfo().catch(() => null);
     // A refresh that finds nothing new (the change notice that follows the player's own action, say) leaves the page
     // alone: re-rendering would replace the controls under the player's hand, and a press in flight could be lost.
@@ -150,6 +175,27 @@ export class FilesView {
     this.#shown = shown;
     this.render();
     this.#onChange();
+  }
+
+  /** Reads the game information of the open folder's games and problems that haven't been read since they changed. */
+  async #readSummaries(store: OpfsFileStore): Promise<void> {
+    for (const e of this.#entries) {
+      if (e.kind !== 'file' || !isGameKind(this.kindOf(e.path))) continue;
+      const stamp = stampOf(e);
+      if (this.#summaries.get(e.path)?.stamp === stamp) continue;
+      try {
+        const bytes = new Uint8Array(await (await store.read(e.path)).arrayBuffer());
+        this.#summaries.set(e.path, { stamp, value: readGameSummary(bytes) });
+      } catch (err) {
+        // A file removed meanwhile is dropped on the next refresh; one that can't be read says why in the inspector.
+        this.#summaries.set(e.path, { stamp, error: err instanceof Error ? err.message : String(err) });
+      }
+    }
+  }
+
+  #summary(e: FileEntry): GameSummary | undefined {
+    const read = this.#summaries.get(e.path);
+    return read?.stamp === stampOf(e) ? read.value : undefined;
   }
 
   // ---------------------------------------------------------- actions
@@ -394,7 +440,8 @@ export class FilesView {
   }
 
   sortBy(key: SortKey): void {
-    this.#sort = { key, descending: this.#sort.key === key ? !this.#sort.descending : key !== 'name' };
+    // Size and date start with the largest and newest; names and the game columns start from A, or the smallest.
+    this.#sort = { key, descending: this.#sort.key === key ? !this.#sort.descending : key === 'size' || key === 'modified' };
     this.render();
   }
 
@@ -538,22 +585,38 @@ export class FilesView {
     const size: Column = { label: 'Size', key: 'size', numeric: true, cell: (e) => (e.kind === 'file' ? formatBytes(e.size) : '—') };
     const modified: Column = { label: 'Modified', key: 'modified', cell: (e) => (e.lastModified ? dateFormat.format(e.lastModified) : '—') };
     const kind: Column = { label: 'Kind', cell: (e) => (e.kind === 'directory' ? 'Folder' : (() => { const k = this.kindOf(e.path); return k ? KIND_NAMES[k].one : 'Not recognised'; })()) };
+    const extra: Column[] = [];
     // A Network column whenever networks are shown.
     if (this.#visible().some((e) => this.kindOf(e.path) === 'weights')) {
-      const network: Column = { label: 'Network', cell: (e) => { if (this.kindOf(e.path) !== 'weights') return ''; const w = parseWeightsName(e.name); return w ? `b${w.blocks}c${w.channels}${w.kind}` : '—'; } };
-      return [name, kind, network, size, modified];
+      extra.push({ label: 'Network', cell: (e) => { if (this.kindOf(e.path) !== 'weights') return ''; const w = parseWeightsName(e.name); return w ? `b${w.blocks}c${w.channels}${w.kind}` : '—'; } });
     }
-    return [name, kind, size, modified];
+    // The SGF's own columns whenever games or problems are shown.
+    if (this.#visible().some((e) => isGameKind(this.kindOf(e.path)))) {
+      for (const c of GAME_COLUMNS) {
+        extra.push({ label: c.label, key: c.field, ...(c.numeric ? { numeric: true } : {}), cell: (e) => { const s = this.#summary(e); return s ? c.text(s.info) : ''; } });
+      }
+    }
+    return [name, kind, ...extra, size, modified];
   }
 
   #sorted(): FileEntry[] {
     const { key, descending } = this.#sort;
-    const value = (e: FileEntry) => (key === 'size' ? e.size ?? -1 : key === 'modified' ? e.lastModified ?? 0 : e.name.toLowerCase());
+    const game = GAME_COLUMNS.find((c) => c.field === key);
+    const value = (e: FileEntry): string | number | undefined => {
+      if (game) {
+        const s = this.#summary(e);
+        const v = s ? game.value(s.info) : undefined;
+        return v === '' || v === -1 || v === -Infinity ? undefined : v;
+      }
+      return key === 'size' ? e.size ?? -1 : key === 'modified' ? e.lastModified ?? 0 : e.name.toLowerCase();
+    };
     return [...this.#visible()].sort((a, b) => {
       if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1;
       const x = value(a);
       const y = value(b);
-      const c = x < y ? -1 : x > y ? 1 : 0;
+      // Files without a value stay last whichever way the column is sorted; ties go by name.
+      if (x === undefined || y === undefined) return compare(x, y) || compare(a.name.toLowerCase(), b.name.toLowerCase());
+      const c = compare(x, y) || (game ? compare(a.name.toLowerCase(), b.name.toLowerCase()) : 0);
       return descending ? -c : c;
     });
   }
@@ -682,6 +745,97 @@ export class FilesView {
     if (this.#selected === e.path) this.element.querySelector('.files-inspector')?.replaceWith(this.#inspector());
   }
 
+  async #loadPreview(e: FileEntry): Promise<void> {
+    const stamp = stampOf(e);
+    const key = `${e.path}\n${stamp}`;
+    if (e.kind !== 'file' || !isGameKind(this.kindOf(e.path)) || this.#previews.get(e.path)?.stamp === stamp || !this.#store || this.#previewing.has(key)) return;
+    this.#previewing.add(key);
+    try {
+      this.#previews.set(e.path, { stamp, value: readGamePreview(new Uint8Array(await (await this.#store.read(e.path)).arrayBuffer())) });
+    } catch (err) {
+      this.#previews.set(e.path, { stamp, error: err instanceof Error ? err.message : String(err) });
+    } finally {
+      this.#previewing.delete(key);
+    }
+    if (this.#selected === e.path) this.element.querySelector('.files-inspector')?.replaceWith(this.#inspector());
+  }
+
+  // The game's own rows in the inspector: its information as the SGF gives it, `RU[]` beside its rule set, and what
+  // reading it noticed.
+  #gameRows(e: FileEntry): [string, string | Node][] {
+    const rows: [string, string | Node][] = [];
+    const read = this.#summaries.get(e.path);
+    if (read?.error) return [['Game information', `Not read: ${read.error}`]];
+    const summary = this.#summary(e);
+    if (!summary) return [['Game information', 'Reading…']];
+    const { info } = summary;
+    const preview = this.#previews.get(e.path);
+    const p = preview?.stamp === stampOf(e) ? preview.value : undefined;
+    if (p && p.games > 1) rows.push(['Games in the file', `${p.games}; the first is shown`]);
+    const add = (label: string, value: string | undefined) => value && rows.push([label, value]);
+    add('Black', [info.PB, info.BR && `(${info.BR})`].filter(Boolean).join(' '));
+    add('White', [info.PW, info.WR && `(${info.WR})`].filter(Boolean).join(' '));
+    add('Result', info.RE?.text);
+    add('Date', info.DT);
+    add('Time', timeText(info));
+    const rules = rulesText(info);
+    rows.push(['Rules', rules.known ? rules.text : el('span', { className: 'files-flag' }, `✗ ${rules.text}`)]);
+    add('Komi', info.KM === undefined ? undefined : String(info.KM));
+    add('Handicap', info.HA === undefined ? undefined : String(info.HA));
+    add('Event', info.EV);
+    add('Place', info.PC);
+    if (info.unreadable.length) rows.push(['Not readable', info.unreadable.join(', ')]);
+    if (p) rows.push(['Moves', `${p.moves} on a ${p.board.width}×${p.board.height} board`]);
+    const warnings = [...summary.warnings, ...(p?.warnings ?? [])];
+    if (warnings.length) rows.push(['Read with warnings', el('ul', { className: 'files-warnings' }, ...[...new Set(warnings)].map((w) => el('li', {}, w)))]);
+    return rows;
+  }
+
+  // The board preview: the main line, drawn by the goban kit without coordinates or input, at its last position, with
+  // controls to play it through. Where the player has stepped to is kept while the file stays the same.
+  #preview(e: FileEntry): HTMLElement | null {
+    const read = this.#previews.get(e.path);
+    if (!read || read.stamp !== stampOf(e)) {
+      // Read once the inspector is in the page; it is drawn again when the preview is ready.
+      queueMicrotask(() => void this.#loadPreview(e));
+      return null;
+    }
+    if (read.error) return el('p', { className: 'files-note' }, `No board preview: ${read.error}`);
+    const p = read.value!;
+    const last = p.positions.length - 1;
+    const key = `${e.path}\n${read.stamp}`;
+    const rules = p.assumedRules ? ', played under Japanese rules as the file’s rules are unknown' : '';
+    const view = new GobanView(document, { coordinates: false, interactive: false });
+    const caption = el('p', { className: 'files-preview-caption' });
+    caption.setAttribute('aria-live', 'polite');
+    const steps: [string, string, (i: number) => number][] = [
+      ['⏮', 'First position', () => 0],
+      ['◀', 'Back one move', (i) => Math.max(0, i - 1)],
+      ['▶', 'Forward one move', (i) => Math.min(last, i + 1)],
+      ['⏭', 'Last position', () => last],
+    ];
+    const buttons = steps.map(([icon, label, to]) => {
+      const b = button(icon, () => show(to(this.#steps.get(key) ?? last)), { className: 'sm-btn sm-icon-btn files-step', title: label, dataset: { key: `step:${label}` } });
+      b.setAttribute('aria-label', label);
+      return b;
+    });
+    const show = (i: number) => {
+      this.#steps.set(key, i);
+      const at = p.positions[i]!;
+      view.configure({ coordinates: false, interactive: false, label: `Board preview: the position after ${at.moveNumber} moves, ${at.board.width} by ${at.board.height}${rules}` });
+      view.update({ board: at.board, ...(at.lastMove ? { lastMove: at.lastMove } : {}) });
+      caption.textContent = `Move ${at.moveNumber} of ${p.moves} · Captured by Black: ${at.board.captures.W}, by White: ${at.board.captures.B}`;
+      buttons.forEach((b, n) => (b.disabled = n < 2 ? i === 0 : i === last));
+    };
+    show(Math.min(this.#steps.get(key) ?? last, last));
+    const box = el('div', { className: 'files-preview' }, view.element);
+    box.style.setProperty('--files-preview-aspect', String(p.board.width / p.board.height));
+    const controls = el('div', { className: 'files-steps' }, ...buttons);
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Play through the game');
+    return el('div', { className: 'files-preview-block' }, box, controls, caption);
+  }
+
   #kindControl(e: FileEntry): Node {
     const kind = this.kindOf(e.path);
     if (!kind) return document.createTextNode('Not recognised');
@@ -714,6 +868,7 @@ export class FilesView {
       rows.push(['Kind', this.#kindControl(e)]);
       rows.push(['Size', (e.size ?? 0) < 1024 ? formatBytes(e.size) : `${formatBytes(e.size)} (${grouped(e.size ?? 0)} bytes)`]);
       if (e.lastModified) rows.push(['Modified', dateFormat.format(e.lastModified)]);
+      if (isGameKind(this.kindOf(e.path))) rows.push(...this.#gameRows(e));
       if (this.kindOf(e.path) === 'weights') {
         const w = parseWeightsName(e.name);
         if (w) {
@@ -733,7 +888,7 @@ export class FilesView {
     rows.push(['Folder', folderName(parentOf(e.path))]);
     const dl = el('dl', { className: 'files-details' });
     for (const [k, v] of rows) dl.append(el('dt', {}, k), el('dd', {}, v));
-    aside.append(el('h3', { className: 'files-inspector-title' }, nameOf(e.path)), dl);
+    aside.append(el('h3', { className: 'files-inspector-title' }, nameOf(e.path)), this.#preview(e) ?? '', dl);
     return aside;
   }
 }

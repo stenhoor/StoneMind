@@ -141,6 +141,10 @@ kit, since it is now in this milestone.
 
 **Tests:** the Files browser tests in Chromium, Firefox and WebKit, with the sample files.
 
+**Built (2026-11-30):** the columns, the inspector with `RU[]` beside its rule set, and the board preview. The preview
+can also play the game through (first, back, forward, last), for this milestone's "done when" item 4, which no step
+had built. See `docs/OPEN-QUESTIONS.md` §31.
+
 # Checking against the engines
 
 **Decided (2026-11-29):** the kits and the engines are checked against each other. **Proposed:**

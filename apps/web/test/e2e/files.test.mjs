@@ -25,6 +25,12 @@ const weights = file(`${NET}.bin.gz`, gzipSync(Buffer.concat([Buffer.from(`${NET
 const game = file('final.sgf', '(;GM[1]SZ[19]PB[Lee]PW[Cho]RE[B+R];B[pd];W[dp])');
 const big = file('long.sgf', `(;GM[1]SZ[19]PB[A]PW[B]C[${'x'.repeat(5000)}])`);
 const problem = file('corner.sgf', '(;GM[1]SZ[19]AB[pd][qc]AW[qd][rd]C[Black to live];B[rc])');
+// The SGF kit's sample files, for the game columns and the inspector, and a game whose rules StoneMind doesn't know.
+const samples = (name) => join(new URL('../../../../packages/sgf/test/fixtures/', import.meta.url).pathname, name);
+const ogs = samples('ogs-japanese-60000006.sgf');
+const kgs = samples('kgs.sgf');
+const fox = samples('fox-1.sgf');
+const moon = file('moon.sgf', '(;GM[1]SZ[9]PB[Ann]PW[Bo]RU[Moon rules]KM[abc];B[ee];W[cc])');
 const config = file('gtp.cfg', '# KataGo\nlogDir = gtp_logs\nmaxVisits = 500\nnumSearchThreads = 6\n');
 const notes = file('notes.txt', 'hello');
 
@@ -331,6 +337,69 @@ for (const name of BROWSERS) {
       await b.page.keyboard.press('Enter');
       await row(b.page, 'Folder Kept').waitFor();
       assert.deepEqual([...a.errors, ...b.errors], []);
+      await context.close();
+    });
+
+    test('games show the SGF’s own columns; the inspector shows the game, RU[] beside its rule set, and the board', async () => {
+      const context = await newContext({ viewport: { width: 1600, height: 900 } });
+      const { page, errors } = await openFiles(context);
+      await importFiles(page, [ogs, kgs, fox, moon, weights]);
+      await status(page).getByText(/Imported moon\.sgf/).waitFor();
+      const headers = () => sheet(page).locator('thead th').allTextContents();
+      const cells = (name) => sheet(page).locator(`tbody tr[data-path="/${name}"] td`).allTextContents();
+      const game = ['Black', 'White', 'Result', 'Date', 'Time', 'Rules', 'Komi', 'Handicap', 'Event', 'Place'];
+      assert.deepEqual((await headers()).map((h) => h.replace(/ [↑↓]$/, '')), ['Name', 'Kind', 'Network', ...game, 'Size', 'Modified']);
+      await page.waitForFunction(() => document.querySelector('tbody tr[data-path="/kgs.sgf"]')?.textContent.includes('stakeout'));
+      assert.deepEqual((await cells('kgs.sgf')).slice(2, 13), ['', 'azlan (1d)', 'stakeout (9d)', 'W+Resign', '2018-06-26', '0s + 3x20 byo-yomi', 'Japanese', '0.5', '2', '', 'The KGS Go Server at http://www.gokgs.com/']);
+      // Fox writes GB2312, and its players' names are read in it.
+      assert.deepEqual((await cells('fox-1.sgf')).slice(3, 5), ['whatiskale (15级)', '注号用名 (15级)']);
+      // A game column sorts; files without a value stay last.
+      await sheet(page).getByRole('button', { name: /^Handicap/ }).click();
+      assert.deepEqual(await names(page), ['fox-1.sgf', 'kgs.sgf', `${NET}.bin.gz`, 'moon.sgf', 'ogs-japanese-60000006.sgf']);
+      await sheet(page).getByRole('button', { name: /^Black/ }).click();
+      assert.deepEqual(await names(page), ['ogs-japanese-60000006.sgf', 'moon.sgf', 'kgs.sgf', 'fox-1.sgf', `${NET}.bin.gz`]);
+      // Networks alone: no game columns.
+      await filter(page, 'Weights').click();
+      assert.equal((await headers()).includes('Black'), false);
+      await filter(page, 'Weights').click();
+
+      // The inspector: the game's information, RU[] beside its rule set, and the main line's last position.
+      const inspector = sheet(page).getByRole('complementary', { name: 'Details' });
+      const detail = (label) => inspector.locator('dt', { hasText: new RegExp(`^${label}$`) }).locator('xpath=following-sibling::dd[1]').textContent();
+      await row(page, 'File ogs-japanese-60000006.sgf').click();
+      const preview = inspector.getByRole('img', { name: 'Board preview: the position after 174 moves, 19 by 19' });
+      await preview.waitFor();
+      assert.equal(await detail('Rules'), 'RU[Japanese]: Japanese');
+      assert.equal(await detail('Black'), '14daniel (2k)');
+      assert.equal(await detail('Time'), '6m + 5x10 byo-yomi');
+      assert.equal(await detail('Moves'), '174 on a 19×19 board');
+      const stones = await preview.locator('.sm-goban-stone:not(.is-ghost)').count();
+      assert.ok(stones > 50 && stones <= 174, `${stones} stones`);
+      assert.equal(await preview.locator('.sm-goban-coordinate').count(), 0);
+      // The game played through: back a move, to the start, and to the end again.
+      const steps = inspector.getByRole('group', { name: 'Play through the game' });
+      const caption = inspector.locator('.files-preview-caption');
+      assert.equal(await caption.textContent(), 'Move 174 of 174 · Captured by Black: 0, by White: 3');
+      assert.equal(await steps.getByRole('button', { name: 'Forward one move' }).isDisabled(), true);
+      await steps.getByRole('button', { name: 'Back one move' }).click();
+      await inspector.getByRole('img', { name: 'Board preview: the position after 173 moves, 19 by 19' }).waitFor();
+      assert.match(await caption.textContent(), /^Move 173 of 174 · /);
+      await steps.getByRole('button', { name: 'First position' }).click();
+      await inspector.getByRole('img', { name: 'Board preview: the position after 0 moves, 19 by 19' }).waitFor();
+      assert.equal(await inspector.locator('.sm-goban-stone:not(.is-ghost)').count(), 0);
+      assert.equal(await caption.textContent(), 'Move 0 of 174 · Captured by Black: 0, by White: 0');
+      await steps.getByRole('button', { name: 'Forward one move' }).click();
+      assert.equal(await inspector.locator('.sm-goban-stone:not(.is-ghost)').count(), 1);
+      await steps.getByRole('button', { name: 'Last position' }).click();
+      await preview.waitFor();
+      // Unknown rules are flagged; the line is played under Japanese rules, and the preview says so.
+      await row(page, 'File moon.sgf').click();
+      await inspector.getByRole('img', { name: /^Board preview: the position after 2 moves, 9 by 9, played under Japanese rules/ }).waitFor();
+      assert.equal(await detail('Rules'), '✗ RU[Moon rules]: unknown to StoneMind');
+      assert.equal(await inspector.locator('.files-flag').count(), 1);
+      assert.equal(await detail('Not readable'), 'KM');
+      assert.equal(await inspector.getByRole('img').locator('.sm-goban-stone:not(.is-ghost)').count(), 2);
+      assert.deepEqual(errors, []);
       await context.close();
     });
 

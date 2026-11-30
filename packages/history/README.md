@@ -156,4 +156,5 @@ No outside packages.
 
 ## Used by
 
-Nothing yet. Planned: Files' game view (step 6), and the goban panel and game tree in `apps/web`.
+`apps/web`: Files plays a game's main line with `readSgfLine` for its board preview. Planned: the goban panel and game
+tree in `apps/web`.
