@@ -372,3 +372,21 @@ Decided in the code, where the specs leave it open:
 
 Still open: what problem collections write (design doc, Problems) hasn't been studied. Of the FF[4] examples, only
 `ff4_ex.sgf` is a fixture (the owner's choice); the two print examples aren't.
+
+## 28. The tree kit: the lane layout's rules, and the staircase they make (packages/tree)
+
+Decided in the code, where the specs leave it open (the design's Game tree section gives the drawing: lanes below the
+branching move, a line straight down then a short diagonal, nothing crossing):
+- **A node's column is its depth;** the root is column 0.
+- **A node's variations read top to bottom in their order,** each below the one before, even when a later one is
+  shorter and would fit higher.
+- **Each variation takes the highest lane that fits.** Along a line, later moves' variations are placed before earlier
+  ones', which is what keeps connectors from crossing (placing them front to back makes random trees cross).
+- **Navigation works on any tree with `children`,** the SGF kit's included, through an index built from it; the trees
+  themselves stay plain JSON data.
+
+**For the owner:** with this drawing, a variation of two or more moves at every move needs one lane per variation, a
+staircase. Each connector drops down a column that the previous move's variation covers, so no arrangement with fewer
+lanes avoids a crossing. A 300-move game reviewed with an engine line at every move draws 300 lanes deep. If that's
+not wanted, the drawing itself would have to change (for example, letting a connector run along the variation's lane
+instead of straight down); the layout follows the design as written until then.
