@@ -117,6 +117,9 @@ for (const name of BROWSERS) {
 
         test('a folder listed while files are written shows only finished files, and never fails', async (t) => {
           if (!supported) return t.skip(`${name} has no ${method} write`);
+          // A fresh profile afterwards: in CI's WebKit, the 48 MB worker write that followed this test once hung in the same
+          // profile, so nothing this test leaves behind reaches another one. (It writes in a folder of its own.)
+          t.after(fresh);
           const { page, errors } = await open();
           const result = await page.evaluate(async (m) => {
             const s = await files.OpfsFileStore.open({ writeMethod: m });
