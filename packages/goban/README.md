@@ -35,6 +35,7 @@ but doesn't copy.
 - **`at`, `group`** (a group's stones and liberties), **`ko`**, **`captures`** (the stones of each colour captured
   so far), **`toString`** (rows of `.`, `X` and `O`, top first), **`equals`**, and **`toJSON` / `Board.fromJSON`**
   (plain JSON data).
+- **`hash`** (of the stones alone), **`sameStones`** and **`withoutKo`**, for the history kit's repeated positions.
 
 ### The drawing
 
@@ -66,7 +67,7 @@ but doesn't copy.
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 73 tests, taking about 0.8 s with the
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 74 tests, taking about 0.8 s with the
 build. `npm run e2e`: the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI
 runs it). There are 7 tests a browser, taking about 5 s for Chromium and Firefox together.
 
@@ -141,4 +142,5 @@ node packages/goban/scripts/capture-katago-goldens.mjs --katago <katago> --model
 
 ## Used by
 
-Nothing yet. Planned: the history kit, the goban panel and problem checking in `apps/web`.
+`@stonemind/history`: its histories are built from the board. Planned: the goban panel and problem checking in
+`apps/web`.

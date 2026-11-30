@@ -172,6 +172,21 @@ test('a group: its stones and liberties', () => {
   assert.equal(b.group(at(1, 1)), undefined);
 });
 
+test('the stones\' hash: equal stones, equal hash, whatever the ko point and captures', () => {
+  const ko = ok(from('.XO.', 'XO.O', '.XO.', '....').play('B', at(2, 1), NO)).board;
+  const same = from('.XO.', 'X.XO', '.XO.', '....');
+  assert.equal(ko.hash, same.hash);
+  assert.ok(ko.sameStones(same));
+  assert.ok(!ko.equals(same));
+  assert.equal(ko.withoutKo().ko, undefined);
+  assert.ok(ko.withoutKo().sameStones(ko));
+  assert.equal(same.withoutKo(), same);
+  assert.notEqual(Board.empty(9).hash, Board.empty(9).setup({ AB: [at(4, 4)] }).board.hash);
+  // Same stones on boards of different shapes differ.
+  assert.ok(!Board.empty(2, 3).sameStones(Board.empty(3, 2)));
+  assert.notEqual(Board.empty(2, 3).hash, Board.empty(3, 2).hash);
+});
+
 test('JSON: a board round-trips, and bad data is refused', () => {
   const b = ok(from('.XO.', 'XO.O', '.XO.', '....').play('B', at(2, 1), NO)).board;
   const json = JSON.parse(JSON.stringify(b));

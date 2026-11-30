@@ -69,6 +69,7 @@ export class Board {
   readonly captures: { readonly B: number; readonly W: number };
   private readonly cells: Uint8Array;
   private readonly koIndex: number;
+  private stonesHash: number | undefined;
 
   private constructor(width: number, height: number, cells: Uint8Array, koIndex: number, captures: { B: number; W: number }) {
     this.width = width;
@@ -99,6 +100,31 @@ export class Board {
     if (!this.onBoard(p)) return undefined;
     const c = this.cells[p.y * this.width + p.x];
     return c === BLACK ? 'B' : c === WHITE ? 'W' : undefined;
+  }
+
+  /**
+   * A 32-bit hash of the stones alone (FNV-1a over the points and the size), for finding repeated positions quickly.
+   * Equal stones give equal hashes; compare with `sameStones` to be sure.
+   */
+  get hash(): number {
+    if (this.stonesHash === undefined) {
+      let h = Math.imul(0x811c9dc5 ^ this.width, 0x01000193) ^ this.height;
+      for (let i = 0; i < this.cells.length; i++) h = Math.imul(h ^ this.cells[i]!, 0x01000193);
+      this.stonesHash = h >>> 0;
+    }
+    return this.stonesHash;
+  }
+
+  /** Whether two boards have the same size and stones, whatever their ko points and captures. */
+  sameStones(other: Board): boolean {
+    if (this === other) return true;
+    if (this.width !== other.width || this.height !== other.height || this.hash !== other.hash) return false;
+    return this.cells.every((c, i) => c === other.cells[i]);
+  }
+
+  /** The same board without a ko point, as when the same player moves twice or setup is placed. */
+  withoutKo(): Board {
+    return this.koIndex < 0 ? this : new Board(this.width, this.height, this.cells, -1, this.captures);
   }
 
   /** The ko point: where the next move may not play, or undefined. */
