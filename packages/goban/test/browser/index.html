@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Goban kit test page</title>
+  <link rel="stylesheet" href="../../../brand/tokens/tokens.css">
+  <link rel="stylesheet" href="../../../brand/styles/components.css">
+  <link rel="stylesheet" href="../../styles/goban.css">
+  <style>
+    /* Test scaffolding only: a tile of a set size for the board to fill. */
+    body { margin: 0; }
+    #tile { width: 600px; height: 600px; }
+  </style>
+  <script type="module">
+    // The browser tests drive the goban kit through window.goban: mount(options) puts a view in the tile, and every
+    // goban-play event is kept in window.plays.
+    import * as logic from '../../dist/index.js';
+    import { GobanView } from '../../dist/view.js';
+    window.plays = [];
+    window.goban = {
+      ...logic,
+      GobanView,
+      mount(options = {}) {
+        const tile = document.getElementById('tile');
+        tile.replaceChildren();
+        const view = new GobanView(document, options);
+        tile.append(view.element);
+        window.view = view;
+        return view;
+      },
+    };
+    document.getElementById('tile').addEventListener('goban-play', (e) => window.plays.push(e.detail));
+    document.body.dataset.ready = 'true';
+  </script>
+</head>
+<body><div id="tile"></div></body>
+</html>
