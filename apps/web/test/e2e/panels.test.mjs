@@ -78,7 +78,7 @@ for (const name of BROWSERS) {
       await tree.click({ force: true });
       assert.equal(await page.locator('.desk-workspace').count(), 0);
 
-      // Play: each joins the focused tile, the game panel's, as a tab that shows and takes the focus.
+      // Play: each gets a tile of its own, below the one used last (never the goban's), and takes the focus (step 5b).
       await openApp(page, 'Play');
       assert.equal(await (await appsBar(page)).getByRole('button', { name: 'Notes' }).getAttribute('aria-disabled'), null);
       assert.equal(await page.locator('#apps-panels-note').isHidden(), true);
@@ -88,7 +88,7 @@ for (const name of BROWSERS) {
         await shown(page).getByRole('tab', { name: p, selected: true }).waitFor();
         assert.equal(await page.evaluate(() => document.activeElement.textContent), p);
       }
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', ...PANELS]]);
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ...PANELS.map((p) => [p])]);
       await shown(page).getByText('Territory isn’t built yet.').waitFor();
       // In Play the game tree follows the game only (step 4).
       await shown(page).getByRole('tab', { name: 'Game tree' }).click();
@@ -104,28 +104,30 @@ for (const name of BROWSERS) {
       await shown(page).getByRole('tab', { name: 'Game', exact: true }).click();
       await openApp(page, 'Game tree');
       await shown(page).getByRole('tab', { name: 'Game tree', selected: true }).waitFor();
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', ...PANELS]]);
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ...PANELS.map((p) => [p])]);
 
       // Closed by the tile's button and by Delete; the goban and the game panel can't be.
       await shown(page).getByRole('tab', { name: 'Territory' }).click();
       await shown(page).getByRole('button', { name: 'Close Territory' }).click();
       await shown(page).getByRole('tab', { name: 'Analysis' }).click();
       await page.keyboard.press('Delete');
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', 'Game tree', 'Notes']]);
-      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Notes', 'the next tab takes the focus');
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ['Game tree'], ['Notes']]);
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'tab', 'a tab keeps the focus');
       for (const kept of ['Goban', 'Game']) {
         await shown(page).getByRole('tab', { name: kept, exact: true }).click();
-        assert.equal(await shown(page).getByRole('button', { name: `Close ${kept}` }).count(), 0);
+        assert.equal(await shown(page).getByRole('button', { name: `Close ${kept}`, exact: true }).count(), 0);
         await page.keyboard.press('Delete');
       }
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', 'Game tree', 'Notes']]);
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ['Game tree'], ['Notes']]);
 
-      // Review, from the Apps bar, takes them too.
+      // Review, from the Apps bar, takes them too; with the board focused, the panel still goes beside it.
       await openApp(page, 'Review');
       await shown(page).locator('.review').waitFor({ state: 'attached' });
+      await shown(page).locator('.sm-goban-board').focus();
       await openApp(page, 'Notes');
       await shown(page).getByRole('tab', { name: 'Notes', selected: true }).waitFor();
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', 'Notes']]);
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ['Notes']]);
+      assert.equal(await shown(page).locator('.sm-goban-board').isVisible(), true, 'the board stays in view');
 
       // After a reload, each workspace has the panels it had.
       await savedDesk(page, (d) => d.workspaces.length === 2 && panelsOf(d)[0].includes('"notes"') && panelsOf(d)[1].includes('"notes"'));
@@ -133,9 +135,24 @@ for (const name of BROWSERS) {
       await shown(page).locator('.review').waitFor({ state: 'attached' });
       assert.deepEqual((await tabs(page)).flat().sort(), ['Game', 'Goban', 'Notes']);
       await page.keyboard.press('1');
-      assert.deepEqual(await tabs(page), [['Goban'], ['Game', 'Game tree', 'Notes']]);
+      assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ['Game tree'], ['Notes']]);
 
-      // A preset that names a panel: Review's, with Notes as a tab of the game panel's tile; a new workspace has it.
+      // Save as preset, on the Layouts bar: the arrangement becomes a preset, which the workspace follows.
+      await page.locator('sm-menu-bar').getByRole('button', { name: 'Layouts', exact: true }).click();
+      const layoutsBar = page.locator('#bar-layouts');
+      await layoutsBar.getByRole('button', { name: 'Save as preset' }).click();
+      await layoutsBar.getByText('Saved as “Preset 1”. The Layouts app can rename it.').waitFor();
+      assert.equal(await layoutsBar.getByRole('button', { name: 'Preset 1' }).getAttribute('aria-pressed'), 'true');
+      const saved = await page.evaluate(async () => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
+        const set = JSON.parse(await (await (await dir.getFileHandle('layouts-desktop.json')).getFile()).text());
+        return set.presets.find((p) => p.name === 'Preset 1');
+      });
+      assert.deepEqual(saved && JSON.stringify(saved.layout).match(/"panels":\[[^\]]*\]/g), ['"panels":["goban"]', '"panels":["game"]', '"panels":["tree"]', '"panels":["notes"]']);
+      await page.locator('sm-menu-bar').getByRole('button', { name: 'Layouts', exact: true }).click();
+
+      // A preset that names a panel: Review's, with Notes as a tab of the game panel's tile (the player may group them);
+      // a new workspace has it.
       await openApp(page, 'Layouts');
       const app = page.locator('.layouts-app');
       await app.getByRole('button', { name: 'Review', exact: true }).click();

@@ -37,8 +37,11 @@ The frame:
     first) and New workspace. Keys 1 to 9
     show workspaces 1 to 9.
   - **The optional panels** (Milestone 5, step 3; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 51): Game
-    tree, Analysis, Notes and Territory on the Apps bar add that panel to the shown workspace, as a tab of its focused
-    tile; with no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
+    tree, Analysis, Notes and Territory on the Apps bar add that panel to the shown workspace, in an area of its own,
+    split below the one used last and never the goban's, so the board stays in view (step 5b); on a phone, whose
+    workspace is one area, as a tab. The player arranges them: a tab dragged onto another area's tabs joins it, or onto
+    an area to get an area of its own there, and each area's Move button (or Shift+F10 on a tab) does the same from
+    the keyboard. With no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
     its tab, closes it; the goban and the game panel stay. A preset may name them too. Analysis and Territory say
     they aren't built yet, until their steps of Milestone 5. In Play the panels wait for a game: before one starts, or
     after New game, there is nothing for them to show or add to.
@@ -53,7 +56,9 @@ The frame:
     such as Q11 as chips: pressing one marks the point on the goban. Edit is a text area with a toolbar for heading,
     bold, italic and list items, and for inserting the point of the move shown. Read and Edit are a toggle
     ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 53).
-  - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
+  - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, Save as preset (the
+    workspace's arrangement as a new preset, which it then follows, named "Preset 1" and so on until renamed in the
+    Layouts app), and its engine.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
     are saved as they change, in `/settings/workspaces.json`.
   - **Device profiles** (Milestone 4, step 4; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 48): Mobile,

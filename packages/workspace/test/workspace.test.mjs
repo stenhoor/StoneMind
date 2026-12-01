@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addPanel, focusTile, maximise, split, openWorkspace, parseWorkspace, removePanel, resetSplits, restore, setRatio, tile, usePreset,
+  addPanel, addTab, focusTile, maximise, split, openWorkspace, parseWorkspace, removePanel, resetSplits, restore, setRatio, tile, usePreset,
   visibleTiles, withLayout,
 } from '../dist/index.js';
 import { draw, play, review } from './helpers.mjs';
@@ -37,11 +37,26 @@ test('maximise and restore; the tiles on screen', () => {
   assert.equal(gone.focus, 't1');
 });
 
-test('adding a panel the preset has no tile for: a tab of the focused tile; one already there is shown', () => {
-  let ws = focusTile(openWorkspace('w1', 'Game', playPreset), 't2');
-  ws = addPanel(ws, 'analysis');
-  assert.equal(draw(ws.layout.second.first), 't2[game,*analysis]');
-  ws = addPanel(ws, 'notes');
+test('adding a panel: a tile of its own below the focused tile, never one kept clear; one already there is shown', () => {
+  const keepClear = ['goban'];
+  // The game's tile focused: split below it, and the new tile focused.
+  let ws = addPanel(focusTile(openWorkspace('w1', 'Game', playPreset), 't2'), 'analysis', { keepClear });
+  assert.equal(draw(ws.layout), '(t1[*goban] |0.66 ((t2[*game] /0.5 t4[*analysis]) /0.4 t3[*coach,notes]))');
+  assert.equal(ws.focus, 't4');
+  // The goban's tile focused: the nearest other tile is split instead, so the board stays in view.
+  const fromBoard = addPanel(openWorkspace('w1', 'Game', playPreset), 'analysis', { keepClear });
+  assert.equal(draw(fromBoard.layout), draw(ws.layout));
+  // Nothing kept clear: the kit gives the goban no meaning, and splits its tile like any other.
+  assert.equal(draw(addPanel(openWorkspace('w1', 'Game', playPreset), 'analysis').layout),
+    '((t1[*goban] /0.5 t4[*analysis]) |0.66 (t2[*game] /0.4 t3[*coach,notes]))');
+  // Every tile kept clear: the focused one is split to the right.
+  const lone = openWorkspace('w2', 'Game', { id: 'p', name: 'P', type: 'play', layout: tile('t1', ['goban']) });
+  assert.equal(draw(addPanel(lone, 'notes', { keepClear }).layout), '(t1[*goban] |0.5 t2[*notes])');
+  // A layout of one tile (a phone's): a tab, as before.
+  const phone = openWorkspace('w3', 'Game', { id: 'p', name: 'P', type: 'play', layout: tile('t1', ['goban', 'game']) });
+  assert.equal(draw(addPanel(phone, 'notes', { keepClear, ownTile: false }).layout), 't1[goban,game,*notes]');
+  // One already there is shown, and focused.
+  ws = addPanel(ws, 'notes', { keepClear });
   assert.equal(draw(ws.layout.second.second), 't3[coach,*notes]');
   assert.equal(ws.focus, 't3');
   assert.equal(focusTile(ws, 's1'), ws, 'only a tile takes the focus');
@@ -49,7 +64,7 @@ test('adding a panel the preset has no tile for: a tab of the focused tile; one 
 
 test('switching preset: the preset’s layout, with the workspace’s extra panels as tabs of its last tile, and the focused panel still showing', () => {
   // Coach added beside goban (t1), then notes (t4) maximised, so focused.
-  let ws = addPanel(openWorkspace('w1', 'Game', reviewPreset), 'coach');
+  let ws = withLayout(openWorkspace('w1', 'Game', reviewPreset), addTab(review(), 't1', 'coach'));
   ws = maximise(ws, 't4');
   const switched = usePreset(ws, compact);
   assert.equal(switched.preset, 'compact');

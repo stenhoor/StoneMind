@@ -9,6 +9,8 @@ import {
   addTab,
   find,
   panels,
+  pathTo,
+  splitTile,
   parseLayout,
   ratios,
   tileOf,
@@ -80,11 +82,49 @@ function replaceShowing(layout: Layout, tileId: string, panel: string): Layout {
   return { ...layout, first: replaceShowing(layout.first, tileId, panel), second: replaceShowing(layout.second, tileId, panel) };
 }
 
-/** Adds a panel the preset has no tile for: a tab of the focused tile (design doc). A panel already there is shown. */
-export function addPanel(ws: Workspace, panel: string): Workspace {
+export interface AddPanelOptions {
+  /** Panels whose tile an added panel never joins or splits, such as the app's goban: they stay in view. */
+  readonly keepClear?: readonly string[];
+  /** Whether the panel gets a tile of its own (the default), or a tab, as a layout of one tile must have it. */
+  readonly ownTile?: boolean;
+}
+
+/**
+ * Adds a panel the workspace doesn't show (design doc, decided 2026-12-01: what the app does on its own never covers
+ * the board). It gets a tile of its own, split below the focused tile, or, if that tile holds a panel to keep clear,
+ * below the nearest tile that doesn't; with every tile kept clear, the focused one is split to the right. Without
+ * `ownTile`, it is a tab of that tile instead. It takes the focus. A panel already there is shown.
+ */
+export function addPanel(ws: Workspace, panel: string, options: AddPanelOptions = {}): Workspace {
   const at = tileOf(ws.layout, panel);
   if (at) return { ...ws, layout: replaceShowing(ws.layout, at.id, panel), focus: at.id };
-  return withLayout(ws, addTab(ws.layout, ws.focus, panel));
+  const keep = options.keepClear ?? [];
+  const clear = (t: Tile) => !t.panels.some((p) => keep.includes(p));
+  const all = tiles(ws.layout);
+  const focused = all.find((t) => t.id === ws.focus) ?? all[0]!;
+  const target = clear(focused) ? focused : nearest(ws.layout, focused.id, clear);
+  const edited =
+    options.ownTile === false
+      ? addTab(ws.layout, (target ?? focused).id, panel)
+      : target
+        ? splitTile(ws.layout, target.id, 'below', panel)
+        : splitTile(ws.layout, focused.id, 'right', panel);
+  const next = withLayout(ws, edited);
+  const added = tileOf(next.layout, panel);
+  return added ? { ...next, focus: added.id } : next;
+}
+
+/** The tile nearest another that passes a test: the first, in reading order, under the closest split around it. */
+function nearest(layout: Layout, tileId: string, test: (t: Tile) => boolean): Tile | undefined {
+  const path = pathTo(layout, tileId);
+  for (let i = path.length - 2; i >= 0; i--) {
+    const s = path[i]!;
+    if (s.kind !== 'split') continue;
+    const other = s.first === path[i + 1] ? s.second : s.first;
+    const found = tiles(other).find(test);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 export function focusTile(ws: Workspace, tileId: string): Workspace {

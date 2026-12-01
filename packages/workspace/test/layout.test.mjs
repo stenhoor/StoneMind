@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MIN_RATIO, addTab, find, fitRatio, freshId, minSize, moveTab, panels, parseLayout, ratios, rects, removePanel, removeTile,
+  MIN_RATIO, addTab, ownTile, pathTo, find, fitRatio, freshId, minSize, moveTab, panels, parseLayout, ratios, rects, removePanel, removeTile,
   setRatio, showTab, split, splitTile, tile, tileOf, tiles, withRatios,
 } from '../dist/index.js';
 import { done, draw, play, review } from './helpers.mjs';
@@ -47,6 +47,21 @@ test('tabs: added at the end and shown, shown, moved between tiles, removed', ()
   assert.equal(draw(l), '(t1[goban,*coach] |0.66 t2[game,analysis,*notes])');
   assert.deepEqual(moveTab(l, 'x', 't1'), { ok: false, reason: 'no-panel' });
   assert.deepEqual(moveTab(l, 'coach', 't9'), { ok: false, reason: 'no-tile' });
+});
+
+test('a tile of its own: split off its own tile or another, right or below; its old tile goes if left empty', () => {
+  // Notes out of the coach's tile, below it.
+  let l = done(ownTile(play(), 'notes', 't3', 'below'));
+  assert.equal(draw(l), '(t1[*goban] |0.66 (t2[*game] /0.4 (t3[*coach] /0.5 t4[*notes])))');
+  // Coach, alone in its tile, to the right of the goban's: its old tile goes.
+  l = done(ownTile(l, 'coach', 't1', 'right', 0.7));
+  assert.equal(draw(l), '((t1[*goban] |0.7 t3[*coach]) |0.66 (t2[*game] /0.4 t4[*notes]))');
+  assert.deepEqual(ownTile(l, 'coach', 't3', 'below'), { ok: false, reason: 'alone' });
+  assert.deepEqual(ownTile(l, 'x', 't1', 'below'), { ok: false, reason: 'no-panel' });
+  assert.deepEqual(ownTile(l, 'coach', 's1', 'below'), { ok: false, reason: 'no-tile' });
+  // The path from the root to a node.
+  assert.deepEqual(pathTo(l, 't4').map((n) => n.id), ['s1', 's2', 't4']);
+  assert.deepEqual(pathTo(l, 'nope'), []);
 });
 
 test('removing a panel shows its neighbour; removing the last panel removes the tile; the last tile stays', () => {

@@ -49,6 +49,7 @@ export type Refused =
   | 'no-panel' // no tile holds that panel
   | 'panel-present' // the panel is already in the layout
   | 'last-tile' // the only tile can't be removed
+  | 'alone' // the panel is alone in that tile: it has a tile of its own already
   | 'bad-ratio'; // the ratio isn't a number
 
 export type Edited = { readonly ok: true; readonly layout: Layout } | { readonly ok: false; readonly reason: Refused };
@@ -194,6 +195,31 @@ export function moveTab(layout: Layout, panel: string, tileId: string): Edited {
   const removed = removePanel(layout, panel);
   if (!removed.ok) return removed;
   return addTab(removed.layout, tileId, panel);
+}
+
+/**
+ * Moves a panel out to a tile of its own, split off a tile to the right or below (its old tile, or another). Its old tile
+ * goes if left empty. A panel alone in its tile can't be split off that same tile.
+ */
+export function ownTile(layout: Layout, panel: string, tileId: string, side: Side, ratio = 0.5): Edited {
+  const from = tileOf(layout, panel);
+  if (!from) return refused('no-panel');
+  if (find(layout, tileId)?.kind !== 'tile') return refused('no-tile');
+  if (from.id === tileId && from.panels.length === 1) return refused('alone');
+  const removed = removePanel(layout, panel);
+  if (!removed.ok) return removed;
+  return splitTile(removed.layout, tileId, side, panel, ratio);
+}
+
+/** The nodes from the root down to a node, both included; empty if it isn't in the layout. */
+export function pathTo(layout: Layout, id: string): Layout[] {
+  if (layout.id === id) return [layout];
+  if (layout.kind === 'tile') return [];
+  for (const part of [layout.first, layout.second]) {
+    const below = pathTo(part, id);
+    if (below.length) return [layout, ...below];
+  }
+  return [];
 }
 
 function clamp(ratio: number): number {

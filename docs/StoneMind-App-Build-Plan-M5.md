@@ -168,6 +168,9 @@ Comes before step 6, from the owner's answer of 2026-12-01 (The owner's answers,
 tests for adding a panel with the board focused (the board stays in view), dragging and the keyboard menu, and
 Save as preset.
 
+**Built** (2026-12-01): `addPanel` and `ownTile` in the workspace kit, dragging tabs and the Move menu in
+`<sm-tiles>`, and Save as preset on the Layouts bar. What the code decided is in `docs/OPEN-QUESTIONS.md` §54.
+
 ## Step 6: Analysis
 
 **Builds**, **Proposed:**

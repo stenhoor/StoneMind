@@ -246,5 +246,64 @@ for (const name of BROWSERS) {
       assert.deepEqual(await page.evaluate(() => kit.panels(tiles.workspace.layout)), ['goban', 'notes']);
       assert.deepEqual(errors, []);
     });
+
+    test('panels arranged by the player: a tab dragged to join a tile or to a tile of its own; the Move menu by keyboard', async () => {
+      await open();
+      const arranged = () => page.evaluate(() => kit.tiles(tiles.workspace.layout).map((t) => t.panels.join('+')));
+      const centre = async (locator) => {
+        const b = await locator.boundingBox();
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      };
+      /** Drags a tab to a point, checking where the tiles say it would go before letting go. */
+      const drag = async (tab, to, mark) => {
+        const from = await centre(page.getByRole('tab', { name: tab }));
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(from.x + 10, from.y + 10, { steps: 2 });
+        await page.mouse.move(to.x, to.y, { steps: 5 });
+        assert.deepEqual(await page.evaluate(() => [...tiles.querySelectorAll('[data-drop]')].map((t) => `${t.dataset.tile}:${t.dataset.drop}`)), [mark]);
+        await page.mouse.up();
+        assert.equal(await page.locator('[data-drop]').count(), 0);
+      };
+      // Notes keeps what was typed in it, wherever it goes.
+      await page.getByRole('textbox', { name: 'Notes text' }).fill('kept');
+
+      // Onto Analysis's tabs: they share its tile, and Notes's tile goes.
+      const analysisHeader = await page.locator('[data-tile="t2"] .sm-tile-header').boundingBox();
+      await drag('Notes', { x: analysisHeader.x + analysisHeader.width - 160, y: analysisHeader.y + analysisHeader.height / 2 }, 't2:join');
+      assert.deepEqual(await arranged(), ['goban', 'analysis+notes', 'tree']);
+      // Onto the goban's panel, near its bottom edge: a tile of its own below the goban.
+      const board = await page.locator('[data-tile="t1"] .sm-tile-body').boundingBox();
+      await drag('Notes', { x: board.x + board.width / 2, y: board.y + board.height - 30 }, 't1:below');
+      assert.deepEqual(await arranged(), ['goban', 'notes', 'analysis', 'tree']);
+      assert.equal(await page.getByRole('textbox', { name: 'Notes text' }).inputValue(), 'kept');
+      near(await drawn(), await modelled(), 'after dragging');
+
+      // By keyboard: Shift+F10 on a tab opens its Move menu, on the first move; End and Enter join Analysis.
+      await page.getByRole('tab', { name: 'Game tree' }).focus();
+      await page.keyboard.press('Shift+F10');
+      const menu = page.getByRole('menu', { name: 'Move Game tree' });
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Join Goban', 'Join Notes', 'Join Analysis']);
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Join Goban');
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await arranged(), ['goban', 'notes', 'analysis+tree']);
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Game tree', 'the moved tab has the focus');
+      // The tile's Move button: a tile of its own for one of two panels; Escape closes the menu, back on the button.
+      const move = page.getByRole('button', { name: 'Move Game tree' });
+      await move.click();
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Own tile, to the right', 'Own tile, below', 'Join Goban', 'Join Notes']);
+      assert.equal(await move.getAttribute('aria-expanded'), 'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.count(), 0);
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Move Game tree');
+      await move.click();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      assert.deepEqual(await arranged(), ['goban', 'notes', 'analysis', 'tree']);
+      assert.ok((await changes()).filter((c) => c === 'move').length === 4);
+      near(await drawn(), await modelled(), 'after the menu');
+      assert.deepEqual(errors, []);
+    });
   });
 }

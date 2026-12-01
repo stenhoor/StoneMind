@@ -111,3 +111,47 @@ sm-tiles,
 .sm-tiles.is-dragging .sm-tiles-divider:focus::after { background: var(--primary); }
 .sm-tiles-divider:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-radius: var(--radius-pill); }
 .sm-tiles.is-dragging { user-select: none; -webkit-user-select: none; }
+
+/* Arranging panels: the Move button and its menu, and where a dragged tab would go. */
+.sm-tile-move { flex: none; }
+.sm-tile-move svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sm-tile-header { position: relative; }
+.sm-tile-menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: var(--space-1);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+}
+.sm-tile-menu[hidden] { display: none; }
+.sm-tile-menu-item {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.sm-tile-menu-item:hover { background: var(--glass-well); }
+.sm-tile-menu-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sm-tile-menu-none { margin: 0; padding: var(--space-2); color: var(--text-2); }
+.sm-tiles.is-moving-tab { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+.sm-tile[data-drop]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border: 3px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--glass-well);
+}
+.sm-tile[data-drop="join"]::after { inset: 0; }
+.sm-tile[data-drop="right"]::after { inset: 0 0 0 50%; }
+.sm-tile[data-drop="below"]::after { inset: 50% 0 0 0; }

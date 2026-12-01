@@ -5,7 +5,8 @@
 // they change, and come back on the next visit. Each keeps a layout for each device profile it is shown in (step 4):
 // when the profile changes, it goes back to its layout there, or takes that profile's preset.
 import { OpfsFileStore } from '@stonemind/files';
-import { type Preset, type Profile, type Workspace, addPanel, defaultPreset, focusTile, openWorkspace, panels, presetsOf, resetSplits, tileOf, usePreset } from '@stonemind/workspace';
+import { type Preset, type Profile, type Workspace, addPanel, defaultPreset, focusTile, openWorkspace, panels, presetsOf, resetSplits, savePreset, tileOf, usePreset } from '@stonemind/workspace';
+import { freshPresetName, newPresetId } from './edit.js';
 // Loading the view defines <sm-tiles>.
 import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
@@ -94,6 +95,8 @@ export class Desk {
   #written: string | null = null;
   /** The workspace whose closing asks first, in the Workspaces bar. */
   #confirmClose: string | null = null;
+  /** What Save as preset last did, on the Layouts bar. */
+  #layoutsNote = '';
   #loaded = false;
   /** Problems reading what was saved, to say once. */
   problems: string[] = [];
@@ -229,7 +232,8 @@ export class Desk {
   addPanel(name: PanelName): boolean {
     const entry = this.current;
     if (!entry) return false;
-    entry.workspace = addPanel(entry.workspace, name);
+    // A tile of its own, never the goban's (Interface Design, decided 2026-12-01); a phone's one tile takes a tab.
+    entry.workspace = addPanel(entry.workspace, name, { keepClear: ['goban'], ownTile: entry.profile !== 'mobile' });
     entry.tiles.workspace = entry.workspace;
     this.#changed();
     entry.tiles.querySelector<HTMLElement>(`[role="tab"][data-panel="${name}"]`)?.focus();
@@ -324,6 +328,30 @@ export class Desk {
     if (!entry || !preset) return;
     entry.workspace = usePreset(entry.workspace, preset);
     entry.tiles.workspace = entry.workspace;
+    this.#changed();
+  }
+
+  /**
+   * Save as preset (Milestone 5, step 5b): the shown workspace's arrangement becomes a new preset of its type, which the
+   * workspace then follows. Its name can be changed in the Layouts app.
+   */
+  async #saveAsPreset(): Promise<void> {
+    const entry = this.current;
+    if (!entry) return;
+    const set = this.presets.get(this.#profile());
+    const preset: Preset = { id: newPresetId(set), name: freshPresetName(set), type: entry.workspace.type, layout: entry.workspace.layout };
+    const saved = savePreset(set, preset);
+    if (!saved.ok) return;
+    try {
+      await this.presets.set(saved.set);
+    } catch (e) {
+      this.#layoutsNote = `The preset couldn’t be saved: ${e instanceof Error ? e.message : String(e)}`;
+      this.#changed();
+      return;
+    }
+    entry.workspace = { ...entry.workspace, preset: preset.id };
+    entry.tiles.workspace = entry.workspace;
+    this.#layoutsNote = `Saved as “${preset.name}”. The Layouts app can rename it.`;
     this.#changed();
   }
 
@@ -435,10 +463,17 @@ export class Desk {
     // Reset splits needs the workspace's preset, which the player may have deleted.
     const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Reset splits', disabled: !presets.some((p) => p.id === entry.workspace.preset) });
     reset.addEventListener('click', () => this.#resetSplits());
+    const save = el('button', { type: 'button', className: 'sm-btn', textContent: 'Save as preset' });
+    save.title = 'Keep this workspace’s arrangement of panels as a new preset';
+    save.addEventListener('click', () => void this.#saveAsPreset());
+    const note = el('p', { className: 'sm-secondary layouts-note', textContent: this.#layoutsNote });
+    note.setAttribute('role', 'status');
     host.replaceChildren(
       el('span', { className: 'sm-label' }, 'Layout'),
       group,
       reset,
+      save,
+      note,
       ...(entry.session.engineText === null ? [] : [el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', entry.session.engineText)]),
     );
   }

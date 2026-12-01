@@ -989,7 +989,27 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   session, since starting a game replaces what the session holds, and notes written then would be lost.
 - **Review's game panel still shows the comment** as plain text, for a player who hasn't added Notes.
 
-Open:
-- **An added panel joins the focused tile** (the design: "a tab of the focused tile"). With the board focused, Notes
-  or the game tree become a tab of the goban's tile and hide the board, and a note's chip then marks a board that
-  can't be seen. Owner to decide whether a panel should never join the goban's tile.
+Decided since (2026-12-01, the owner): what the app does on its own never covers the board; an added panel gets an area
+of its own, and the player arranges panels as they like (Interface Design, "Tiling and layout presets"; §54).
+
+## 54. Arranging panels: what step 5b decides (packages/workspace and apps/web, Milestone 5 step 5b)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **Where an added panel goes:** below the tile the player used last, taking half of it. If that tile holds the goban,
+  the nearest other tile is used: the first, in reading order, on the other side of the closest split around the
+  goban's tile. With no other tile, the goban's tile is split to the right, so the board still shows. The new tile
+  takes the focus, so the next panel added goes below it.
+- **On a phone** the workspace is one tile (a mobile preset must be), so an added panel is a tab there, as before.
+- **The kit holds no Go knowledge:** the app names the panels to keep clear (`keepClear: ['goban']`).
+- **Dragging a tab:** it starts after the pointer moves 6 pixels, so a click still shows the tab. Dropped on another
+  tile's header, it joins that tile. Dropped on a tile's panel, it gets a tile of its own beside it: to the right if
+  the pointer is further across the tile than down it, otherwise below. A panel alone in its tile can't be dropped
+  on its own tile. The tile it would go to is marked while it is dragged.
+- **The Move menu by keyboard:** each tile's Move button, or the context-menu key or Shift+F10 on a tab (the usual
+  keys for a context menu). It offers a tile of its own to the right or below (when its tile has other panels), and
+  joining each other tile. To put a panel beside another tile from the keyboard, join that tile, then take a tile of
+  its own. Escape closes it, back on the button.
+- **The goban can be moved and grouped** like any panel, as the owner asked for flexibility; only what the app does on
+  its own keeps clear of it.
+- **Save as preset** is on the Layouts bar, beside Reset splits, since it saves the shown workspace. The new preset is
+  named "Preset 1" and so on (as the Layouts app's New preset names them), and the workspace follows it.
