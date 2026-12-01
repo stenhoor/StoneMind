@@ -137,6 +137,33 @@ for (const name of BROWSERS) {
       await panel(page).getByRole('heading', { name: 'Lee vs Cho' }).waitFor();
       await moveIs(page, 'Move 3: Black E5');
       await panel(page).getByText('From final.sgf in Files.').waitFor();
+
+      // The game tree (step 4): the moves, the one shown ringed; a click or a key shows a move.
+      if (await page.locator('#bar-apps').isHidden()) await page.locator('sm-menu-bar').getByRole('button', { name: 'Apps', exact: true }).click();
+      await page.locator('#bar-apps').getByRole('button', { name: 'Game tree' }).click();
+      const tree = shown(page).getByRole('listbox', { name: 'Game tree' });
+      const shownInTree = () => tree.evaluate((t) => document.getElementById(t.getAttribute('aria-activedescendant'))?.getAttribute('aria-label'));
+      assert.deepEqual(await tree.getByRole('option').evaluateAll((os) => os.map((o) => o.getAttribute('aria-label'))),
+        ['The start', 'Move 1, Black C7', 'Move 2, White G3', 'Move 3, Black C3, with a comment', 'Move 3, Black G7', 'Move 3, Black E5']);
+      assert.equal(await shownInTree(), 'Move 3, Black E5');
+      await tree.getByRole('option', { name: 'Move 1, Black C7' }).click();
+      await stone(page, 'white', 6, 6).waitFor({ state: 'detached' });
+      assert.equal(await shownInTree(), 'Move 1, Black C7');
+      await tree.focus();
+      for (const [key, want] of [['ArrowRight', 'Move 2, White G3'], ['ArrowRight', 'Move 3, Black C3, with a comment'], ['ArrowDown', 'Move 3, Black G7']]) {
+        await page.keyboard.press(key);
+        assert.equal(await shownInTree(), want, key);
+      }
+      // The player's keys work from the tree too.
+      await page.keyboard.press('Shift+ArrowLeft');
+      await page.waitForFunction(() => document.querySelector('.desk-workspace:not([inert]) [role="option"][aria-selected="true"]')?.getAttribute('aria-label') === 'Move 2, White G3');
+      // A new move joins the tree, ringed.
+      await board(page).focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelectorAll('.desk-workspace:not([inert]) [role="option"]').length === 7);
+      assert.equal(await shownInTree(), 'Move 3, Black F5');
       assert.deepEqual(errors, []);
     });
 

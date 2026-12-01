@@ -130,6 +130,11 @@ whole tree is too slow.
 **Tests:** node tests for what is drawn where; browser tests for clicks, keys and scrolling, and timings on a
 300-move game with variations.
 
+**Built** (2026-12-01): `<sm-game-tree>` in `packages/tree` (`@stonemind/tree/view`), and the game tree panel in
+`apps/web/src/panels/tree.ts`. Drawing the whole tree was measured quick enough (a 300-move game with three 10-move
+variations at each move, 9301 nodes, in under 250 ms), so it isn't drawn in parts. In Play the tree follows the game
+only. What the code decided is in `docs/OPEN-QUESTIONS.md` §52.
+
 ## Step 5: Notes
 
 **Builds**, **Proposed:** the notes panel, on the node shown. Read shows the Markdown; Edit is a text area with a

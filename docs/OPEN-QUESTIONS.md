@@ -944,3 +944,25 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   profile isn't in its layout for another profile it has already been shown in. A profile it hasn't been shown in
   takes the preset, with the added panels as tabs of its last tile (the kit's `usePreset`).
 - **The Layouts app offers the optional panels** for any preset, on any profile: a preset naming one opens with it.
+
+## 52. The game tree: what step 4 decides (packages/tree and apps/web, Milestone 5 step 4)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **In Play the tree follows the game only.** Play's board shows the game in progress, not the session's node shown,
+  so choosing a move in the tree would change nothing the player sees. The panel says so: to move through the game,
+  save it to Files and open it in Review. Like the analysis during a game (the owner's decision of 2026-12-01), this
+  can change when Play's board can show another move.
+- **The keys, with the tree focused:** Left and Right back and forward along the line, Up and Down to the previous and
+  next variation (the variations are drawn below their line, in order, so Down goes to the one below), Home to the
+  start and End to the end of the line. The plan's "as on the goban" is read as plain arrows belonging to the focused
+  element; the player's keys (Settings, Shift and the arrows) still work from the tree.
+- **It is a listbox:** one Tab stop, each node an option named "Move 12, Black Q16, with a comment", the move shown its
+  active descendant. A tree of thousands of nodes as buttons would be thousands of Tab stops.
+- **Move numbers** count the moves on the node's path, read from each node's own B or W property, so a long game
+  draws without reading every position. A node with no move shows no number ("After move 12, no move"). The root is a
+  small square, the start.
+- **The look:** a move is a small black or white stone with its number; the lines between moves are `--text-2`; a
+  comment's dot and the ring's halo are `--text`, on glass, as the brand's rules allow.
+- **The whole tree is drawn at once,** and again whenever the tree changes. Measured in Chromium and Firefox, a
+  300-move game with three 10-move variations at each move (9301 nodes) draws in under 250 ms and moves the ring in
+  2 ms, so drawing only the part in view, which the plan held in reserve, isn't needed.

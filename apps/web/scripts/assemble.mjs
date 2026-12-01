@@ -46,6 +46,7 @@ cpSync(join(repo, 'packages', 'goban', 'styles', 'goban.css'), join(site, 'vendo
 copyJs(join(repo, 'packages', 'history', 'dist'), join(site, 'vendor', 'history'));
 // The tree kit and the session kit (a workspace's game session), for Play's game and the panels.
 copyJs(join(repo, 'packages', 'tree', 'dist'), join(site, 'vendor', 'tree'));
+cpSync(join(repo, 'packages', 'tree', 'styles', 'tree.css'), join(site, 'vendor', 'tree', 'tree.css'));
 copyJs(join(repo, 'packages', 'session', 'dist'), join(site, 'vendor', 'session'));
 // The workspace kit (layouts, presets, and <sm-tiles> with its stylesheet), for the desk's workspaces.
 copyJs(join(repo, 'packages', 'workspace', 'dist'), join(site, 'vendor', 'workspace'));

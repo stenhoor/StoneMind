@@ -90,6 +90,10 @@ for (const name of BROWSERS) {
       }
       assert.deepEqual(await tabs(page), [['Goban'], ['Game', ...PANELS]]);
       await shown(page).getByText('Territory isn’t built yet.').waitFor();
+      // In Play the game tree follows the game only (step 4).
+      await shown(page).getByRole('tab', { name: 'Game tree' }).click();
+      await shown(page).getByText('It follows the game. To move through it, save it to Files and open it in Review.').waitFor();
+      assert.equal(await shown(page).getByRole('listbox', { name: 'Game tree' }).getAttribute('aria-readonly'), 'true');
       // One already there is shown again.
       await shown(page).getByRole('tab', { name: 'Game', exact: true }).click();
       await openApp(page, 'Game tree');

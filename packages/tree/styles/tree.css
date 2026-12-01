@@ -1,0 +1,38 @@
+/* The tree kit's drawing (src/view.ts), on the brand's tokens. Load after tokens.css and components.css. Every colour is
+   a token. It sits on glass, where --text is at least 7:1 and --text-2 at least 4.5:1 (the brand's rules), so the lines
+   are --text-2, and the outlines, the comment dots and the ring's halo are --text. The shu ring carries a halo, as the
+   goban's accent marks do, so it shows on any backdrop. */
+
+.sm-game-tree {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+}
+.sm-game-tree:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sm-game-tree-svg { display: block; }
+
+.sm-game-tree-edges { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linejoin: round; }
+.sm-game-tree-disc { stroke: var(--text); stroke-width: 1; }
+.sm-game-tree-node.is-dark .sm-game-tree-disc { fill: var(--stone-black); }
+.sm-game-tree-node.is-light .sm-game-tree-disc { fill: var(--stone-white); }
+.sm-game-tree-node.is-plain .sm-game-tree-disc { fill: var(--surface); }
+.sm-game-tree-label {
+  font: 600 10px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.sm-game-tree-node.is-dark .sm-game-tree-label { fill: var(--stone-white); }
+.sm-game-tree-node.is-light .sm-game-tree-label { fill: var(--stone-black); }
+.sm-game-tree-node.is-plain .sm-game-tree-label { fill: var(--text); }
+.sm-game-tree-dot { fill: var(--text); }
+.sm-game-tree[aria-readonly="true"] .sm-game-tree-node { cursor: default; }
+.sm-game-tree-node { cursor: pointer; }
+
+.sm-game-tree-ring { pointer-events: none; }
+.sm-game-tree-halo { fill: none; stroke: var(--text); stroke-width: 5; }
+.sm-game-tree-shu { fill: none; stroke: var(--accent); stroke-width: 2.5; }
