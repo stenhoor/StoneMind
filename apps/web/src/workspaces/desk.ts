@@ -5,14 +5,14 @@
 // they change, and come back on the next visit. Each keeps a layout for each device profile it is shown in (step 4):
 // when the profile changes, it goes back to its layout there, or takes that profile's preset.
 import { OpfsFileStore } from '@stonemind/files';
-import { type Preset, type Profile, type Workspace, defaultPreset, openWorkspace, panels, presetsOf, resetSplits, usePreset } from '@stonemind/workspace';
+import { type Preset, type Profile, type Workspace, addPanel, defaultPreset, focusTile, openWorkspace, panels, presetsOf, resetSplits, tileOf, usePreset } from '@stonemind/workspace';
 // Loading the view defines <sm-tiles>.
 import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
 import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
 import { ReviewSession } from '../review/app.js';
-import { type GobanType, PANELS, startingPresets } from './presets.js';
+import { type GobanType, OPTIONAL_PANELS, PANELS, type PanelName, startingPresets } from './presets.js';
 import { PresetStore } from './store.js';
 import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
 
@@ -157,6 +157,11 @@ export class Desk {
     const tiles = document.createElement('sm-tiles');
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
+    // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
+    // closes them. What each shows comes in the later steps.
+    for (const p of OPTIONAL_PANELS) {
+      tiles.setPanel(p, el('div', { className: 'desk-panel-soon' }, el('p', { className: 'sm-secondary' }, `${PANELS[p]} isn’t built yet.`)), PANELS[p], { closable: true });
+    }
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
@@ -184,11 +189,32 @@ export class Desk {
   open(type: GobanType, path?: string): void {
     const profile = this.#profile();
     const id = freshWorkspaceId(this.#entries.map((e) => e.workspace.id));
-    const entry = this.#add(openWorkspace(id, type === 'play' ? 'New game' : 'Review', this.#presetFor(profile, type)), null, profile, {});
+    const fresh = openWorkspace(id, type === 'play' ? 'New game' : 'Review', this.#presetFor(profile, type));
+    // The game panel's tile is the one in use, so an added panel joins it rather than covering the board.
+    const game = tileOf(fresh.layout, 'game');
+    const entry = this.#add(game ? focusTile(fresh, game.id) : fresh, null, profile, {});
     this.#layoutPages();
     this.#show(entry.workspace.id, true);
     if (entry.session instanceof ReviewSession && path) void entry.session.open(path);
-    else entry.page.querySelector<HTMLElement>('.play select, .play input, .review button')?.focus();
+    else {
+      // The first control the player can see: Review's panel has controls hidden until a game is open.
+      const controls = [...entry.page.querySelectorAll<HTMLElement>('.play select, .play input, .review button')];
+      controls.find((c) => !c.closest('[hidden]'))?.focus();
+    }
+  }
+
+  /**
+   * Adds an optional panel to the shown workspace, as a tab of its focused tile, and shows it; a panel already there is
+   * shown. Its tab takes the focus. False with no workspace.
+   */
+  addPanel(name: PanelName): boolean {
+    const entry = this.current;
+    if (!entry) return false;
+    entry.workspace = addPanel(entry.workspace, name);
+    entry.tiles.workspace = entry.workspace;
+    this.#changed();
+    entry.tiles.querySelector<HTMLElement>(`[role="tab"][data-panel="${name}"]`)?.focus();
+    return true;
   }
 
   /** The player's keys have changed. */

@@ -50,18 +50,18 @@ for (const name of BROWSERS) {
     after(() => browser?.close());
 
     /** The page, with the design's Review layout mounted: goban left; analysis above game tree and notes. */
-    const open = async () => {
+    const open = async (closable = []) => {
       await page?.close();
       page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
       errors = [];
       page.on('pageerror', (e) => errors.push(e));
       await page.goto(url);
       await page.waitForSelector('body[data-ready="true"]');
-      await page.evaluate((labels) => {
+      await page.evaluate(({ labels, closable }) => {
         const { split, tile, openWorkspace } = kit;
         const layout = split('s1', 'right', 0.62, tile('t1', ['goban']), split('s2', 'below', 0.5, tile('t2', ['analysis']), split('s3', 'right', 0.5, tile('t3', ['tree']), tile('t4', ['notes']))));
-        kit.mount(openWorkspace('w1', 'Game', { id: 'review', name: 'Review', type: 'review', layout }), labels);
-      }, LABELS);
+        kit.mount(openWorkspace('w1', 'Game', { id: 'review', name: 'Review', type: 'review', layout }), labels, closable);
+      }, { labels: LABELS, closable });
     };
     /** Each tile's box, relative to the element, as drawn; and as the model places it. */
     const drawn = () =>
@@ -217,6 +217,33 @@ for (const name of BROWSERS) {
       assert.equal(await page.evaluate(() => tiles.querySelector('[data-tile="t2"] [data-name="goban"]') === window.gobanElement), true);
       assert.equal(await page.getByRole('textbox', { name: 'Goban text' }).inputValue(), 'kept');
       near(await drawn(), await modelled(), 'after the move');
+      assert.deepEqual(errors, []);
+    });
+
+    test('a closable panel closes by its tile’s button or Delete on its tab; the others have neither', async () => {
+      await open(['analysis', 'tree', 'notes']);
+      // Notes and the game tree as tabs of one tile, so closing one leaves the tile.
+      await page.evaluate(() => (tiles.workspace = kit.withLayout(tiles.workspace, kit.moveTab(tiles.workspace.layout, 'notes', 't3'))));
+      assert.equal(await page.locator('[data-tile="t1"] .sm-tile-close').isHidden(), true, 'the goban can’t be closed');
+      await page.getByRole('tab', { name: 'Goban' }).focus();
+      await page.keyboard.press('Delete');
+      assert.equal(await page.getByRole('tab', { name: 'Goban' }).count(), 1);
+
+      // The tile's button closes the panel it shows; a tile left empty goes.
+      await page.getByRole('button', { name: 'Close Analysis' }).click();
+      assert.equal(await page.locator('[data-tile="t2"]').count(), 0);
+      assert.equal(await page.locator('.sm-tiles-divider').count(), 1, 'the goban beside the game tree and notes');
+      near(await drawn(), await modelled(), 'after closing');
+      const closed = await page.evaluate(() => changes.filter((c) => c.cause === 'close').map((c) => c.panel));
+      assert.deepEqual(closed, ['analysis']);
+
+      // Delete on a tab closes it; its tile shows the next tab, which takes the focus.
+      await page.getByRole('tab', { name: 'Game tree' }).click();
+      await page.keyboard.press('Delete');
+      assert.equal(await page.getByRole('tab', { name: 'Game tree' }).count(), 0);
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Notes');
+      assert.equal(await page.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected'), 'true');
+      assert.deepEqual(await page.evaluate(() => kit.panels(tiles.workspace.layout)), ['goban', 'notes']);
       assert.deepEqual(errors, []);
     });
   });

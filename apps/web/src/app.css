@@ -198,12 +198,15 @@ sm-menu-bar { display: block; }
 }
 
 .app-tile-icon svg { width: 24px; height: 24px; }
-.app-tile:hover:not([disabled]) .app-tile-icon,
+.app-tile:hover:not([disabled], [aria-disabled="true"]) .app-tile-icon,
 .app-tile[aria-current="true"] .app-tile-icon {
   background: var(--glass-active);
   box-shadow: inset 0 1px 0 var(--glass-rim), 0 2px 8px var(--glass-shadow);
 }
-.app-tile[disabled] { color: var(--text-2); opacity: 0.6; cursor: not-allowed; }
+.app-tile[disabled], .app-tile[aria-disabled="true"] { color: var(--text-2); opacity: 0.6; cursor: not-allowed; }
+.apps-note[hidden] { display: none; }
+.desk-panel-soon { padding: var(--space-3); }
+.desk-panel-soon > p { margin: 0; }
 .apps-note { flex-basis: 100%; font-size: 14px; text-align: center; }
 
 /* When the bar is too narrow for the groups side by side, each takes its own line, centred, without the dividers. */

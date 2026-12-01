@@ -6,27 +6,37 @@
 // - Splits are dragged with the pointer, and moved with the arrow keys, Home and End when focused: the ARIA window
 //   splitter pattern. A dragged split is fitted so no tile is smaller than the minimum (`fitRatio`).
 // - Each tile has its panels as tabs (the ARIA tabs pattern: arrow keys, Home and End move between tabs and show them),
-//   and a button to maximise it, or restore the layout.
+//   and a button to maximise it, or restore the layout. A panel the app registers as closable has a close button in its
+//   tile's header while it shows, and Delete closes its tab (the pattern's optional key).
 // - Panels are elements the app registers by name with `setPanel`. The element only places them: a panel's element is
 //   kept, and moved between tiles, never rebuilt, so its own state survives any change of layout.
 // - Every change the player makes (a split, a tab, maximise or restore, the focused tile) is applied and announced in a
 //   `tiles-change` event with the new workspace, for the app to keep.
 // - Drawing again changes only what changed, so nothing under the pointer is replaced while it is pressed.
-import { type Layout, type Rect, type Size, type Split, type Tile, fitRatio, nodes, rects, setRatio, showTab, tiles } from './layout.js';
+import { type Layout, type Rect, type Size, type Split, type Tile, find, fitRatio, nodes, rects, removePanel, setRatio, showTab, tileOf, tiles } from './layout.js';
 import { type Workspace, focusTile, maximise, restore, withLayout } from './workspace.js';
 
 /** What changed, in a `tiles-change` event. */
-export type TilesCause = 'ratio' | 'tab' | 'maximise' | 'restore' | 'focus';
+export type TilesCause = 'ratio' | 'tab' | 'maximise' | 'restore' | 'focus' | 'close';
 
 export interface TilesChangeDetail {
   readonly workspace: Workspace;
   readonly cause: TilesCause;
+  /** The panel closed, for 'close'. */
+  readonly panel?: string;
 }
 
 export interface PanelEntry {
   readonly element: HTMLElement;
   /** The panel's name in its tab, and in what's announced. */
   readonly label: string;
+  /** Whether the player can close it. */
+  readonly closable: boolean;
+}
+
+export interface PanelOptions {
+  /** The player can close it: its tile has a close button while it shows, and Delete on its tab closes it. */
+  readonly closable?: boolean;
 }
 
 /** The gap between parts, in CSS pixels; the dividers sit in it. */
@@ -37,10 +47,11 @@ export const MIN_TILE: Size = { width: 160, height: 120 };
 export const KEY_STEP = 0.02;
 
 const SVG = 'http://www.w3.org/2000/svg';
-// Maximise: corners pointing out. Restore: corners pointing in.
+// Maximise: corners pointing out. Restore: corners pointing in. Close: a cross.
 const ICONS = {
   maximise: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   restore: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  close: 'M6 6l12 12M18 6L6 18',
 };
 
 let instances = 0;
@@ -49,6 +60,7 @@ interface TileView {
   readonly root: HTMLElement;
   readonly tablist: HTMLElement;
   readonly body: HTMLElement;
+  readonly close: HTMLButtonElement;
   readonly toggle: HTMLButtonElement;
 }
 
@@ -75,8 +87,8 @@ export class SmTiles extends HTMLElement {
   }
 
   /** Registers a panel's element by name. Its tab says `label`. */
-  setPanel(name: string, element: HTMLElement, label = name): void {
-    this.#panels.set(name, { element, label });
+  setPanel(name: string, element: HTMLElement, label = name, options: PanelOptions = {}): void {
+    this.#panels.set(name, { element, label, closable: options.closable ?? false });
     const wrapper = this.#wrappers.get(name);
     if (wrapper) wrapper.replaceChildren(element);
     if (this.#workspace) this.#render();
@@ -96,11 +108,16 @@ export class SmTiles extends HTMLElement {
     return this.#panels.get(panel)?.label ?? panel;
   }
 
-  #change(ws: Workspace, cause: TilesCause): void {
+  #closable(panel: string): boolean {
+    return this.#panels.get(panel)?.closable ?? false;
+  }
+
+  #change(ws: Workspace, cause: TilesCause, panel?: string): void {
     if (ws === this.#workspace) return;
     this.#workspace = ws;
     this.#render();
-    this.dispatchEvent(new CustomEvent<TilesChangeDetail>('tiles-change', { detail: { workspace: ws, cause }, bubbles: true }));
+    const detail: TilesChangeDetail = panel === undefined ? { workspace: ws, cause } : { workspace: ws, cause, panel };
+    this.dispatchEvent(new CustomEvent<TilesChangeDetail>('tiles-change', { detail, bubbles: true }));
   }
 
   // ---------------------------------------------------------------- building
@@ -132,14 +149,24 @@ export class SmTiles extends HTMLElement {
     tablist.className = 'sm-tile-tabs';
     tablist.setAttribute('role', 'tablist');
     tablist.addEventListener('keydown', (e) => this.#tabKey(e, id));
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'sm-btn sm-icon-btn sm-tile-toggle';
-    const svg = document.createElementNS(SVG, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.append(document.createElementNS(SVG, 'path'));
-    toggle.append(svg);
+    const iconButton = (className: string) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `sm-btn sm-icon-btn ${className}`;
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.append(document.createElementNS(SVG, 'path'));
+      b.append(svg);
+      return b;
+    };
+    const close = iconButton('sm-tile-close');
+    close.querySelector('path')!.setAttribute('d', ICONS.close);
+    close.addEventListener('click', () => {
+      const showing = this.#workspace && find(this.#workspace.layout, id);
+      if (showing?.kind === 'tile') this.#close(showing.showing);
+    });
+    const toggle = iconButton('sm-tile-toggle');
     toggle.addEventListener('click', () => {
       const ws = this.#workspace;
       if (!ws) return;
@@ -149,7 +176,7 @@ export class SmTiles extends HTMLElement {
     });
     const body = document.createElement('div');
     body.className = 'sm-tile-body';
-    header.append(tablist, toggle);
+    header.append(tablist, close, toggle);
     root.append(header, body);
     // The tile the player works in takes the focus, by keyboard or pointer.
     const focus = () => {
@@ -158,7 +185,7 @@ export class SmTiles extends HTMLElement {
     };
     root.addEventListener('focusin', focus);
     root.addEventListener('pointerdown', focus);
-    view = { root, tablist, body, toggle };
+    view = { root, tablist, body, close, toggle };
     this.#tiles.set(id, view);
     return view;
   }
@@ -240,6 +267,12 @@ export class SmTiles extends HTMLElement {
     });
     for (const [i, w] of wrappers.entries()) if (view.body.children[i] !== w) view.body.insertBefore(w, view.body.children[i] ?? null);
     while (view.body.children.length > wrappers.length) view.body.lastElementChild!.remove();
+    const closable = this.#closable(t.showing);
+    view.close.hidden = !closable;
+    if (closable) {
+      view.close.setAttribute('aria-label', `Close ${this.#label(t.showing)}`);
+      view.close.title = `Close ${this.#label(t.showing)} (Delete on its tab)`;
+    }
     const maximised = ws.maximised === t.id;
     const label = maximised ? 'Restore the layout' : `Maximise ${this.#label(t.showing)}`;
     view.toggle.setAttribute('aria-label', label);
@@ -303,10 +336,34 @@ export class SmTiles extends HTMLElement {
     if (shown.ok && shown.layout !== ws.layout) this.#change(withLayout(ws, shown), 'tab');
   }
 
+  /**
+   * Closes a closable panel: its tab goes, and a tile left with none goes too. The focus goes to the tab its tile shows
+   * now, or, if the tile went, to the focused tile's.
+   */
+  #close(panel: string): void {
+    const ws = this.#workspace;
+    if (!ws || !this.#closable(panel)) return;
+    const tileId = tileOf(ws.layout, panel)?.id;
+    const removed = removePanel(ws.layout, panel);
+    if (!removed.ok) return;
+    const next = withLayout(ws, removed);
+    this.#change(next, 'close', panel);
+    const shown = (tileId && find(next.layout, tileId)?.kind === 'tile' ? tileId : null) ?? next.focus;
+    this.#tiles.get(shown)?.tablist.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }
+
   #tabKey(e: KeyboardEvent, tileId: string): void {
     const ws = this.#workspace;
     const t = ws && tiles(ws.layout).find((x) => x.id === tileId);
     if (!t) return;
+    if (e.key === 'Delete') {
+      const panel = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]')?.dataset['panel'];
+      if (panel && this.#closable(panel)) {
+        e.preventDefault();
+        this.#close(panel);
+      }
+      return;
+    }
     const at = t.panels.indexOf(t.showing);
     const n = t.panels.length;
     const to = { ArrowRight: (at + 1) % n, ArrowLeft: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];

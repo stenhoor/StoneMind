@@ -13,8 +13,8 @@
   </style>
   <script type="module">
     // The browser tests drive the kit through window.kit: mount(workspace, panels) puts an <sm-tiles> in the box with
-    // plain panels (a heading and a text field each, so a panel's own state can be checked), and every tiles-change
-    // event is kept in window.changes.
+    // plain panels (a heading and a text field each, so a panel's own state can be checked), those named in `closable`
+    // closable, and every tiles-change event is kept in window.changes.
     import * as logic from '../../dist/index.js';
     import { MIN_TILE, TILE_GAP, KEY_STEP } from '../../dist/view.js';
     window.changes = [];
@@ -23,7 +23,7 @@
       MIN_TILE,
       TILE_GAP,
       KEY_STEP,
-      mount(workspace, labels = {}) {
+      mount(workspace, labels = {}, closable = []) {
         const box = document.getElementById('box');
         const tiles = document.createElement('sm-tiles');
         for (const panel of logic.panels(workspace.layout)) {
@@ -35,7 +35,7 @@
           const input = document.createElement('input');
           input.setAttribute('aria-label', `${labels[panel] ?? panel} text`);
           el.append(h, input);
-          tiles.setPanel(panel, el, labels[panel] ?? panel);
+          tiles.setPanel(panel, el, labels[panel] ?? panel, { closable: closable.includes(panel) });
         }
         tiles.workspace = workspace;
         box.replaceChildren(tiles);
@@ -43,7 +43,7 @@
         return tiles;
       },
     };
-    document.getElementById('box').addEventListener('tiles-change', (e) => window.changes.push({ cause: e.detail.cause, workspace: e.detail.workspace }));
+    document.getElementById('box').addEventListener('tiles-change', (e) => window.changes.push({ cause: e.detail.cause, workspace: e.detail.workspace, panel: e.detail.panel }));
     document.body.dataset.ready = 'true';
   </script>
 </head>
