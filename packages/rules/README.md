@@ -61,5 +61,5 @@ Nothing. No outside packages.
 ## Used by
 
 `@stonemind/sgf` (its game info maps `RU[]`); `@stonemind/goban` (the type of the rules its board takes); `@stonemind/history`
-(the ko rule, the button and suicide); `apps/web`: Files' inspector (`namedRuleSet`), and a game against an engine (its named rule sets, and `toKataGoRules` for
+(the ko rule, the button and suicide); `@stonemind/session` (Japanese, for rules it doesn't know); `apps/web`: Files' inspector (`namedRuleSet`), and a game against an engine (its named rule sets, and `toKataGoRules` for
 its queries); it also serves the kit to the page for the SGF kit.

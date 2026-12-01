@@ -143,6 +143,12 @@ goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md)
   `Play 2026-11-30 14.05.sgf`), and Files shows it as a game.
 - **Between visits:** a game in progress comes back with its workspace. If its engine isn't running then, the game
   says so, offers Engines, and goes on when the engine runs.
+- **Its game session** (Milestone 5, step 1; `@stonemind/session`), for the panels its workspace will share: each
+  move and the result are added to it as the game goes on, and nothing the panels add (comments, variations) is taken
+  away. It is saved with the workspace, and Save to Files writes it, with what the panels added. If they added
+  anything not yet saved to Files, New game asks first whether to save them, with Save to Files, Don't save and
+  Cancel. While the game goes on it holds analysis back (`ANALYSIS_DURING_GAME`, the owner's decision of 2026-12-01;
+  [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 49).
 
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
 KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
@@ -239,6 +245,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   names from the goban kit, and the history kit's `History`, `count` and `handicapStones`; Play draws its board with
   `GobanView`, whose stone picking marks the dead stones. Their compiled modules are copied into
   `dist/site/vendor/goban/` and `dist/site/vendor/history/` and named in the page's import map.
+- `@stonemind/session`: the game session (`GameSession`), which Play's game feeds for its workspace's panels. Its
+  compiled modules, and those of `@stonemind/tree`, which it imports, are copied into `dist/site/vendor/session/` and
+  `dist/site/vendor/tree/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.

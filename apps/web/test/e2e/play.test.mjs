@@ -172,6 +172,45 @@ for (const name of BROWSERS) {
       await page.getByRole('button', { name: 'Resign' }).click();
       assert.equal(await status(page).textContent(), 'Game over. You resigned.');
       assert.equal(await page.locator('.play-result').textContent(), 'Black wins by resignation (B+R)');
+
+      // Notes a panel added to the game's session (written here into the saved workspace, as no panel can yet), after a
+      // reload: New game asks first; Save to Files writes them, and then New game doesn't ask.
+      const deskFile = () => page.evaluate(async () => {
+        try {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
+          return JSON.parse(await (await (await dir.getFileHandle('workspaces.json')).getFile()).text());
+        } catch {
+          return null;
+        }
+      });
+      let desk;
+      for (const end = Date.now() + 5000; !(desk = await deskFile())?.workspaces[0]?.data?.session?.sgf.includes('RE[B+R]');) {
+        assert.ok(Date.now() < end, 'the workspace is saved with its session');
+        await page.waitForTimeout(50);
+      }
+      const data = desk.workspaces[0].data;
+      data.session.sgf = data.session.sgf.replace('RE[B+R]', 'RE[B+R]C[A note]');
+      data.notes = true;
+      await page.evaluate(async (text) => {
+        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
+        const w = await (await dir.getFileHandle('workspaces.json')).createWritable();
+        await w.write(text);
+        await w.close();
+      }, JSON.stringify(desk));
+      await page.reload();
+      await page.locator('.play-result').waitFor();
+      await page.getByRole('button', { name: 'New game' }).click();
+      await page.getByText('Save this game’s notes and variations to Files before starting a new game?').waitFor();
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      assert.equal(await page.locator('.play-result').count(), 1);
+      await page.getByRole('button', { name: 'New game' }).click();
+      await page.getByRole('button', { name: 'Save to Files' }).click();
+      const saved = await page.locator('.play-end [role="status"]', { hasText: 'Saved as' }).textContent();
+      const file = /Saved as (.+\.sgf), at the top of Files\./.exec(saved)[1];
+      const text = await page.evaluate(async (f) => (await (await (await navigator.storage.getDirectory()).getFileHandle(f)).getFile()).text(), file);
+      assert.match(text, /RE\[B\+R\]C\[A note\]/);
+      await page.getByRole('button', { name: 'New game' }).click();
+      await page.getByRole('button', { name: 'Start game' }).waitFor();
       assert.deepEqual(errors, []);
     });
 

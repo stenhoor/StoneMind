@@ -6,12 +6,13 @@ import { readFileSync } from 'node:fs';
 import { Board } from '@stonemind/goban';
 import { History, readSgfLine } from '@stonemind/history';
 import { NAMED_RULE_SETS, namedRuleSet } from '@stonemind/rules';
-import { gameInfo, parseSgf } from '@stonemind/sgf';
+import { gameInfo, parseSgf, writeSgf } from '@stonemind/sgf';
 import { Game, STRENGTHS, engineTurn, suggestDead } from '../dist/js/play/game.js';
 import { EngineReplyError, GAME_SETTINGS, deadFromOwnership, engineChoice, locationOf, moveOf } from '../dist/js/play/engine.js';
 import { handicapPoints, maxHandicap } from '../dist/js/play/handicap.js';
 import { initialBlackAdvantage, shouldResign } from '../dist/js/play/resign.js';
-import { gameRecord } from '../dist/js/play/record.js';
+import { followGame, gameRecord, gameTree } from '../dist/js/play/record.js';
+import { GameSession } from '@stonemind/session';
 
 const golden = JSON.parse(readFileSync(new URL('./fixtures/katago-handicap.json', import.meta.url), 'utf8')).placements;
 
@@ -347,6 +348,42 @@ test('the record: the SGF kit reads it back as the same game, players, rules, ko
   // A game still going has no result; a resignation is written as one.
   assert.doesNotMatch(gameRecord(Game.start(SMALL), { black: 'B', white: 'W', date: '2026-11-30' }), /RE\[/);
   assert.match(gameRecord(Game.start(SMALL).resign(), { black: 'B', white: 'W', date: '2026-11-30' }), /RE\[W\+R\]/);
+});
+
+test('the game as a game session: each move added, and nothing the panels added taken away', async () => {
+  const info = { black: 'B', white: 'W', date: '2026-12-01' };
+  const engine = scriptedEngine((q) => ({ move: ['D6', 'F4', 'E5', 'pass'][q.moves.length >> 1] }));
+  let game = Game.start({ ...SMALL, width: 9, height: 9, handicap: 2 });
+  const session = new GameSession(gameTree(game, info));
+  assert.equal(session.history().board.toString(), game.history.board.toString(), 'the handicap stones');
+  game = await playOut(game, ['D4'], engine);
+  followGame(session, game, info);
+  assert.equal(session.history().moveNumber, 3, 'the node shown follows the game');
+  // A panel comments on White's first move, and tries a variation there.
+  session.setComment('A slow move', 1);
+  session.play({ x: 1, y: 1 }, { at: 1 });
+  for (const name of ['F6', 'pass']) {
+    game = await playOut(game, [name], engine);
+    followGame(session, game, info);
+    assert.ok(session.history().board.sameStones(game.history.board), name);
+    assert.equal(session.history().moveNumber, game.history.moveNumber);
+  }
+  assert.ok(game.over, 'two passes');
+  assert.equal(session.current, session.index.line().at(-1), 'the node shown is still the game’s last move');
+  assert.equal(session.comment(1), 'A slow move', 'the comment stays');
+  assert.equal(session.index.children(1).length, 2, 'the variation stays');
+  // The game is the main line, its result in the root.
+  const main = session.index.line().slice(1).map((id) => session.move(id));
+  const moves = game.history.line().flatMap((h) => (h.played ? [h.played] : []));
+  assert.deepEqual(main, moves);
+  assert.equal(gameInfo(session.root).RE?.text, game.result());
+  // Followed again, nothing changes; read back from JSON, it goes on the same.
+  const before = writeSgf([session.root]);
+  followGame(session, game, info);
+  assert.equal(writeSgf([session.root]), before);
+  const back = GameSession.restore(JSON.parse(JSON.stringify(session)));
+  followGame(back, game, info);
+  assert.equal(writeSgf([back.root]), before);
 });
 
 test('an aborted engine turn throws, and the game is unchanged', async () => {

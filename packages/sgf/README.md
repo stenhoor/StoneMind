@@ -63,4 +63,4 @@ info. It doesn't play moves: the goban and history kits do (`docs/StoneMind-App-
 `apps/web`: Files tells a game from a problem with `parseRootNode` and `sgfKind`, and reads its information; a game
 against an engine is written with `writeSgf`. `@stonemind/goban`'s golden capture
 script reads the sample files with it (a dev dependency). `@stonemind/history` reads a record's line with it
-(`readSgfLine`). Planned: the tree kit.
+(`readSgfLine`). `@stonemind/session` holds its game tree, edits its values and saves it as SGF text.
