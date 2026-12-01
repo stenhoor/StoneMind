@@ -891,3 +891,33 @@ Decided in the code, where the design ("Components") and the Milestone 5 plan le
 - **Holding analysis back is the session's `holdAnalysis`,** so the analysis and territory panels need only the
   session. Play sets it while its game goes on, unless `ANALYSIS_DURING_GAME` (false in this first version: the
   owner's decision of 2026-12-01) says otherwise; an optional setting can later set that one place.
+
+## 50. Review and the player's keys: what step 2 decides (apps/web, Milestone 5 step 2)
+
+Decided by the owner while it was built (2026-12-01): Shift and the arrows move through the game tree, so the arrows
+alone stay with the board, which moves its cursor with them to place a stone by keyboard; and the player can set their
+own keys in Settings. Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **Which game of a file:** an SGF file can hold several games; Review opens the first, as Files' preview shows it.
+  Save replaces that one and keeps the others.
+- **Save writes the file in place, in UTF-8.** A root that names a character set (`CA[]`) names UTF-8 then, since the
+  file was read in the one it named. Save doesn't check whether the file changed since the game was opened: in this
+  browser only Files changes files, and it does so only when the player asks.
+- **Review on the Apps bar** opens a Review workspace whose game panel lists Files' games (not problems) to choose from,
+  with Open Files when there are none. A file Files hasn't catalogued yet is worked out as Files would, without
+  writing Files' catalog.
+- **The goban doesn't send a move onto a stone,** so of the moves the rules refuse, Review says why only for ko,
+  superko and suicide (with `play/words.ts`' words).
+- **Closing a Review workspace asks first** while it has changes not saved to its file, as closing a game in progress
+  does. The desk now takes each type's session through one shape (its panels, name, engine, why closing asks, its JSON,
+  its keys), so Play and Review sit side by side.
+- **Review has no engine yet;** the Layouts bar shows no engine for it until the analysis panel (step 6).
+- **Review's starting presets** are Play's shapes: "Review" (the goban with the game panel beside it) and "Game below";
+  one tile of tabs on Mobile. The Layouts app chooses between Play's and Review's presets.
+- **The player's keys** (`src/frame/keys.ts`): for now, the six actions that move through a game. A key is its
+  modifiers (Ctrl, Alt, Shift, Meta) and the key's name, from the keydown event's `key`, so it follows the keyboard's
+  layout. Each action has one key or none. Refused, saying why: the digits 1 to 9 (workspaces), Tab, Escape, and the
+  keys the board uses when focused (the arrows, Enter, Space); and a key another action has. Only the keys that differ
+  from the standard ones are kept, in `localStorage` with the other frame settings (§17).
+- **Where the keys act:** anywhere in the shown workspace, or with nothing focused; not while an app is open, not in a
+  field, and not when something else used the key (the focused board's arrows). The goban kit now leaves keys with a
+  modifier to the page.

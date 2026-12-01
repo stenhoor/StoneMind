@@ -215,6 +215,11 @@ export class PlaySession extends EventTarget {
     };
   }
 
+  /** Why closing the workspace asks first: a game in progress is lost. */
+  get closeWarning(): string | null {
+    return this.inProgress ? 'Its game in progress is lost.' : null;
+  }
+
   /** The workspace's name: the game's players, or a new game. */
   get name(): string {
     return this.#game && this.#opponent ? `You vs ${this.#opponent.name}` : 'New game';

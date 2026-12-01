@@ -118,8 +118,10 @@ for (const name of BROWSERS) {
       await app.getByRole('button', { name: 'Delete' }).click();
       await app.locator('[data-key="delete-yes"]').click();
       assert.deepEqual(await presets(), ['Play', 'Board above (default)']);
-      const file = await savedFile(page, '/settings/layouts-desktop.json', (d) => d.presets.length === 2 && d.defaults.play === 'preset-1' && d.presets[1].layout.ratio === 0.48);
-      assert.deepEqual(file.presets.map((p) => p.name), ['Play', 'Board above']);
+      const playIn = (d) => d.presets.filter((p) => p.type === 'play');
+      const file = await savedFile(page, '/settings/layouts-desktop.json', (d) => playIn(d).length === 2 && d.defaults.play === 'preset-1' && playIn(d)[1].layout.ratio === 0.48);
+      assert.deepEqual(playIn(file).map((p) => p.name), ['Play', 'Board above']);
+      assert.deepEqual(file.presets.filter((p) => p.type === 'review').map((p) => p.name), ['Review', 'Game below'], 'Review’s presets are kept');
       // Mobile: one tile, so no splits.
       await app.getByRole('button', { name: 'Mobile' }).click();
       assert.deepEqual(await presets(), ['Play (default)']);

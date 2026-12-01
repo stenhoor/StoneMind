@@ -6,19 +6,22 @@ import { PROFILES, defaultPreset, openWorkspace, panels, presetsOf, readPresets,
 import { PANELS, profilePresets, startingPresets } from '../dist/js/workspaces/presets.js';
 import { EMPTY_DESK, freshWorkspaceId, readDesk, writeDesk } from '../dist/js/workspaces/saved.js';
 
-test('the starting presets: Play is the goban with the game panel beside it, one tile of tabs on mobile', () => {
+test('the starting presets: Play and Review are the goban with the game panel beside it, one tile of tabs on mobile', () => {
   for (const profile of PROFILES) {
     const set = startingPresets(profile);
     // What the kit writes, it reads back whole: the presets are valid for their profile.
     assert.deepEqual(readPresets(writePresets(set), profile), { set, problems: [] }, profile);
-    const play = defaultPreset(set, 'play');
-    assert.equal(play.id, 'play');
-    for (const p of presetsOf(set, 'play')) assert.deepEqual([...panels(p.layout)].sort(), Object.keys(PANELS).sort(), `${profile} ${p.id}`);
-    if (profile === 'mobile') assert.equal(play.layout.kind, 'tile');
-    else {
-      assert.equal(play.layout.kind, 'split');
-      assert.equal(play.layout.side, 'right');
-      assert.deepEqual(panels(play.layout), ['goban', 'game'], 'the board first');
+    for (const type of ['play', 'review']) {
+      const preset = defaultPreset(set, type);
+      assert.equal(preset.id, type);
+      for (const p of presetsOf(set, type)) assert.deepEqual([...panels(p.layout)].sort(), Object.keys(PANELS).sort(), `${profile} ${p.id}`);
+      assert.equal(presetsOf(set, type).length, profile === 'mobile' ? 1 : 2);
+      if (profile === 'mobile') assert.equal(preset.layout.kind, 'tile');
+      else {
+        assert.equal(preset.layout.kind, 'split');
+        assert.equal(preset.layout.side, 'right');
+        assert.deepEqual(panels(preset.layout), ['goban', 'game'], 'the board first');
+      }
     }
   }
 });
@@ -46,13 +49,15 @@ test('the saved workspaces read back; damaged ones, unknown types and repeated i
 
   const read = readDesk(JSON.stringify({
     version: 1,
-    workspaces: [{ workspace: w1, data: 1 }, { workspace: { ...w2, type: 'review' } }, { workspace: { ...w1, layout: 'x' } }, { workspace: w1 }],
+    workspaces: [{ workspace: w1, data: 1 }, { workspace: { ...w2, type: 'problems' } }, { workspace: { ...w1, layout: 'x' } }, { workspace: w1 }],
     current: 'gone',
   }));
   assert.deepEqual(read.desk.workspaces.map((w) => w.workspace.id), ['w1']);
   assert.equal(read.desk.current, 'w1', 'a current workspace that is gone gives way to the first');
   assert.equal(read.problems.length, 3);
-  assert.match(read.problems.join('\n'), /no goban type "review"/);
+  assert.match(read.problems.join('\n'), /no goban type "problems"/);
+  const review = openWorkspace('w3', 'Lee vs Cho', defaultPreset(startingPresets('desktop'), 'review'));
+  assert.deepEqual(readDesk(JSON.stringify({ version: 1, workspaces: [{ workspace: review, data: null }], current: 'w3' })).problems, [], 'Review is a goban type');
   assert.match(read.problems.join('\n'), /"w1" is used twice/);
 
   assert.deepEqual(readDesk('nope').desk, EMPTY_DESK);
@@ -106,7 +111,8 @@ test('an imported layouts file: each profile in it, with the starting presets fo
   const other = { version: 1, profile: 'desktop', presets: [], defaults: {} };
   const read = importedPresets(writeExport([mine, other]));
   assert.deepEqual(read.sets.map((s) => s.profile), ['tablet', 'desktop']);
-  assert.deepEqual(read.sets[0], mine);
+  const review = presetsOf(startingPresets('tablet'), 'review');
+  assert.deepEqual(read.sets[0], { ...mine, presets: [...mine.presets, ...review], defaults: { play: 'mine', review: 'review' } }, 'with the starting presets of Review, which it lacks');
   assert.deepEqual(read.sets[1].presets, startingPresets('desktop').presets, 'a profile with no Play preset gets the starting ones');
   assert.deepEqual(importedPresets('{"stonemind":"layouts","version":1,"profiles":[{"profile":"phone"}]}').problems, ['profiles[0]: no known profile']);
   assert.deepEqual(importedPresets('nope').sets, []);

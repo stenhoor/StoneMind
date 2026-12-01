@@ -3,7 +3,7 @@
 import { type Preset, type PresetSet, type Profile, defaultPreset, readExport, readPresets, split, tile, writePresets } from '@stonemind/workspace';
 
 /** The goban types with a workspace so far. */
-export type GobanType = 'play';
+export type GobanType = 'play' | 'review';
 
 /** The panels, by name, with what their tabs say. */
 export const PANELS = {
@@ -27,9 +27,22 @@ function playPresets(profile: Profile): Preset[] {
   ];
 }
 
+/**
+ * Review's starting presets: as Play's, the goban with the game panel beside it or below it. The panels (game tree,
+ * notes, analysis, territory) join them in later steps.
+ */
+function reviewPresets(profile: Profile): Preset[] {
+  if (profile === 'mobile') return [{ id: 'review', name: 'Review', type: 'review', layout: tile('t1', ['goban', 'game']) }];
+  const beside = profile === 'desktop' ? 0.66 : 0.6;
+  return [
+    { id: 'review', name: 'Review', type: 'review', layout: split('s1', 'right', beside, tile('t1', ['goban']), tile('t2', ['game'])) },
+    { id: 'review-below', name: 'Game below', type: 'review', layout: split('s1', 'below', 0.7, tile('t1', ['goban']), tile('t2', ['game'])) },
+  ];
+}
+
 /** A profile's starting presets. */
 export function startingPresets(profile: Profile): PresetSet {
-  return { version: 1, profile, presets: playPresets(profile), defaults: { play: 'play' } };
+  return { version: 1, profile, presets: [...playPresets(profile), ...reviewPresets(profile)], defaults: { play: 'play', review: 'review' } };
 }
 
 /**

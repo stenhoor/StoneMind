@@ -97,6 +97,13 @@ game asks first when the panels added anything not yet saved to Files. What the 
 **Tests:** browser tests in all three browsers: opening from Files and from the Apps bar, navigation by key and
 button, a move adding a variation, saving, and the workspace restored after a reload.
 
+**Decided (2026-12-01), while building it:** Shift and the arrows move through the game tree, so the arrows alone stay
+with the board's cursor; and the player can set their own keys in Settings.
+
+**Built** (2026-12-01): Review in `apps/web/src/review/`, opened from Files or the Apps bar; the player's keys in
+Settings (`apps/web/src/frame/keys.ts`); the goban leaves keys with a modifier to the page; the Layouts app chooses
+between Play's and Review's presets. What the code decided is in `docs/OPEN-QUESTIONS.md` §50.
+
 ## Step 3: Adding and removing panels
 
 **Builds**, **Proposed:**

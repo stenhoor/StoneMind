@@ -31,7 +31,7 @@ import type { PresetStore } from './store.js';
 const PROFILE_LABELS: Readonly<Record<Profile, string>> = { mobile: 'Mobile', tablet: 'Tablet', desktop: 'Desktop' };
 
 /** The goban types with presets, and what the editor calls them. */
-const TYPES = [{ id: 'play', name: 'Play' }] as const;
+const TYPES = [{ id: 'play', name: 'Play' }, { id: 'review', name: 'Review' }] as const;
 
 const PANEL_NOTES: Readonly<Record<PanelName, string>> = {
   goban: 'The board.',
@@ -177,6 +177,21 @@ export class LayoutsApp {
       b.setAttribute('aria-pressed', String(p === this.#profile));
       profiles.append(b);
     }
+    const types = el('div', { className: 'sm-segmented' });
+    types.setAttribute('role', 'group');
+    types.setAttribute('aria-label', 'Goban type');
+    for (const t of TYPES) {
+      const b = this.#button(t.name, `type-${t.id}`, () => {
+        this.#type = t.id;
+        this.#presetId = null;
+        this.#tile = null;
+        this.#confirm = null;
+        this.#message = '';
+        this.#render();
+      }, '');
+      b.setAttribute('aria-pressed', String(t.id === this.#type));
+      types.append(b);
+    }
     const exp = this.#button('Export layouts', 'export', () => {
       downloadBlob(new Blob([this.#store.exportText()], { type: 'application/json' }), 'StoneMind-layouts.json');
       this.#message = 'Exported every profile’s presets as “StoneMind-layouts.json”.';
@@ -185,7 +200,7 @@ export class LayoutsApp {
     const imp = this.#button('Import layouts…', 'import', () => this.#picker.click());
     const head = el('div', { className: 'lay-head' },
       el('span', { className: 'sm-label' }, 'Profile'), profiles,
-      el('span', { className: 'lay-type' }, el('span', { className: 'sm-label' }, 'Goban type'), ' ', TYPES.find((t) => t.id === this.#type)?.name ?? this.#type),
+      el('span', { className: 'sm-label' }, 'Goban type'), types,
       el('span', { className: 'lay-spacer' }), exp, imp);
     const box = this.#head;
     box.replaceChildren(head);

@@ -1,4 +1,5 @@
-// The desk's workspaces (build plan, Milestone 4, step 3; design doc, "Workspaces"): each a goban type's session in
+// The desk's workspaces (build plan, Milestone 4, step 3; design doc, "Workspaces"): each a goban type's session (Play,
+// or Review from Milestone 5, step 2) in
 // the workspace kit's tiles, side by side in a strip the player scrolls through, numbered for the keys 1 to 9. The
 // Workspaces bar lists them; the Layouts bar has the shown one's presets, Reset splits and its engine. They are saved as
 // they change, and come back on the next visit. Each keeps a layout for each device profile it is shown in (step 4):
@@ -8,13 +9,40 @@ import { type Preset, type Profile, type Workspace, defaultPreset, openWorkspace
 // Loading the view defines <sm-tiles>.
 import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
+import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
-import { PANELS, startingPresets } from './presets.js';
+import { ReviewSession } from '../review/app.js';
+import { type GobanType, PANELS, startingPresets } from './presets.js';
 import { PresetStore } from './store.js';
 import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
 
+/** What the desk needs of a goban type's session: its two panels, its name, and what it saves. */
+export interface WorkspaceSession extends EventTarget {
+  /** The goban panel. */
+  readonly board: HTMLElement;
+  /** The game panel. */
+  readonly panel: HTMLElement;
+  readonly name: string;
+  /** The engine it plays or analyses with, if any. */
+  readonly engineId: string | null;
+  /** That engine as the Layouts bar names it, or null with none. */
+  readonly engineText: string | null;
+  /** Why closing the workspace asks first, if it does. */
+  readonly closeWarning: string | null;
+  /** The session as JSON data, to save between visits. */
+  snapshot(): unknown;
+  dispose(): void;
+  /** Does what the player's key does, if it is one of its keys; true if it was. */
+  key?(e: KeyboardEvent): boolean;
+  /** The player's keys have changed (buttons name them). */
+  keysChanged?(): void;
+}
+
 export interface DeskOptions {
   readonly openEngines: () => void;
+  readonly openFiles: () => void;
+  /** The player's keys now. */
+  readonly keys: () => Keymap;
   /** Called when the workspaces, or the one shown, change: the frame updates its bars and menus. */
   readonly changed: () => void;
   /** The device profile now, as the frame shows it. */
@@ -27,7 +55,7 @@ interface Entry {
   profile: Profile;
   /** Its layouts in the other profiles it has been shown in. */
   layouts: Partial<Record<Profile, Workspace>>;
-  readonly session: PlaySession;
+  readonly session: WorkspaceSession;
   readonly page: HTMLElement;
   readonly tiles: SmTiles;
 }
@@ -122,7 +150,10 @@ export class Desk {
   // ------------------------------------------------------------- opening, showing, closing
 
   #add(workspace: Workspace, data: unknown, profile: Profile, layouts: Partial<Record<Profile, Workspace>>): Entry {
-    const session = new PlaySession({ openEngines: this.#options.openEngines }, data);
+    const session: WorkspaceSession =
+      workspace.type === 'review'
+        ? new ReviewSession({ openFiles: this.#options.openFiles, keys: this.#options.keys }, data)
+        : new PlaySession({ openEngines: this.#options.openEngines }, data);
     const tiles = document.createElement('sm-tiles');
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
@@ -146,14 +177,28 @@ export class Desk {
     return entry;
   }
 
-  /** Opens a new Play workspace with the profile's default Play preset, and shows it. */
-  openPlay(): void {
+  /**
+   * Opens a new workspace of a goban type with the profile's default preset for it, and shows it. Review opens the
+   * game at `path` if one is given, and otherwise lists Files' games to choose from.
+   */
+  open(type: GobanType, path?: string): void {
     const profile = this.#profile();
     const id = freshWorkspaceId(this.#entries.map((e) => e.workspace.id));
-    const entry = this.#add(openWorkspace(id, 'New game', this.#presetFor(profile, 'play')), null, profile, {});
+    const entry = this.#add(openWorkspace(id, type === 'play' ? 'New game' : 'Review', this.#presetFor(profile, type)), null, profile, {});
     this.#layoutPages();
     this.#show(entry.workspace.id, true);
-    entry.page.querySelector<HTMLElement>('.play select, .play input')?.focus();
+    if (entry.session instanceof ReviewSession && path) void entry.session.open(path);
+    else entry.page.querySelector<HTMLElement>('.play select, .play input, .review button')?.focus();
+  }
+
+  /** The player's keys have changed. */
+  keysChanged(): void {
+    for (const e of this.#entries) e.session.keysChanged?.();
+  }
+
+  /** The shown workspace does what the player's key does, if it is one of its keys; true if it was. */
+  key(e: KeyboardEvent): boolean {
+    return this.current?.session.key?.(e) ?? false;
   }
 
   /** Shows a workspace by its number (1 for the first). */
@@ -284,7 +329,7 @@ export class Desk {
     const all = [...this.presets.problems, ...this.problems];
     const problems = all.length ? [el('p', { className: 'ws-problems' }, `Some saved workspaces or layouts couldn’t be read, and were left out: ${all.join('; ')}`)] : [];
     if (!this.#entries.length) {
-      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play from the Apps bar.'), ...problems);
+      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play or Review from the Apps bar.'), ...problems);
       return;
     }
     const list = el('ol', { className: 'ws-cards' });
@@ -299,7 +344,7 @@ export class Desk {
           this.#confirmClose = null;
           this.#options.changed();
         });
-        list.append(el('li', { className: 'ws-card is-confirming' }, el('span', { className: 'ws-confirm' }, `Close ${n}, ${name}? Its game in progress is lost.`), yes, no));
+        list.append(el('li', { className: 'ws-card is-confirming' }, el('span', { className: 'ws-confirm' }, `Close ${n}, ${name}? ${e.session.closeWarning ?? ''}`.trim()), yes, no));
         queueMicrotask(() => no.focus());
         continue;
       }
@@ -312,7 +357,7 @@ export class Desk {
       close.setAttribute('aria-label', `Close workspace ${n}, ${name}`);
       close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       close.addEventListener('click', () => {
-        if (e.session.inProgress) {
+        if (e.session.closeWarning) {
           this.#confirmClose = e.workspace.id;
           this.#options.changed();
         } else this.close(e.workspace.id);
@@ -348,7 +393,7 @@ export class Desk {
       el('span', { className: 'sm-label' }, 'Layout'),
       group,
       reset,
-      el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', entry.session.engineText),
+      ...(entry.session.engineText === null ? [] : [el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', entry.session.engineText)]),
     );
   }
 
