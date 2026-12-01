@@ -126,7 +126,11 @@
       "detectionNote": "Group strength comes from engine ownership.",
       "sources": [
         "src-ontology-design",
-        "src-seed-v0-1"
+        "src-seed-v0-1",
+        "src-sl-attack-and-defense",
+        "src-sl-attack",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
       ],
       "since": "0.2.0"
     },
@@ -427,7 +431,8 @@
       },
       "sources": [
         "src-seed-v0-1",
-        "src-sl-sabaki"
+        "src-sl-sabaki",
+        "src-sl-japanese-go-terms"
       ],
       "since": "0.1.0"
     },
@@ -455,7 +460,10 @@
       },
       "sources": [
         "src-seed-v0-1",
-        "src-sl-attack-and-defense"
+        "src-sl-attack-and-defense",
+        "src-sl-defence",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
       ],
       "since": "0.1.0"
     },
@@ -471,7 +479,9 @@
       "detectionNote": "Weak groups show as low or unsettled ownership in the engine's analysis.",
       "sources": [
         "src-seed-v0-1",
-        "src-sl-weak-group"
+        "src-sl-weak-group",
+        "src-sl-japanese-go-terms",
+        "src-sl-korean-go-terms"
       ],
       "since": "0.2.0"
     },
@@ -487,7 +497,8 @@
       "detectionNote": "Strong groups show as settled ownership in the engine's analysis.",
       "sources": [
         "src-seed-v0-1",
-        "src-sl-strong-group"
+        "src-sl-strong-group",
+        "src-sl-chinese-go-terms"
       ],
       "since": "0.2.0"
     },
@@ -501,7 +512,8 @@
       },
       "sources": [
         "src-seed-v0-1",
-        "src-sl-sacrifice"
+        "src-sl-sacrifice",
+        "src-sl-korean-go-terms"
       ],
       "since": "0.1.0"
     },
@@ -3542,6 +3554,459 @@
         "src-sl-game-deciding-ko",
         "src-sl-ko-types",
         "src-sl-ko-pages-taxonomy",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "shape-point",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The point that completes good shape for one side and often spoils it for the other, so both players would like to occupy it. The name is mostly used for taking the opponent's shape point, often with a forcing move; taking one's own is usually called making good shape. Taking it is right only where it gains more than the other moves available in that position."
+      },
+      "band": "15k-8k",
+      "detectability": "medium",
+      "detectionNote": "Points that complete or deny a known shape can be found by board rules; whether taking one was the right move needs an engine comparison with the alternatives.",
+      "sources": [
+        "src-sl-shape-point",
+        "src-sl-good-shape",
+        "src-sl-shape",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "honte",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The proper move: a solid play that removes weaknesses, keeps a follow-up threat and leaves the area needing no further move for a long time. It can look slow when played, and its value often shows only later; in another position a faster move is the proper one. Its opposite is usote, a move that looks adequate but has a flaw the opponent can punish."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "No board rule finds it; it would need an engine to show that a solid move was the best one where faster moves were available.",
+      "commonMisunderstandings": [
+        "Treating honte as the same as the vital point: a honte can be on a vital point, but the two ideas are different.",
+        "Treating any slow, safe move as honte: a honte must also be the right move in its position, which a merely cautious move often is not."
+      ],
+      "sources": [
+        "src-sl-honte",
+        "src-sl-usote",
+        "src-sl-fast",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "light-play",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Playing stones so that parts of them can be given up, or left alone for a while, without much loss, which makes them hard to attack: wherever the opponent presses, one part is let go and the rest gains strength. Lightness is a deliberate choice, judged in its position by whether what is given up costs less than the shape or tempo it keeps."
+      },
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Abandoning stones without a loss in score, measured by an engine, is visible; telling a planned light treatment from a lost group needs the moves around it.",
+      "commonMisunderstandings": [
+        "Confusing light with thin: light stones are cheap to give up, while thin stones have weak points and are too important to lose when cut.",
+        "Trying to rescue stones that have already done their job, for example ones the opponent has already answered, turns a light position heavy."
+      ],
+      "sources": [
+        "src-sl-light",
+        "src-sl-thin-vs-light",
+        "src-sl-sabaki",
+        "src-sl-heavy",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "heavy",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A failure of light play: stones that have become too important to give up but need so much defence that saving them costs a lot, so the opponent attacks them for profit and the player is dragged along. It is judged in its position, where a lighter move, or giving up some stones earlier, was available and better."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "Needs a judgement that a group was weak, too valuable to abandon and costly to defend, against an engine line that treated the stones lightly; no board rule finds it.",
+      "commonMisunderstandings": [
+        "Confusing heavy with thick: thick stones are strong and need no further moves, while heavy stones stay weak however many are added.",
+        "Treating heavy as overconcentrated: overconcentrated stones are safe but do overlapping work, while heavy stones are a weak burden."
+      ],
+      "sources": [
+        "src-sl-heavy",
+        "src-sl-heavy-examples",
+        "src-sl-heavy-versus-overconcentrated",
+        "src-sl-thin-vs-light",
+        "src-sl-thick",
+        "src-sl-light",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "thick-play",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Playing so that one's stones become strong, well connected and free of weak points, needing no further defence and able to exert power on the area around them. It is judged in its position: a thick move is right where the strength it adds is worth more than a faster move would gain."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "Removing cutting points and adding eye potential can be measured on the board, but whether the move was thick rather than slow or heavy needs an engine comparison.",
+      "commonMisunderstandings": [
+        "Treating thick as solid: solid stones are connected, have a secure base and are not shut in, but thick stones also carry influence that affects the wider board.",
+        "Treating thick as slow: a slow move overvalues safety at the cost of development; a thick move can also be slow where its strength is not worth the tempo, so the two are separate judgements.",
+        "Confusing thick with heavy: thick stones are strong and can be left alone, while heavy stones are weak and keep needing moves."
+      ],
+      "sources": [
+        "src-sl-thick",
+        "src-sl-thickness-atsui",
+        "src-sl-thickness",
+        "src-sl-solid",
+        "src-sl-slow",
+        "src-sl-fast",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "thin",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A failure of thick play: stones left with more weak points, such as cutting points, than they can defend, even before any part has become a weak group. It is judged in its position, where a thicker move was available and the defects cost more than the speed gained. Unlike light stones, thin stones cannot be given up cheaply when the opponent cuts."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "Cutting points and weak links can be counted on the board, but whether leaving them was a mistake needs an engine comparison with a thicker move.",
+      "commonMisunderstandings": [
+        "Thinking a thin position is safe because no group is weak yet: after a cut it can become several weak groups at once.",
+        "Confusing thin with light: thinness is a defect in stones that must stay connected, lightness a chosen readiness to give stones up."
+      ],
+      "sources": [
+        "src-sl-thin",
+        "src-sl-thin-vs-light",
+        "src-sl-thick",
+        "src-sl-overconcentration",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "connection-shape",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Choosing how to connect or link one's stones in the position: a solid connection, a hanging connection (tiger's mouth), a bamboo joint, a diagonal move or a looser link. The forms differ in the weaknesses, forcing moves and room for development they leave, so the right choice depends on the stones nearby; the named shapes are the forms, and this is the skill of choosing among them."
+      },
+      "band": "25k-10k",
+      "detectability": "medium",
+      "detectionNote": "Connecting moves are found by board rules (a move that removes or covers a cutting point); whether the chosen form was right needs an engine comparison with the other ways to connect.",
+      "sources": [
+        "src-sl-shapes-and-connections",
+        "src-sl-connection",
+        "src-sl-connecting-techniques",
+        "src-sl-hanging-connection",
+        "src-sl-solid-connection",
+        "src-sl-bamboo-joint",
+        "src-sl-tigers-mouth",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "empty-triangle",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "Three stones of one colour that fill three points of a 2x2 square in an L, with the fourth point empty; if the opponent holds that fourth point the shape is a full triangle and not this pattern. Compared with three stones in a row it works less efficiently and has fewer liberties, so it can leave the stones open to pressure on their liberties. Sensei's Library also collects many positions where making an empty triangle was the right move, for example when it is the vital point or late in the game, so whether it was right depends on the position."
+      },
+      "detectability": "high",
+      "detectionNote": "Scan every 2x2 window for three stones of one colour and an empty fourth point; a fourth point held by the opponent (full triangle) does not match.",
+      "commonMisunderstandings": [
+        "Treating every empty triangle as a mistake: Sensei's Library has a page of positions where it is the vital point or the correct local move."
+      ],
+      "attributes": {
+        "stones": 3
+      },
+      "sources": [
+        "src-sl-empty-triangle",
+        "src-sl-good-empty-triangle",
+        "src-sl-bad-shape",
+        "src-sl-chinese-go-terms",
+        "src-sl-japanese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "tigers-mouth",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "Three stones of one colour on three of the four points next to an empty point, made by two diagonal steps in different directions, so that an opponent stone played on the empty point would be in atari at once. Its most common use is the hanging connection, which guards a cutting point indirectly and reaches further than a solid connection, at the cost of leaving a point the opponent can peep at. Whether it was the right way to connect or block depends on the position."
+      },
+      "detectability": "high",
+      "detectionNote": "Find an empty point with exactly three same-colour stones among its four neighbours, the two outer ones on a line one point apart; the edge of the board can stand in for a missing stone in edge variants.",
+      "attributes": {
+        "stones": 3
+      },
+      "sources": [
+        "src-sl-tigers-mouth",
+        "src-sl-hanging-connection",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "bamboo-joint",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "Two pairs of stones of one colour, each pair side by side, set parallel with one line between them so that two empty points separate the pairs; if the opponent plays on one empty point, the owner connects on the other, so the shape is very hard to cut directly. An isolated bamboo joint has ten liberties and pushing into it costs the owner liberties, so it can still be attacked through shortage of liberties. Its value depends on the stones around it."
+      },
+      "detectability": "high",
+      "detectionNote": "Match two parallel same-colour pairs with both points between them empty, under rotation and reflection; whether it is a real connection needs the liberty count checked.",
+      "commonMisunderstandings": [
+        "Assuming a bamboo joint can never be cut: when its liberties are short, an opponent push can become sente and the connection can fail, as the Sensei's Library proverb page shows."
+      ],
+      "attributes": {
+        "stones": 4
+      },
+      "sources": [
+        "src-sl-bamboo-joint",
+        "src-sl-bamboo-joint-short-of-liberties",
+        "src-sl-dynamic-nature-of-shape",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ponnuki",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "The diamond of four stones of one colour around an empty point, left after those stones capture a single opponent stone on that point. Because the captured stone was part of the exchange, it is an economical way to get four solid stones with eye potential that project influence in every direction; Sensei's Library cites the proverb 'a ponnuki is worth thirty points' and adds that its real worth depends on the position. A diamond made without a capture is usually not called a ponnuki."
+      },
+      "detectability": "high",
+      "detectionNote": "Match four same-colour stones on the four neighbours of an empty point, and confirm from the move record that a single opponent stone was captured there.",
+      "commonMisunderstandings": [
+        "Taking the thirty-points proverb literally: Sensei's Library says the value depends heavily on the position, and that capturing to make one is right only when it fits the game."
+      ],
+      "attributes": {
+        "stones": 4
+      },
+      "sources": [
+        "src-sl-ponnuki",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "dumpling",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "A solid clump of stones of one colour that fills at least a 2x2 square, with no eye and few liberties for the number of stones; four stones in a square is the smallest. Filling the empty point of an empty triangle makes one, and squeeze sequences can force the defender's stones into this form. Whether the moves that formed it were mistakes depends on the position, for example on what the alternatives were."
+      },
+      "detectability": "high",
+      "detectionNote": "Find same-colour chains that contain a fully occupied 2x2 square, and compare the chain's liberties with its size.",
+      "attributes": {
+        "minStones": 4
+      },
+      "sources": [
+        "src-sl-dango",
+        "src-sl-bad-shape",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "table-shape",
+      "kind": "Pattern",
+      "status": "active",
+      "definition": {
+        "en": "Four stones of one colour arranged like a bamboo joint with one stone moved one point further out: two stones side by side, a one-point jump from one of them, and a fourth stone a one-point jump sideways from that stone. It appears in close fights where it keeps the stones linked and gives some eye potential, like the mouth shape it resembles; it is less firmly connected than a bamboo joint but covers more ground, and opponent stones nearby can wedge into it. Whether it was right depends on the position."
+      },
+      "detectability": "high",
+      "detectionNote": "Match the four-stone template under rotation and reflection with the three interior points empty; nearby opponent stones decide whether a wedge works.",
+      "attributes": {
+        "stones": 4
+      },
+      "sources": [
+        "src-sl-table-shape"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "leaning-attack",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Playing contact moves against an opponent's stones that must be answered, so that both sides grow stronger locally while the balance of strength shifts against a different, weaker enemy group nearby. The real target is that other group, which the leaning side then attacks."
+      },
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Contact moves next to a stable enemy group, followed soon after by moves that lower the engine's ownership of a different enemy group close by.",
+      "sources": [
+        "src-sl-leaning",
+        "src-sl-motare",
+        "src-sl-attack-and-defense",
+        "src-ishida-davies-attack-and-defense",
+        "src-sl-attack-and-defense-the-book",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "splitting-attack",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Playing between two weak enemy groups so that the same moves press on both, keeping them apart; the defender usually cannot settle one without the other suffering. It matters when the opponent has two unsettled groups close together, and often ends with one of them lost or the opponent losing control of the position."
+      },
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "A move between two enemy groups that both have low or unsettled ownership, after which the engine's ownership of both falls.",
+      "attributes": {
+        "wideSense": "Some players use karami for any dual-purpose move that threatens two things at once (Sensei's Library, Splitting Attack); this node uses the narrow sense of an attack on two weak groups."
+      },
+      "sources": [
+        "src-sl-splitting-attack",
+        "src-sl-attack-and-defense",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "running",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Moving a weak group out towards open space, the centre or friendly stones before it can be surrounded, so that it gains liberties and room to make eyes later. Running moves need to be hard to cut, and when both sides are running, staying ahead of the opponent's group matters."
+      },
+      "band": "15k-5k",
+      "detectability": "medium",
+      "detectionNote": "Moves that extend a group with low or unsettled ownership towards the centre or towards its own strong groups, raising its liberties and the engine's ownership of it.",
+      "sources": [
+        "src-sl-running",
+        "src-sl-on-the-run",
+        "src-sl-weak-group",
+        "src-sl-defence"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "base-making",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Securing a base for a group: enough space on the side or in the corner to give it eye potential, so that it is stable without spending the moves needed to make it fully alive. Bases are made mostly in the opening and early middle game, often with an extension along the third line, and many joseki are about making one's own base or denying the opponent's."
+      },
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Extensions or other moves that raise the engine's ownership of a group's edge area and of the group itself, without making it unconditionally alive.",
+      "sources": [
+        "src-sl-base",
+        "src-sl-weak-group",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "shinogi",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Skilful defence under pressure: bringing a group through an attack, typically by making life in the opponent's sphere of influence, while giving away as little as possible elsewhere, and in a wider sense parrying an attack, such as answering a move that carries two threats. Players who let the opponent build a large area and then live inside it, a whole-game plan called amashi, depend on it."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Hard to detect: a group with low ownership inside the opponent's area that ends with settled ownership, without large losses to the player's other groups.",
+      "attributes": {
+        "amashi": "A territory-first, whole-game plan of letting the opponent take influence or big points and then weathering the attack or living inside, which relies on shinogi (Sensei's Library, Amashi). Not a separate node."
+      },
+      "sources": [
+        "src-sl-shinogi",
+        "src-sl-amashi",
+        "src-sl-sabaki",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "overplay",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "direct",
+      "definition": {
+        "en": "A move that tries to gain more than the position justifies, so that it succeeds only if the opponent answers timidly or wrongly and loses against correct replies. It is a mistake judged in its position, not a style: preferring fights is a style and can be sound, while an overplay is a move whose loss against the best reply is real."
+      },
+      "band": "10k-1d",
+      "detectability": "high",
+      "detectionNote": "The engine shows the loss: the move scores worse than the engine's choice in that position, and the engine's best reply is the refutation; the move is an ambitious one such as an attack, a cut, a deep invasion or a loose framework.",
+      "sources": [
+        "src-sl-overplay",
+        "src-sl-amashi",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "furikawari",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A trade in which each side gives up one potential area to take another: territory for territory, territory for influence, or influence for influence, usually by sacrificing stones. It often arises when one player ignores a forcing move or a ko threat, and the skill is judging whether the trade keeps the balance of the whole board."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Large swings of engine ownership in two separate regions within a few moves, in opposite directions for the two players.",
+      "sources": [
+        "src-sl-furikawari",
+        "src-sl-sacrifice",
+        "src-sl-sabaki",
         "src-sl-japanese-go-terms",
         "src-sl-chinese-go-terms"
       ],
@@ -14485,6 +14950,1682 @@
       ],
       "sources": [
         "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-shape-point",
+      "lang": "en",
+      "written": "Shape point",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-honte",
+      "lang": "en",
+      "written": "Honte",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-proper-move",
+      "lang": "en",
+      "written": "Proper move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-honte",
+      "lang": "ja",
+      "written": "本手",
+      "reading": "ほんて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "honte",
+          "ascii": "honte"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ben-shou",
+      "lang": "zh-Hans",
+      "written": "本手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "běn shǒu",
+          "ascii": "ben shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ben-shou",
+      "lang": "zh-Hant",
+      "written": "本手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "běn shǒu",
+          "ascii": "ben shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-zheng-zhao",
+      "lang": "zh-Hans",
+      "written": "正着",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhèng zhāo",
+          "ascii": "zheng zhao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-zheng-zhao",
+      "lang": "zh-Hant",
+      "written": "正著",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhèng zhāo",
+          "ascii": "zheng zhao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-jeongsu",
+      "lang": "ko",
+      "written": "정수",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "jeongsu",
+          "ascii": "jeongsu"
+        }
+      ],
+      "sources": [
+        "src-sl-honte"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-light-play",
+      "lang": "en",
+      "written": "Light play",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-lightness",
+      "lang": "en",
+      "written": "Lightness",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-karui",
+      "lang": "ja",
+      "written": "軽い",
+      "reading": "かるい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "karui",
+          "ascii": "karui"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-keishu",
+      "lang": "ja",
+      "written": "軽手",
+      "reading": "けいしゅ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "keishu",
+          "ascii": "keishu"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qing",
+      "lang": "zh-Hans",
+      "written": "轻",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīng",
+          "ascii": "qing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qing",
+      "lang": "zh-Hant",
+      "written": "輕",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīng",
+          "ascii": "qing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-gabyeoum",
+      "lang": "ko",
+      "written": "가벼움",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gabyeoum",
+          "ascii": "gabyeoum"
+        }
+      ],
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-heavy",
+      "lang": "en",
+      "written": "Heavy",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-heaviness",
+      "lang": "en",
+      "written": "Heaviness",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-omoi",
+      "lang": "ja",
+      "written": "重い",
+      "reading": "おもい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "omoi",
+          "ascii": "omoi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ben-zhong",
+      "lang": "zh-Hans",
+      "written": "笨重",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bèn zhòng",
+          "ascii": "ben zhong"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ben-zhong",
+      "lang": "zh-Hant",
+      "written": "笨重",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "bèn zhòng",
+          "ascii": "ben zhong"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-thick-play",
+      "lang": "en",
+      "written": "Thick play",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-thick",
+      "lang": "en",
+      "written": "Thick",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-atsui",
+      "lang": "ja",
+      "written": "厚い",
+      "reading": "あつい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "atsui",
+          "ascii": "atsui"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hou",
+      "lang": "zh-Hans",
+      "written": "厚",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu",
+          "ascii": "hou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hou",
+      "lang": "zh-Hant",
+      "written": "厚",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu",
+          "ascii": "hou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hou-shi",
+      "lang": "zh-Hans",
+      "written": "厚实",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shí",
+          "ascii": "hou shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hou-shi",
+      "lang": "zh-Hant",
+      "written": "厚實",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shí",
+          "ascii": "hou shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-thin",
+      "lang": "en",
+      "written": "Thin",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-thinness",
+      "lang": "en",
+      "written": "Thinness",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-usui",
+      "lang": "ja",
+      "written": "薄い",
+      "reading": "うすい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "usui",
+          "ascii": "usui"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-usumi",
+      "lang": "ja",
+      "written": "薄み",
+      "reading": "うすみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "usumi",
+          "ascii": "usumi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-bao",
+      "lang": "zh-Hans",
+      "written": "薄",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "báo",
+          "ascii": "bao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-bao",
+      "lang": "zh-Hant",
+      "written": "薄",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "báo",
+          "ascii": "bao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-connection-shape",
+      "lang": "en",
+      "written": "Connection shape",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-empty-triangle",
+      "lang": "en",
+      "written": "Empty triangle",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-aki-sankaku",
+      "lang": "ja",
+      "written": "空き三角",
+      "reading": "あき さんかく",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "aki sankaku",
+          "ascii": "aki sankaku"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-aki-sankaku-2",
+      "lang": "ja",
+      "written": "アキ三角",
+      "reading": "あき さんかく",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "aki sankaku",
+          "ascii": "aki sankaku"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-kong-san-jiao",
+      "lang": "zh-Hans",
+      "written": "空三角",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kōng sān jiǎo",
+          "ascii": "kong san jiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-kong-san-jiao",
+      "lang": "zh-Hant",
+      "written": "空三角",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kōng sān jiǎo",
+          "ascii": "kong san jiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-binsamgak",
+      "lang": "ko",
+      "written": "빈삼각",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "binsamgak",
+          "ascii": "binsamgak"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Pinsamgak",
+          "ascii": "pinsamgak",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-tigers-mouth",
+      "lang": "en",
+      "written": "Tiger's mouth",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-tiger-shape",
+      "lang": "en",
+      "written": "Tiger shape",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-neko-no-kao",
+      "lang": "ja",
+      "written": "猫の顔",
+      "reading": "ねこ の かお",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "neko no kao",
+          "ascii": "neko no kao"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hu-kou",
+      "lang": "zh-Hans",
+      "written": "虎口",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hǔ kǒu",
+          "ascii": "hu kou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hu-kou",
+      "lang": "zh-Hant",
+      "written": "虎口",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hǔ kǒu",
+          "ascii": "hu kou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hu",
+      "lang": "zh-Hans",
+      "written": "虎",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hǔ",
+          "ascii": "hu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hu",
+      "lang": "zh-Hant",
+      "written": "虎",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hǔ",
+          "ascii": "hu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-hogu",
+      "lang": "ko",
+      "written": "호구",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "hogu",
+          "ascii": "hogu"
+        }
+      ],
+      "sources": [
+        "src-sl-tigers-mouth"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-bamboo-joint",
+      "lang": "en",
+      "written": "Bamboo joint",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-takefu",
+      "lang": "ja",
+      "written": "タケフ",
+      "reading": "たけふ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "takefu",
+          "ascii": "takefu"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-nicho-tsugi",
+      "lang": "ja",
+      "written": "二丁ツギ",
+      "reading": "にちょう つぎ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "nichō tsugi",
+          "ascii": "nicho tsugi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shuang",
+      "lang": "zh-Hans",
+      "written": "双",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāng",
+          "ascii": "shuang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shuang",
+      "lang": "zh-Hant",
+      "written": "雙",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāng",
+          "ascii": "shuang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-ssangnip",
+      "lang": "ko",
+      "written": "쌍립",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "ssangnip",
+          "ascii": "ssangnip"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Ssangnip",
+          "ascii": "ssangnip",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-ponnuki",
+      "lang": "en",
+      "written": "Ponnuki",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ponnuki",
+      "lang": "ja",
+      "written": "ポン抜き",
+      "reading": "ぽんぬき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ponnuki",
+          "ascii": "ponnuki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-kai-hua",
+      "lang": "zh-Hans",
+      "written": "开花",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kāi huā",
+          "ascii": "kai hua"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-kai-hua",
+      "lang": "zh-Hant",
+      "written": "開花",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "kāi huā",
+          "ascii": "kai hua"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-ppangttanaem",
+      "lang": "ko",
+      "written": "빵따냄",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "ppangttanaem",
+          "ascii": "ppangttanaem"
+        }
+      ],
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-ppangttaerim",
+      "lang": "ko",
+      "written": "빵때림",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "ppangttaerim",
+          "ascii": "ppangttaerim"
+        }
+      ],
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-dumpling",
+      "lang": "en",
+      "written": "Dumpling",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-dumpling-shape",
+      "lang": "en",
+      "written": "Dumpling shape",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-dango",
+      "lang": "ja",
+      "written": "団子",
+      "reading": "だんご",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "dango",
+          "ascii": "dango"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-dango-2",
+      "lang": "ja",
+      "written": "ダンゴ",
+      "reading": "だんご",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "dango",
+          "ascii": "dango"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-podosongi",
+      "lang": "ko",
+      "written": "포도송이",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "podosongi",
+          "ascii": "podosongi"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "P'odosong'i",
+          "ascii": "podosongi",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-table-shape",
+      "lang": "en",
+      "written": "Table shape",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-yu-xing",
+      "lang": "zh-Hans",
+      "written": "愚形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yú xíng",
+          "ascii": "yu xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-yu-xing",
+      "lang": "zh-Hant",
+      "written": "愚形",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "yú xíng",
+          "ascii": "yu xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-leaning-attack",
+      "lang": "en",
+      "written": "Leaning attack",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-leaning",
+      "lang": "en",
+      "written": "Leaning",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-leaning-move",
+      "lang": "en",
+      "written": "Leaning move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-motare",
+      "lang": "ja",
+      "written": "モタレ",
+      "reading": "もたれ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "motare",
+          "ascii": "motare"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-splitting-attack",
+      "lang": "en",
+      "written": "Splitting attack",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-karami",
+      "lang": "ja",
+      "written": "絡み",
+      "reading": "からみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "karami",
+          "ascii": "karami"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-karami-2",
+      "lang": "ja",
+      "written": "カラミ",
+      "reading": "からみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "karami",
+          "ascii": "karami"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-running",
+      "lang": "en",
+      "written": "Running",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-running-to-freedom",
+      "lang": "en",
+      "written": "Running to freedom",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-base-making",
+      "lang": "en",
+      "written": "Making a base",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-base",
+      "lang": "en",
+      "written": "Base",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-konkyo",
+      "lang": "ja",
+      "written": "根拠",
+      "reading": "こんきょ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "konkyo",
+          "ascii": "konkyo"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-gen-ju-di",
+      "lang": "zh-Hans",
+      "written": "根据地",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gēn jù dì",
+          "ascii": "gen ju di"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-gen-ju-di",
+      "lang": "zh-Hant",
+      "written": "根據地",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "gēn jù dì",
+          "ascii": "gen ju di"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-geungeo",
+      "lang": "ko",
+      "written": "근거",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "geungeo",
+          "ascii": "geungeo"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Kŭngŏ",
+          "ascii": "kungo",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-shinogi",
+      "lang": "en",
+      "written": "Shinogi",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-shinogi",
+      "lang": "ja",
+      "written": "凌ぎ",
+      "reading": "しのぎ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "shinogi",
+          "ascii": "shinogi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-shinogi-2",
+      "lang": "ja",
+      "written": "シノギ",
+      "reading": "しのぎ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "shinogi",
+          "ascii": "shinogi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-zhi-gu",
+      "lang": "zh-Hans",
+      "written": "治孤",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhì gū",
+          "ascii": "zhi gu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-zhi-gu",
+      "lang": "zh-Hant",
+      "written": "治孤",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhì gū",
+          "ascii": "zhi gu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-overplay",
+      "lang": "en",
+      "written": "Overplay",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-uchisugi",
+      "lang": "ja",
+      "written": "打ちすぎ",
+      "reading": "うちすぎ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "uchisugi",
+          "ascii": "uchisugi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-guo-fen",
+      "lang": "zh-Hans",
+      "written": "过分",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "guò fèn",
+          "ascii": "guo fen"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-guo-fen",
+      "lang": "zh-Hant",
+      "written": "過分",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "guò fèn",
+          "ascii": "guo fen"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-wu-li",
+      "lang": "zh-Hans",
+      "written": "无理",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wú lǐ",
+          "ascii": "wu li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-wu-li",
+      "lang": "zh-Hant",
+      "written": "無理",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wú lǐ",
+          "ascii": "wu li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-gwasu",
+      "lang": "ko",
+      "written": "과수",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gwasu",
+          "ascii": "gwasu"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Kwasu",
+          "ascii": "kwasu",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-murisu",
+      "lang": "ko",
+      "written": "무리수",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "murisu",
+          "ascii": "murisu"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Murisu",
+          "ascii": "murisu",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-furikawari",
+      "lang": "en",
+      "written": "Furikawari",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-trade",
+      "lang": "en",
+      "written": "Trade",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-furikawari",
+      "lang": "ja",
+      "written": "振り替わり",
+      "reading": "ふりかわり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "furikawari",
+          "ascii": "furikawari"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-furikawari-2",
+      "lang": "ja",
+      "written": "フリカワリ",
+      "reading": "ふりかわり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "furikawari",
+          "ascii": "furikawari"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-zhuan-huan",
+      "lang": "zh-Hans",
+      "written": "转换",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhuǎn huàn",
+          "ascii": "zhuan huan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-zhuan-huan",
+      "lang": "zh-Hant",
+      "written": "轉換",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhuǎn huàn",
+          "ascii": "zhuan huan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-mamori",
+      "lang": "ja",
+      "written": "守り",
+      "reading": "まもり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "mamori",
+          "ascii": "mamori"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-fang-shou",
+      "lang": "zh-Hans",
+      "written": "防守",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "fáng shǒu",
+          "ascii": "fang shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-fang-shou",
+      "lang": "zh-Hant",
+      "written": "防守",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "fáng shǒu",
+          "ascii": "fang shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-yowaiishi",
+      "lang": "ja",
+      "written": "弱い石",
+      "reading": "よわいいし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "yowaiishi",
+          "ascii": "yowaiishi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-gonma",
+      "lang": "ko",
+      "written": "곤마",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gonma",
+          "ascii": "gonma"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Konma",
+          "ascii": "konma",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qiang-qi",
+      "lang": "zh-Hans",
+      "written": "强棋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng qí",
+          "ascii": "qiang qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qiang-qi",
+      "lang": "zh-Hant",
+      "written": "強棋",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng qí",
+          "ascii": "qiang qi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-saseokjakjeon",
+      "lang": "ko",
+      "written": "사석작전",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "saseokjakjeon",
+          "ascii": "saseokjakjeon"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Sasŏkchakchŏn",
+          "ascii": "sasokchakchon",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sabaki-2",
+      "lang": "ja",
+      "written": "サバキ",
+      "reading": "さばき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sabaki",
+          "ascii": "sabaki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-tagae",
+      "lang": "ko",
+      "written": "타개",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "tagae",
+          "ascii": "tagae"
+        }
+      ],
+      "sources": [
+        "src-sl-sabaki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kobo",
+      "lang": "ja",
+      "written": "攻防",
+      "reading": "こうぼう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kōbō",
+          "ascii": "kobo"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
       ],
       "since": "0.3.0"
     }
@@ -29550,6 +31691,2179 @@
         "src-sl-seki"
       ],
       "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|shape-point|shape",
+      "type": "PART_OF",
+      "from": "shape-point",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-shape-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|shape-point|vital-point",
+      "type": "IS_A",
+      "from": "shape-point",
+      "to": "vital-point",
+      "status": "active",
+      "sources": [
+        "src-sl-shape-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|shape-point|good-shape",
+      "type": "REQUIRES",
+      "from": "shape-point",
+      "to": "good-shape",
+      "status": "active",
+      "sources": [
+        "src-sl-shape-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-shape-point|shape-point",
+      "type": "DENOTES",
+      "from": "term-en-shape-point",
+      "to": "shape-point",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|honte|shape",
+      "type": "PART_OF",
+      "from": "honte",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-honte"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|honte|solidity-speed",
+      "type": "EXPRESSES",
+      "from": "honte",
+      "to": "solidity-speed",
+      "status": "active",
+      "strength": 0.7,
+      "pole": "left",
+      "sources": [
+        "src-sl-honte"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|honte|thick-play",
+      "type": "OVERLAPS_WITH",
+      "from": "honte",
+      "to": "thick-play",
+      "status": "active",
+      "note": "Honte is a judgement that a move was the proper one in its position; thick play is the quality of making stones strong with no weak points. A honte usually makes the position thick, but a thick move is not honte where a faster move was proper.",
+      "sources": [
+        "src-sl-honte"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-honte|honte",
+      "type": "DENOTES",
+      "from": "term-en-honte",
+      "to": "honte",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-proper-move|honte",
+      "type": "DENOTES",
+      "from": "term-en-proper-move",
+      "to": "honte",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-honte|honte",
+      "type": "DENOTES",
+      "from": "term-ja-honte",
+      "to": "honte",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ben-shou|honte",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ben-shou",
+      "to": "honte",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ben-shou|honte",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ben-shou",
+      "to": "honte",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-zheng-zhao|honte",
+      "type": "DENOTES",
+      "from": "term-zh-hans-zheng-zhao",
+      "to": "honte",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-zheng-zhao|honte",
+      "type": "DENOTES",
+      "from": "term-zh-hant-zheng-zhao",
+      "to": "honte",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-jeongsu|honte",
+      "type": "DENOTES",
+      "from": "term-ko-jeongsu",
+      "to": "honte",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-honte"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|light-play|shape",
+      "type": "PART_OF",
+      "from": "light-play",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|light-play|sacrifice",
+      "type": "USES",
+      "from": "light-play",
+      "to": "sacrifice",
+      "status": "active",
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|light-play|save-trade",
+      "type": "EXPRESSES",
+      "from": "light-play",
+      "to": "save-trade",
+      "status": "active",
+      "strength": 0.5,
+      "pole": "right",
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|light-play|sabaki",
+      "type": "OVERLAPS_WITH",
+      "from": "light-play",
+      "to": "sabaki",
+      "status": "active",
+      "note": "Sabaki is the whole treatment of a group under attack, which may end in life, a ko, a trade or an escape; lightness is the quality of the stones, being cheap to give up, that makes such a treatment possible. Light play also occurs where no group is under attack.",
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|light-play|thin",
+      "type": "CONTRASTS_WITH",
+      "from": "light-play",
+      "to": "thin",
+      "status": "active",
+      "note": "Light is a chosen quality (stones that can be given up); thin is a defect (weak points in stones that cannot be given up).",
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-light-play|light-play",
+      "type": "DENOTES",
+      "from": "term-en-light-play",
+      "to": "light-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-lightness|light-play",
+      "type": "DENOTES",
+      "from": "term-en-lightness",
+      "to": "light-play",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-karui|light-play",
+      "type": "DENOTES",
+      "from": "term-ja-karui",
+      "to": "light-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-keishu|light-play",
+      "type": "DENOTES",
+      "from": "term-ja-keishu",
+      "to": "light-play",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qing|light-play",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qing",
+      "to": "light-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qing|light-play",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qing",
+      "to": "light-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gabyeoum|light-play",
+      "type": "DENOTES",
+      "from": "term-ko-gabyeoum",
+      "to": "light-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-light"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|heavy|shape",
+      "type": "PART_OF",
+      "from": "heavy",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-heavy"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|heavy|light-play",
+      "type": "FAILURE_OF",
+      "from": "heavy",
+      "to": "light-play",
+      "status": "active",
+      "sources": [
+        "src-sl-heavy"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|heavy|light-play",
+      "type": "CONTRASTS_WITH",
+      "from": "heavy",
+      "to": "light-play",
+      "status": "active",
+      "sources": [
+        "src-sl-heavy"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|heavy|overconcentration",
+      "type": "OVERLAPS_WITH",
+      "from": "heavy",
+      "to": "overconcentration",
+      "status": "active",
+      "note": "Overconcentration is strong stones whose functions overlap, a waste of efficiency; heaviness is a weak group too important to abandon that keeps demanding defence. Both come from playing too solidly, but overconcentrated stones are safe and heavy ones are not.",
+      "sources": [
+        "src-sl-heavy"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-heavy|heavy",
+      "type": "DENOTES",
+      "from": "term-en-heavy",
+      "to": "heavy",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-heaviness|heavy",
+      "type": "DENOTES",
+      "from": "term-en-heaviness",
+      "to": "heavy",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-omoi|heavy",
+      "type": "DENOTES",
+      "from": "term-ja-omoi",
+      "to": "heavy",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ben-zhong|heavy",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ben-zhong",
+      "to": "heavy",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ben-zhong|heavy",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ben-zhong",
+      "to": "heavy",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|thick-play|shape",
+      "type": "PART_OF",
+      "from": "thick-play",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-thick"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "CONTRASTS_WITH|thick-play|thin",
+      "type": "CONTRASTS_WITH",
+      "from": "thick-play",
+      "to": "thin",
+      "status": "active",
+      "sources": [
+        "src-sl-thick"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|thick-play|thickness",
+      "type": "OVERLAPS_WITH",
+      "from": "thick-play",
+      "to": "thickness",
+      "status": "active",
+      "note": "`thickness` (atsumi) is the whole-board asset of strong stones, used for attack and influence; `thick-play` (atsui) is the quality of a move or shape that makes stones strong and leaves no weak points. Thick play creates thickness, but the move is judged locally and the asset across the board.",
+      "sources": [
+        "src-sl-thick"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-thick-play|thick-play",
+      "type": "DENOTES",
+      "from": "term-en-thick-play",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-thick|thick-play",
+      "type": "DENOTES",
+      "from": "term-en-thick",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-atsui|thick-play",
+      "type": "DENOTES",
+      "from": "term-ja-atsui",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hou|thick-play",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hou",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hou|thick-play",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hou",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hou-shi|thick-play",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hou-shi",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hou-shi|thick-play",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hou-shi",
+      "to": "thick-play",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|thin|shape",
+      "type": "PART_OF",
+      "from": "thin",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-thin"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|thin|thick-play",
+      "type": "FAILURE_OF",
+      "from": "thin",
+      "to": "thick-play",
+      "status": "active",
+      "sources": [
+        "src-sl-thin"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-thin|thin",
+      "type": "DENOTES",
+      "from": "term-en-thin",
+      "to": "thin",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-thinness|thin",
+      "type": "DENOTES",
+      "from": "term-en-thinness",
+      "to": "thin",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-usui|thin",
+      "type": "DENOTES",
+      "from": "term-ja-usui",
+      "to": "thin",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-usumi|thin",
+      "type": "DENOTES",
+      "from": "term-ja-usumi",
+      "to": "thin",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-bao|thin",
+      "type": "DENOTES",
+      "from": "term-zh-hans-bao",
+      "to": "thin",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-bao|thin",
+      "type": "DENOTES",
+      "from": "term-zh-hant-bao",
+      "to": "thin",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|connection-shape|shape",
+      "type": "PART_OF",
+      "from": "connection-shape",
+      "to": "shape",
+      "status": "active",
+      "sources": [
+        "src-sl-shapes-and-connections"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|connection-shape|connectivity",
+      "type": "REQUIRES",
+      "from": "connection-shape",
+      "to": "connectivity",
+      "status": "active",
+      "sources": [
+        "src-sl-shapes-and-connections"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|connection-shape|connection-and-cutting",
+      "type": "APPLIED_IN",
+      "from": "connection-shape",
+      "to": "connection-and-cutting",
+      "status": "active",
+      "sources": [
+        "src-sl-shapes-and-connections"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|connection-shape|connect",
+      "type": "SERVES",
+      "from": "connection-shape",
+      "to": "connect",
+      "status": "active",
+      "sources": [
+        "src-sl-shapes-and-connections"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-connection-shape|connection-shape",
+      "type": "DENOTES",
+      "from": "term-en-connection-shape",
+      "to": "connection-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|empty-triangle|good-shape",
+      "type": "EXERCISES",
+      "from": "empty-triangle",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.7,
+      "sources": [
+        "src-sl-empty-triangle"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|empty-triangle|efficiency",
+      "type": "EXERCISES",
+      "from": "empty-triangle",
+      "to": "efficiency",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-empty-triangle"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|empty-triangle|shortage-of-liberties",
+      "type": "EXERCISES",
+      "from": "empty-triangle",
+      "to": "shortage-of-liberties",
+      "status": "active",
+      "weight": 0.3,
+      "sources": [
+        "src-sl-empty-triangle"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-empty-triangle|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-en-empty-triangle",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-aki-sankaku|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-ja-aki-sankaku",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-aki-sankaku-2|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-ja-aki-sankaku-2",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-kong-san-jiao|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-zh-hans-kong-san-jiao",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-kong-san-jiao|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-zh-hant-kong-san-jiao",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-binsamgak|empty-triangle",
+      "type": "DENOTES",
+      "from": "term-ko-binsamgak",
+      "to": "empty-triangle",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|tigers-mouth|connection-shape",
+      "type": "EXERCISES",
+      "from": "tigers-mouth",
+      "to": "connection-shape",
+      "status": "active",
+      "weight": 0.7,
+      "sources": [
+        "src-sl-tigers-mouth"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|tigers-mouth|good-shape",
+      "type": "EXERCISES",
+      "from": "tigers-mouth",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-tigers-mouth"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|tigers-mouth|cutting-points",
+      "type": "EXERCISES",
+      "from": "tigers-mouth",
+      "to": "cutting-points",
+      "status": "active",
+      "weight": 0.4,
+      "sources": [
+        "src-sl-tigers-mouth"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-tigers-mouth|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-en-tigers-mouth",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-tiger-shape|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-en-tiger-shape",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-neko-no-kao|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-ja-neko-no-kao",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hu-kou|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hu-kou",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hu-kou|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hu-kou",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hu|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hu",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hu|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hu",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-hogu|tigers-mouth",
+      "type": "DENOTES",
+      "from": "term-ko-hogu",
+      "to": "tigers-mouth",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-tigers-mouth"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|bamboo-joint|connection-shape",
+      "type": "EXERCISES",
+      "from": "bamboo-joint",
+      "to": "connection-shape",
+      "status": "active",
+      "weight": 0.7,
+      "sources": [
+        "src-sl-bamboo-joint"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|bamboo-joint|good-shape",
+      "type": "EXERCISES",
+      "from": "bamboo-joint",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-bamboo-joint"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|bamboo-joint|shortage-of-liberties",
+      "type": "EXERCISES",
+      "from": "bamboo-joint",
+      "to": "shortage-of-liberties",
+      "status": "active",
+      "weight": 0.3,
+      "sources": [
+        "src-sl-bamboo-joint"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-bamboo-joint|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-en-bamboo-joint",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-takefu|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-ja-takefu",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-nicho-tsugi|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-ja-nicho-tsugi",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shuang|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shuang",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shuang|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shuang",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-ssangnip|bamboo-joint",
+      "type": "DENOTES",
+      "from": "term-ko-ssangnip",
+      "to": "bamboo-joint",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|ponnuki|thickness",
+      "type": "EXERCISES",
+      "from": "ponnuki",
+      "to": "thickness",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|ponnuki|good-shape",
+      "type": "EXERCISES",
+      "from": "ponnuki",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.4,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|ponnuki|efficiency",
+      "type": "EXERCISES",
+      "from": "ponnuki",
+      "to": "efficiency",
+      "status": "active",
+      "weight": 0.4,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|ponnuki|capture",
+      "type": "EXERCISES",
+      "from": "ponnuki",
+      "to": "capture",
+      "status": "active",
+      "weight": 0.3,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-ponnuki|ponnuki",
+      "type": "DENOTES",
+      "from": "term-en-ponnuki",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ponnuki|ponnuki",
+      "type": "DENOTES",
+      "from": "term-ja-ponnuki",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-kai-hua|ponnuki",
+      "type": "DENOTES",
+      "from": "term-zh-hans-kai-hua",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-kai-hua|ponnuki",
+      "type": "DENOTES",
+      "from": "term-zh-hant-kai-hua",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-ppangttanaem|ponnuki",
+      "type": "DENOTES",
+      "from": "term-ko-ppangttanaem",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-ppangttaerim|ponnuki",
+      "type": "DENOTES",
+      "from": "term-ko-ppangttaerim",
+      "to": "ponnuki",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-ponnuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|dumpling|efficiency",
+      "type": "EXERCISES",
+      "from": "dumpling",
+      "to": "efficiency",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-dango"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|dumpling|shortage-of-liberties",
+      "type": "EXERCISES",
+      "from": "dumpling",
+      "to": "shortage-of-liberties",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-dango"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|dumpling|good-shape",
+      "type": "EXERCISES",
+      "from": "dumpling",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.4,
+      "sources": [
+        "src-sl-dango"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-dumpling|dumpling",
+      "type": "DENOTES",
+      "from": "term-en-dumpling",
+      "to": "dumpling",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-dumpling-shape|dumpling",
+      "type": "DENOTES",
+      "from": "term-en-dumpling-shape",
+      "to": "dumpling",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dango|dumpling",
+      "type": "DENOTES",
+      "from": "term-ja-dango",
+      "to": "dumpling",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dango-2|dumpling",
+      "type": "DENOTES",
+      "from": "term-ja-dango-2",
+      "to": "dumpling",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-podosongi|dumpling",
+      "type": "DENOTES",
+      "from": "term-ko-podosongi",
+      "to": "dumpling",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|table-shape|connection-shape",
+      "type": "EXERCISES",
+      "from": "table-shape",
+      "to": "connection-shape",
+      "status": "active",
+      "weight": 0.6,
+      "sources": [
+        "src-sl-table-shape"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|table-shape|good-shape",
+      "type": "EXERCISES",
+      "from": "table-shape",
+      "to": "good-shape",
+      "status": "active",
+      "weight": 0.5,
+      "sources": [
+        "src-sl-table-shape"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXERCISES|table-shape|make-eye-shape",
+      "type": "EXERCISES",
+      "from": "table-shape",
+      "to": "make-eye-shape",
+      "status": "active",
+      "weight": 0.3,
+      "sources": [
+        "src-sl-table-shape"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-table-shape|table-shape",
+      "type": "DENOTES",
+      "from": "term-en-table-shape",
+      "to": "table-shape",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-yu-xing|bad-shape",
+      "type": "DENOTES",
+      "from": "term-zh-hans-yu-xing",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-yu-xing|bad-shape",
+      "type": "DENOTES",
+      "from": "term-zh-hant-yu-xing",
+      "to": "bad-shape",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|leaning-attack|attack",
+      "type": "IS_A",
+      "from": "leaning-attack",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-sl-leaning"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|leaning-attack|fighting",
+      "type": "PART_OF",
+      "from": "leaning-attack",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-leaning"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|leaning-attack|attachment",
+      "type": "USES",
+      "from": "leaning-attack",
+      "to": "attachment",
+      "status": "active",
+      "sources": [
+        "src-sl-leaning"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-leaning-attack|leaning-attack",
+      "type": "DENOTES",
+      "from": "term-en-leaning-attack",
+      "to": "leaning-attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-leaning|leaning-attack",
+      "type": "DENOTES",
+      "from": "term-en-leaning",
+      "to": "leaning-attack",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-leaning-move|leaning-attack",
+      "type": "DENOTES",
+      "from": "term-en-leaning-move",
+      "to": "leaning-attack",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-motare|leaning-attack",
+      "type": "DENOTES",
+      "from": "term-ja-motare",
+      "to": "leaning-attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|splitting-attack|attack",
+      "type": "IS_A",
+      "from": "splitting-attack",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-sl-splitting-attack"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|splitting-attack|fighting",
+      "type": "PART_OF",
+      "from": "splitting-attack",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-splitting-attack"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|splitting-attack|weak-group",
+      "type": "REQUIRES",
+      "from": "splitting-attack",
+      "to": "weak-group",
+      "status": "active",
+      "sources": [
+        "src-sl-splitting-attack"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-splitting-attack|splitting-attack",
+      "type": "DENOTES",
+      "from": "term-en-splitting-attack",
+      "to": "splitting-attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-karami|splitting-attack",
+      "type": "DENOTES",
+      "from": "term-ja-karami",
+      "to": "splitting-attack",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-karami-2|splitting-attack",
+      "type": "DENOTES",
+      "from": "term-ja-karami-2",
+      "to": "splitting-attack",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|running|defense",
+      "type": "IS_A",
+      "from": "running",
+      "to": "defense",
+      "status": "active",
+      "sources": [
+        "src-sl-running"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|running|fighting",
+      "type": "PART_OF",
+      "from": "running",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-running"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|running|escape",
+      "type": "SERVES",
+      "from": "running",
+      "to": "escape",
+      "status": "active",
+      "sources": [
+        "src-sl-running"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|running|one-space-jump",
+      "type": "USES",
+      "from": "running",
+      "to": "one-space-jump",
+      "status": "active",
+      "sources": [
+        "src-sl-running"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-running|running",
+      "type": "DENOTES",
+      "from": "term-en-running",
+      "to": "running",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-running-to-freedom|running",
+      "type": "DENOTES",
+      "from": "term-en-running-to-freedom",
+      "to": "running",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|base-making|defense",
+      "type": "IS_A",
+      "from": "base-making",
+      "to": "defense",
+      "status": "active",
+      "sources": [
+        "src-sl-base"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|base-making|fighting",
+      "type": "PART_OF",
+      "from": "base-making",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-base"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|base-making|live",
+      "type": "SERVES",
+      "from": "base-making",
+      "to": "live",
+      "status": "active",
+      "sources": [
+        "src-sl-base"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|base-making|extension",
+      "type": "USES",
+      "from": "base-making",
+      "to": "extension",
+      "status": "active",
+      "sources": [
+        "src-sl-base"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-base-making|base-making",
+      "type": "DENOTES",
+      "from": "term-en-base-making",
+      "to": "base-making",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-base|base-making",
+      "type": "DENOTES",
+      "from": "term-en-base",
+      "to": "base-making",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-konkyo|base-making",
+      "type": "DENOTES",
+      "from": "term-ja-konkyo",
+      "to": "base-making",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-gen-ju-di|base-making",
+      "type": "DENOTES",
+      "from": "term-zh-hans-gen-ju-di",
+      "to": "base-making",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-gen-ju-di|base-making",
+      "type": "DENOTES",
+      "from": "term-zh-hant-gen-ju-di",
+      "to": "base-making",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-geungeo|base-making",
+      "type": "DENOTES",
+      "from": "term-ko-geungeo",
+      "to": "base-making",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|shinogi|fighting",
+      "type": "PART_OF",
+      "from": "shinogi",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-shinogi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SERVES|shinogi|live",
+      "type": "SERVES",
+      "from": "shinogi",
+      "to": "live",
+      "status": "active",
+      "sources": [
+        "src-sl-shinogi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "ENABLES|shinogi|territory-influence",
+      "type": "ENABLES",
+      "from": "shinogi",
+      "to": "territory-influence",
+      "status": "active",
+      "strength": 0.5,
+      "pole": "left",
+      "sources": [
+        "src-sl-shinogi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|sabaki|shinogi",
+      "type": "OVERLAPS_WITH",
+      "from": "sabaki",
+      "to": "shinogi",
+      "status": "active",
+      "note": "Sabaki is a way of handling weak stones lightly and flexibly, which may end in life, a ko, a trade through sacrifice or an escape; shinogi is the successful pulling through of a group under attack, usually by living, and Sensei's Library (Sabaki) lists it as one of the forms sabaki can take.",
+      "sources": [
+        "src-sl-shinogi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|invasion|shinogi",
+      "type": "OVERLAPS_WITH",
+      "from": "invasion",
+      "to": "shinogi",
+      "status": "active",
+      "note": "An invasion is the act of starting a new group inside the opponent's area; shinogi is the skill of keeping a group under attack alive, which an invasion often then needs, but it also applies to groups that were never invasions (Sensei's Library, Shinogi).",
+      "sources": [
+        "src-sl-shinogi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-shinogi|shinogi",
+      "type": "DENOTES",
+      "from": "term-en-shinogi",
+      "to": "shinogi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-shinogi|shinogi",
+      "type": "DENOTES",
+      "from": "term-ja-shinogi",
+      "to": "shinogi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-shinogi-2|shinogi",
+      "type": "DENOTES",
+      "from": "term-ja-shinogi-2",
+      "to": "shinogi",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-zhi-gu|shinogi",
+      "type": "DENOTES",
+      "from": "term-zh-hans-zhi-gu",
+      "to": "shinogi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-zhi-gu|shinogi",
+      "type": "DENOTES",
+      "from": "term-zh-hant-zhi-gu",
+      "to": "shinogi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|overplay|fighting",
+      "type": "PART_OF",
+      "from": "overplay",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-overplay"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|overplay|attack",
+      "type": "FAILURE_OF",
+      "from": "overplay",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-sl-overplay"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-overplay|overplay",
+      "type": "DENOTES",
+      "from": "term-en-overplay",
+      "to": "overplay",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-uchisugi|overplay",
+      "type": "DENOTES",
+      "from": "term-ja-uchisugi",
+      "to": "overplay",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-guo-fen|overplay",
+      "type": "DENOTES",
+      "from": "term-zh-hans-guo-fen",
+      "to": "overplay",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-guo-fen|overplay",
+      "type": "DENOTES",
+      "from": "term-zh-hant-guo-fen",
+      "to": "overplay",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-wu-li|overplay",
+      "type": "DENOTES",
+      "from": "term-zh-hans-wu-li",
+      "to": "overplay",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-wu-li|overplay",
+      "type": "DENOTES",
+      "from": "term-zh-hant-wu-li",
+      "to": "overplay",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gwasu|overplay",
+      "type": "DENOTES",
+      "from": "term-ko-gwasu",
+      "to": "overplay",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-murisu|overplay",
+      "type": "DENOTES",
+      "from": "term-ko-murisu",
+      "to": "overplay",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|furikawari|fighting",
+      "type": "PART_OF",
+      "from": "furikawari",
+      "to": "fighting",
+      "status": "active",
+      "sources": [
+        "src-sl-furikawari"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|furikawari|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "furikawari",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-sl-furikawari"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|furikawari|sacrifice",
+      "type": "USES",
+      "from": "furikawari",
+      "to": "sacrifice",
+      "status": "active",
+      "sources": [
+        "src-sl-furikawari"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|furikawari|save-trade",
+      "type": "EXPRESSES",
+      "from": "furikawari",
+      "to": "save-trade",
+      "status": "active",
+      "strength": 0.7,
+      "pole": "right",
+      "sources": [
+        "src-sl-furikawari"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|furikawari|sabaki",
+      "type": "OVERLAPS_WITH",
+      "from": "furikawari",
+      "to": "sabaki",
+      "status": "active",
+      "note": "Sabaki is the light handling of weak stones under attack, and one of its outcomes is giving some stones up for compensation elsewhere; furikawari is the trade itself, which can come from any side's initiative, including ignored kikashi and ko threats, not only from a group under attack.",
+      "sources": [
+        "src-sl-furikawari"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-furikawari|furikawari",
+      "type": "DENOTES",
+      "from": "term-en-furikawari",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-trade|furikawari",
+      "type": "DENOTES",
+      "from": "term-en-trade",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-furikawari|furikawari",
+      "type": "DENOTES",
+      "from": "term-ja-furikawari",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-furikawari-2|furikawari",
+      "type": "DENOTES",
+      "from": "term-ja-furikawari-2",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-zhuan-huan|furikawari",
+      "type": "DENOTES",
+      "from": "term-zh-hans-zhuan-huan",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-zhuan-huan|furikawari",
+      "type": "DENOTES",
+      "from": "term-zh-hant-zhuan-huan",
+      "to": "furikawari",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-mamori|defense",
+      "type": "DENOTES",
+      "from": "term-ja-mamori",
+      "to": "defense",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-fang-shou|defense",
+      "type": "DENOTES",
+      "from": "term-zh-hans-fang-shou",
+      "to": "defense",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-fang-shou|defense",
+      "type": "DENOTES",
+      "from": "term-zh-hant-fang-shou",
+      "to": "defense",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yowaiishi|weak-group",
+      "type": "DENOTES",
+      "from": "term-ja-yowaiishi",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gonma|weak-group",
+      "type": "DENOTES",
+      "from": "term-ko-gonma",
+      "to": "weak-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qiang-qi|strong-group",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qiang-qi",
+      "to": "strong-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qiang-qi|strong-group",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qiang-qi",
+      "to": "strong-group",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-saseokjakjeon|sacrifice",
+      "type": "DENOTES",
+      "from": "term-ko-saseokjakjeon",
+      "to": "sacrifice",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sabaki-2|sabaki",
+      "type": "DENOTES",
+      "from": "term-ja-sabaki-2",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-tagae|sabaki",
+      "type": "DENOTES",
+      "from": "term-ko-tagae",
+      "to": "sabaki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-sabaki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kobo|fighting",
+      "type": "DENOTES",
+      "from": "term-ja-kobo",
+      "to": "fighting",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "RESULTS_IN|squeeze|dumpling",
+      "type": "RESULTS_IN",
+      "from": "squeeze",
+      "to": "dumpling",
+      "status": "active",
+      "sources": [
+        "src-sl-squeeze"
+      ],
+      "since": "0.3.0"
     }
   ],
   "sources": [
@@ -31124,6 +35438,228 @@
       "kind": "web",
       "title": "Sensei's Library: Remove double threats before you first capture the ko",
       "url": "https://senseis.xmp.net/?RemoveDoubleThreatsBeforeYouFirstCaptureTheKo"
+    },
+    {
+      "id": "src-sl-shape-point",
+      "kind": "web",
+      "title": "Sensei's Library: Shape point",
+      "url": "https://senseis.xmp.net/?ShapePoint"
+    },
+    {
+      "id": "src-sl-honte",
+      "kind": "web",
+      "title": "Sensei's Library: Honte",
+      "url": "https://senseis.xmp.net/?Honte"
+    },
+    {
+      "id": "src-sl-usote",
+      "kind": "web",
+      "title": "Sensei's Library: Usote",
+      "url": "https://senseis.xmp.net/?Usote"
+    },
+    {
+      "id": "src-sl-light",
+      "kind": "web",
+      "title": "Sensei's Library: Light",
+      "url": "https://senseis.xmp.net/?Light"
+    },
+    {
+      "id": "src-sl-heavy",
+      "kind": "web",
+      "title": "Sensei's Library: Heavy",
+      "url": "https://senseis.xmp.net/?Heavy"
+    },
+    {
+      "id": "src-sl-heavy-examples",
+      "kind": "web",
+      "title": "Sensei's Library: Heavy Examples",
+      "url": "https://senseis.xmp.net/?HeavyExamples"
+    },
+    {
+      "id": "src-sl-heavy-versus-overconcentrated",
+      "kind": "web",
+      "title": "Sensei's Library: Heavy versus overconcentrated",
+      "url": "https://senseis.xmp.net/?HeavyVersusOverconcentrated"
+    },
+    {
+      "id": "src-sl-thick",
+      "kind": "web",
+      "title": "Sensei's Library: Thick",
+      "url": "https://senseis.xmp.net/?Thick"
+    },
+    {
+      "id": "src-sl-thickness-atsui",
+      "kind": "web",
+      "title": "Sensei's Library: Thickness/Atsui",
+      "url": "https://senseis.xmp.net/?Thickness%2FAtsui"
+    },
+    {
+      "id": "src-sl-thin",
+      "kind": "web",
+      "title": "Sensei's Library: Thin",
+      "url": "https://senseis.xmp.net/?Thin"
+    },
+    {
+      "id": "src-sl-thin-vs-light",
+      "kind": "web",
+      "title": "Sensei's Library: Thin vs light",
+      "url": "https://senseis.xmp.net/?ThinVsLight"
+    },
+    {
+      "id": "src-sl-solid",
+      "kind": "web",
+      "title": "Sensei's Library: Solid",
+      "url": "https://senseis.xmp.net/?Solid"
+    },
+    {
+      "id": "src-sl-slow",
+      "kind": "web",
+      "title": "Sensei's Library: Slow",
+      "url": "https://senseis.xmp.net/?Slow"
+    },
+    {
+      "id": "src-sl-shapes-and-connections",
+      "kind": "web",
+      "title": "Sensei's Library: Shapes and Connections",
+      "url": "https://senseis.xmp.net/?ShapesAndConnections"
+    },
+    {
+      "id": "src-sl-hanging-connection",
+      "kind": "web",
+      "title": "Sensei's Library: Hanging connection",
+      "url": "https://senseis.xmp.net/?HangingConnection"
+    },
+    {
+      "id": "src-sl-solid-connection",
+      "kind": "web",
+      "title": "Sensei's Library: Solid connection",
+      "url": "https://senseis.xmp.net/?SolidConnection"
+    },
+    {
+      "id": "src-sl-bamboo-joint",
+      "kind": "web",
+      "title": "Sensei's Library: Bamboo joint",
+      "url": "https://senseis.xmp.net/?BambooJoint"
+    },
+    {
+      "id": "src-sl-tigers-mouth",
+      "kind": "web",
+      "title": "Sensei's Library: Tiger's mouth",
+      "url": "https://senseis.xmp.net/?TigersMouth"
+    },
+    {
+      "id": "src-sl-empty-triangle",
+      "kind": "web",
+      "title": "Sensei's Library: Empty triangle",
+      "url": "https://senseis.xmp.net/?EmptyTriangle"
+    },
+    {
+      "id": "src-sl-good-empty-triangle",
+      "kind": "web",
+      "title": "Sensei's Library: Good Empty Triangle",
+      "url": "https://senseis.xmp.net/?GoodEmptyTriangle"
+    },
+    {
+      "id": "src-sl-bamboo-joint-short-of-liberties",
+      "kind": "web",
+      "title": "Sensei's Library: The bamboo joint may be short of liberties",
+      "url": "https://senseis.xmp.net/?TheBambooJointMayBeShortOfLiberties"
+    },
+    {
+      "id": "src-sl-dynamic-nature-of-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Dynamic Nature of Shape",
+      "url": "https://senseis.xmp.net/?DynamicNatureOfShape"
+    },
+    {
+      "id": "src-sl-ponnuki",
+      "kind": "web",
+      "title": "Sensei's Library: Ponnuki",
+      "url": "https://senseis.xmp.net/?Ponnuki"
+    },
+    {
+      "id": "src-sl-dango",
+      "kind": "web",
+      "title": "Sensei's Library: Dango",
+      "url": "https://senseis.xmp.net/?Dango"
+    },
+    {
+      "id": "src-sl-table-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Table shape",
+      "url": "https://senseis.xmp.net/?TableShape"
+    },
+    {
+      "id": "src-sl-defence",
+      "kind": "web",
+      "title": "Sensei's Library: Defence",
+      "url": "https://senseis.xmp.net/?Defence"
+    },
+    {
+      "id": "src-sl-leaning",
+      "kind": "web",
+      "title": "Sensei's Library: Leaning",
+      "url": "https://senseis.xmp.net/?Leaning"
+    },
+    {
+      "id": "src-sl-motare",
+      "kind": "web",
+      "title": "Sensei's Library: Motare (alias LeaningAttack)",
+      "url": "https://senseis.xmp.net/?LeaningAttack"
+    },
+    {
+      "id": "src-sl-attack-and-defense-the-book",
+      "kind": "web",
+      "title": "Sensei's Library: Attack and Defense - the book",
+      "url": "https://senseis.xmp.net/?AttackAndDefenseTheBook"
+    },
+    {
+      "id": "src-ishida-davies-attack-and-defense",
+      "kind": "book",
+      "title": "Ishida Akira and James Davies, Attack and Defense (Elementary Go Series, vol. 5)",
+      "locator": "chapter 'Attacking Strategy', section 'Indirect or Leaning Attacks' (as listed in the table of contents on Sensei's Library)"
+    },
+    {
+      "id": "src-sl-splitting-attack",
+      "kind": "web",
+      "title": "Sensei's Library: Splitting Attack (alias Karami)",
+      "url": "https://senseis.xmp.net/?SplittingAttack"
+    },
+    {
+      "id": "src-sl-running",
+      "kind": "web",
+      "title": "Sensei's Library: Running",
+      "url": "https://senseis.xmp.net/?Running"
+    },
+    {
+      "id": "src-sl-on-the-run",
+      "kind": "web",
+      "title": "Sensei's Library: On the run",
+      "url": "https://senseis.xmp.net/?OnTheRun"
+    },
+    {
+      "id": "src-sl-base",
+      "kind": "web",
+      "title": "Sensei's Library: Base",
+      "url": "https://senseis.xmp.net/?Base"
+    },
+    {
+      "id": "src-sl-shinogi",
+      "kind": "web",
+      "title": "Sensei's Library: Shinogi",
+      "url": "https://senseis.xmp.net/?Shinogi"
+    },
+    {
+      "id": "src-sl-amashi",
+      "kind": "web",
+      "title": "Sensei's Library: Amashi",
+      "url": "https://senseis.xmp.net/?Amashi"
+    },
+    {
+      "id": "src-sl-overplay",
+      "kind": "web",
+      "title": "Sensei's Library: Overplay",
+      "url": "https://senseis.xmp.net/?Overplay"
     }
   ],
   "styleDimensions": [
@@ -31867,6 +36403,49 @@
       "version": "0.3.0",
       "at": "2026-11-30",
       "note": "Phase 1, slice 1c: terms added."
+    },
+    {
+      "op": "add",
+      "ids": [
+        "shape-point",
+        "honte",
+        "light-play",
+        "heavy",
+        "thick-play",
+        "thin",
+        "connection-shape",
+        "empty-triangle",
+        "tigers-mouth",
+        "bamboo-joint",
+        "ponnuki",
+        "dumpling",
+        "table-shape",
+        "leaning-attack",
+        "splitting-attack",
+        "running",
+        "base-making",
+        "shinogi",
+        "overplay",
+        "furikawari"
+      ],
+      "version": "0.3.0",
+      "at": "2026-11-30",
+      "note": "Phase 1, slice 1d."
+    },
+    {
+      "op": "edit",
+      "ids": [
+        "bad-shape",
+        "defense",
+        "weak-group",
+        "strong-group",
+        "sacrifice",
+        "sabaki",
+        "fighting"
+      ],
+      "version": "0.3.0",
+      "at": "2026-11-30",
+      "note": "Phase 1, slice 1d: terms added."
     }
   ]
 }

@@ -20,10 +20,10 @@ const SEED_V0_1 = [
  * deliberate decision; when a gap is closed, shrink the list.
  */
 const KNOWN_UNCITED = [
-  "balance", "capturing", "connection-and-cutting", "endgame-order", "fighting", "flexibility", "initiative",
+  "balance", "capturing", "connection-and-cutting", "endgame-order", "flexibility", "initiative",
   "principles", "whole-board-strategy",
 ];
-const KNOWN_MISSING_TERMS = { ja: 51, "zh-Hans": 52, "zh-Hant": 52, ko: 87 };
+const KNOWN_MISSING_TERMS = { ja: 52, "zh-Hans": 55, "zh-Hant": 55, ko: 94 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -111,7 +111,7 @@ describe("the shipped ontology", () => {
 
   it("marks error forms and links them to the skill they fail", () => {
     const errors = ONTOLOGY.nodes.filter((n) => n.polarity === "error").map((n) => n.id).sort();
-    expect(errors).toEqual(["bad-shape", "overconcentration"]);
+    expect(errors).toEqual(["bad-shape", "heavy", "overconcentration", "overplay", "thin"]);
     expect(index.edgesFrom("overconcentration", "FAILURE_OF").map((e) => e.to).sort()).toEqual(["efficiency", "thickness"]);
   });
 
@@ -199,7 +199,7 @@ describe("OntologyIndex", () => {
 
   it("returns only active records", () => {
     expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
-    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(122);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(136);
   });
 });
 
@@ -378,5 +378,63 @@ describe("Phase 1, slice 1c: capturing races and ko", () => {
     for (const [a, b] of [["approach-ko", "approach-move"], ["seki", "ten-thousand-year-ko"], ["sending-two-returning-one", "superko-cycles"]] as const) {
       expect(note(a, b).length, `${a} / ${b}`).toBeGreaterThan(40);
     }
+  });
+});
+
+describe("Phase 1, slice 1d: shape and fighting", () => {
+  const edge = (type: string, from: string, to: string) => ONTOLOGY.edges.some((e) => e.type === type && e.from === from && e.to === to && e.status === "active");
+  const note = (from: string, to: string) => ONTOLOGY.edges.find((e) => e.type === "OVERLAPS_WITH" && e.from === from && e.to === to)?.note ?? "";
+
+  it("holds the six stone shapes as patterns with no estimate", () => {
+    for (const id of ["empty-triangle", "tigers-mouth", "bamboo-joint", "ponnuki", "dumpling", "table-shape"]) {
+      const n = index.node(id)!;
+      expect(n.kind, id).toBe("Pattern");
+      expect(n.assessment, id).toBeUndefined();
+      expect(index.edgesFrom(id, "EXERCISES").length, `${id} exercises a skill`).toBeGreaterThan(0);
+    }
+    expect(edge("EXERCISES", "empty-triangle", "good-shape")).toBe(true);
+    expect(edge("EXERCISES", "tigers-mouth", "connection-shape")).toBe(true);
+  });
+
+  it("never calls a shape bad or good in itself", () => {
+    for (const id of ["empty-triangle", "tigers-mouth", "bamboo-joint", "ponnuki", "dumpling", "table-shape"]) {
+      expect(index.node(id)!.definition["en"], id).not.toMatch(/\b(is|are) (a )?(bad|good) shape\b/i);
+    }
+  });
+
+  it("puts the verdict-carrying Chinese term on bad-shape, not on the dumpling pattern", () => {
+    expect(index.termsOf("bad-shape", "zh-Hans").map((t) => t.written)).toContain("愚形");
+    expect(index.termsOf("dumpling", "zh-Hans").map((t) => t.written)).not.toContain("愚形");
+  });
+
+  it("links each error form to the skill it fails", () => {
+    expect(edge("FAILURE_OF", "heavy", "light-play")).toBe(true);
+    expect(edge("FAILURE_OF", "thin", "thick-play")).toBe(true);
+    expect(edge("FAILURE_OF", "overplay", "attack")).toBe(true);
+    for (const id of ["heavy", "thin", "overplay"]) expect(index.node(id)?.polarity, id).toBe("error");
+  });
+
+  it("separates light from thin and thick play from thickness", () => {
+    expect(edge("CONTRASTS_WITH", "heavy", "light-play")).toBe(true);
+    expect(edge("CONTRASTS_WITH", "light-play", "thin")).toBe(true);
+    expect(note("thick-play", "thickness").length).toBeGreaterThan(40);
+    expect(note("light-play", "sabaki").length).toBeGreaterThan(40);
+  });
+
+  it("files the fighting techniques under attack and defense", () => {
+    expect(edge("IS_A", "leaning-attack", "attack")).toBe(true);
+    expect(edge("IS_A", "splitting-attack", "attack")).toBe(true);
+    expect(edge("IS_A", "running", "defense")).toBe(true);
+    expect(edge("IS_A", "base-making", "defense")).toBe(true);
+    for (const id of ["shinogi", "overplay", "furikawari"]) expect(edge("PART_OF", id, "fighting"), id).toBe(true);
+    expect(edge("PART_OF", "furikawari", "whole-board-strategy")).toBe(true);
+  });
+
+  it("links style-expressing ideas to their style dimensions", () => {
+    const pole = (type: string, from: string, to: string) => ONTOLOGY.edges.find((e) => e.type === type && e.from === from && e.to === to)?.pole;
+    expect(pole("EXPRESSES", "honte", "solidity-speed")).toBe("left");
+    expect(pole("EXPRESSES", "light-play", "save-trade")).toBe("right");
+    expect(pole("EXPRESSES", "furikawari", "save-trade")).toBe("right");
+    expect(pole("ENABLES", "shinogi", "territory-influence")).toBe("left");
   });
 });

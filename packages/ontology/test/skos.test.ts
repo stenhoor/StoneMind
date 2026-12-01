@@ -50,8 +50,9 @@ describe("SKOS JSON-LD export", () => {
   });
 
   it("maps the symmetric links to skos:related and keeps the other links as custom predicates", () => {
-    expect(ids(at("invasion"), "skos:related")).toEqual(["reduction"]);
-    expect(ids(at("invasion"), "sm:overlapsWith")).toEqual(["reduction"]);
+    expect(ids(at("invasion"), "skos:related")).toContain("reduction");
+    expect(ids(at("invasion"), "sm:overlapsWith")).toContain("reduction");
+    expect(ids(at("invasion"), "skos:related")).toEqual(ids(at("invasion"), "sm:overlapsWith"));
     expect(ids(at("yose"), "sm:requires").sort()).toEqual(["counting", "gote", "sente"]);
     expect(ids(at("overconcentration"), "sm:failureOf").sort()).toEqual(["efficiency", "thickness"]);
   });
