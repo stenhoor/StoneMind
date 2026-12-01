@@ -150,6 +150,24 @@ The Markdown is rendered by our own small renderer, for the subset the toolbar w
 chips mark a point through the workspace's session, which draws it on the goban. Notes can be written in Play too,
 once a game has started. What the code decided is in `docs/OPEN-QUESTIONS.md` §53.
 
+## Step 5b: Arranging panels
+
+Comes before step 6, from the owner's answer of 2026-12-01 (The owner's answers, 6).
+
+**Builds**, **Proposed:**
+- **A panel added from the Apps bar gets a tile of its own,** in place of step 3's tab of the focused tile: the tile the
+  player last used is split below it, or, if that is the goban's tile, the tile beside the goban. On a phone, where a
+  workspace is one tile, it is still a tab.
+- **Grouping and ungrouping in a workspace:** drag a panel's tab onto another tile's tabs to join them, or to a tile's
+  edge to give it a tile of its own; a tab's menu does the same by keyboard (Move to, Own tile). Closing a tile's last
+  panel removes the tile.
+- **Save as preset** in Layouts keeps a workspace's arrangement as a preset of the player's.
+- The starting presets already give each panel its own tile on Desktop and Tablet; they stay as they are.
+
+**Tests:** node tests for where an added panel goes and for each move of a tab (the workspace kit, no DOM); browser
+tests for adding a panel with the board focused (the board stays in view), dragging and the keyboard menu, and
+Save as preset.
+
 ## Step 6: Analysis
 
 **Builds**, **Proposed:**
@@ -209,3 +227,6 @@ In Chromium, Firefox and WebKit:
 4. **The game tree's staircase: Decided,** keep the design's drawing for now; the owner may change it after using the
    panel (OPEN-QUESTIONS §28).
 5. **Where notes are kept: Decided,** in the SGF's comments, `C[]` (step 5).
+6. **Arranging panels: Decided,** flexibility, not one way: each panel can have its own tile, or panels can share a
+   tile as tabs, as the player chooses; what the app does on its own never covers the board; the starting presets give
+   each panel its own tile (step 5b, and the Interface Design's "Tiling and layout presets").
