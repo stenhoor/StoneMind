@@ -2,6 +2,7 @@ import {
   EDGE_TYPES,
   ESTIMATED_NODE_KINDS,
   EXTERNAL_MATCH_KINDS,
+  GLOSSARY_TOPICS,
   ONTOLOGY_NODE_KINDS,
   ROMANIZATION_SCHEMES,
   TERM_LANGUAGES,
@@ -56,7 +57,9 @@ export type IssueKind =
   | "missing-term"
   | "no-literature-source"
   | "missing-detectability"
-  | "external-match";
+  | "external-match"
+  | "glossary"
+  | "glossary-gap";
 
 export interface ValidationIssue {
   kind: IssueKind;
@@ -189,6 +192,7 @@ export function validateOntology(doc: OntologyDocument): ValidationIssue[] {
   for (const a of doc.archetypes) claim(a.id, "Archetype");
   for (const c of doc.contextFactors) claim(c.id, "ContextFactor");
   for (const t of doc.terms) claim(t.id, "Term");
+  for (const g of doc.glossary) claim(g.id, "GlossaryEntry");
   for (const s of doc.sources) claim(s.id, "Source");
 
   const nodeById = new Map(doc.nodes.map((n) => [n.id, n]));
@@ -340,9 +344,28 @@ export function validateOntology(doc: OntologyDocument): ValidationIssue[] {
     list.push({ term, edge: e });
     denoting.set(e.to, list);
   }
+  // Glossary entries
+  const entryOf = new Map<string, string>();
+  for (const g of doc.glossary) {
+    if (!GLOSSARY_TOPICS.includes(g.topic)) error("glossary", `Glossary entry "${g.id}" has unknown topic "${g.topic}".`, g.id);
+    if (!g.definition["en"]?.trim()) error("missing-definition", `Glossary entry "${g.id}" has no English definition.`, g.id);
+    checkSources(g.id, g.sources, g.since);
+    if (g.terms.length === 0) error("glossary", `Glossary entry "${g.id}" lists no term.`, g.id);
+    for (const id of g.terms) {
+      const t = termById.get(id);
+      if (!t) {
+        error("dangling-reference", `Glossary entry "${g.id}" lists unknown term "${id}".`, g.id);
+        continue;
+      }
+      const other = entryOf.get(id);
+      if (other !== undefined) error("glossary", `Term "${id}" is listed by both "${other}" and "${g.id}".`, g.id);
+      entryOf.set(id, g.id);
+    }
+    if (g.terms.length > 0 && !g.terms.some((id) => termById.get(id)?.lang === "en")) error("glossary", `Glossary entry "${g.id}" has no English term, so it has no name.`, g.id);
+  }
   for (const t of doc.terms) {
-    if (t.status !== "deprecated" && !denotesFrom.has(t.id) && !t.definition) {
-      error("orphan-term", `Term "${t.id}" denotes nothing and has no definition of its own.`, t.id);
+    if (t.status !== "deprecated" && !denotesFrom.has(t.id) && !entryOf.has(t.id) && !t.definition) {
+      error("orphan-term", `Term "${t.id}" denotes nothing, belongs to no glossary entry and has no definition of its own.`, t.id);
     }
   }
   const preferredIn = (id: string, lang: TermLanguage): Term[] =>
@@ -432,6 +455,14 @@ export function validateOntology(doc: OntologyDocument): ValidationIssue[] {
     }
     if (n.sources.every((s) => sourceById.get(s)?.kind === "editorial")) incomplete("no-literature-source", `Node "${n.id}" cites only the project's own notes.`, n.id);
     if (n.assessment === "direct" && n.detectability === undefined) incomplete("missing-detectability", `Direct node "${n.id}" says nothing about how it is detected.`, n.id);
+  }
+
+  for (const g of doc.glossary) {
+    if (g.status === "deprecated") continue;
+    if (g.sources.every((s) => sourceById.get(s)?.kind === "editorial")) incomplete("no-literature-source", `Glossary entry "${g.id}" cites only the project's own notes.`, g.id);
+    for (const lang of TERM_LANGUAGES) {
+      if (!g.terms.some((id) => termById.get(id)?.lang === lang)) incomplete("glossary-gap", `Glossary entry "${g.id}" has no ${lang} term.`, g.id);
+    }
   }
 
   return issues;

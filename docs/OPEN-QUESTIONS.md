@@ -295,7 +295,7 @@ Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.
 
 ## 24. Engines: "which workspace uses which" waits for workspaces (apps/web)
 
-**Done (Milestone 4, step 3; §46):** each engine's tab lists this tab's workspaces that play it, under "Tabs sending
+**Done (Milestone 4, step 3; §47):** each engine's tab lists this tab's workspaces that play it, under "Tabs sending
 work". What follows is the interim this replaced.
 
 The build plan's step 6 lists "the engines and which workspace uses which". Workspaces come with the workspace kit,
@@ -760,7 +760,40 @@ Decided in the code, where the design and the Milestone 4 plan leave it open:
 - **One `tiles-change` event per change,** with the new workspace; a drag announces once, when it ends. The app keeps
   the workspace (and, from step 3, saves it).
 
-## 46. Workspaces in the app: what step 3 decides (apps/web, Milestone 4 step 3)
+## 46. Ontology: the general vocabulary as glossary entries (Phase 1b)
+
+- **Format (owner's choice):** a general word that is not a concept (komi, nigiri, byo-yomi, kyu) is a `GlossaryEntry`: an
+  id, a topic, an original definition, an optional note, sources, and the terms that name it. Terms stay per language;
+  the entry ties komi, コミ and 덤 together. Entries carry no estimate and no edges, so they stay out of the concept graph.
+  The rejected options were making them a node kind (it blurs a graph of skills) and a definition on each term (no
+  grouping across languages). An entry shares the id space with every other record; `handicap` is already a style
+  context factor, so the entry is `handicap-practice`.
+- **Contents:** 162 entries in ten topics (rules, scoring, equipment, board, play, timing, ranks, competition, etiquette,
+  proverbs), written by research agents from Sensei's Library and its three term pages. The design planned about 150.
+  The same rules held as for the concepts: original definitions, only pages read, terms only from cited sources.
+- **Left out on purpose:** a word a node already covers (dame, seki, ko, superko, counting during play); the 4-4 point as a
+  separate entry (it is the star point); 31 entries the research wrote but the project dropped, either because they rest only on a
+  one-line gloss on a term page or because the agent called them weak (for example seichi, double forfeit, the high and low
+  dan, replaying a game, thanking the opponent), or because the word only judges a move without saying it is judged in its
+  position (devilish move, hasty move). They can come back when a fuller source is read.
+- **Pages not read:** Sensei's Library blocked the agents for several hours after about 40 requests each, so some pages were
+  never read (for example Board Geography, Glicko rating, Professional rank, Blitz, How to resign). Those words rest on
+  the term pages or are missing. Pages the agents read are cited; pages they could not read are not.
+- **Terms the sources attest that were not entered:** 入段, 十番碁, 時間つなぎ, 指運, 長考, インストラクター (ranks and time), 悔棋, 认输,
+  投降 and other Chinese words the term page marks as not specific to Go, and the kana-less Japanese 線 forms of the lines.
+- **Things to review by hand:** the kana readings the agents wrote from the Japanese page's romaji (Hepburn is computed from
+  them); pinyin the agents supplied where the Chinese page gives none (the proverbs, 循环赛); traditional forms the page does not
+  print (the proverbs, 等級, 超時負); 빅 was removed from jigo (the Korean page glosses it as seki only); 계가 names both
+  `counting` and the final count, and ダメ詰め names both `approach-move` (sense 1) and filling dame (sense 2).
+- **Proverbs:** 19 entries, each noting that it is a rule of thumb judged in its position. Proverbs that are already a
+  non-preferred term of a node (六死八活 and others) were left on the node.
+- **Completeness findings:** an entry with no term in a language is a `glossary-gap`, pinned in the tests (ja 54, zh 95,
+  ko 123; Korean again has the least). The generated glossary falls back to English for those.
+- **Versions:** `glossary` is a required field of the document, which breaks code that builds an `OntologyDocument`, so
+  `@stonemind/domain` is 0.2.0 and `@stonemind/ontology` 0.4.0; `@stonemind/provider-sdk` 0.0.4 takes only the pinned
+  dependency. Ontology data is 0.5.0.
+
+## 47. Workspaces in the app: what step 3 decides (apps/web, Milestone 4 step 3)
 
 Decided in the code, where the design ("Workspaces", "The three bars", "Components") and the Milestone 4 plan leave it
 open:

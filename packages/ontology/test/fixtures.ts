@@ -38,7 +38,11 @@ export function validDocument(): OntologyDocument {
       term("term-ja-nakade", "ja", "中手", { reading: "なかで", romanizations: [{ scheme: "hepburn", text: "nakade", ascii: "nakade" }] }),
       term("term-ko-sahwal", "ko", "사활", { romanizations: [{ scheme: "revised-romanization", text: "sahwal", ascii: "sahwal" }, { scheme: "mccune-reischauer", text: "Sahwal", ascii: "sahwal", reviewed: true }] }),
       term("term-zh-hans-sihuo", "zh-Hans", "死活", { romanizations: [{ scheme: "pinyin", text: "sǐ huó", ascii: "si huo" }] }),
-      term("term-en-komi", "en", "Komi", { definition: { en: "Points given to White to offset Black's first move." } }),
+      term("term-en-komi", "en", "Komi"),
+      term("term-ja-komi", "ja", "コミ", { reading: "こみ", romanizations: [{ scheme: "hepburn", text: "komi", ascii: "komi" }] }),
+    ],
+    glossary: [
+      { id: "komi", topic: "scoring", definition: { en: "Points added to White's score to offset Black's first move." }, terms: ["term-en-komi", "term-ja-komi"], sources: ["src-book"], since: V },
     ],
     edges: [
       edge("PART_OF", "nakade", "life-and-death"),

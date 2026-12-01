@@ -22,7 +22,7 @@ The frame:
   backdrop), and so do Files and Engines (below); Layouts says it is not built yet.
 - **Workspaces** (Milestone 4, step 3; `src/workspaces/`): each is a goban type's session in the workspace kit's tiles
   (`@stonemind/workspace`). Play is the only goban type so far
-  ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 46):
+  ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 47):
   - **Play on the Apps bar opens a new Play workspace,** with the profile's default preset: the goban with the game
     panel beside it, or one tile of tabs on Mobile.
   - **The workspaces lie side by side** in a strip that scrolls and snaps. The Workspaces bar shows them as numbered
@@ -119,7 +119,7 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
      differences).
 
 **Play** (Milestone 3, step 2; `src/play/app.ts`) opens in a workspace of its own, one game each, with two panels: the
-goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 41 and 46):
+goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 41 and 47):
 
 - **A new game:** board size (9, 13 or 19), rule set, komi (the rule set's own, or half a point with a handicap),
   colour, handicap, and an engine running in Engines with its strength. With no engine running, Play says so and
