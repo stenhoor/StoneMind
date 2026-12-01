@@ -162,8 +162,31 @@ export interface Term {
   literalMeaning?: string;
   /** Regional use, register, false-friend warnings. */
   usageNote?: string;
-  /** Only for terms that name no node (komi, nigiri, byo-yomi). Original text per language. */
+  /** Only for terms that name no node and belong to no glossary entry. Original text per language. */
   definition?: Record<string, string>;
+  status?: OntologyStatus;
+  sources: Id[];
+  since: string;
+}
+
+export const GLOSSARY_TOPICS = ["rules", "scoring", "equipment", "board", "play", "timing", "ranks", "competition", "etiquette", "proverbs"] as const;
+export type GlossaryTopic = (typeof GLOSSARY_TOPICS)[number];
+
+/**
+ * A general Go word that is not a concept (komi, nigiri, byo-yomi, kyu). It ties the terms that name it, one or more per
+ * language, to one original definition. The first listed term of a language is the one shown. It carries no estimate and
+ * no edges, so it stays out of the concept graph.
+ */
+export interface GlossaryEntry {
+  /** kebab-case, unique across every kind of record in the document. */
+  id: Id;
+  topic: GlossaryTopic;
+  /** Original text per BCP 47 language ("en"). */
+  definition: Record<string, string>;
+  /** Ids of `Term` records, at least one English. */
+  terms: Id[];
+  /** Regional use, a false friend, or where sources differ. */
+  note?: string;
   status?: OntologyStatus;
   sources: Id[];
   since: string;
@@ -199,6 +222,8 @@ export interface OntologyDocument {
   ontologyVersion: string;
   nodes: OntologyNode[];
   terms: Term[];
+  /** General vocabulary that names no node. */
+  glossary: GlossaryEntry[];
   edges: OntologyEdge[];
   sources: Source[];
   styleDimensions: StyleDimension[];
