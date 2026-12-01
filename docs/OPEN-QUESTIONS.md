@@ -539,7 +539,8 @@ Phase 0's validator separates `error` (structure: the document must have none) f
 finished). Missing sources, missing parents and missing definitions are errors; a missing term in Japanese, Chinese or
 Korean, a node cited only to the project's own notes, and a `direct` node with no `detectability` are completeness
 findings. The shipped ontology has no errors, and its completeness findings are pinned in
-`packages/ontology/test/ontology.test.ts` (90 missing terms, 10 nodes with no literature source) for Phase 1 to close.
+`packages/ontology/test/ontology.test.ts` for Phase 1 to close (Phase 0 pinned 90 missing terms and 10 nodes with no
+literature source; after Phase 1 slices 1a to 1e no node is without one, and the missing terms are the remaining gap).
 A node whose language has no term in use says so with `noTerm` and a source.
 
 Interim: `packages/ontology/src/validate.ts`.
@@ -563,18 +564,55 @@ Interim: `packages/ontology/src/validate.ts`.
 
 Interim: `packages/ontology/src/ontology.json` (`changes`), `packages/ontology/test/ontology.test.ts`.
 
-## 35. Ontology: Phase 0 content is migrated, not yet reviewed against the literature
+## 35. Ontology: Phase 1 content: how it was written, and what it claims
 
-The 46 active nodes carry definitions rewritten from the seed's own text, each citing the seed and, where Sensei's
-Library has a page on the idea, that page. The citations show where to read about a concept; they are not a review of the
-definitions, which Phase 1 does. Assessment modes and detectability are provisional: they follow the plan's draft where it
-named one (for example `joseki` is `direct`) and are otherwise `pooled`.
+Phase 1 (slices 1a to 1e, ontology version 0.3.0) grew the ontology from 46 to 202 active nodes, with about 1,000 terms
+and 335 sources. It was written by research agents reading Sensei's Library and the three term pages, then merged,
+validated and checked by the project. What it does and does not claim:
+- **Definitions are original text.** Each was written for StoneMind from pages the agent read; none is copied. Twelve
+  Phase 0 definitions that a page showed to be wrong or too thin were rewritten (sente, gote, aji, joseki, thickness,
+  reduction, endgame-order, yose, principles, efficiency, balance, flexibility), with the owner's approval.
+- **Citations show where to read, not that the text was reviewed by a Go expert.** Every active node now cites at least
+  one literature source (Sensei's Library, mostly). Sources were fetched and read; every new URL was checked to exist.
+  Books (Davies, Kageyama and others) appear only where a Sensei's Library page names them for the idea: they were
+  not read, and the citations are secondhand.
+- **Terms come only from cited sources.** Japanese, Chinese and Korean terms are taken from Sensei's Library's three term
+  pages, or from a concept's own page (then named as the term's source). No term was added from memory. Doubtful
+  terms were left out: a term its source marks uncertain, a verb phrase for a noun, a proverb as a name, a general everyday
+  word. Where the Chinese term page marks a word as not specific to Go but the concept's own page gives it as the Go
+  term, it is kept with a note. The remaining gaps are pinned in `packages/ontology/test/ontology.test.ts`; most are
+  Korean, because Sensei's Library's Korean page covers little of this vocabulary.
+- **Assessment modes stay provisional.** Where a concept is hard to detect from a game record (kikashi, aji, miai,
+  sabaki and most of whole-board strategy) it is `pooled` on purpose.
+- **The style edges** (`EXPRESSES`, `ENABLES`, `LEANS`) and their strengths are design judgments, cited to the
+  specification, not to the literature. The style links for the new nodes and the problem-tag mappings are a later
+  piece of work.
+- **Where the sources and the design disagree,** the sources won where the point is factual (for example six
+  techniques are filed where Sensei's Library files them, not under the capturing family; the early 3-3 invasion is
+  detected as a stone under the opponent's 4-4 stone). Each such case is in the node's research notes.
 
-The style edges (`EXPRESSES`, `ENABLES`, `LEANS`) and their strengths and weights are design judgments, cited to the
-specification, not to the literature.
+## 41. Ontology: names and structure decided while writing the content
 
-The term data was taken from Sensei's Library's Japanese, Chinese and Korean term pages. The Japanese and Korean terms in the
-tactics research report that those pages do not list were not entered.
+- **Names the ontology chose, not the sources:** `connection-shape` (no source treats choosing a connection as a skill),
+  `eye-tesuji`, `capturing-tesuji`, `sacrifice-tesuji`, `liberty-tesuji` and `connection-tesuji` (no source names these
+  as families; they follow the design), and `hane-connect` (the design's `first-line-hane-connect` was renamed, since the
+  sources show the technique on the second line too).
+- **Id collisions resolved (see §34):** the goal is `shrink-eye-space` (the technique keeps `reduce-eye-space`), and the move
+  form is `cutting-move` (the goal keeps `cut`; "Cut" is an English term of both, with a sense).
+- **Error forms are failures of a named skill, judged in the position:** `bad-shape`, `heavy` (of `light-play`), `thin`
+  (of `thick-play`), `overplay` (of `attack`), `aji-keshi` (of `kikashi` and of `aji`), `bad-aji` (of `aji`) and
+  `overconcentration`. `bad-aji` is the design's idea: the source describes a state of a position, not a move.
+- **Ko types hang off the `ko` domain along one axis,** the nature of the fight. Sensei's Library lists several
+  independent axes, so each ko node records the axis it is filed under in a `koTypesAxis` attribute.
+- **`no-eye-race` is narrower than its job:** it covers races where neither side has an eye and races where both have
+  equal eyes. It may be split or renamed.
+- **`base-making` carries the terms for the base itself** (根拠, 근거), because there is no separate base node.
+- **Named stone and eye shapes are patterns with no estimate** (design rule D32); a pattern's definition says what the
+  shape is and that whether it was right depends on the position.
+- **The Phase 1 content release is ontology version 0.3.0,** not 1.0.0: 1.0.0 is reserved for when the owner declares the
+  ontology complete. The package `@stonemind/ontology` is 0.2.0.
+
+Interim: `packages/ontology/src/ontology.json`, `packages/ontology/test/ontology.test.ts`.
 
 ## 36. Ontology: starting weights for the hierarchy
 
