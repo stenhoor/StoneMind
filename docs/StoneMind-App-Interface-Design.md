@@ -164,10 +164,17 @@ around one goban.
 - The player can widen or narrow every split.
 - Windows have minimise and maximise/restore buttons, in place of a "put back" link.
 
+**Decided (2026-12-01, the owner, while Milestone 5's notes were built):** flexibility, not one way of arranging.
+- **Each panel can have an area of its own,** or several panels can share an area as tabs (a multi-panel). The player
+  chooses, in a preset and in a workspace as it is used.
+- **What the app does on its own never covers the board.** A panel added from the Apps bar gets an area of its own;
+  the player can then group it with others, or take it out again.
+- **The starting presets give each panel its own area.** The player's own presets can group panels as they like.
+
 **Proposed:**
 
 - **A preset is a tree of splits.** Each split is horizontal or vertical, with a starting ratio. Each leaf is a tile
-  holding one panel, or several panels as tabs.
+  holding one panel, or several panels as tabs (a multi-panel).
 - **Dragging a split** changes that workspace's ratio, not the preset's. Reset splits returns to the preset's ratios.
   Splits also move with the arrow keys when focused.
 - **Maximise** gives one tile the whole workspace; restore puts the layout back.
@@ -184,7 +191,13 @@ around one goban.
   | Play | Play (default) | Goban; game panel above, coach and notes as tabs below |
   | Problems | Problems (default) | Goban cropped to the problem; problem panel above, game tree and notes as tabs below |
 
-- **Adding an optional panel** that the preset has no tile for puts it as a tab in the focused tile.
+- **Adding an optional panel** that the workspace doesn't show gives it a tile of its own: the tile the player last
+  used is split, below it, unless that is the goban's tile, when the tile beside the goban is split instead. (This
+  replaces "a tab in the focused tile", which could put a panel over the board.)
+- **Grouping in a workspace:** a panel's tab can be dragged onto another tile's tabs to join them, or to the edge of a
+  tile to get a tile of its own there. Each tab's menu does the same from the keyboard: Move to (another tile), and
+  Own tile. Closing the last panel of a tile removes the tile. This changes the workspace's layout, not its preset;
+  Save as preset, in Layouts, keeps it.
 
 - **The preset editor** shows a preset as a diagram. Click a tile, then split it right or below, add a panel as a tab,
   or remove it. Any preset can be made the default.
@@ -203,6 +216,7 @@ around one goban.
   player settings.
 - Desktop and Tablet each have their own presets. Tablet presets are simpler, mostly the goban beside one tabbed tile.
 - Mobile shows one panel at a time, with the workspace's panels as tabs. Its presets set the order of those tabs.
+  **Open:** whether a phone may also split its screen, for a player who wants the board and a panel at once.
 - Export saves the profiles to one JSON file on the player's computer; import reads one back.
 
 **Open:** keeping profiles and other data in step across devices through the player's own file system is not solved
