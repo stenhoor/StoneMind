@@ -71,7 +71,8 @@ export class TreePanel {
   #source: TreeSource;
   #tree: SmGameTree;
   #note: HTMLElement;
-  #session: GameSession | null = null;
+  /** The session drawn; undefined until the first bind, so that one always sets the panel up. */
+  #session: GameSession | null | undefined = undefined;
   #unwatch: (() => void) | null = null;
 
   constructor(source: TreeSource, options: TreePanelOptions) {

@@ -164,6 +164,62 @@ for (const name of BROWSERS) {
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => document.querySelectorAll('.desk-workspace:not([inert]) [role="option"]').length === 7);
       assert.equal(await shownInTree(), 'Move 3, Black F5');
+
+      // Notes (step 5): the comment of the move shown, read as Markdown, written with the toolbar, and saved with Save.
+      // Added beside the game tree: a panel joins the focused tile, and the board's would hide the board.
+      await shown(page).getByRole('tab', { name: 'Game tree' }).click();
+      await (await appsBar(page)).getByRole('button', { name: 'Notes' }).click();
+      const notes = shown(page).locator('.notes-panel');
+      await notes.getByText('Move 3, Black F5').waitFor();
+      await notes.getByText('No notes on this move.').waitFor();
+      await board(page).focus();
+      // From F5, the last of move 3's four ways, back to the first, C3.
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowUp');
+      await notes.getByText('Move 3, Black C3').waitFor();
+      assert.equal(await notes.locator('.notes-read').textContent(), 'A comment');
+      await notes.getByRole('button', { name: 'Edit' }).click();
+      const text = notes.getByRole('textbox', { name: 'Notes' });
+      assert.equal(await text.evaluate((t) => t === document.activeElement && t.value), 'A comment');
+      await page.keyboard.press('End');
+      await page.keyboard.type(' at ');
+      await notes.getByRole('button', { name: 'Insert C3' }).click();
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('Plan');
+      await notes.getByRole('button', { name: 'Heading' }).click();
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('Then D4');
+      await notes.getByRole('button', { name: 'List' }).click();
+      await page.keyboard.type(' ');
+      await notes.getByRole('button', { name: 'Bold' }).click();
+      await page.keyboard.type('key');
+      assert.equal(await text.inputValue(), 'A comment at C3\n## Plan\n- Then D4 **key**');
+      await notes.getByRole('button', { name: 'Read' }).click();
+      const read = notes.locator('.notes-read');
+      assert.deepEqual(await read.evaluate((r) => [...r.children].map((c) => [c.localName, c.textContent])),
+        [['p', 'A comment at C3'], ['h4', 'Plan'], ['ul', 'Then D4 key']]);
+      assert.equal(await read.locator('li strong').textContent(), 'key');
+
+      // A chip marks its point on the board; pressed again, or another move shown, the mark goes.
+      const d4 = read.getByRole('button', { name: 'D4' });
+      const mark = shown(page).locator('.sm-goban-mark.is-circle[data-x="3"][data-y="5"]');
+      await d4.click();
+      await mark.waitFor();
+      assert.equal(await d4.getAttribute('aria-pressed'), 'true');
+      await d4.click();
+      await mark.waitFor({ state: 'detached' });
+      assert.equal(await d4.getAttribute('aria-pressed'), 'false');
+      await d4.click();
+      await mark.waitFor();
+      await board(page).focus();
+      await page.keyboard.press('Shift+ArrowLeft');
+      await notes.getByText('Move 2, White G3').waitFor();
+      await mark.waitFor({ state: 'detached' });
+
+      await shown(page).getByRole('tab', { name: 'Game', exact: true }).click();
+      await panel(page).getByRole('button', { name: 'Save' }).click();
+      await panel(page).getByText('Saved to final.sgf in Files.').waitFor();
+      assert.match(await readFile(page, 'final.sgf'), /;B\[cg\]C\[A comment at C3\n## Plan\n- Then D4 \*\*key\*\*\]/);
       assert.deepEqual(errors, []);
     });
 

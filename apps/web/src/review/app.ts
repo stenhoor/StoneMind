@@ -88,6 +88,8 @@ export class ReviewSession extends EventTarget {
   readonly panel = el('div', { className: 'review' });
   #options: ReviewOptions;
   #view = new GobanView(document, { label: 'Go board' });
+  /** A point a panel marks on the board (a note's chip), or null. */
+  #marked: Point | null = null;
   #path: string | null = null;
   #session: GameSession | null = null;
   #store: OpfsFileStore | null = null;
@@ -125,6 +127,13 @@ export class ReviewSession extends EventTarget {
   /** The game's session, once a game is open. */
   get gameSession(): GameSession | null {
     return this.#session;
+  }
+
+  /** Marks a point on the board for a panel (a note's chip), or clears it with null. */
+  markPoint(point: Point | null): void {
+    if (point?.x === this.#marked?.x && point?.y === this.#marked?.y) return;
+    this.#marked = point;
+    if (this.#session) this.#draw();
   }
 
   /** The workspace's name: the game's players, or Review before a game. */
@@ -318,6 +327,7 @@ export class ReviewSession extends EventTarget {
     this.#view.update({
       board: history.board,
       ...(played && played.move !== 'pass' ? { lastMove: played.move } : {}),
+      ...(this.#marked ? { marks: [{ point: this.#marked, kind: 'circle' as const }] } : {}),
       toPlay: history.toPlay,
     });
     const p = (this.#parts ??= this.#build());

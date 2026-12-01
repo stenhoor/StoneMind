@@ -12,7 +12,8 @@
 //   it back; a `change` event follows every change worth saving.
 // - **Its game session** (`gameSession`, the session kit's), for the workspace's panels: each move is added to it as
 //   the game goes on (`followGame`), and nothing the panels add is taken away. It is saved between visits with the
-//   game, and Save to Files writes it. It holds analysis back while the game goes on (`ANALYSIS_DURING_GAME`).
+//   game, and Save to Files writes it. It holds analysis back while the game goes on (`ANALYSIS_DURING_GAME`). The
+//   panels are given it only while there is a game (docs/OPEN-QUESTIONS.md, 53).
 import { OpfsFileStore } from '@stonemind/files';
 import { Board, type Color, type Move, type Point } from '@stonemind/goban';
 import { GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
@@ -129,8 +130,25 @@ export class PlaySession extends EventTarget {
   #notes = false;
   /** New game was pressed with notes not saved: it asks first. */
   #confirmNew = false;
-  /** The game as a game session, for the workspace's panels: each move is added to it. */
-  readonly gameSession: GameSession;
+  /** The game as a game session: each move is added to it. */
+  readonly #gameSession: GameSession;
+  /** A point a panel marks on the board (a note's chip), or null. */
+  #marked: Point | null = null;
+
+  /**
+   * The game session, for the workspace's panels; null before a game has started or after New game, since starting a
+   * game replaces what it holds, and what the panels added would be lost.
+   */
+  get gameSession(): GameSession | null {
+    return this.#game ? this.#gameSession : null;
+  }
+
+  /** Marks a point on the board for a panel (a note's chip), or clears it with null. */
+  markPoint(point: Point | null): void {
+    if (point?.x === this.#marked?.x && point?.y === this.#marked?.y) return;
+    this.#marked = point;
+    if (this.#game) this.#draw();
+  }
 
   /** A new session, or one saved by `snapshot` (a saved game that can't be read leaves the new-game form, saying why). */
   constructor(options: PlayOptions, saved?: unknown) {
@@ -141,10 +159,10 @@ export class PlaySession extends EventTarget {
     this.#view.element.addEventListener('goban-pick', (e) => this.#pick((e as CustomEvent<PickDetail>).detail.point));
     const restored = saved !== undefined && saved !== null ? this.#restore(saved) : undefined;
     this.#fresh = !restored;
-    this.gameSession = restored ?? new GameSession(emptyTree(this.#choices.size));
+    this.#gameSession = restored ?? new GameSession(emptyTree(this.#choices.size));
     // What the panels change is saved with the workspace.
     for (const type of ['tree', 'current', 'edited']) {
-      this.gameSession.addEventListener(type, () => {
+      this.#gameSession.addEventListener(type, () => {
         if (this.#following) return;
         if (type === 'tree' && this.#game) this.#notes = true;
         this.#announce();
@@ -211,7 +229,7 @@ export class PlaySession extends EventTarget {
       started: this.#started.toISOString(),
       dead: this.#dead,
       saved: this.#saved,
-      ...(this.#game ? { session: this.gameSession.toJSON(), notes: this.#notes } : {}),
+      ...(this.#game ? { session: this.#gameSession.toJSON(), notes: this.#notes } : {}),
     };
   }
 
@@ -417,13 +435,13 @@ export class PlaySession extends EventTarget {
     if (!game || !opponent) return;
     // The game's session: the record, with what the panels added.
     this.#follow();
-    const text = writeSgf([this.gameSession.root]);
+    const text = writeSgf([this.#gameSession.root]);
     try {
       const store = await OpfsFileStore.open();
       const taken = new Set((await store.list('/')).map((e) => e.name));
       const path = `/${freeName(recordName(this.#started), (n) => taken.has(n))}`;
       await store.write(path, text);
-      this.gameSession.markSaved();
+      this.#gameSession.markSaved();
       this.#notes = false;
       this.#confirmNew = false;
       this.#saved = path;
@@ -485,11 +503,11 @@ export class PlaySession extends EventTarget {
       if (game) {
         const info = this.#recordInfo(game, this.#opponent?.name ?? 'Engine');
         if (this.#fresh) {
-          this.gameSession.replace(gameTree(game, info));
+          this.#gameSession.replace(gameTree(game, info));
           this.#fresh = false;
-        } else followGame(this.gameSession, game, info);
+        } else followGame(this.#gameSession, game, info);
       }
-      this.gameSession.holdAnalysis = this.inProgress && !ANALYSIS_DURING_GAME;
+      this.#gameSession.holdAnalysis = this.inProgress && !ANALYSIS_DURING_GAME;
     } finally {
       this.#following = false;
     }
@@ -610,6 +628,10 @@ export class PlaySession extends EventTarget {
     return form;
   }
 
+  #markedMarks(): Mark[] {
+    return this.#marked ? [{ point: this.#marked, kind: 'circle' }] : [];
+  }
+
   #playing(game: Game): HTMLElement {
     const opponent = this.#opponent!;
     const over = game.over;
@@ -624,7 +646,8 @@ export class PlaySession extends EventTarget {
       board,
       ...(played && played.move !== 'pass' ? { lastMove: played.move } : {}),
       ...(yourTurn ? { toPlay: game.setup.player } : {}),
-      ...(marking && !this.#suggesting ? { pickStones: true, marks: deadMarks } : {}),
+      ...(marking && !this.#suggesting ? { pickStones: true } : {}),
+      ...(marking && !this.#suggesting ? { marks: [...deadMarks, ...this.#markedMarks()] } : this.#marked ? { marks: this.#markedMarks() } : {}),
       // Territory, as half-size ownership squares, so the stones stay the clearest thing on the board.
       ...(count ? { ownership: count.owner.map((o, i) => (board.at({ x: i % board.width, y: Math.floor(i / board.width) }) ? 0 : o === 'B' ? 0.5 : o === 'W' ? -0.5 : 0)) } : {}),
     });

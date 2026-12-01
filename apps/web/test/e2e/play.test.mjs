@@ -173,8 +173,16 @@ for (const name of BROWSERS) {
       assert.equal(await status(page).textContent(), 'Game over. You resigned.');
       assert.equal(await page.locator('.play-result').textContent(), 'Black wins by resignation (B+R)');
 
-      // Notes a panel added to the game's session (written here into the saved workspace, as no panel can yet), after a
-      // reload: New game asks first; Save to Files writes them, and then New game doesn't ask.
+      // A note written in the Notes panel (step 5) goes into the game's session, on the move shown, and is saved with the
+      // workspace; after a reload, New game asks first; Save to Files writes it, and then New game doesn't ask.
+      if (await page.locator('#bar-apps').isHidden()) await page.locator('sm-menu-bar').getByRole('button', { name: 'Apps', exact: true }).click();
+      await page.locator('#bar-apps').getByRole('button', { name: 'Notes' }).click();
+      const notes = page.locator('.notes-panel');
+      await notes.getByText('Move 1, Black A13').waitFor();
+      await notes.getByRole('button', { name: 'Edit' }).click();
+      await page.keyboard.type('A note');
+      await notes.getByRole('button', { name: 'Read' }).click();
+      assert.equal(await notes.locator('.notes-read').textContent(), 'A note');
       const deskFile = () => page.evaluate(async () => {
         try {
           const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
@@ -183,22 +191,15 @@ for (const name of BROWSERS) {
           return null;
         }
       });
-      let desk;
-      for (const end = Date.now() + 5000; !(desk = await deskFile())?.workspaces[0]?.data?.session?.sgf.includes('RE[B+R]');) {
-        assert.ok(Date.now() < end, 'the workspace is saved with its session');
+      for (const end = Date.now() + 5000; ;) {
+        const data = (await deskFile())?.workspaces[0]?.data;
+        if (data?.notes === true && data.session.sgf.includes('B[aa]C[A note]')) break;
+        assert.ok(Date.now() < end, 'the workspace is saved with its note');
         await page.waitForTimeout(50);
       }
-      const data = desk.workspaces[0].data;
-      data.session.sgf = data.session.sgf.replace('RE[B+R]', 'RE[B+R]C[A note]');
-      data.notes = true;
-      await page.evaluate(async (text) => {
-        const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
-        const w = await (await dir.getFileHandle('workspaces.json')).createWritable();
-        await w.write(text);
-        await w.close();
-      }, JSON.stringify(desk));
       await page.reload();
-      await page.locator('.play-result').waitFor();
+      await page.locator('.play-result').waitFor({ state: 'attached' });
+      await page.getByRole('tab', { name: 'Game', exact: true }).click();
       await page.getByRole('button', { name: 'New game' }).click();
       await page.getByText('Save this game’s notes and variations to Files before starting a new game?').waitFor();
       await page.getByRole('button', { name: 'Cancel' }).click();
@@ -208,7 +209,7 @@ for (const name of BROWSERS) {
       const saved = await page.locator('.play-end [role="status"]', { hasText: 'Saved as' }).textContent();
       const file = /Saved as (.+\.sgf), at the top of Files\./.exec(saved)[1];
       const text = await page.evaluate(async (f) => (await (await (await navigator.storage.getDirectory()).getFileHandle(f)).getFile()).text(), file);
-      assert.match(text, /RE\[B\+R\]C\[A note\]/);
+      assert.match(text, /;B\[aa\]C\[A note\]/);
       await page.getByRole('button', { name: 'New game' }).click();
       await page.getByRole('button', { name: 'Start game' }).waitFor();
       assert.deepEqual(errors, []);

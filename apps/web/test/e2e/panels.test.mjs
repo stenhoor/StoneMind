@@ -93,7 +93,13 @@ for (const name of BROWSERS) {
       // In Play the game tree follows the game only (step 4).
       await shown(page).getByRole('tab', { name: 'Game tree' }).click();
       await shown(page).getByText('It follows the game. To move through it, save it to Files and open it in Review.').waitFor();
-      assert.equal(await shown(page).getByRole('listbox', { name: 'Game tree' }).getAttribute('aria-readonly'), 'true');
+      // Before a game there is no tree to show; when there is, it is read-only.
+      const playTree = shown(page).locator('sm-game-tree');
+      assert.equal(await playTree.isHidden(), true);
+      assert.equal(await playTree.getAttribute('aria-readonly'), 'true');
+      // Notes (step 5) wait for a game: starting one replaces what the session holds.
+      await shown(page).getByRole('tab', { name: 'Notes' }).click();
+      await shown(page).getByText('Start a game to write notes on its moves.').waitFor();
       // One already there is shown again.
       await shown(page).getByRole('tab', { name: 'Game', exact: true }).click();
       await openApp(page, 'Game tree');
