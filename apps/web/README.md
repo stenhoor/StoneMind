@@ -6,8 +6,9 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
 Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
-Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), and Review, with the player's keys
-(Milestone 5, step 2).
+Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
+(Milestone 5, step 2), and the optional panels added to a workspace and closed (step 3), though what they show is still
+to come.
 
 The frame:
 
@@ -17,8 +18,8 @@ The frame:
   focused app.
 - **The bar under it** for whichever button is active.
 - **The Apps bar:** each app is an icon tile with its name, in three groups (optional panels, goban types and singleton
-  apps) divided by hairlines; on a narrow bar each group takes its own line. The panels and Problems are not built
-  yet, so their buttons are disabled.
+  apps) divided by hairlines; on a narrow bar each group takes its own line. Problems is not built yet, so its button
+  is disabled.
 - **Singleton apps** open over the workspaces, one instance each, and close back to them: Settings (theme, backdrop,
   the widths at which Tablet and Desktop start, and the keys), Files and Engines (below), and Layouts.
 - **The player's keys** (Milestone 5, step 2; `src/frame/keys.ts`;
@@ -35,6 +36,11 @@ The frame:
     cards, named from their game, with a close button (a game in progress, or a review's changes not saved, ask
     first) and New workspace. Keys 1 to 9
     show workspaces 1 to 9.
+  - **The optional panels** (Milestone 5, step 3; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 51): Game
+    tree, Analysis, Notes and Territory on the Apps bar add that panel to the shown workspace, as a tab of its focused
+    tile; with no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
+    its tab, closes it; the goban and the game panel stay. A preset may name them too. Each says it isn't built yet,
+    until its step of Milestone 5.
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
     are saved as they change, in `/settings/workspaces.json`.

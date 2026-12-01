@@ -5,13 +5,28 @@ import { type Preset, type PresetSet, type Profile, defaultPreset, readExport, r
 /** The goban types with a workspace so far. */
 export type GobanType = 'play' | 'review';
 
-/** The panels, by name, with what their tabs say. */
+/**
+ * The panels, by name, with what their tabs say: the goban and the game panel, which each goban type has, and the
+ * optional panels the player adds (Milestone 5, step 3; design doc, "Workspaces").
+ */
 export const PANELS = {
   goban: 'Goban',
   game: 'Game',
+  tree: 'Game tree',
+  analysis: 'Analysis',
+  notes: 'Notes',
+  territory: 'Territory',
 } as const;
 
 export type PanelName = keyof typeof PANELS;
+
+/** The optional panels, in the Apps bar's order: the player adds and closes them; a preset may name them. */
+export const OPTIONAL_PANELS: readonly PanelName[] = ['tree', 'analysis', 'notes', 'territory'];
+
+/** Whether a name is one of the optional panels. */
+export function isOptionalPanel(name: string): name is PanelName {
+  return (OPTIONAL_PANELS as readonly string[]).includes(name);
+}
 
 /**
  * Play's starting presets. The design's Play preset is the goban with the game panel beside it (coach and notes

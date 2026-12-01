@@ -36,6 +36,10 @@ const TYPES = [{ id: 'play', name: 'Play' }, { id: 'review', name: 'Review' }] a
 const PANEL_NOTES: Readonly<Record<PanelName, string>> = {
   goban: 'The board.',
   game: 'The players, whose turn it is, and the game’s buttons.',
+  tree: 'The game’s moves and variations. Not built yet.',
+  analysis: 'The engine’s analysis of the move shown. Not built yet.',
+  notes: 'Notes on the move shown. Not built yet.',
+  territory: 'The engine’s view of who owns each point. Not built yet.',
 };
 
 type Props<K extends keyof HTMLElementTagNameMap> = Partial<Omit<HTMLElementTagNameMap[K], 'dataset'>>;

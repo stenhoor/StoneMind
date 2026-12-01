@@ -13,7 +13,7 @@ import { WIDTH_LIMITS, checkWidths } from './workspaces/profiles.js';
 import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
 import { Desk } from './workspaces/desk.js';
-import type { GobanType } from './workspaces/presets.js';
+import { type GobanType, isOptionalPanel } from './workspaces/presets.js';
 import { LayoutsApp } from './workspaces/editor.js';
 
 type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
@@ -369,6 +369,12 @@ const desk = new Desk({
     desk.renderWorkspacesBar($<HTMLElement>('#workspaces-body'), () => setBar('apps'));
     desk.renderLayoutsBar($<HTMLElement>('#layouts-body'));
     $<HTMLElement>('.desk-empty').hidden = state.sheet !== null || desk.count > 0;
+    // The panels join the workspace shown: with none, their tiles say why they can't be used.
+    $<HTMLElement>('#apps-panels-note').hidden = desk.count > 0;
+    for (const b of document.querySelectorAll<HTMLButtonElement>('#bar-apps [data-panel]')) {
+      if (desk.count > 0) b.removeAttribute('aria-disabled');
+      else b.setAttribute('aria-disabled', 'true');
+    }
     // The last workspace closed: the screen is empty again, so the Apps bar shows.
     if (!desk.count && !state.sheet && state.bar !== 'apps') setBar('apps');
   },
@@ -386,6 +392,18 @@ function openGoban(type: string, path?: string): void {
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [data-goban]')) {
   button.addEventListener('click', () => openGoban(button.dataset['goban'] ?? ''));
+}
+
+/** Adds an optional panel to the shown workspace (Milestone 5, step 3), which then takes the screen. */
+function openPanel(name: string): void {
+  if (!isOptionalPanel(name) || !desk.count) return;
+  if (state.sheet) closeSheet();
+  setBar(null);
+  desk.addPanel(name);
+}
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [data-panel]')) {
+  button.addEventListener('click', () => openPanel(button.dataset['panel'] ?? ''));
 }
 
 // Keys 1 to 9 show workspaces 1 to 9 (design doc, "Workspaces"), unless an app is open or the key is typed into a field.

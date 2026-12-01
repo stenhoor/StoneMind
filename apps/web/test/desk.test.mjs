@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROFILES, defaultPreset, openWorkspace, panels, presetsOf, readPresets, savePreset, split, tile, writeExport, writePresets } from '@stonemind/workspace';
-import { PANELS, profilePresets, startingPresets } from '../dist/js/workspaces/presets.js';
+import { OPTIONAL_PANELS, PANELS, isOptionalPanel, profilePresets, startingPresets } from '../dist/js/workspaces/presets.js';
 import { EMPTY_DESK, freshWorkspaceId, readDesk, writeDesk } from '../dist/js/workspaces/saved.js';
 
 test('the starting presets: Play and Review are the goban with the game panel beside it, one tile of tabs on mobile', () => {
@@ -14,7 +14,7 @@ test('the starting presets: Play and Review are the goban with the game panel be
     for (const type of ['play', 'review']) {
       const preset = defaultPreset(set, type);
       assert.equal(preset.id, type);
-      for (const p of presetsOf(set, type)) assert.deepEqual([...panels(p.layout)].sort(), Object.keys(PANELS).sort(), `${profile} ${p.id}`);
+      for (const p of presetsOf(set, type)) assert.deepEqual([...panels(p.layout)].sort(), ['game', 'goban'], `${profile} ${p.id}: no optional panels`);
       assert.equal(presetsOf(set, type).length, profile === 'mobile' ? 1 : 2);
       if (profile === 'mobile') assert.equal(preset.layout.kind, 'tile');
       else {
@@ -85,19 +85,22 @@ test('the editor’s edits: split with a panel (moved if it is elsewhere), add a
   const { splitChoices, splitWith, tabChoices, tabWith, freshPresetName, newPresetId } = await import('../dist/js/workspaces/edit.js');
   const beside = defaultPreset(startingPresets('desktop'), 'play').layout;
   // The goban's tile: splitting with the goban would leave nothing, so only the game panel, which moves.
-  assert.deepEqual(splitChoices(beside, 't1', 'desktop'), ['game']);
+  const optional = ['tree', 'analysis', 'notes', 'territory'];
+  assert.deepEqual(splitChoices(beside, 't1', 'desktop'), ['game', ...optional], 'the optional panels too');
   assert.deepEqual(splitChoices(beside, 't1', 'mobile'), [], 'Mobile presets are one tile');
   const below = splitWith(beside, 't1', 'below', 'game');
   assert.ok(below.ok);
   assert.equal(below.layout.side, 'below');
   assert.deepEqual(panels(below.layout), ['goban', 'game']);
   // As a tab: the game panel moves into the goban's tile, which is then the whole layout.
-  assert.deepEqual(tabChoices(beside, 't1'), ['game']);
+  assert.deepEqual(tabChoices(beside, 't1'), ['game', ...optional]);
   const tabbed = tabWith(beside, 't1', 'game');
   assert.deepEqual(tabbed.layout, tile('t1', ['goban', 'game'], 'game'));
   // A tile with both: either can go to a new part; neither can be added again.
-  assert.deepEqual(splitChoices(tabbed.layout, 't1', 'desktop'), ['goban', 'game']);
-  assert.deepEqual(tabChoices(tabbed.layout, 't1'), []);
+  assert.deepEqual(splitChoices(tabbed.layout, 't1', 'desktop'), ['goban', 'game', ...optional]);
+  assert.deepEqual(tabChoices(tabbed.layout, 't1'), optional);
+  assert.deepEqual(OPTIONAL_PANELS, optional);
+  assert.deepEqual(Object.keys(PANELS).filter(isOptionalPanel), optional, 'every panel but the goban and the game panel');
   assert.deepEqual(panels(splitWith(tabbed.layout, 't1', 'right', 'goban').layout), ['game', 'goban']);
   assert.deepEqual(splitChoices(beside, 'nope', 'desktop'), []);
   const set = startingPresets('desktop');

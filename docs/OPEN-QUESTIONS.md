@@ -921,3 +921,26 @@ own keys in Settings. Decided in the code, where the design and the Milestone 5 
 - **Where the keys act:** anywhere in the shown workspace, or with nothing focused; not while an app is open, not in a
   field, and not when something else used the key (the focused board's arrows). The goban kit now leaves keys with a
   modifier to the page.
+
+## 51. Adding and closing panels: what step 3 decides (apps/web and packages/workspace, Milestone 5 step 3)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **The four optional panels** are Game tree, Analysis, Notes and Territory, in that order on the Apps bar. Territory
+  had no tile, and gets one; the plan's steps 4 to 7 build what each shows. Until then each says only that it isn't
+  built yet.
+- **Which panels close:** the optional ones. The plan says the goban can't be closed; the game panel can't either,
+  since the Apps bar has no tile to bring it back and it holds the game's own controls (New game, Save).
+- **How a panel closes:** a close button in its tile's header, for the panel the tile shows, and Delete on its tab (the
+  ARIA tabs pattern's optional key). A button inside each tab would put a button inside a `tab` element, which the
+  pattern doesn't allow. The kit closes only panels the app registers as closable, and says which panel closed in
+  its `tiles-change` event.
+- **Where an added panel goes:** a tab of the focused tile (the kit's `addPanel`, as the design says), the tile the
+  player last used. A new Play or Review workspace starts with the game panel's tile focused, so an added panel joins
+  the game panel rather than covering the board. A panel already in the workspace is shown, and its tab takes the
+  focus.
+- **With no workspace,** the panels' tiles are `aria-disabled`, so they can still be reached by keyboard, and a note
+  they name in `aria-describedby` says why: panels join the workspace shown.
+- **Each device profile's layout keeps its own panels.** A panel added while the workspace is laid out for one
+  profile isn't in its layout for another profile it has already been shown in. A profile it hasn't been shown in
+  takes the preset, with the added panels as tabs of its last tile (the kit's `usePreset`).
+- **The Layouts app offers the optional panels** for any preset, on any profile: a preset naming one opens with it.

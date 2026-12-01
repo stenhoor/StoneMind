@@ -44,10 +44,14 @@ presets, are in the app (step 3).
 ### The drawing
 
 - **`<sm-tiles>`** (light DOM). Load the brand's `tokens.css` and `components.css`, then `workspace.css`.
-  - **`setPanel(name, element, label?)`** registers a panel's element, and the name its tab shows.
+  - **`setPanel(name, element, label?, { closable? })`** registers a panel's element, and the name its tab shows. A
+    closable panel has a close button in its tile's header while it shows, and Delete on its tab closes it (the ARIA
+    tabs pattern's optional key). Closing it removes it from the layout (`removePanel`); a tile left with none goes,
+    and the focus goes to the tab shown in its place.
   - **`workspace`** (property) draws a workspace, and gives back the one drawn now.
   - **The `tiles-change` event** brings the new workspace after every change the player makes, with its cause
-    (`ratio`, `tab`, `maximise`, `restore` or `focus`), for the app to keep. A drag announces once, when it ends.
+    (`ratio`, `tab`, `maximise`, `restore`, `focus` or `close`, with the panel closed), for the app to keep. A drag
+    announces once, when it ends.
 - **Tiles** are glass, placed from the model's geometry (`rects`, with an 8px gap), and placed again when the
   element's size changes. Each has its panels as tabs and a button that maximises it or restores the layout. The tile
   the player last used, by pointer or keyboard, is the workspace's focused tile.
@@ -82,7 +86,9 @@ a browser, taking about 5 s for Chromium and Firefox together.
     panels and dividers and their roles;
   - splits dragged and moved by keyboard, fitted at the minimum tile size, announced once a drag;
   - tabs by click and keyboard, the Tab order, a panel registered after the workspace naming it, the focused tile;
-  - maximise and restore, and a panel keeping its element and its text when its tab moves to another tile.
+  - maximise and restore, and a panel keeping its element and its text when its tab moves to another tile;
+  - closing a closable panel by its tile's button and by Delete, its tile going when left empty, the focus after it,
+    and a panel not registered as closable kept.
 - **The tests can fail:** seven deliberate breaks of the built kit were each caught:
   - removing a tile keeping the wrong part;
   - ratios not kept within limits;
@@ -92,8 +98,8 @@ a browser, taking about 5 s for Chromium and Firefox together.
   - switching preset dropping the extra panels;
   - a removed tile left maximised.
 
-  Three breaks of the drawing were each caught by the browser tests: dragged splits not fitted, every tab's panel
-  shown, and every tab in the Tab order.
+  Four breaks of the drawing were each caught by the browser tests: dragged splits not fitted, every tab's panel
+  shown, every tab in the Tab order, and every panel closable.
 
 ## Depends on
 

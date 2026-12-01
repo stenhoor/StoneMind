@@ -114,6 +114,11 @@ between Play's and Review's presets. What the code decided is in `docs/OPEN-QUES
 
 **Tests:** browser tests: adding each panel to Review and to Play, closing one, and a preset that names one.
 
+**Built** (2026-12-01): the panel tiles on the Apps bar, with Territory added beside Game tree, Analysis and Notes; the
+workspace kit's closable panels (a close button in the tile, and Delete on the tab); the Layouts app offering the
+optional panels. Each panel says it isn't built yet until its step. What the code decided is in
+`docs/OPEN-QUESTIONS.md` §51.
+
 ## Step 4: The game tree panel
 
 **Builds**, **Proposed:** the tree kit's drawing (`@stonemind/tree/view`, as the goban and workspace kits have one): a
