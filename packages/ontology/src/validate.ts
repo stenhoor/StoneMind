@@ -1,6 +1,7 @@
 import {
   EDGE_TYPES,
   ESTIMATED_NODE_KINDS,
+  EXTERNAL_MATCH_KINDS,
   ONTOLOGY_NODE_KINDS,
   ROMANIZATION_SCHEMES,
   TERM_LANGUAGES,
@@ -54,7 +55,8 @@ export type IssueKind =
   | "change-log"
   | "missing-term"
   | "no-literature-source"
-  | "missing-detectability";
+  | "missing-detectability"
+  | "external-match";
 
 export interface ValidationIssue {
   kind: IssueKind;
@@ -211,6 +213,15 @@ export function validateOntology(doc: OntologyDocument): ValidationIssue[] {
     if (!ONTOLOGY_NODE_KINDS.includes(n.kind)) error("format", `Node "${n.id}" has unknown kind "${n.kind}".`, n.id);
     if (!n.definition["en"]?.trim()) error("missing-definition", `Node "${n.id}" has no English definition.`, n.id);
     checkSources(n.id, n.sources, n.since);
+    const seenMatches = new Set<string>();
+    for (const m of n.externalMatches ?? []) {
+      const key = `${m.scheme}|${m.ref}`;
+      if (!EXTERNAL_MATCH_KINDS.includes(m.kind)) error("external-match", `Node "${n.id}" has an external match of unknown kind "${m.kind}".`, n.id);
+      if (!m.ref.trim()) error("external-match", `Node "${n.id}" has an external match with an empty reference.`, n.id);
+      if (seenMatches.has(key)) error("external-match", `Node "${n.id}" lists ${m.scheme} "${m.ref}" twice.`, n.id);
+      seenMatches.add(key);
+      if (!sourceById.has(`src-${m.scheme}`)) error("unknown-source", `Node "${n.id}" matches ${m.scheme} "${m.ref}", but no source "src-${m.scheme}" describes that scheme.`, n.id);
+    }
     for (const [lang, src] of Object.entries(n.noTerm ?? {})) {
       if (!sourceById.has(src)) error("unknown-source", `Node "${n.id}" says no ${lang} term is in use, citing unknown source "${src}".`, n.id);
     }

@@ -479,3 +479,37 @@ describe("Phase 1, slice 1e: initiative, whole-board strategy and the endgame", 
     expect(incompleteOf(issues).filter((i) => i.kind === "no-literature-source")).toEqual([]);
   });
 });
+
+describe("Phase 1f: style links and problem-tag mappings", () => {
+  const styleEdges = ONTOLOGY.edges.filter((e) => (e.type === "EXPRESSES" || e.type === "ENABLES") && e.status === "active");
+  const matches = ONTOLOGY.nodes.flatMap((n) => (n.externalMatches ?? []).map((m) => ({ node: n.id, ...m })));
+  const of = (scheme: string, ref: string) => matches.filter((m) => m.scheme === scheme && m.ref === ref);
+
+  it("gives the new nodes a place on the style dimensions", () => {
+    for (const id of ["wall", "thickness", "big-point-vs-urgent", "joseki", "reduction", "leaning-attack", "endgame-value"]) {
+      expect(styleEdges.some((e) => e.from === id), id).toBe(true);
+    }
+    expect(styleEdges.some((e) => e.from === "early-three-three" && e.to === "orthodox-novel")).toBe(true);
+  });
+
+  it("records matches under four schemes, each with its source", () => {
+    expect([...new Set(matches.map((m) => m.scheme))].sort()).toEqual(["101weiqi-knowledge-point", "101weiqi-problem-type", "ogs-puzzle-type", "tsumego-hero"]);
+    for (const scheme of new Set(matches.map((m) => m.scheme))) expect(ONTOLOGY.sources.some((s) => s.id === `src-${scheme}`), scheme).toBe(true);
+  });
+
+  it("maps well-known tags to their nodes", () => {
+    expect(of("tsumego-hero", "Snapback")).toEqual([{ node: "snapback", scheme: "tsumego-hero", ref: "Snapback", kind: "exact" }]);
+    expect(of("ogs-puzzle-type", "life_and_death").map((m) => m.node)).toEqual(["life-and-death"]);
+    expect(of("101weiqi-problem-type", "死活题").map((m) => m.node)).toEqual(["life-and-death"]);
+  });
+
+  it("explains every match that is not exact", () => {
+    const unexplained = matches.filter((m) => m.kind !== "exact" && !m.note);
+    expect(unexplained).toEqual([]);
+  });
+
+  it("leaves out the tags whose meaning could not be confirmed", () => {
+    expect(matches.some((m) => m.ref === "盘龙眼" || m.ref === "相思断")).toBe(false);
+  });
+});
+
