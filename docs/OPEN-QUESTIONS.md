@@ -966,3 +966,30 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
 - **The whole tree is drawn at once,** and again whenever the tree changes. Measured in Chromium and Firefox, a
   300-move game with three 10-move variations at each move (9301 nodes) draws in under 250 ms and moves the ring in
   2 ms, so drawing only the part in view, which the plan held in reserve, isn't needed.
+
+## 53. Notes: what step 5 decides (apps/web, Milestone 5 step 5)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **When typed notes are written** into the node's comment: 400 ms after typing stops, and at once when the text area
+  loses focus, when Read is chosen, when another move is shown and when Notes is closed. Until then they are held with
+  the node's route in the tree (child places from the start), which a move added meanwhile, such as Play's opponent's,
+  leaves as it is. Notes of only spaces remove the comment.
+- **The Markdown subset:** headings with one to three `#`, paragraphs, lists (`-` or `*`, and `1.`), bold (`**`) and
+  italic (`*` or `_`). Anything else is shown as plain text. A paragraph keeps its line breaks, since comments other
+  Go programs write are plain text whose lines mean something. The headings are drawn a level below the panel's own.
+- **Board points:** a column letter A to Z without I, then a row number, on the board shown: Q16 on a 9×9 board is
+  text. Lower case, and a name inside a word (A1C), are text.
+- **"The current board point"** that the toolbar inserts is the point of the move shown. The goban's keyboard cursor
+  is its own and lasts only while the board has focus, which it loses when the toolbar is used. The button names the
+  point ("Insert Q16"), and is off on a pass or a node without a move.
+- **A chip marks its point** on the goban with a circle, one point at a time. Pressing it again, showing another move,
+  choosing Edit or closing Notes clears the mark. The chip shows it is pressed.
+- **Notes in Play** can be written during a game and after it ends: Play keeps what the panels add, and New game asks
+  first (the owner's decision of 2026-12-01). Before a game starts, and after New game, Play gives the panels no game
+  session, since starting a game replaces what the session holds, and notes written then would be lost.
+- **Review's game panel still shows the comment** as plain text, for a player who hasn't added Notes.
+
+Open:
+- **An added panel joins the focused tile** (the design: "a tab of the focused tile"). With the board focused, Notes
+  or the game tree become a tab of the goban's tile and hide the board, and a note's chip then marks a board that
+  can't be seen. Owner to decide whether a panel should never join the goban's tile.

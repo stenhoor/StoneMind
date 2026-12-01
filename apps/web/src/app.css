@@ -209,6 +209,25 @@ sm-menu-bar { display: block; }
 /* The game tree panel (Milestone 5, step 4): the tree fills the tile, under its note. */
 .tree-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .tree-note { margin: 0; }
+/* The notes panel (Milestone 5, step 5): Read or Edit, never side by side; board points in Read are chips. */
+.notes-panel, .notes-body, .notes-edit { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.notes-panel [hidden] { display: none; }
+.notes-note, .notes-where { margin: 0; }
+.notes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.notes-read { flex: 1 1 auto; min-height: 0; overflow: auto; color: var(--text); }
+.notes-read > :first-child { margin-top: 0; }
+.notes-read p, .notes-read ul, .notes-read ol { margin: 0 0 var(--space-2); }
+.notes-heading { margin: var(--space-3) 0 var(--space-2); font-family: var(--font-brand); color: var(--text); }
+.notes-chip { min-height: 26px; padding: 0 8px; font-size: 13px; cursor: pointer; vertical-align: baseline; }
+.notes-chip[aria-pressed="true"] { background: var(--glass-active); box-shadow: inset 0 0 0 2px var(--accent); }
+.notes-tools { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.notes-tool { padding: 0 12px; }
+.notes-tool:disabled { cursor: default; color: var(--text-2); }
+.notes-text {
+  flex: 1 1 auto; min-height: 8em; resize: none; padding: var(--space-2);
+  font: 400 15px/1.5 var(--font-sans); color: var(--text);
+  background: var(--glass-well); border: 1px solid var(--glass-edge); border-radius: var(--radius-md);
+}
 .desk-panel-soon > p { margin: 0; }
 .apps-note { flex-basis: 100%; font-size: 14px; text-align: center; }
 

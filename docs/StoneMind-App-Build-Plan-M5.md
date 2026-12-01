@@ -146,6 +146,10 @@ The Markdown is rendered by our own small renderer, for the subset the toolbar w
 
 **Tests:** node tests for the renderer and the board points; browser tests for the toggle, the toolbar and the chips.
 
+**Built** (2026-12-01): the notes panel in `apps/web/src/panels/notes.ts`, with its Markdown in `markdown.ts`. The
+chips mark a point through the workspace's session, which draws it on the goban. Notes can be written in Play too,
+once a game has started. What the code decided is in `docs/OPEN-QUESTIONS.md` §53.
+
 ## Step 5b: Arranging panels
 
 Comes before step 6, from the owner's answer of 2026-12-01 (The owner's answers, 6).
