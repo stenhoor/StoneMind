@@ -7,8 +7,8 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
 Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
 Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
-(Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), and the game tree panel (step
-4); what the other panels show is still to come.
+(Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4)
+and the notes panel (step 5); what the other panels show is still to come.
 
 The frame:
 
@@ -39,13 +39,20 @@ The frame:
   - **The optional panels** (Milestone 5, step 3; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 51): Game
     tree, Analysis, Notes and Territory on the Apps bar add that panel to the shown workspace, as a tab of its focused
     tile; with no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
-    its tab, closes it; the goban and the game panel stay. A preset may name them too. Analysis, Notes and Territory
-    say they aren't built yet, until their steps of Milestone 5.
+    its tab, closes it; the goban and the game panel stay. A preset may name them too. Analysis and Territory say
+    they aren't built yet, until their steps of Milestone 5. In Play the panels wait for a game: before one starts, or
+    after New game, there is nothing for them to show or add to.
   - **The game tree** (step 4; `src/panels/tree.ts`, on the tree kit's `<sm-game-tree>`): the workspace's game, the
     main line along the top and each variation in a lane below. Each move shows its number on a stone of its colour,
     a dot marks a move with a comment, and the move shown has the shu ring and stays in view. In Review a click, or
     the arrow keys, Home and End with the tree focused, show a move; in Play it follows the game only
     ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 52).
+  - **Notes** (step 5; `src/panels/notes.ts`, with `src/panels/markdown.ts`): the notes on the move shown, kept in its
+    node's SGF comment (`C[]`), so they are saved with the game: Review's Save, or Play's game saved to Files. Read
+    shows them as Markdown (headings, paragraphs, lists, bold and italic, read by our own code), with board points
+    such as Q11 as chips: pressing one marks the point on the goban. Edit is a text area with a toolbar for heading,
+    bold, italic and list items, and for inserting the point of the move shown. Read and Edit are a toggle
+    ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 53).
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
     are saved as they change, in `/settings/workspaces.json`.
@@ -246,7 +253,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/play/`: Play. `app.ts` is a workspace's session, with its two panels; the rest is free of the DOM: `game.ts` (the game and the engine's turn),
   `engine.ts` (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts`, `record.ts` (the SGF) and
   `words.ts` (what the page says, and its defaults).
-- `src/panels/`: the optional panels' own code: `tree.ts`, the game tree panel (its looks are free of the DOM).
+- `src/panels/`: the optional panels' own code: `tree.ts`, the game tree panel (its looks are free of the DOM);
+  `notes.ts`, the notes panel, and `markdown.ts`, the notes' Markdown and the toolbar's edits (free of the DOM).
 - `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
   says about the move shown, and the file's text on Save) is free of the DOM.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its

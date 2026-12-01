@@ -11,7 +11,9 @@ import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
 import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
+import type { Point } from '@stonemind/goban';
 import type { GameSession } from '@stonemind/session';
+import { NotesPanel } from '../panels/notes.js';
 import { TreePanel } from '../panels/tree.js';
 import { ReviewSession } from '../review/app.js';
 import { type GobanType, OPTIONAL_PANELS, PANELS, type PanelName, startingPresets } from './presets.js';
@@ -36,6 +38,8 @@ export interface WorkspaceSession extends EventTarget {
   /** The session as JSON data, to save between visits. */
   snapshot(): unknown;
   dispose(): void;
+  /** Marks a point on its goban for a panel (a note's chip), or clears it with null. */
+  markPoint?(point: Point | null): void;
   /** Does what the player's key does, if it is one of its keys; true if it was. */
   key?(e: KeyboardEvent): boolean;
   /** The player's keys have changed (buttons name them). */
@@ -164,20 +168,26 @@ export class Desk {
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
-    // closes them. The game tree is built (step 4); what the others show comes in the later steps.
+    // closes them. The game tree (step 4) and the notes (step 5) are built; what the others show comes in later steps.
     const tree = new TreePanel(session, { choosable: workspace.type === 'review' });
     tiles.setPanel('tree', tree.element, PANELS.tree, { closable: true });
+    const notes = new NotesPanel(session, {
+      empty: workspace.type === 'review' ? 'Open a game to write notes on its moves.' : 'Start a game to write notes on its moves.',
+    });
+    tiles.setPanel('notes', notes.element, PANELS.notes, { closable: true });
     for (const p of OPTIONAL_PANELS) {
-      if (p === 'tree') continue;
+      if (p === 'tree' || p === 'notes') continue;
       tiles.setPanel(p, el('div', { className: 'desk-panel-soon' }, el('p', { className: 'sm-secondary' }, `${PANELS[p]} isn’t built yet.`)), PANELS[p], { closable: true });
     }
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
     const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree] };
+    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes] };
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
+      // Notes closed: what was typed is written, and the point a chip marked is cleared.
+      if (!panels(entry.workspace.layout).includes('notes')) notes.leave();
       this.#changed();
     });
     session.addEventListener('change', () => {
