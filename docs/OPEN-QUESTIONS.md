@@ -385,6 +385,9 @@ lanes avoids a crossing. A 300-move game reviewed with an engine line at every m
 not wanted, the drawing itself would have to change (for example, letting a connector run along the variation's lane
 instead of straight down); the layout follows the design as written until then.
 
+**Decided by the owner (2026-12-01, Milestone 5 plan):** keep the design's drawing for now; the owner may change it
+after using the game tree panel.
+
 ## 29. The goban kit: the board's rules where the specs leave them open (packages/goban)
 
 Decided in the code, following native KataGo's board (`cpp/game/board.cpp`) and checked against it (52 games of
