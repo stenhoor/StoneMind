@@ -90,6 +90,10 @@ custom element in light DOM that lays out a workspace's tree as tiles, on the br
 **Tests:** browser tests in Chromium, Firefox and WebKit, on a test page with plain panels: drawing a tree, dragging
 and keyboard splits, tabs, maximise and restore, and sizes at each profile's widths.
 
+**Built (2026-11-30):** `<sm-tiles>` in `packages/workspace` (`./view`, `./workspace.css`), as proposed. Tiles are
+placed from the model's own geometry; a panel's element is moved between tiles, never rebuilt. See
+`docs/OPEN-QUESTIONS.md` §43.
+
 ## Step 3: Workspaces in the app, and Play in one
 
 **Builds**, **Proposed:**

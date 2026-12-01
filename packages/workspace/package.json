@@ -1,7 +1,7 @@
 {
   "name": "@stonemind/workspace",
   "version": "0.0.1",
-  "description": "The workspace kit: layouts as trees of splits and tabbed tiles, layout presets for each device profile, and a workspace's layout state.",
+  "description": "The workspace kit: layouts as trees of splits and tabbed tiles, layout presets for each device profile, a workspace's layout state, and <sm-tiles>, which draws them.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -12,19 +12,29 @@
       "stonemind-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./view": {
+      "stonemind-source": "./src/view.ts",
+      "types": "./dist/view.d.ts",
+      "default": "./dist/view.js"
+    },
+    "./workspace.css": "./styles/workspace.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "styles"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "check": "npm run typecheck && npm run test",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "e2e": "npm run build && node --test --test-timeout=300000 test/e2e/*.test.mjs"
   },
   "devDependencies": {
+    "@stonemind/brand": "0.0.1",
+    "playwright": "1.65.0",
     "typescript": "^5.9.3"
   }
 }

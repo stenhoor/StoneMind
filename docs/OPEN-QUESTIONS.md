@@ -709,3 +709,19 @@ it open:
   JSON; the buttons come with step 4.
 - **The profile widths** (760 and 1180) are the kit's defaults, as the frame's `deviceProfile` already uses. The frame
   switches to the kit's `profileFor` when the app first uses the kit (step 3).
+
+## 43. The workspace kit's drawing: what it decides (packages/workspace, Milestone 4 step 2)
+
+Decided in the code, where the design and the Milestone 4 plan leave it open:
+- **Tiles are placed in pixels from the model's geometry** (`rects`), not by nested CSS flex boxes, so the drawing is
+  exactly what the model computes, and the model's minimum sizes (`fitRatio`) hold on screen. The element places them
+  again when its size changes (`ResizeObserver`).
+- **Sizes:** an 8px gap between parts (the dividers sit in it, with a hit area reaching 14px past each side for
+  fingers); no tile dragged below 160 by 120 pixels; the arrow keys move a split by 2% of its space.
+- **Tabs show when chosen by the arrow keys** (the ARIA pattern's automatic activation): showing a panel costs nothing,
+  as its element is already built.
+- **The focused tile** is the one last used by pointer or keyboard, and has a focus-coloured edge, so the player can
+  see where an added panel will go.
+- **No minimise button:** minimise isn't modelled (§42). Each tile has one button, maximise or restore.
+- **One `tiles-change` event per change,** with the new workspace; a drag announces once, when it ends. The app keeps
+  the workspace (and, from step 3, saves it).
