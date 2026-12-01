@@ -165,8 +165,11 @@ for (const name of BROWSERS) {
       assert.equal(await coach.getAttribute('aria-selected'), 'true');
       assert.equal(await page.getByRole('tabpanel', { name: 'Coach' }).textContent(), 'The coach');
       assert.equal(await page.locator('[data-tile="t4"] [role="tabpanel"]:not([hidden])').count(), 1);
-      // Click: Notes shows, Coach hides.
+      // Click: Notes shows, Coach hides. The press takes the tile's focus, which draws it again: the nodes under the
+      // pointer must be the same ones when the press ends, or WebKit sends no click.
+      await page.evaluate(() => (window.notesText = tiles.querySelector('[data-panel="notes"]').firstChild));
       await page.getByRole('tab', { name: 'Notes' }).click();
+      assert.equal(await page.evaluate(() => tiles.querySelector('[data-panel="notes"]').firstChild === window.notesText), true, 'the tab’s text node is kept');
       assert.equal(await page.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected'), 'true');
       assert.equal(await page.getByRole('tabpanel', { name: 'Coach' }).isVisible(), false);
       assert.deepEqual(await changes(), ['focus', 'tab'], 'the tile was focused by the click, then the tab shown');

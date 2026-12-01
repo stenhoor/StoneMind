@@ -11,6 +11,7 @@
 //   kept, and moved between tiles, never rebuilt, so its own state survives any change of layout.
 // - Every change the player makes (a split, a tab, maximise or restore, the focused tile) is applied and announced in a
 //   `tiles-change` event with the new workspace, for the app to keep.
+// - Drawing again changes only what changed, so nothing under the pointer is replaced while it is pressed.
 import { type Layout, type Rect, type Size, type Split, type Tile, fitRatio, nodes, rects, setRatio, showTab, tiles } from './layout.js';
 import { type Workspace, focusTile, maximise, restore, withLayout } from './workspace.js';
 
@@ -224,7 +225,9 @@ export class SmTiles extends HTMLElement {
         tab.onclick = () => this.#show(panel);
       }
       const selected = panel === t.showing;
-      tab.textContent = this.#label(panel);
+      // Only what changed is written: a press on a tab takes the tile's focus, which draws the tile again, and the
+      // node pressed must still be there when the press ends, or WebKit sends no click.
+      if (tab.textContent !== this.#label(panel)) tab.textContent = this.#label(panel);
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
       return tab;
