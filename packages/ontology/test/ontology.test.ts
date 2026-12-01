@@ -19,11 +19,8 @@ const SEED_V0_1 = [
  * Known gaps in the Phase 0 content, to be closed by the content release (Phase 1). A new entry here must be a
  * deliberate decision; when a gap is closed, shrink the list.
  */
-const KNOWN_UNCITED = [
-  "balance", "capturing", "connection-and-cutting", "endgame-order", "flexibility", "initiative",
-  "principles", "whole-board-strategy",
-];
-const KNOWN_MISSING_TERMS = { ja: 52, "zh-Hans": 55, "zh-Hant": 55, ko: 94 };
+const KNOWN_UNCITED: string[] = [];
+const KNOWN_MISSING_TERMS = { ja: 51, "zh-Hans": 54, "zh-Hant": 54, ko: 99 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -111,7 +108,7 @@ describe("the shipped ontology", () => {
 
   it("marks error forms and links them to the skill they fail", () => {
     const errors = ONTOLOGY.nodes.filter((n) => n.polarity === "error").map((n) => n.id).sort();
-    expect(errors).toEqual(["bad-shape", "heavy", "overconcentration", "overplay", "thin"]);
+    expect(errors).toEqual(["aji-keshi", "bad-aji", "bad-shape", "heavy", "overconcentration", "overplay", "thin"]);
     expect(index.edgesFrom("overconcentration", "FAILURE_OF").map((e) => e.to).sort()).toEqual(["efficiency", "thickness"]);
   });
 
@@ -162,7 +159,7 @@ describe("OntologyIndex", () => {
   });
 
   it("lists children and ancestors", () => {
-    expect(index.childrenOf("initiative", "PART_OF").sort()).toEqual(["aji", "gote", "sente", "timing"]);
+    expect(index.childrenOf("initiative", "PART_OF").sort()).toEqual(["aji", "aji-keshi", "bad-aji", "gote", "kikashi", "miai", "sente", "tenuki", "timing", "yosu-miru"]);
     expect(index.ancestorsOf("sacrifice")).toEqual(["fundamentals", "fighting"]);
     expect(index.ancestorsOf("fighting")).toEqual([]);
   });
@@ -178,7 +175,7 @@ describe("OntologyIndex", () => {
   it("names nodes in a language, falling back to English", () => {
     expect(index.name("whole-board-strategy")).toBe("Whole-Board Strategy");
     expect(index.name("sente", "ja")).toBe("先手");
-    expect(index.name("efficiency", "ko")).toBe("Efficiency");
+    expect(index.name("balance", "ko")).toBe("Balance");
     expect(index.name("calm-fighting")).toBe("Calm ↔ Fighting");
     expect(index.name("no-such-id")).toBe("no-such-id");
   });
@@ -199,7 +196,7 @@ describe("OntologyIndex", () => {
 
   it("returns only active records", () => {
     expect(index.nodes().every((n) => n.status !== "deprecated")).toBe(true);
-    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(136);
+    expect(index.nodes("Concept").length + index.nodes("Technique").length + index.nodes("Domain").length).toBe(153);
   });
 });
 
@@ -436,5 +433,49 @@ describe("Phase 1, slice 1d: shape and fighting", () => {
     expect(pole("EXPRESSES", "light-play", "save-trade")).toBe("right");
     expect(pole("EXPRESSES", "furikawari", "save-trade")).toBe("right");
     expect(pole("ENABLES", "shinogi", "territory-influence")).toBe("left");
+  });
+});
+
+describe("Phase 1, slice 1e: initiative, whole-board strategy and the endgame", () => {
+  const edge = (type: string, from: string, to: string) => ONTOLOGY.edges.some((e) => e.type === type && e.from === from && e.to === to && e.status === "active");
+  const pole = (type: string, from: string, to: string) => ONTOLOGY.edges.find((e) => e.type === type && e.from === from && e.to === to)?.pole;
+
+  it("holds the initiative concepts under initiative", () => {
+    for (const id of ["tenuki", "kikashi", "aji-keshi", "yosu-miru", "bad-aji", "miai"]) expect(edge("PART_OF", id, "initiative"), id).toBe(true);
+    expect(pole("EXPRESSES", "tenuki", "local-tenuki")).toBe("right");
+  });
+
+  it("links the forcing-move family and says how its members differ", () => {
+    expect(edge("FAILURE_OF", "aji-keshi", "kikashi")).toBe(true);
+    expect(edge("FAILURE_OF", "bad-aji", "aji")).toBe(true);
+    const note = (from: string, to: string) => ONTOLOGY.edges.find((e) => e.type === "OVERLAPS_WITH" && e.from === from && e.to === to)?.note ?? "";
+    expect(note("kikashi", "yosu-miru").length).toBeGreaterThan(40);
+    expect(note("kikashi", "move-order").length).toBeGreaterThan(40);
+    expect(note("miai", "sabaki").length).toBeGreaterThan(40);
+  });
+
+  it("closed every link earlier slices had to leave open", () => {
+    expect(edge("RESULTS_IN", "double-threat", "miai")).toBe(true);
+    expect(index.edgesFrom("live-or-connect", "OVERLAPS_WITH").some((e) => e.to === "miai")).toBe(true);
+    expect(index.edgesFrom("gain-tempo-to-live", "OVERLAPS_WITH").some((e) => e.to === "kikashi")).toBe(true);
+  });
+
+  it("adds the whole-board nodes, with the 3-3 invasion filed under invasion", () => {
+    for (const id of ["big-point-vs-urgent", "wall", "early-three-three", "play-away-from-thickness"]) expect(edge("PART_OF", id, "whole-board-strategy"), id).toBe(true);
+    expect(edge("IS_A", "early-three-three", "invasion")).toBe(true);
+    expect(pole("EXPRESSES", "early-three-three", "territory-influence")).toBe("left");
+    expect(edge("REQUIRES", "play-away-from-thickness", "thickness")).toBe(true);
+  });
+
+  it("adds the endgame nodes under endgame", () => {
+    for (const id of ["endgame-value", "reverse-sente", "double-sente", "dame", "monkey-jump", "hane-connect", "endgame-tesuji"]) {
+      expect(edge("PART_OF", id, "endgame"), id).toBe(true);
+    }
+    expect(edge("IS_A", "monkey-jump", "endgame-tesuji")).toBe(true);
+    expect(index.node("first-line-hane-connect")).toBeUndefined();
+  });
+
+  it("cites a literature source for every active node", () => {
+    expect(incompleteOf(issues).filter((i) => i.kind === "no-literature-source")).toEqual([]);
   });
 });

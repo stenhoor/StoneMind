@@ -30,7 +30,8 @@
       "detectability": "medium",
       "detectionNote": "Ladders and snapbacks are found by board rules; nets and squeezes need a short capture search.",
       "sources": [
-        "src-ontology-design"
+        "src-ontology-design",
+        "src-sl-capturing-techniques"
       ],
       "since": "0.2.0"
     },
@@ -46,7 +47,9 @@
       "detectionNote": "Connections and cutting points follow directly from the board.",
       "sources": [
         "src-ontology-design",
-        "src-seed-v0-1"
+        "src-seed-v0-1",
+        "src-sl-connecting-techniques",
+        "src-sl-cutting-techniques"
       ],
       "since": "0.2.0"
     },
@@ -144,7 +147,8 @@
       },
       "sources": [
         "src-ontology-design",
-        "src-seed-v0-1"
+        "src-seed-v0-1",
+        "src-sl-sente"
       ],
       "since": "0.1.0"
     },
@@ -157,7 +161,9 @@
         "en": "Plans for the whole board: the opening, direction of play, influence and territory, and judging the position."
       },
       "sources": [
-        "src-ontology-design"
+        "src-ontology-design",
+        "src-sl-strategy",
+        "src-sl-whole-board-thinking"
       ],
       "since": "0.2.0"
     },
@@ -173,7 +179,9 @@
       "detectionNote": "Endgame values can be computed; the engine shows the loss from a wrong order.",
       "sources": [
         "src-ontology-design",
-        "src-sl-endgame"
+        "src-sl-endgame",
+        "src-ogawa-davies-endgame",
+        "src-sl-basic-endgame-theory"
       ],
       "since": "0.2.0"
     },
@@ -183,10 +191,12 @@
       "status": "active",
       "assessment": "knowledge-only",
       "definition": {
-        "en": "General ideas that cut across the areas of play, such as efficiency, balance and flexibility."
+        "en": "General ideas that guide the choice of move in every area of play rather than belonging to one technique, such as efficiency, flexibility and timing. A principle is a guide, not a rule: whether it applies is judged in the position, and two principles can pull in different directions."
       },
       "sources": [
-        "src-ontology-design"
+        "src-ontology-design",
+        "src-sl-principles",
+        "src-sl-proverbs"
       ],
       "since": "0.2.0"
     },
@@ -196,11 +206,14 @@
       "status": "active",
       "assessment": "pooled",
       "definition": {
-        "en": "Getting the most from each stone and each move with the least waste. Shape, thickness and direction of play are all judged partly by how efficiently they use their stones."
+        "en": "How much a move, a sequence or a set of stones achieves toward its aim (life, territory, influence) for the number of moves spent. A locally efficient sequence still has to be weighed against the whole board, where another move may be more urgent."
       },
       "sources": [
         "src-seed-v0-1",
-        "src-sl-efficiency"
+        "src-sl-efficiency",
+        "src-sl-tewari",
+        "src-sl-shape",
+        "src-sl-overconcentration"
       ],
       "since": "0.1.0"
     },
@@ -224,10 +237,11 @@
       "status": "active",
       "assessment": "knowledge-only",
       "definition": {
-        "en": "Weighing territory, influence, thickness and risk against each other so that none of them is overdone."
+        "en": "Keeping opposing aims in proportion: across the whole board, territory against power and one's own share against the opponent's; locally, fast moves against solid ones, high against low, near against far. It is a judgement about the mix of moves over the game, not a property of a single move."
       },
       "sources": [
-        "src-seed-v0-1"
+        "src-seed-v0-1",
+        "src-sl-balance"
       ],
       "since": "0.1.0"
     },
@@ -237,10 +251,14 @@
       "status": "active",
       "assessment": "knowledge-only",
       "definition": {
-        "en": "Keeping several options open and adapting to what the opponent does. It is closely tied to aji and to light shape."
+        "en": "Keeping options open, so that a stone or group has more than one good way to continue and can adapt to where the opponent plays. It is worth keeping while the position is unclear; once a line clearly favours you, settling the shape can be better than leaving options. It is closely tied to light play and to miai."
       },
       "sources": [
-        "src-seed-v0-1"
+        "src-seed-v0-1",
+        "src-sl-flexibility",
+        "src-sl-light",
+        "src-sl-shape",
+        "src-sl-sabaki"
       ],
       "since": "0.1.0"
     },
@@ -270,7 +288,7 @@
       "status": "active",
       "assessment": "direct",
       "definition": {
-        "en": "Locally accepted sequences, usually in a corner, that leave both sides a fair result."
+        "en": "Standard sequences, usually in a corner, that strong players accept as giving both sides a locally even result. Locally even does not mean right for the whole board: the choice of joseki depends on the surrounding stones, and which sequences count as joseki has changed over time, most recently through AI analysis."
       },
       "detectability": "medium",
       "detectionNote": "A known line can be matched exactly if a joseki source with a suitable licence is available; a departure from it is judged by engine evaluation.",
@@ -293,7 +311,8 @@
       },
       "sources": [
         "src-seed-v0-1",
-        "src-sl-direction-of-play"
+        "src-sl-direction-of-play",
+        "src-kajiwara-direction-of-play"
       ],
       "since": "0.1.0"
     },
@@ -331,7 +350,7 @@
       "status": "active",
       "assessment": "pooled",
       "definition": {
-        "en": "Strong, well-connected stones that are hard to attack and give power to the area around them. They are used mainly to attack and to build influence, not to make territory directly."
+        "en": "Strong stones facing outward that are hard to attack and project power over the area they face; by extension, how such strength is balanced between the two players. Its value lies mainly in the fighting it makes possible, for attack and influence, rather than in the territory it can enclose nearby."
       },
       "commonMisunderstandings": [
         "Overconcentration: piling up stones for little gain."
@@ -348,7 +367,7 @@
       "status": "active",
       "assessment": "pooled",
       "definition": {
-        "en": "Latent possibilities left in a position, such as a weakness or a forcing move that can be used later."
+        "en": "Latent possibilities that remain in a position because a group has a defect, such as a cutting point, a shortage of liberties or a stone that could escape if a ladder is broken, which usually cannot be used at once but may come to life later. Stones with few such defects are said to have good aji; many defects are bad aji."
       },
       "sources": [
         "src-seed-v0-1",
@@ -523,7 +542,7 @@
       "status": "active",
       "assessment": "pooled",
       "definition": {
-        "en": "Limiting an opponent's potential territory with a shallow, safe move instead of invading."
+        "en": "A high, shallow move at the edge of an opponent's framework that limits its size without trying to live inside it. It is usually less risky than an invasion, because the reducing stones can run away, but there is no sharp line between the two."
       },
       "sources": [
         "src-seed-v0-1",
@@ -588,7 +607,8 @@
       "detectionNote": "Counted exactly from the board.",
       "sources": [
         "src-seed-v0-1",
-        "src-sl-liberty"
+        "src-sl-liberty",
+        "src-sl-dame"
       ],
       "since": "0.1.0"
     },
@@ -598,7 +618,7 @@
       "status": "active",
       "assessment": "direct",
       "definition": {
-        "en": "A move that the opponent must answer, so that the player keeps the initiative and can play elsewhere next."
+        "en": "Having the move, so that the player can choose where to play next. A sente move is one the opponent should answer because ignoring it would cost more than the largest play elsewhere, so its player gets the choice again; whether a move is sente can change during the game as other plays become larger or smaller."
       },
       "detectability": "medium",
       "detectionNote": "Whether the opponent answers is visible; whether answering was necessary is judged by engine evaluation.",
@@ -614,7 +634,7 @@
       "status": "active",
       "assessment": "direct",
       "definition": {
-        "en": "A move after which the opponent gets the next move. It can still be the right move when it is worth more than the initiative."
+        "en": "A move or sequence that the opponent need not answer, so that the opponent gets the free choice of the next play; also the state of having lost the initiative in this way. A gote move can still be the best move when it is worth clearly more than the sente plays available."
       },
       "detectability": "medium",
       "detectionNote": "Judged together with sente.",
@@ -644,13 +664,14 @@
       "status": "active",
       "assessment": "direct",
       "definition": {
-        "en": "Optimising the boundary plays at the end of the game by their size in points and by whether they keep sente."
+        "en": "Boundary plays that enlarge one's own fairly settled territory or shrink the opponent's. They are usually smaller than opening and middle-game plays, so most are played in the endgame, but a large one can arise earlier; the word is also used loosely for the endgame itself."
       },
       "detectability": "medium",
       "detectionNote": "Endgame values can be computed; the engine shows the loss from a wrong choice.",
       "sources": [
         "src-seed-v0-1",
-        "src-sl-endgame"
+        "src-sl-endgame",
+        "src-sl-yose"
       ],
       "since": "0.1.0"
     },
@@ -688,12 +709,15 @@
       "status": "active",
       "assessment": "direct",
       "definition": {
-        "en": "Choosing the order of endgame plays so that the biggest and most urgent are played first."
+        "en": "Choosing which endgame play to make next across the board: as a rule the play with the largest miai value, which puts double sente first and treats sente and reverse sente as worth about twice a gote play of the same swing, while watching for exceptions where getting the last play at a given size matters more."
       },
       "detectability": "medium",
       "detectionNote": "The engine shows the loss from playing a smaller move first.",
       "sources": [
-        "src-ontology-design"
+        "src-ontology-design",
+        "src-sl-basic-endgame-theory",
+        "src-sl-miai-counting",
+        "src-sl-tedomari"
       ],
       "since": "0.2.0"
     },
@@ -4009,6 +4033,387 @@
         "src-sl-sabaki",
         "src-sl-japanese-go-terms",
         "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "tenuki",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "Playing elsewhere instead of answering the opponent's last move locally, leaving the local position as it is. It is a choice judged in its position: not answering is right when a play elsewhere is worth more than the local reply, and wrong when the local follow-up is the larger one."
+      },
+      "band": "15k-5k",
+      "detectability": "high",
+      "detectionNote": "Measure how far the reply is from the opponent's last move and whether it changes the local position (a distant ladder breaker does not count as tenuki); whether ignoring was right needs an engine comparison of the local and distant moves.",
+      "commonMisunderstandings": [
+        "Staying locked in a local exchange, answering every move nearby, when a larger play is available elsewhere.",
+        "Answering a move that could safely be ignored because the player cannot read the local life and death, which hands the opponent the choice of where to play."
+      ],
+      "sources": [
+        "src-sl-tenuki",
+        "src-sl-sente",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "kikashi",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A forcing move in sente whose exchange with the opponent's reply leaves the player with some lasting benefit, while the reply itself gains little. It is played when the benefit is needed, and the stone usually needs no follow-up and can later be given up without great loss. Whether a given move is a kikashi or a waste of potential is judged in its position, and its timing matters as much as its content."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "An engine can find a move that was answered and compare the position with and without the exchange; whether the exchange helped, and whether it was well timed, is a fine judgement that even professionals dispute.",
+      "commonMisunderstandings": [
+        "Treating any move that gets answered as a kikashi; being answered shows the move was sente, not that the exchange helped.",
+        "Playing forcing moves early that firm up the opponent's shape, remove other forcing options or spend ko threats."
+      ],
+      "sources": [
+        "src-sl-kikashi",
+        "src-sl-ko-threat",
+        "src-sl-timing",
+        "src-sl-probe",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "aji-keshi",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A move that removes, without need, the latent possibilities a player holds against the opponent's position, often a forcing move played too early so that the opponent's answer repairs a defect. It is judged in its position: the same exchange can be right later, when it is needed or in the endgame, and a loss-making ko threat can be worth it when a big ko is at stake."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Needs an engine to compare the position after the exchange with the position where the forcing move was kept, at a later point in the game where the kept possibility could have been used; the loss is often a lost ko threat or option rather than points.",
+      "commonMisunderstandings": [
+        "Playing an automatic atari or peep because the opponent must answer, without noticing that the answer fixes a weakness that could have been used later.",
+        "Taking a small sure gain in sente now, when leaving the position unsettled keeps several larger possibilities and the small gain can still be taken in the endgame."
+      ],
+      "sources": [
+        "src-sl-aji-keshi",
+        "src-sl-aji",
+        "src-sl-kikashi",
+        "src-sl-ko-threat",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "yosu-miru",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A probing move played to see how the opponent answers before the player commits to a plan. The opponent usually has to choose between two or three replies, such as territory on one side or the other, and the choice tells the player which line to take elsewhere."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "A probe is visible as a move the opponent answered followed by a plan that depends on the answer; that the move was played to ask is an intention and must be inferred, for example by an engine finding that the best continuation differs by reply.",
+      "sources": [
+        "src-sl-probe",
+        "src-sl-timing",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "bad-aji",
+      "kind": "Concept",
+      "status": "active",
+      "polarity": "error",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Weaknesses left in a player's own position after a local sequence, such as cutting points, a shortage of liberties or a stone caught in a ladder that could later be broken, which the opponent can use later, often by steering a fight towards them or through a ko. Leaving some is often right, because repairing them can be too slow; it counts as an error only where a timely reinforcement or a different sequence would have been better in that position."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Defects such as cutting points and shortages of liberties can be found on the board, but whether leaving them was a mistake needs an engine to show that the opponent could profit from them and that repairing or avoiding them was worth the move.",
+      "sources": [
+        "src-sl-bad-aji",
+        "src-sl-aji",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "miai",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Two options related so that when one player takes or prevents one, the other player takes the other, for example two points that each give a group its second eye, or two endgame moves of about equal size. Because the outcome is settled either way, miai points are usually left unplayed until there is a reason, and keeping them can preserve a ko threat."
+      },
+      "band": "15k-5k",
+      "detectability": "medium",
+      "detectionNote": "Local search can find pairs of points where the opponent's move at one is answered at the other with about the same result; recognising strategic miai across the board is harder.",
+      "sources": [
+        "src-sl-miai",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "big-point-vs-urgent",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "Choosing between a big point, a large move such as an empty corner, an enclosure or a side extension that either player could still take later, and an urgent point, a move that changes the stability of groups so that whoever plays there shifts the balance of the position. The proverb 'urgent points before big points' says the urgent move usually comes first, because the opponent will take it if it is left; it is a guideline, and each candidate is judged in its position."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "Telling a big point from an urgent one needs whole-board judgement of group stability; an engine can show that a stabilising move was preferred, but not reliably why.",
+      "commonMisunderstandings": [
+        "Players readily see urgent points when attacking but tend to miss them in their own unsettled groups; the proverb mainly warns about the defensive case of making good shape."
+      ],
+      "sources": [
+        "src-sl-urgent-point",
+        "src-sl-big-point",
+        "src-sl-play-urgent-moves-before-big-moves",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "wall",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "A line of connected stones, often the result of a joseki such as the 3-3 invasion, that divides parts of the board and projects influence over the area it faces. Its worth depends on its defects, such as cutting points, peeps or lack of eye space, and on whether it can be used to build a framework or to attack; a wall with nothing useful to face, or one that is neglected, can itself become a weak group."
+      },
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "A long connected line of stones is easy to find on the board, but whether it works as a wall, and how much it is worth, depends on its defects and on what it faces.",
+      "commonMisunderstandings": [
+        "Treating a wall as territory to be closed off at once; Sensei's Library notes that a wall normally makes a framework first, and that using it only to enclose nearby territory leaves its strength unused."
+      ],
+      "sources": [
+        "src-sl-wall",
+        "src-sl-thickness",
+        "src-sl-extension-from-a-wall",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "play-away-from-thickness",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The proverb that one should not play close to thick stones: not near the opponent's, where a new stone is easily attacked and does nothing to the strong group, and not near one's own, where an extra stone adds little and becomes overconcentrated. Its corollary is not to spend one's own thickness on small nearby territory but to use it for attack and influence. It is a guideline with exceptions: Sensei's Library names a large territory or the endgame as times when making territory with thickness is acceptable."
+      },
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Distance from strong stones can be measured, but whether a move near thickness was a mistake needs whole-board judgement of what the thickness was for.",
+      "commonMisunderstandings": [
+        "Using strong outside stones to fence in a few points of territory early in the game; Sensei's Library calls this overconcentrated, because the points were already largely secured by the strength."
+      ],
+      "sources": [
+        "src-sl-play-away-from-thickness",
+        "src-sl-dont-use-thickness-to-make-territory",
+        "src-sl-thickness",
+        "src-sl-direction-of-play"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "early-three-three",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "An invasion at the 3-3 point under an opponent's 4-4 stone early in the opening, aiming to live in the corner with some territory, while the defender gains outside strength or keeps the corner by another line. Sensei's Library records that before 2016 it was widely judged premature because it was thought to give the defender too much outward strength, and that after strong AI programs began playing it often it became a standard opening move at all levels, with new follow-ups replacing the old main line. Whether it is right depends on the whole board, for example on how useful the defender's resulting wall would be."
+      },
+      "band": "5k-1d",
+      "detectability": "high",
+      "detectionNote": "A stone played at the 3-3 point of a corner held only by an opponent's 4-4 stone, in the opening; whether it was the right move needs an engine comparison with the alternatives.",
+      "commonMisunderstandings": [
+        "Treating the 3-3 point as a point the defender must occupy first to stop the invasion; Sensei's Library notes that the 'opponent's key point is mine' proverb does not apply here, and that an enclosure is the usual way to make the invasion less attractive."
+      ],
+      "sources": [
+        "src-sl-33-point-invasion",
+        "src-sl-44-point-33-invasion-joseki",
+        "src-sl-wall",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "endgame-value",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "How much an endgame play is worth, found by comparing the local result when Black plays there first with the result when White does. Deiri counting, the older method, gives the whole difference (the swing); miai counting divides the swing by how many more moves the first player spent locally, giving the average gain per move. Values are quoted together with whether the play is sente or gote, because a sente and a gote play of the same swing are not equally urgent."
+      },
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Compare engine or local-search scores of the position with each player moving first, and count the moves each side spent, to get swing and miai values.",
+      "rulesNote": "Sensei's Library (Deiri Counting) notes that under area scoring values can differ by about a point from territory scoring, because a played stone counts, and that seki and ko can add other differences depending on the rule set.",
+      "commonMisunderstandings": [
+        "Ranking plays by swing (deiri) value alone, ignoring sente and gote, gives a wrong order; swing values also do not add up across several positions, while miai values do (Basic endgame theory, Miai counting)."
+      ],
+      "attributes": {
+        "conventions": "deiri (swing between Black-first and White-first results); miai (swing divided by local tally)",
+        "miaiFromDeiri": "gote: half the swing; one-sided sente or reverse sente: the full swing; double sente: unbounded"
+      },
+      "sources": [
+        "src-sl-deiri-counting",
+        "src-sl-miai-counting",
+        "src-sl-value-of-a-move",
+        "src-sl-basic-endgame-theory",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "reverse-sente",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A play that ends in gote but takes away a move that would have been sente for the opponent. Because it saves the opponent's sente gain, its miai value equals the full swing, so it is worth about twice a gote play of the same swing; the side that holds the sente can usually play it first, so a reverse sente is played less often than its size suggests."
+      },
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Classify the local position by whether each side's first move keeps sente (from engine replies or local search); a gote move that removes the opponent's sente sequence is an instance.",
+      "commonMisunderstandings": [
+        "Comparing a reverse sente with gote plays by its raw point count: '3 points in reverse sente' is 3 in miai counting, the same urgency as a 6-point-swing gote play (Reverse Sente, Basic endgame theory)."
+      ],
+      "sources": [
+        "src-sl-reverse-sente",
+        "src-sl-basic-endgame-theory",
+        "src-sl-miai-counting",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "double-sente",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A play that is sente for whichever player makes it, so the first to play there gains points and keeps the initiative; in miai counting its value is unbounded, and it is normally played as soon as it appears. Whether a position is double sente depends on the rest of the board: it holds only while each side's reply is bigger than any other play available."
+      },
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Check with the engine that each side's first move here would be answered locally given the other plays on the board; both being answered makes it double sente.",
+      "commonMisunderstandings": [
+        "Labelling a local shape double sente without looking at the rest of the board; Double Sente is Relative shows a position given as a two-point double sente in a yose dictionary that is really a gote play worth about 3 2/3 points.",
+        "Judging a double sente by its stated point count; the Sente Sente page notes that the count understates how urgent it is."
+      ],
+      "sources": [
+        "src-sl-sente-sente",
+        "src-sl-double-sente-is-relative",
+        "src-sl-basic-endgame-theory",
+        "src-sl-deiri-counting",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "dame",
+      "kind": "Concept",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "An empty point between the two sides that is not, and cannot become, territory for either player, so playing it gains nothing under territory scoring. Such points are normally filled last, in turn; filling one can force a protecting move inside one's own territory. In the opening the word is also used for an area of no interest to either side."
+      },
+      "band": "20k-10k",
+      "detectability": "high",
+      "detectionNote": "At the end of the game, empty points not enclosed by live stones of one colour (or with ownership near zero in engine estimates) are dame.",
+      "rulesNote": "Under territory scoring filling a dame earns nothing; under area scoring the filled point counts for the player who fills it. Sensei's Library notes the Japanese rules define dame as an open point not surrounded by live stones of only one colour, and that those rules can make filling dame necessary in practice.",
+      "sources": [
+        "src-sl-dame",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "monkey-jump",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "A slide from one's own second-line stone to the first line with a large knight's move, running under the opponent's stones to cut into their edge territory; a smaller version uses an ordinary knight's move. Its value and whether it keeps sente depend on the position, and so does the right answer to it."
+      },
+      "band": "12k-5k",
+      "detectability": "high",
+      "detectionNote": "A first-line move a large knight's move (or knight's move) from one's own second-line stone, into an area bordered by opponent stones, can be matched geometrically.",
+      "commonMisunderstandings": [
+        "Taking the proverbial value (8 or 9 points in sente) as fixed: the Monkey Jump page says it may be gote and often wrong when it is, and its linked analysis puts the value at roughly four to six points."
+      ],
+      "attributes": {
+        "line": "second line to first line",
+        "variants": "large monkey jump (large knight's move, ōzaru); small monkey jump (knight's move, kozaru)"
+      },
+      "sources": [
+        "src-sl-monkey-jump",
+        "src-sl-endgame-tesuji",
+        "src-sl-endgame",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "hane-connect",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "direct",
+      "definition": {
+        "en": "The endgame sequence of a hane along the edge, most often on the first line, followed by connecting behind the hane stone, which pushes the boundary into the opponent's side. It can also be played on the second line; whether it is sente or gote, and how much it gains, depends on the position."
+      },
+      "detectability": "high",
+      "detectionNote": "A hane on the first or second line followed by the same player connecting at the cutting point behind it can be matched from the move sequence.",
+      "attributes": {
+        "lines": "1-2"
+      },
+      "sources": [
+        "src-sl-hane-tsugi",
+        "src-sl-endgame",
+        "src-sl-miai-counting",
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "endgame-tesuji",
+      "kind": "Technique",
+      "status": "active",
+      "assessment": "pooled",
+      "definition": {
+        "en": "The family of skilful endgame moves that gain more locally than the obvious move, or keep sente where the obvious move ends in gote. Sensei's Library counts any skilful endgame play as a tesuji; the monkey jump is one example."
+      },
+      "sources": [
+        "src-sl-endgame-tesuji",
+        "src-sl-endgame"
       ],
       "since": "0.3.0"
     }
@@ -16628,6 +17033,1941 @@
         "src-sl-japanese-go-terms"
       ],
       "since": "0.3.0"
+    },
+    {
+      "id": "term-en-tenuki",
+      "lang": "en",
+      "written": "Tenuki",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-tenuki",
+      "lang": "ja",
+      "written": "手抜き",
+      "reading": "てぬき",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "tenuki",
+          "ascii": "tenuki"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-tuo-xian",
+      "lang": "zh-Hans",
+      "written": "脱先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tuō xiān",
+          "ascii": "tuo xian"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-tuo-xian",
+      "lang": "zh-Hant",
+      "written": "脫先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tuō xiān",
+          "ascii": "tuo xian"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-sonppaem",
+      "lang": "ko",
+      "written": "손뺌",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "sonppaem",
+          "ascii": "sonppaem"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Sonppaem",
+          "ascii": "sonppaem",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-kikashi",
+      "lang": "en",
+      "written": "Kikashi",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-forcing-move",
+      "lang": "en",
+      "written": "Forcing move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kikashi",
+      "lang": "ja",
+      "written": "利かし",
+      "reading": "きかし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kikashi",
+          "ascii": "kikashi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kikashi-2",
+      "lang": "ja",
+      "written": "効かし",
+      "reading": "きかし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kikashi",
+          "ascii": "kikashi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-xian-shou-li",
+      "lang": "zh-Hans",
+      "written": "先手利",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiān shǒu lì",
+          "ascii": "xian shou li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-xian-shou-li",
+      "lang": "zh-Hant",
+      "written": "先手利",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiān shǒu lì",
+          "ascii": "xian shou li"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-aji-keshi",
+      "lang": "en",
+      "written": "Aji-keshi",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ajikeshi",
+      "lang": "ja",
+      "written": "味消し",
+      "reading": "あじけし",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ajikeshi",
+          "ascii": "ajikeshi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-yosu-miru",
+      "lang": "en",
+      "written": "Probe",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-probing-move",
+      "lang": "en",
+      "written": "Probing move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-asking-move",
+      "lang": "en",
+      "written": "Asking move",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-yosumi",
+      "lang": "ja",
+      "written": "様子見",
+      "reading": "ようすみ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "yōsumi",
+          "ascii": "yosumi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shi-ying-shou",
+      "lang": "zh-Hans",
+      "written": "试应手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shì yìng shǒu",
+          "ascii": "shi ying shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shi-ying-shou",
+      "lang": "zh-Hant",
+      "written": "試應手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shì yìng shǒu",
+          "ascii": "shi ying shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-wen-ying-shou",
+      "lang": "zh-Hans",
+      "written": "问应手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wèn yìng shǒu",
+          "ascii": "wen ying shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-wen-ying-shou",
+      "lang": "zh-Hant",
+      "written": "問應手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "wèn yìng shǒu",
+          "ascii": "wen ying shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-eungsutajin",
+      "lang": "ko",
+      "written": "응수타진",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "eungsutajin",
+          "ascii": "eungsutajin"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Ŭngsut'ajin",
+          "ascii": "ungsutajin",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-bad-aji",
+      "lang": "en",
+      "written": "Bad aji",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ajiwaru",
+      "lang": "ja",
+      "written": "味悪",
+      "reading": "あじわる",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ajiwaru",
+          "ascii": "ajiwaru"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-miai",
+      "lang": "en",
+      "written": "Miai",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-miai",
+      "lang": "ja",
+      "written": "見合い",
+      "reading": "みあい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "miai",
+          "ascii": "miai"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-jian-he",
+      "lang": "zh-Hans",
+      "written": "见合",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jiàn hé",
+          "ascii": "jian he"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-jian-he",
+      "lang": "zh-Hant",
+      "written": "見合",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "jiàn hé",
+          "ascii": "jian he"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-matbogi",
+      "lang": "ko",
+      "written": "맞보기",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "matbogi",
+          "ascii": "matbogi"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Matpogi",
+          "ascii": "matpogi",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-big-point-vs-urgent",
+      "lang": "en",
+      "written": "Big point versus urgent point",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-big-point",
+      "lang": "en",
+      "written": "Big point",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-urgent-point",
+      "lang": "en",
+      "written": "Urgent point",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-oba",
+      "lang": "ja",
+      "written": "大場",
+      "reading": "おおば",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ōba",
+          "ascii": "oba"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kyuba",
+      "lang": "ja",
+      "written": "急場",
+      "reading": "きゅうば",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kyūba",
+          "ascii": "kyuba"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-da-chang",
+      "lang": "zh-Hans",
+      "written": "大场",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà chǎng",
+          "ascii": "da chang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-da-chang",
+      "lang": "zh-Hant",
+      "written": "大場",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà chǎng",
+          "ascii": "da chang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-geuphan-got",
+      "lang": "ko",
+      "written": "급한 곳",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "geuphan got",
+          "ascii": "geuphan got"
+        }
+      ],
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-wall",
+      "lang": "en",
+      "written": "Wall",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kabe",
+      "lang": "ja",
+      "written": "壁",
+      "reading": "かべ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kabe",
+          "ascii": "kabe"
+        }
+      ],
+      "usageNote": "In recent years often used for an eyeless wall, as against atsumi (thickness) with rich eye potential (Japanese Go Terms).",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qiang",
+      "lang": "zh-Hans",
+      "written": "墙",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng",
+          "ascii": "qiang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qiang",
+      "lang": "zh-Hant",
+      "written": "牆",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng",
+          "ascii": "qiang"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qiang-bi",
+      "lang": "zh-Hans",
+      "written": "墙壁",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng bì",
+          "ascii": "qiang bi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qiang-bi",
+      "lang": "zh-Hant",
+      "written": "牆壁",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiáng bì",
+          "ascii": "qiang bi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-byeok",
+      "lang": "ko",
+      "written": "벽",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "byeok",
+          "ascii": "byeok"
+        }
+      ],
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-play-away-from-thickness",
+      "lang": "en",
+      "written": "Play away from thickness",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-don-t-use-thickness-to-make-territory",
+      "lang": "en",
+      "written": "Don't use thickness to make territory",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-early-three-three",
+      "lang": "en",
+      "written": "Early 3-3 invasion",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-3-3-point-invasion",
+      "lang": "en",
+      "written": "3-3 point invasion",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-dairekuto-sansan",
+      "lang": "ja",
+      "written": "ダイレクト三三",
+      "reading": "だいれくと さんさん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "dairekuto sansan",
+          "ascii": "dairekuto sansan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sansan",
+      "lang": "ja",
+      "written": "三々",
+      "reading": "さんさん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sansan",
+          "ascii": "sansan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-san-san",
+      "lang": "zh-Hans",
+      "written": "三三",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān sān",
+          "ascii": "san san"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-san-san",
+      "lang": "zh-Hant",
+      "written": "三三",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "sān sān",
+          "ascii": "san san"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-samsam",
+      "lang": "ko",
+      "written": "삼삼",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "samsam",
+          "ascii": "samsam"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Samsam",
+          "ascii": "samsam",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-da-ju-gan",
+      "lang": "zh-Hans",
+      "written": "大局感",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà jú gǎn",
+          "ascii": "da ju gan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-da-ju-gan",
+      "lang": "zh-Hant",
+      "written": "大局感",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà jú gǎn",
+          "ascii": "da ju gan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-hoko",
+      "lang": "ja",
+      "written": "方向",
+      "reading": "ほうこう",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "hōkō",
+          "ascii": "hoko"
+        }
+      ],
+      "usageNote": "Literally 'direction'.",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-seryeok",
+      "lang": "ko",
+      "written": "세력",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "seryeok",
+          "ascii": "seryeok"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Seryŏk",
+          "ascii": "seryok",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-gaisei",
+      "lang": "ja",
+      "written": "外勢",
+      "reading": "がいせい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "gaisei",
+          "ascii": "gaisei"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-hou-shi-2",
+      "lang": "zh-Hans",
+      "written": "厚势",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shì",
+          "ascii": "hou shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-hou-shi-2",
+      "lang": "zh-Hant",
+      "written": "厚勢",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "hòu shì",
+          "ascii": "hou shi"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-jitsuri",
+      "lang": "ja",
+      "written": "実利",
+      "reading": "じつり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "jitsuri",
+          "ascii": "jitsuri"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shi-di",
+      "lang": "zh-Hans",
+      "written": "实地",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shí dì",
+          "ascii": "shi di"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shi-di",
+      "lang": "zh-Hant",
+      "written": "實地",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shí dì",
+          "ascii": "shi di"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-di-pan",
+      "lang": "zh-Hans",
+      "written": "地盘",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dì pán",
+          "ascii": "di pan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-di-pan",
+      "lang": "zh-Hant",
+      "written": "地盤",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dì pán",
+          "ascii": "di pan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-jip",
+      "lang": "ko",
+      "written": "집",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "jip",
+          "ascii": "jip"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Chip",
+          "ascii": "chip",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qian-xiao",
+      "lang": "zh-Hans",
+      "written": "浅消",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiǎn xiāo",
+          "ascii": "qian xiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qian-xiao",
+      "lang": "zh-Hant",
+      "written": "淺消",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qiǎn xiāo",
+          "ascii": "qian xiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qin-xiao",
+      "lang": "zh-Hans",
+      "written": "侵消",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīn xiāo",
+          "ascii": "qin xiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qin-xiao",
+      "lang": "zh-Hant",
+      "written": "侵消",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīn xiāo",
+          "ascii": "qin xiao"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-qin-ru",
+      "lang": "zh-Hans",
+      "written": "侵入",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīn rù",
+          "ascii": "qin ru"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-qin-ru",
+      "lang": "zh-Hant",
+      "written": "侵入",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "qīn rù",
+          "ascii": "qin ru"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-endgame-value",
+      "lang": "en",
+      "written": "Endgame value",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-move-value",
+      "lang": "en",
+      "written": "Move value",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-swing-value",
+      "lang": "en",
+      "written": "Swing value",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-miai-value",
+      "lang": "en",
+      "written": "Miai value",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-deiri",
+      "lang": "ja",
+      "written": "出入り",
+      "reading": "でいり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "deiri",
+          "ascii": "deiri"
+        }
+      ],
+      "literalMeaning": "outs and ins",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-deiri-keisan",
+      "lang": "ja",
+      "written": "出入り計算",
+      "reading": "でいり けいさん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "deiri keisan",
+          "ascii": "deiri keisan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-miai-keisan",
+      "lang": "ja",
+      "written": "見合い計算",
+      "reading": "みあい けいさん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "miai keisan",
+          "ascii": "miai keisan"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-reverse-sente",
+      "lang": "en",
+      "written": "Reverse sente",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-gyaku-sente",
+      "lang": "ja",
+      "written": "逆先手",
+      "reading": "ぎゃく せんて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "gyaku sente",
+          "ascii": "gyaku sente"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-gyaku-yose",
+      "lang": "ja",
+      "written": "逆ヨセ",
+      "reading": "ぎゃく よせ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "gyaku yose",
+          "ascii": "gyaku yose"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ni-xian-shou",
+      "lang": "zh-Hans",
+      "written": "逆先手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì xiān shǒu",
+          "ascii": "ni xian shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ni-xian-shou",
+      "lang": "zh-Hant",
+      "written": "逆先手",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì xiān shǒu",
+          "ascii": "ni xian shou"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ni-xian",
+      "lang": "zh-Hans",
+      "written": "逆先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì xiān",
+          "ascii": "ni xian"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ni-xian",
+      "lang": "zh-Hant",
+      "written": "逆先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì xiān",
+          "ascii": "ni xian"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ni-guan-zi",
+      "lang": "zh-Hans",
+      "written": "逆官子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì guān zǐ",
+          "ascii": "ni guan zi"
+        }
+      ],
+      "usageNote": "Glossed as 'reverse endgame move' on the Chinese terms page.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ni-guan-zi",
+      "lang": "zh-Hant",
+      "written": "逆官子",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "nì guān zǐ",
+          "ascii": "ni guan zi"
+        }
+      ],
+      "usageNote": "Glossed as 'reverse endgame move' on the Chinese terms page.",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-double-sente",
+      "lang": "en",
+      "written": "Double sente",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-sente-sente",
+      "lang": "en",
+      "written": "Sente-sente",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ryo-sente",
+      "lang": "ja",
+      "written": "両先手",
+      "reading": "りょう せんて",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ryō sente",
+          "ascii": "ryo sente"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shuangxian",
+      "lang": "zh-Hans",
+      "written": "双先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāngxiān",
+          "ascii": "shuangxian"
+        }
+      ],
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shuangxian",
+      "lang": "zh-Hant",
+      "written": "雙先",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shuāngxiān",
+          "ascii": "shuangxian"
+        }
+      ],
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-dame",
+      "lang": "en",
+      "written": "Dame",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-neutral-point",
+      "lang": "en",
+      "written": "Neutral point",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-dame",
+      "lang": "ja",
+      "written": "駄目",
+      "reading": "だめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "dame",
+          "ascii": "dame"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-dame-2",
+      "lang": "ja",
+      "written": "ダメ",
+      "reading": "だめ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "dame",
+          "ascii": "dame"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-dan-guan-2",
+      "lang": "zh-Hans",
+      "written": "单官",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dān guān",
+          "ascii": "dan guan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-dan-guan-2",
+      "lang": "zh-Hant",
+      "written": "單官",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dān guān",
+          "ascii": "dan guan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-gongbae",
+      "lang": "ko",
+      "written": "공배",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "gongbae",
+          "ascii": "gongbae"
+        },
+        {
+          "scheme": "mccune-reischauer",
+          "text": "Kongbae",
+          "ascii": "kongbae",
+          "reviewed": true
+        }
+      ],
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-monkey-jump",
+      "lang": "en",
+      "written": "Monkey jump",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sarusuberi",
+      "lang": "ja",
+      "written": "サルスベリ",
+      "reading": "さるすべり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sarusuberi",
+          "ascii": "sarusuberi"
+        }
+      ],
+      "literalMeaning": "monkey slide",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-sarusuberi-2",
+      "lang": "ja",
+      "written": "猿滑り",
+      "reading": "さるすべり",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "sarusuberi",
+          "ascii": "sarusuberi"
+        }
+      ],
+      "sources": [
+        "src-sl-monkey-jump"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-ozaru",
+      "lang": "ja",
+      "written": "大ザル",
+      "reading": "おおざる",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "ōzaru",
+          "ascii": "ozaru"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-kozaru",
+      "lang": "ja",
+      "written": "小ザル",
+      "reading": "こざる",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kozaru",
+          "ascii": "kozaru"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-shen-tui",
+      "lang": "zh-Hans",
+      "written": "伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēn tuǐ",
+          "ascii": "shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-shen-tui",
+      "lang": "zh-Hant",
+      "written": "伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "shēn tuǐ",
+          "ascii": "shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-da-shen-tui",
+      "lang": "zh-Hans",
+      "written": "大伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà shēn tuǐ",
+          "ascii": "da shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-da-shen-tui",
+      "lang": "zh-Hant",
+      "written": "大伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "dà shēn tuǐ",
+          "ascii": "da shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-xiao-shen-tui",
+      "lang": "zh-Hans",
+      "written": "小伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiǎo shēn tuǐ",
+          "ascii": "xiao shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-xiao-shen-tui",
+      "lang": "zh-Hant",
+      "written": "小伸腿",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiǎo shēn tuǐ",
+          "ascii": "xiao shen tui"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-hane-connect",
+      "lang": "en",
+      "written": "Hane-connect",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-hane-and-connect",
+      "lang": "en",
+      "written": "Hane and connect",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-hanetsugi",
+      "lang": "ja",
+      "written": "ハネツギ",
+      "reading": "はねつぎ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "hanetsugi",
+          "ascii": "hanetsugi"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-en-endgame-tesuji",
+      "lang": "en",
+      "written": "Endgame tesuji",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-shuban",
+      "lang": "ja",
+      "written": "終盤",
+      "reading": "しゅうばん",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "shūban",
+          "ascii": "shuban"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-zhong-pan",
+      "lang": "zh-Hans",
+      "written": "终盘",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhōng pán",
+          "ascii": "zhong pan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-zhong-pan",
+      "lang": "zh-Hant",
+      "written": "終盤",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "zhōng pán",
+          "ascii": "zhong pan"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-yose-2",
+      "lang": "ja",
+      "written": "ヨセ",
+      "reading": "よせ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "yose",
+          "ascii": "yose"
+        }
+      ],
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-noritsu",
+      "lang": "ja",
+      "written": "能率",
+      "reading": "のうりつ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "nōritsu",
+          "ascii": "noritsu"
+        }
+      ],
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-koritsu",
+      "lang": "ja",
+      "written": "効率",
+      "reading": "こうりつ",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "kōritsu",
+          "ascii": "koritsu"
+        }
+      ],
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-xiao-lu",
+      "lang": "zh-Hans",
+      "written": "效率",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiào lǜ",
+          "ascii": "xiao lu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-xiao-lu",
+      "lang": "zh-Hant",
+      "written": "效率",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "xiào lǜ",
+          "ascii": "xiao lu"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ko-hyoyul",
+      "lang": "ko",
+      "written": "효율",
+      "romanizations": [
+        {
+          "scheme": "revised-romanization",
+          "text": "hyoyul",
+          "ascii": "hyoyul"
+        }
+      ],
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-ping-heng",
+      "lang": "zh-Hans",
+      "written": "平衡",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "píng héng",
+          "ascii": "ping heng"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-ping-heng",
+      "lang": "zh-Hant",
+      "written": "平衡",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "píng héng",
+          "ascii": "ping heng"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-ja-junansei",
+      "lang": "ja",
+      "written": "柔軟性",
+      "reading": "じゅうなんせい",
+      "romanizations": [
+        {
+          "scheme": "hepburn",
+          "text": "jūnansei",
+          "ascii": "junansei"
+        }
+      ],
+      "sources": [
+        "src-sl-flexibility"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hans-tan-xing",
+      "lang": "zh-Hans",
+      "written": "弹性",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tán xìng",
+          "ascii": "tan xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "term-zh-hant-tan-xing",
+      "lang": "zh-Hant",
+      "written": "彈性",
+      "romanizations": [
+        {
+          "scheme": "pinyin",
+          "text": "tán xìng",
+          "ascii": "tan xing"
+        }
+      ],
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
     }
   ],
   "edges": [
@@ -17230,17 +19570,6 @@
       "type": "SUPPORTS",
       "from": "thickness",
       "to": "influence",
-      "status": "active",
-      "sources": [
-        "src-seed-v0-1"
-      ],
-      "since": "0.2.0"
-    },
-    {
-      "id": "SUPPORTS|aji|flexibility",
-      "type": "SUPPORTS",
-      "from": "aji",
-      "to": "flexibility",
       "status": "active",
       "sources": [
         "src-seed-v0-1"
@@ -22593,7 +24922,7 @@
       "from": "move-order",
       "to": "timing",
       "status": "active",
-      "note": "Move order is about sequencing a known set of moves in one exchange; timing is about when in the game to play a move at all, including leaving it for later. The SL Tejun page notes that 'timing' is used where no well-defined sequence exists.",
+      "note": "Move order is about sequencing a known set of moves in one exchange; timing is about when in the game to play a move at all, including leaving it for later. They overlap where Sensei's Library's tactical timing asks which of two moves to play first.",
       "sources": [
         "src-sl-order-of-play"
       ],
@@ -33864,6 +36193,2358 @@
         "src-sl-squeeze"
       ],
       "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|tenuki|initiative",
+      "type": "PART_OF",
+      "from": "tenuki",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-tenuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|tenuki|local-tenuki",
+      "type": "EXPRESSES",
+      "from": "tenuki",
+      "to": "local-tenuki",
+      "status": "active",
+      "strength": 0.7,
+      "pole": "right",
+      "sources": [
+        "src-sl-tenuki"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-tenuki|tenuki",
+      "type": "DENOTES",
+      "from": "term-en-tenuki",
+      "to": "tenuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-tenuki|tenuki",
+      "type": "DENOTES",
+      "from": "term-ja-tenuki",
+      "to": "tenuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tuo-xian|tenuki",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tuo-xian",
+      "to": "tenuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tuo-xian|tenuki",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tuo-xian",
+      "to": "tenuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-sonppaem|tenuki",
+      "type": "DENOTES",
+      "from": "term-ko-sonppaem",
+      "to": "tenuki",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|kikashi|initiative",
+      "type": "PART_OF",
+      "from": "kikashi",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-kikashi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|kikashi|yosu-miru",
+      "type": "OVERLAPS_WITH",
+      "from": "kikashi",
+      "to": "yosu-miru",
+      "status": "active",
+      "note": "A kikashi gains: the exchange leaves the player a lasting benefit. A probe asks: it is played to learn how the opponent will answer, so that the player can choose a plan, and need not gain anything by itself. One move can be both.",
+      "sources": [
+        "src-sl-kikashi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|kikashi|move-order",
+      "type": "OVERLAPS_WITH",
+      "from": "kikashi",
+      "to": "move-order",
+      "status": "active",
+      "note": "Kikashi is the forcing move itself and the benefit its exchange leaves; move order is the sequencing of several moves, often forcing ones, so that each gets the reply it needs.",
+      "sources": [
+        "src-sl-kikashi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|kikashi|sente",
+      "type": "OVERLAPS_WITH",
+      "from": "kikashi",
+      "to": "sente",
+      "status": "active",
+      "note": "Every kikashi is sente, but a sente move is a kikashi only when the exchange does more for the player than the reply does for the opponent (Sakata, quoted on SL Kikashi). Sente is about keeping the initiative; kikashi is about the lasting effect of the exchange.",
+      "sources": [
+        "src-sl-kikashi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|kikashi|ko-threat",
+      "type": "OVERLAPS_WITH",
+      "from": "kikashi",
+      "to": "ko-threat",
+      "status": "active",
+      "note": "Both are moves the opponent is expected to answer. A kikashi is judged by the lasting benefit the exchange leaves; a ko threat is played to lift a ko ban and need not gain anything locally. Playing a kikashi before it is needed can spend a move that would have served as a ko threat.",
+      "sources": [
+        "src-sl-kikashi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-kikashi|kikashi",
+      "type": "DENOTES",
+      "from": "term-en-kikashi",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-forcing-move|kikashi",
+      "type": "DENOTES",
+      "from": "term-en-forcing-move",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kikashi|kikashi",
+      "type": "DENOTES",
+      "from": "term-ja-kikashi",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kikashi-2|kikashi",
+      "type": "DENOTES",
+      "from": "term-ja-kikashi-2",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-xian-shou-li|kikashi",
+      "type": "DENOTES",
+      "from": "term-zh-hans-xian-shou-li",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-xian-shou-li|kikashi",
+      "type": "DENOTES",
+      "from": "term-zh-hant-xian-shou-li",
+      "to": "kikashi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|aji-keshi|initiative",
+      "type": "PART_OF",
+      "from": "aji-keshi",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-aji-keshi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|aji-keshi|kikashi",
+      "type": "FAILURE_OF",
+      "from": "aji-keshi",
+      "to": "kikashi",
+      "status": "active",
+      "sources": [
+        "src-sl-aji-keshi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|aji-keshi|aji",
+      "type": "FAILURE_OF",
+      "from": "aji-keshi",
+      "to": "aji",
+      "status": "active",
+      "sources": [
+        "src-sl-aji-keshi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-aji-keshi|aji-keshi",
+      "type": "DENOTES",
+      "from": "term-en-aji-keshi",
+      "to": "aji-keshi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ajikeshi|aji-keshi",
+      "type": "DENOTES",
+      "from": "term-ja-ajikeshi",
+      "to": "aji-keshi",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|yosu-miru|initiative",
+      "type": "PART_OF",
+      "from": "yosu-miru",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-probe"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-yosu-miru|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-en-yosu-miru",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-probing-move|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-en-probing-move",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-asking-move|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-en-asking-move",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yosumi|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-ja-yosumi",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shi-ying-shou|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shi-ying-shou",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shi-ying-shou|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shi-ying-shou",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-wen-ying-shou|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-zh-hans-wen-ying-shou",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-wen-ying-shou|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-zh-hant-wen-ying-shou",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-eungsutajin|yosu-miru",
+      "type": "DENOTES",
+      "from": "term-ko-eungsutajin",
+      "to": "yosu-miru",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|bad-aji|initiative",
+      "type": "PART_OF",
+      "from": "bad-aji",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-bad-aji"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "FAILURE_OF|bad-aji|aji",
+      "type": "FAILURE_OF",
+      "from": "bad-aji",
+      "to": "aji",
+      "status": "active",
+      "sources": [
+        "src-sl-bad-aji"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-bad-aji|bad-aji",
+      "type": "DENOTES",
+      "from": "term-en-bad-aji",
+      "to": "bad-aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ajiwaru|bad-aji",
+      "type": "DENOTES",
+      "from": "term-ja-ajiwaru",
+      "to": "bad-aji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|miai|initiative",
+      "type": "PART_OF",
+      "from": "miai",
+      "to": "initiative",
+      "status": "active",
+      "sources": [
+        "src-sl-miai"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|miai|life-and-death",
+      "type": "APPLIED_IN",
+      "from": "miai",
+      "to": "life-and-death",
+      "status": "active",
+      "sources": [
+        "src-sl-miai"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|miai|endgame",
+      "type": "APPLIED_IN",
+      "from": "miai",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-miai"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|miai|sabaki",
+      "type": "OVERLAPS_WITH",
+      "from": "miai",
+      "to": "sabaki",
+      "status": "active",
+      "note": "Miai is a structure of two roughly equal options, one of which is always left; sabaki is a way of handling weak stones lightly that creates such flexibility, so that its options become miai.",
+      "sources": [
+        "src-sl-miai"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-miai|miai",
+      "type": "DENOTES",
+      "from": "term-en-miai",
+      "to": "miai",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-miai|miai",
+      "type": "DENOTES",
+      "from": "term-ja-miai",
+      "to": "miai",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-jian-he|miai",
+      "type": "DENOTES",
+      "from": "term-zh-hans-jian-he",
+      "to": "miai",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-jian-he|miai",
+      "type": "DENOTES",
+      "from": "term-zh-hant-jian-he",
+      "to": "miai",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-matbogi|miai",
+      "type": "DENOTES",
+      "from": "term-ko-matbogi",
+      "to": "miai",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|big-point-vs-urgent|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "big-point-vs-urgent",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|big-point-vs-urgent|fuseki",
+      "type": "APPLIED_IN",
+      "from": "big-point-vs-urgent",
+      "to": "fuseki",
+      "status": "active",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|big-point-vs-urgent|weak-group",
+      "type": "REQUIRES",
+      "from": "big-point-vs-urgent",
+      "to": "weak-group",
+      "status": "active",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|big-point-vs-urgent|timing",
+      "type": "OVERLAPS_WITH",
+      "from": "big-point-vs-urgent",
+      "to": "timing",
+      "status": "active",
+      "note": "Timing is the general question of when any move should be played; big point versus urgent point is the specific ranking of a large move that can wait against a move that settles or unsettles groups now.",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|big-point-vs-urgent|vital-point",
+      "type": "OVERLAPS_WITH",
+      "from": "big-point-vs-urgent",
+      "to": "vital-point",
+      "status": "active",
+      "note": "A vital point is a specific key point of a local shape or group; an urgent point is a whole-board priority, usually an area rather than one point, in which the vital point may or may not be the best move (Sensei's Library, Urgent Point).",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-big-point-vs-urgent|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-en-big-point-vs-urgent",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-big-point|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-en-big-point",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": false,
+      "sense": "the big point (large move that can wait)",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-urgent-point|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-en-urgent-point",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": false,
+      "sense": "the urgent point (move that must be played now)",
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-oba|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-ja-oba",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": true,
+      "sense": "big point",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kyuba|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-ja-kyuba",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": false,
+      "sense": "urgent point",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-da-chang|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-zh-hans-da-chang",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": true,
+      "sense": "big point",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-da-chang|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-zh-hant-da-chang",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": true,
+      "sense": "big point",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-geuphan-got|big-point-vs-urgent",
+      "type": "DENOTES",
+      "from": "term-ko-geuphan-got",
+      "to": "big-point-vs-urgent",
+      "status": "active",
+      "preferred": true,
+      "sense": "urgent point",
+      "sources": [
+        "src-sl-urgent-point"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|wall|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "wall",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|thickness|wall",
+      "type": "OVERLAPS_WITH",
+      "from": "thickness",
+      "to": "wall",
+      "status": "active",
+      "note": "A wall is a shape: a line of stones dividing the board. Thickness is strength facing outward, an asset measured by how hard the stones are to attack. A wall with no defects and good eye potential is thickness; a wall with cutting points or no eyes is not, and the Japanese term page notes that kabe now often means an eyeless wall, as against atsumi with rich eye potential. Stored from thickness, which sorts first.",
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SUPPORTS|wall|moyo",
+      "type": "SUPPORTS",
+      "from": "wall",
+      "to": "moyo",
+      "status": "active",
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SUPPORTS|wall|attack",
+      "type": "SUPPORTS",
+      "from": "wall",
+      "to": "attack",
+      "status": "active",
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "SUPPORTS|wall|influence",
+      "type": "SUPPORTS",
+      "from": "wall",
+      "to": "influence",
+      "status": "active",
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-wall|wall",
+      "type": "DENOTES",
+      "from": "term-en-wall",
+      "to": "wall",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kabe|wall",
+      "type": "DENOTES",
+      "from": "term-ja-kabe",
+      "to": "wall",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qiang|wall",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qiang",
+      "to": "wall",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qiang|wall",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qiang",
+      "to": "wall",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qiang-bi|wall",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qiang-bi",
+      "to": "wall",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qiang-bi|wall",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qiang-bi",
+      "to": "wall",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-byeok|wall",
+      "type": "DENOTES",
+      "from": "term-ko-byeok",
+      "to": "wall",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-wall"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|play-away-from-thickness|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "play-away-from-thickness",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-sl-play-away-from-thickness"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|play-away-from-thickness|thickness",
+      "type": "REQUIRES",
+      "from": "play-away-from-thickness",
+      "to": "thickness",
+      "status": "active",
+      "sources": [
+        "src-sl-play-away-from-thickness"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|play-away-from-thickness|direction-of-play",
+      "type": "APPLIED_IN",
+      "from": "play-away-from-thickness",
+      "to": "direction-of-play",
+      "status": "active",
+      "sources": [
+        "src-sl-play-away-from-thickness"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|overconcentration|play-away-from-thickness",
+      "type": "OVERLAPS_WITH",
+      "from": "overconcentration",
+      "to": "play-away-from-thickness",
+      "status": "active",
+      "note": "Overconcentration is the failure itself: too many stones for what they achieve. The proverb is a guideline that avoids one cause of it (adding stones next to one's own thickness), and it also covers staying away from the opponent's thickness, which is about the safety of the new stone rather than overconcentration.",
+      "sources": [
+        "src-sl-play-away-from-thickness"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-play-away-from-thickness|play-away-from-thickness",
+      "type": "DENOTES",
+      "from": "term-en-play-away-from-thickness",
+      "to": "play-away-from-thickness",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-don-t-use-thickness-to-make-territory|play-away-from-thickness",
+      "type": "DENOTES",
+      "from": "term-en-don-t-use-thickness-to-make-territory",
+      "to": "play-away-from-thickness",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|early-three-three|invasion",
+      "type": "IS_A",
+      "from": "early-three-three",
+      "to": "invasion",
+      "status": "active",
+      "sources": [
+        "src-sl-33-point-invasion"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|early-three-three|whole-board-strategy",
+      "type": "PART_OF",
+      "from": "early-three-three",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "sources": [
+        "src-sl-33-point-invasion"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "APPLIED_IN|early-three-three|fuseki",
+      "type": "APPLIED_IN",
+      "from": "early-three-three",
+      "to": "fuseki",
+      "status": "active",
+      "sources": [
+        "src-sl-33-point-invasion"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "RESULTS_IN|early-three-three|wall",
+      "type": "RESULTS_IN",
+      "from": "early-three-three",
+      "to": "wall",
+      "status": "active",
+      "sources": [
+        "src-sl-33-point-invasion"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "EXPRESSES|early-three-three|territory-influence",
+      "type": "EXPRESSES",
+      "from": "early-three-three",
+      "to": "territory-influence",
+      "status": "active",
+      "strength": 0.5,
+      "pole": "left",
+      "sources": [
+        "src-sl-33-point-invasion"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-early-three-three|early-three-three",
+      "type": "DENOTES",
+      "from": "term-en-early-three-three",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-3-3-point-invasion|early-three-three",
+      "type": "DENOTES",
+      "from": "term-en-3-3-point-invasion",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dairekuto-sansan|early-three-three",
+      "type": "DENOTES",
+      "from": "term-ja-dairekuto-sansan",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sansan|early-three-three",
+      "type": "DENOTES",
+      "from": "term-ja-sansan",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": false,
+      "sense": "the 3-3 point itself; used for the invasion there",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-san-san|early-three-three",
+      "type": "DENOTES",
+      "from": "term-zh-hans-san-san",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": true,
+      "sense": "the 3-3 point itself; used for the invasion there",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-san-san|early-three-three",
+      "type": "DENOTES",
+      "from": "term-zh-hant-san-san",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": true,
+      "sense": "the 3-3 point itself; used for the invasion there",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-samsam|early-three-three",
+      "type": "DENOTES",
+      "from": "term-ko-samsam",
+      "to": "early-three-three",
+      "status": "active",
+      "preferred": true,
+      "sense": "the 3-3 point itself; used for the invasion there",
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-da-ju-gan|whole-board-strategy",
+      "type": "DENOTES",
+      "from": "term-zh-hans-da-ju-gan",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "preferred": true,
+      "sense": "whole-board thinking, the sense of the whole board that strategy needs",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-da-ju-gan|whole-board-strategy",
+      "type": "DENOTES",
+      "from": "term-zh-hant-da-ju-gan",
+      "to": "whole-board-strategy",
+      "status": "active",
+      "preferred": true,
+      "sense": "whole-board thinking, the sense of the whole board that strategy needs",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-hoko|direction-of-play",
+      "type": "DENOTES",
+      "from": "term-ja-hoko",
+      "to": "direction-of-play",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hou|thickness",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hou",
+      "to": "thickness",
+      "status": "active",
+      "preferred": true,
+      "sense": "thickness as a whole-board asset (atsumi); the same word also names thick play",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hou|thickness",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hou",
+      "to": "thickness",
+      "status": "active",
+      "preferred": true,
+      "sense": "thickness as a whole-board asset (atsumi); the same word also names thick play",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-seryeok|thickness",
+      "type": "DENOTES",
+      "from": "term-ko-seryeok",
+      "to": "thickness",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-gaisei|influence",
+      "type": "DENOTES",
+      "from": "term-ja-gaisei",
+      "to": "influence",
+      "status": "active",
+      "preferred": false,
+      "sense": "outside influence",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-hou-shi-2|influence",
+      "type": "DENOTES",
+      "from": "term-zh-hans-hou-shi-2",
+      "to": "influence",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-hou-shi-2|influence",
+      "type": "DENOTES",
+      "from": "term-zh-hant-hou-shi-2",
+      "to": "influence",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-seryeok|influence",
+      "type": "DENOTES",
+      "from": "term-ko-seryeok",
+      "to": "influence",
+      "status": "active",
+      "preferred": true,
+      "sense": "influence; the Korean term page glosses the same word as thickness",
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-jitsuri|territory",
+      "type": "DENOTES",
+      "from": "term-ja-jitsuri",
+      "to": "territory",
+      "status": "active",
+      "preferred": false,
+      "sense": "secured territory; literally 'real profit'",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shi-di|territory",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shi-di",
+      "to": "territory",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shi-di|territory",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shi-di",
+      "to": "territory",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-di-pan|territory",
+      "type": "DENOTES",
+      "from": "term-zh-hans-di-pan",
+      "to": "territory",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-di-pan|territory",
+      "type": "DENOTES",
+      "from": "term-zh-hant-di-pan",
+      "to": "territory",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-jip|territory",
+      "type": "DENOTES",
+      "from": "term-ko-jip",
+      "to": "territory",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-moyang|moyo",
+      "type": "DENOTES",
+      "from": "term-ko-moyang",
+      "to": "moyo",
+      "status": "active",
+      "preferred": true,
+      "sense": "framework; the same word means shape",
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qian-xiao|reduction",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qian-xiao",
+      "to": "reduction",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qian-xiao|reduction",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qian-xiao",
+      "to": "reduction",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qin-xiao|reduction",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qin-xiao",
+      "to": "reduction",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qin-xiao|reduction",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qin-xiao",
+      "to": "reduction",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-qin-ru|invasion",
+      "type": "DENOTES",
+      "from": "term-zh-hans-qin-ru",
+      "to": "invasion",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-qin-ru|invasion",
+      "type": "DENOTES",
+      "from": "term-zh-hant-qin-ru",
+      "to": "invasion",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|endgame-value|endgame",
+      "type": "PART_OF",
+      "from": "endgame-value",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|endgame-value|counting",
+      "type": "REQUIRES",
+      "from": "endgame-value",
+      "to": "counting",
+      "status": "active",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|endgame-value|sente",
+      "type": "REQUIRES",
+      "from": "endgame-value",
+      "to": "sente",
+      "status": "active",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|endgame-value|gote",
+      "type": "REQUIRES",
+      "from": "endgame-value",
+      "to": "gote",
+      "status": "active",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|endgame-order|endgame-value",
+      "type": "OVERLAPS_WITH",
+      "from": "endgame-order",
+      "to": "endgame-value",
+      "status": "active",
+      "note": "Endgame value is the size of one local play; endgame order is the whole-board choice of which play to make next. Values are the main input to the order, but the order also depends on sente, follow-ups and getting the last play at each size (tedomari).",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|counting|endgame-value",
+      "type": "OVERLAPS_WITH",
+      "from": "counting",
+      "to": "endgame-value",
+      "status": "active",
+      "note": "Counting covers estimating the whole score and scoring the finished game as well as sizing moves; endgame value is only the local size of a play, computed by comparing each player moving first.",
+      "sources": [
+        "src-sl-deiri-counting"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-endgame-value|endgame-value",
+      "type": "DENOTES",
+      "from": "term-en-endgame-value",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-move-value|endgame-value",
+      "type": "DENOTES",
+      "from": "term-en-move-value",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-swing-value|endgame-value",
+      "type": "DENOTES",
+      "from": "term-en-swing-value",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-miai-value|endgame-value",
+      "type": "DENOTES",
+      "from": "term-en-miai-value",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-deiri|endgame-value",
+      "type": "DENOTES",
+      "from": "term-ja-deiri",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-deiri-keisan|endgame-value",
+      "type": "DENOTES",
+      "from": "term-ja-deiri-keisan",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": false,
+      "sense": "deiri counting: the value taken as the full swing",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-miai-keisan|endgame-value",
+      "type": "DENOTES",
+      "from": "term-ja-miai-keisan",
+      "to": "endgame-value",
+      "status": "active",
+      "preferred": false,
+      "sense": "miai counting: the swing divided by the local tally",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|reverse-sente|endgame",
+      "type": "PART_OF",
+      "from": "reverse-sente",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-reverse-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|reverse-sente|sente",
+      "type": "REQUIRES",
+      "from": "reverse-sente",
+      "to": "sente",
+      "status": "active",
+      "sources": [
+        "src-sl-reverse-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|reverse-sente|gote",
+      "type": "REQUIRES",
+      "from": "reverse-sente",
+      "to": "gote",
+      "status": "active",
+      "sources": [
+        "src-sl-reverse-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|reverse-sente|endgame-value",
+      "type": "REQUIRES",
+      "from": "reverse-sente",
+      "to": "endgame-value",
+      "status": "active",
+      "sources": [
+        "src-sl-reverse-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-reverse-sente|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-en-reverse-sente",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-gyaku-sente|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-ja-gyaku-sente",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-gyaku-yose|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-ja-gyaku-yose",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ni-xian-shou|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ni-xian-shou",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ni-xian-shou|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ni-xian-shou",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ni-xian|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ni-xian",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ni-xian|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ni-xian",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ni-guan-zi|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ni-guan-zi",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ni-guan-zi|reverse-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ni-guan-zi",
+      "to": "reverse-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|double-sente|endgame",
+      "type": "PART_OF",
+      "from": "double-sente",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|double-sente|sente",
+      "type": "REQUIRES",
+      "from": "double-sente",
+      "to": "sente",
+      "status": "active",
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|double-sente|endgame-value",
+      "type": "REQUIRES",
+      "from": "double-sente",
+      "to": "endgame-value",
+      "status": "active",
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-double-sente|double-sente",
+      "type": "DENOTES",
+      "from": "term-en-double-sente",
+      "to": "double-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-sente-sente|double-sente",
+      "type": "DENOTES",
+      "from": "term-en-sente-sente",
+      "to": "double-sente",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ryo-sente|double-sente",
+      "type": "DENOTES",
+      "from": "term-ja-ryo-sente",
+      "to": "double-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shuangxian|double-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shuangxian",
+      "to": "double-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shuangxian|double-sente",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shuangxian",
+      "to": "double-sente",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-sente-sente"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|dame|endgame",
+      "type": "PART_OF",
+      "from": "dame",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-dame"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "REQUIRES|dame|territory",
+      "type": "REQUIRES",
+      "from": "dame",
+      "to": "territory",
+      "status": "active",
+      "sources": [
+        "src-sl-dame"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-dame|dame",
+      "type": "DENOTES",
+      "from": "term-en-dame",
+      "to": "dame",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-neutral-point|dame",
+      "type": "DENOTES",
+      "from": "term-en-neutral-point",
+      "to": "dame",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dame|dame",
+      "type": "DENOTES",
+      "from": "term-ja-dame",
+      "to": "dame",
+      "status": "active",
+      "preferred": true,
+      "sense": "neutral point",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dame-2|dame",
+      "type": "DENOTES",
+      "from": "term-ja-dame-2",
+      "to": "dame",
+      "status": "active",
+      "preferred": false,
+      "sense": "neutral point",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-dan-guan-2|dame",
+      "type": "DENOTES",
+      "from": "term-zh-hans-dan-guan-2",
+      "to": "dame",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-dan-guan-2|dame",
+      "type": "DENOTES",
+      "from": "term-zh-hant-dan-guan-2",
+      "to": "dame",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-gongbae|dame",
+      "type": "DENOTES",
+      "from": "term-ko-gongbae",
+      "to": "dame",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-korean-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|monkey-jump|endgame-tesuji",
+      "type": "IS_A",
+      "from": "monkey-jump",
+      "to": "endgame-tesuji",
+      "status": "active",
+      "sources": [
+        "src-sl-monkey-jump"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|monkey-jump|endgame",
+      "type": "PART_OF",
+      "from": "monkey-jump",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-monkey-jump"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|monkey-jump|watari",
+      "type": "OVERLAPS_WITH",
+      "from": "monkey-jump",
+      "to": "watari",
+      "status": "active",
+      "note": "A monkey jump is a first-line slide whose main aim is to reduce the opponent's edge territory; it can also link two second-line stones, and then it works as a watari. Watari is any connection underneath the opponent's stones, on the first three lines.",
+      "sources": [
+        "src-sl-monkey-jump"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-monkey-jump|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-en-monkey-jump",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sarusuberi|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-ja-sarusuberi",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-sarusuberi-2|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-ja-sarusuberi-2",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-monkey-jump"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-ozaru|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-ja-ozaru",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "large monkey jump",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-kozaru|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-ja-kozaru",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "small monkey jump (an ordinary knight's move to the first line)",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hans-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hant-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-da-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hans-da-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "large monkey jump",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-da-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hant-da-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "large monkey jump",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-xiao-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hans-xiao-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "small monkey jump",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-xiao-shen-tui|monkey-jump",
+      "type": "DENOTES",
+      "from": "term-zh-hant-xiao-shen-tui",
+      "to": "monkey-jump",
+      "status": "active",
+      "preferred": false,
+      "sense": "small monkey jump",
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|hane-connect|endgame",
+      "type": "PART_OF",
+      "from": "hane-connect",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-hane-tsugi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "USES|hane-connect|hane",
+      "type": "USES",
+      "from": "hane-connect",
+      "to": "hane",
+      "status": "active",
+      "sources": [
+        "src-sl-hane-tsugi"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-hane-connect|hane-connect",
+      "type": "DENOTES",
+      "from": "term-en-hane-connect",
+      "to": "hane-connect",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-hane-and-connect|hane-connect",
+      "type": "DENOTES",
+      "from": "term-en-hane-and-connect",
+      "to": "hane-connect",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-hanetsugi|hane-connect",
+      "type": "DENOTES",
+      "from": "term-ja-hanetsugi",
+      "to": "hane-connect",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "IS_A|endgame-tesuji|tesuji",
+      "type": "IS_A",
+      "from": "endgame-tesuji",
+      "to": "tesuji",
+      "status": "active",
+      "sources": [
+        "src-sl-endgame-tesuji"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "PART_OF|endgame-tesuji|endgame",
+      "type": "PART_OF",
+      "from": "endgame-tesuji",
+      "to": "endgame",
+      "status": "active",
+      "sources": [
+        "src-sl-endgame-tesuji"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-en-endgame-tesuji|endgame-tesuji",
+      "type": "DENOTES",
+      "from": "term-en-endgame-tesuji",
+      "to": "endgame-tesuji",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-ontology-design"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-shuban|endgame",
+      "type": "DENOTES",
+      "from": "term-ja-shuban",
+      "to": "endgame",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-zhong-pan|endgame",
+      "type": "DENOTES",
+      "from": "term-zh-hans-zhong-pan",
+      "to": "endgame",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-zhong-pan|endgame",
+      "type": "DENOTES",
+      "from": "term-zh-hant-zhong-pan",
+      "to": "endgame",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-yose-2|yose",
+      "type": "DENOTES",
+      "from": "term-ja-yose-2",
+      "to": "yose",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dame|liberties",
+      "type": "DENOTES",
+      "from": "term-ja-dame",
+      "to": "liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "liberty (the less common sense of dame)",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-dame-2|liberties",
+      "type": "DENOTES",
+      "from": "term-ja-dame-2",
+      "to": "liberties",
+      "status": "active",
+      "preferred": false,
+      "sense": "liberty (the less common sense of dame)",
+      "sources": [
+        "src-sl-japanese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-noritsu|efficiency",
+      "type": "DENOTES",
+      "from": "term-ja-noritsu",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-koritsu|efficiency",
+      "type": "DENOTES",
+      "from": "term-ja-koritsu",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": false,
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-xiao-lu|efficiency",
+      "type": "DENOTES",
+      "from": "term-zh-hans-xiao-lu",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-xiao-lu|efficiency",
+      "type": "DENOTES",
+      "from": "term-zh-hant-xiao-lu",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ko-hyoyul|efficiency",
+      "type": "DENOTES",
+      "from": "term-ko-hyoyul",
+      "to": "efficiency",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-efficiency"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-ping-heng|balance",
+      "type": "DENOTES",
+      "from": "term-zh-hans-ping-heng",
+      "to": "balance",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-ping-heng|balance",
+      "type": "DENOTES",
+      "from": "term-zh-hant-ping-heng",
+      "to": "balance",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-ja-junansei|flexibility",
+      "type": "DENOTES",
+      "from": "term-ja-junansei",
+      "to": "flexibility",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-flexibility"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hans-tan-xing|flexibility",
+      "type": "DENOTES",
+      "from": "term-zh-hans-tan-xing",
+      "to": "flexibility",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "DENOTES|term-zh-hant-tan-xing|flexibility",
+      "type": "DENOTES",
+      "from": "term-zh-hant-tan-xing",
+      "to": "flexibility",
+      "status": "active",
+      "preferred": true,
+      "sources": [
+        "src-sl-chinese-go-terms"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "RESULTS_IN|double-threat|miai",
+      "type": "RESULTS_IN",
+      "from": "double-threat",
+      "to": "miai",
+      "status": "active",
+      "sources": [
+        "src-sl-double-threat"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|live-or-connect|miai",
+      "type": "OVERLAPS_WITH",
+      "from": "live-or-connect",
+      "to": "miai",
+      "status": "active",
+      "note": "Live or connect is one use of miai in life and death: the two ways to safety are miai. Miai is the general structure of two equivalent options; live or connect is the specific defensive technique.",
+      "sources": [
+        "src-sl-living-techniques"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|gain-tempo-to-live|kikashi",
+      "type": "OVERLAPS_WITH",
+      "from": "gain-tempo-to-live",
+      "to": "kikashi",
+      "status": "active",
+      "note": "The threats used to gain time are usually kikashi. Kikashi is any forcing move that gains something; here the gain is specifically the move needed to make life.",
+      "sources": [
+        "src-sl-play-kikashi-before-living"
+      ],
+      "since": "0.3.0"
+    },
+    {
+      "id": "OVERLAPS_WITH|sente|tenuki",
+      "type": "OVERLAPS_WITH",
+      "from": "sente",
+      "to": "tenuki",
+      "status": "active",
+      "note": "The Sente page calls declining a local reply to play first elsewhere 'taking sente'. Sente is having the free choice of where to play; tenuki is the act of using it away from the local position, which may be right or wrong depending on what the local follow-up is worth.",
+      "sources": [
+        "src-seed-v0-1"
+      ],
+      "since": "0.3.0"
     }
   ],
   "sources": [
@@ -35660,6 +40341,222 @@
       "kind": "web",
       "title": "Sensei's Library: Overplay",
       "url": "https://senseis.xmp.net/?Overplay"
+    },
+    {
+      "id": "src-sl-tenuki",
+      "kind": "web",
+      "title": "Sensei's Library: Tenuki",
+      "url": "https://senseis.xmp.net/?Tenuki"
+    },
+    {
+      "id": "src-sl-kikashi",
+      "kind": "web",
+      "title": "Sensei's Library: Kikashi",
+      "url": "https://senseis.xmp.net/?Kikashi"
+    },
+    {
+      "id": "src-sl-aji-keshi",
+      "kind": "web",
+      "title": "Sensei's Library: Aji keshi",
+      "url": "https://senseis.xmp.net/?AjiKeshi"
+    },
+    {
+      "id": "src-sl-bad-aji",
+      "kind": "web",
+      "title": "Sensei's Library: Bad Aji",
+      "url": "https://senseis.xmp.net/?BadAji"
+    },
+    {
+      "id": "src-sl-probe",
+      "kind": "web",
+      "title": "Sensei's Library: Probe (page name Yosumiru)",
+      "url": "https://senseis.xmp.net/?Yosumiru"
+    },
+    {
+      "id": "src-sl-big-point",
+      "kind": "web",
+      "title": "Sensei's Library: Big Point",
+      "url": "https://senseis.xmp.net/?BigPoint"
+    },
+    {
+      "id": "src-sl-urgent-point",
+      "kind": "web",
+      "title": "Sensei's Library: Urgent Point",
+      "url": "https://senseis.xmp.net/?UrgentPoint"
+    },
+    {
+      "id": "src-sl-play-urgent-moves-before-big-moves",
+      "kind": "web",
+      "title": "Sensei's Library: Play urgent moves before big moves",
+      "url": "https://senseis.xmp.net/?PlayUrgentMovesBeforeBigMoves"
+    },
+    {
+      "id": "src-sl-wall",
+      "kind": "web",
+      "title": "Sensei's Library: Wall",
+      "url": "https://senseis.xmp.net/?Wall"
+    },
+    {
+      "id": "src-sl-extension-from-a-wall",
+      "kind": "web",
+      "title": "Sensei's Library: Extension From a Wall",
+      "url": "https://senseis.xmp.net/?ExtensionFromAWall"
+    },
+    {
+      "id": "src-sl-play-away-from-thickness",
+      "kind": "web",
+      "title": "Sensei's Library: Play away from thickness",
+      "url": "https://senseis.xmp.net/?PlayAwayFromThickness"
+    },
+    {
+      "id": "src-sl-dont-use-thickness-to-make-territory",
+      "kind": "web",
+      "title": "Sensei's Library: Don't use thickness to make territory",
+      "url": "https://senseis.xmp.net/?DontUseThicknessToMakeTerritory"
+    },
+    {
+      "id": "src-sl-33-point-invasion",
+      "kind": "web",
+      "title": "Sensei's Library: 33 Point Invasion",
+      "url": "https://senseis.xmp.net/?33PointInvasion"
+    },
+    {
+      "id": "src-sl-44-point-33-invasion-joseki",
+      "kind": "web",
+      "title": "Sensei's Library: 4-4 Point 3-3 Invasion Joseki",
+      "url": "https://senseis.xmp.net/?44Point33InvasionJoseki"
+    },
+    {
+      "id": "src-sl-strategy",
+      "kind": "web",
+      "title": "Sensei's Library: Strategy",
+      "url": "https://senseis.xmp.net/?Strategy"
+    },
+    {
+      "id": "src-sl-whole-board-thinking",
+      "kind": "web",
+      "title": "Sensei's Library: Whole Board Thinking",
+      "url": "https://senseis.xmp.net/?WholeBoardThinking"
+    },
+    {
+      "id": "src-kajiwara-direction-of-play",
+      "kind": "book",
+      "title": "Kajiwara Takeo, The Direction of Play",
+      "locator": "preface (named on Sensei's Library: Direction of Play as the book that coined the phrase)"
+    },
+    {
+      "id": "src-sl-yose",
+      "kind": "web",
+      "title": "Sensei's Library: Yose",
+      "url": "https://senseis.xmp.net/?Yose"
+    },
+    {
+      "id": "src-sl-basic-endgame-theory",
+      "kind": "web",
+      "title": "Sensei's Library: Basic endgame theory",
+      "url": "https://senseis.xmp.net/?BasicEndgameTheory"
+    },
+    {
+      "id": "src-sl-deiri-counting",
+      "kind": "web",
+      "title": "Sensei's Library: Deiri Counting",
+      "url": "https://senseis.xmp.net/?DeiriCounting"
+    },
+    {
+      "id": "src-sl-miai-counting",
+      "kind": "web",
+      "title": "Sensei's Library: Miai counting",
+      "url": "https://senseis.xmp.net/?MiaiCounting"
+    },
+    {
+      "id": "src-sl-value-of-a-move",
+      "kind": "web",
+      "title": "Sensei's Library: Value (alias Value of a Move)",
+      "url": "https://senseis.xmp.net/?ValueOfAMove"
+    },
+    {
+      "id": "src-sl-reverse-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Reverse Sente",
+      "url": "https://senseis.xmp.net/?ReverseSente"
+    },
+    {
+      "id": "src-sl-sente-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Sente Sente (alias Double Sente)",
+      "url": "https://senseis.xmp.net/?DoubleSente"
+    },
+    {
+      "id": "src-sl-double-sente-is-relative",
+      "kind": "web",
+      "title": "Sensei's Library: Double Sente is Relative",
+      "url": "https://senseis.xmp.net/?DoubleSenteIsRelative"
+    },
+    {
+      "id": "src-sl-dame",
+      "kind": "web",
+      "title": "Sensei's Library: Dame",
+      "url": "https://senseis.xmp.net/?Dame"
+    },
+    {
+      "id": "src-sl-monkey-jump",
+      "kind": "web",
+      "title": "Sensei's Library: Monkey Jump",
+      "url": "https://senseis.xmp.net/?MonkeyJump"
+    },
+    {
+      "id": "src-sl-hane-tsugi",
+      "kind": "web",
+      "title": "Sensei's Library: Hane tsugi",
+      "url": "https://senseis.xmp.net/?Hanetsugi"
+    },
+    {
+      "id": "src-sl-endgame-tesuji",
+      "kind": "web",
+      "title": "Sensei's Library: Endgame tesuji",
+      "url": "https://senseis.xmp.net/?EndgameTesuji"
+    },
+    {
+      "id": "src-sl-tedomari",
+      "kind": "web",
+      "title": "Sensei's Library: Tedomari",
+      "url": "https://senseis.xmp.net/?Tedomari"
+    },
+    {
+      "id": "src-ogawa-davies-endgame",
+      "kind": "book",
+      "title": "Ogawa and Davies, The Endgame (Elementary Go Series, vol. 6; Ishi Press 1976, Kiseido 2000)",
+      "locator": "the book's description of the endgame as many small boundary battles between separate territories, as quoted by Sensei's Library (Endgame; Basic endgame theory); page not given there"
+    },
+    {
+      "id": "src-sl-principles",
+      "kind": "web",
+      "title": "Sensei's Library: Principles",
+      "url": "https://senseis.xmp.net/?Principles"
+    },
+    {
+      "id": "src-sl-proverbs",
+      "kind": "web",
+      "title": "Sensei's Library: Go Proverbs",
+      "url": "https://senseis.xmp.net/?Proverbs"
+    },
+    {
+      "id": "src-sl-tewari",
+      "kind": "web",
+      "title": "Sensei's Library: Tewari",
+      "url": "https://senseis.xmp.net/?Tewari"
+    },
+    {
+      "id": "src-sl-balance",
+      "kind": "web",
+      "title": "Sensei's Library: Balance",
+      "url": "https://senseis.xmp.net/?Balance"
+    },
+    {
+      "id": "src-sl-flexibility",
+      "kind": "web",
+      "title": "Sensei's Library: Flexibility",
+      "url": "https://senseis.xmp.net/?Flexibility"
     }
   ],
   "styleDimensions": [
@@ -36446,6 +41343,86 @@
       "version": "0.3.0",
       "at": "2026-11-30",
       "note": "Phase 1, slice 1d: terms added."
+    },
+    {
+      "op": "add",
+      "ids": [
+        "tenuki",
+        "kikashi",
+        "aji-keshi",
+        "yosu-miru",
+        "bad-aji",
+        "miai",
+        "big-point-vs-urgent",
+        "wall",
+        "play-away-from-thickness",
+        "early-three-three",
+        "endgame-value",
+        "reverse-sente",
+        "double-sente",
+        "dame",
+        "monkey-jump",
+        "hane-connect",
+        "endgame-tesuji"
+      ],
+      "version": "0.3.0",
+      "at": "2026-12-01",
+      "note": "Phase 1, slice 1e."
+    },
+    {
+      "op": "edit",
+      "ids": [
+        "initiative",
+        "sente",
+        "gote",
+        "aji",
+        "timing",
+        "whole-board-strategy",
+        "fuseki",
+        "joseki",
+        "direction-of-play",
+        "thickness",
+        "influence",
+        "territory",
+        "moyo",
+        "reduction",
+        "invasion",
+        "positional-judgment",
+        "endgame",
+        "endgame-order",
+        "yose",
+        "counting",
+        "liberties",
+        "principles",
+        "efficiency",
+        "balance",
+        "flexibility",
+        "capturing",
+        "connection-and-cutting"
+      ],
+      "version": "0.3.0",
+      "at": "2026-12-01",
+      "note": "Phase 1, slice 1e: terms added."
+    },
+    {
+      "op": "edit",
+      "ids": [
+        "sente",
+        "gote",
+        "aji",
+        "joseki",
+        "thickness",
+        "reduction",
+        "endgame-order",
+        "yose",
+        "principles",
+        "efficiency",
+        "balance",
+        "flexibility"
+      ],
+      "version": "0.3.0",
+      "at": "2026-11-30",
+      "note": "Phase 1, slice 1e: definitions revised against Sensei's Library pages (owner approved). The unsupported link aji SUPPORTS flexibility was removed."
     }
   ]
 }
