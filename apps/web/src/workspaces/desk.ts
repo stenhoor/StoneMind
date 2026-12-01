@@ -11,6 +11,8 @@ import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
 import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
+import type { GameSession } from '@stonemind/session';
+import { TreePanel } from '../panels/tree.js';
 import { ReviewSession } from '../review/app.js';
 import { type GobanType, OPTIONAL_PANELS, PANELS, type PanelName, startingPresets } from './presets.js';
 import { PresetStore } from './store.js';
@@ -23,6 +25,8 @@ export interface WorkspaceSession extends EventTarget {
   /** The game panel. */
   readonly panel: HTMLElement;
   readonly name: string;
+  /** Its game, for the panels; null before there is one. A `change` event follows when it may have changed. */
+  readonly gameSession: GameSession | null;
   /** The engine it plays or analyses with, if any. */
   readonly engineId: string | null;
   /** That engine as the Layouts bar names it, or null with none. */
@@ -58,6 +62,8 @@ interface Entry {
   readonly session: WorkspaceSession;
   readonly page: HTMLElement;
   readonly tiles: SmTiles;
+  /** Its panels that watch its game, let go when it closes. */
+  readonly panels: readonly { dispose(): void }[];
 }
 
 /** How long after a change the workspaces are saved: changes closer together are saved once. */
@@ -158,15 +164,18 @@ export class Desk {
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
-    // closes them. What each shows comes in the later steps.
+    // closes them. The game tree is built (step 4); what the others show comes in the later steps.
+    const tree = new TreePanel(session, { choosable: workspace.type === 'review' });
+    tiles.setPanel('tree', tree.element, PANELS.tree, { closable: true });
     for (const p of OPTIONAL_PANELS) {
+      if (p === 'tree') continue;
       tiles.setPanel(p, el('div', { className: 'desk-panel-soon' }, el('p', { className: 'sm-secondary' }, `${PANELS[p]} isn’t built yet.`)), PANELS[p], { closable: true });
     }
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
     const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles };
+    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree] };
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
       this.#changed();
@@ -251,6 +260,7 @@ export class Desk {
     const at = this.#entries.findIndex((e) => e.workspace.id === id);
     const entry = this.#entries[at];
     if (!entry) return;
+    for (const p of entry.panels) p.dispose();
     entry.session.dispose();
     entry.page.remove();
     this.#entries.splice(at, 1);

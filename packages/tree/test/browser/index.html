@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tree kit test page</title>
+  <link rel="stylesheet" href="../../../brand/tokens/tokens.css">
+  <link rel="stylesheet" href="../../../brand/styles/components.css">
+  <link rel="stylesheet" href="../../styles/tree.css">
+  <style>
+    /* Test scaffolding only: a box of a set size for the tree to fill, on glass as in a workspace's tile. */
+    body { margin: 0; background: var(--table); }
+    #box { width: 600px; height: 300px; display: flex; flex-direction: column; }
+  </style>
+  <script type="module">
+    // The browser tests drive the kit through window.kit: mount(root) draws a tree of plain nodes ({ name, children })
+    // in the box, each node's label its depth, dark and light by turns, a dot on names ending in "*"; a tree-choose
+    // event sets `current`, as an app would, and every one is kept in window.chosen. game(moves, variations, length)
+    // builds a game-shaped tree: a main line with `variations` lines of `length` moves at each move.
+    import * as tree from '../../dist/index.js';
+    import '../../dist/view.js';
+    window.chosen = [];
+    const look = (index) => (id) => {
+      const depth = index.depth(id);
+      const name = index.node(id).name;
+      return { label: id === index.root ? '' : String(depth), tone: id === index.root ? 'plain' : depth % 2 ? 'dark' : 'light', dot: name.endsWith('*'), name: `Node ${name}` };
+    };
+    window.kit = {
+      ...tree,
+      mount(root, { current = 0, choosable = true } = {}) {
+        const index = new tree.TreeIndex(root);
+        const el = document.createElement('sm-game-tree');
+        document.getElementById('box').replaceChildren(el);
+        el.choosable = choosable;
+        el.current = current;
+        el.show(index, look(index));
+        el.addEventListener('tree-choose', (e) => {
+          window.chosen.push(e.detail.id);
+          el.current = e.detail.id;
+        });
+        window.view = el;
+        window.index = index;
+        return index.size;
+      },
+      game(moves, variations, length) {
+        const line = (prefix, n, tail = []) => {
+          let node = { name: `${prefix}${n}`, children: tail };
+          for (let i = n - 1; i >= 1; i--) node = { name: `${prefix}${i}`, children: [node] };
+          return node;
+        };
+        let next = null;
+        for (let m = moves; m >= 1; m--) {
+          const kids = next ? [next] : [];
+          for (let v = 0; v < variations; v++) kids.push(line(`v${m}.${v}.`, length));
+          next = { name: `m${m}`, children: kids };
+        }
+        return { name: 'start', children: [next] };
+      },
+    };
+    document.body.dataset.ready = 'true';
+  </script>
+</head>
+<body><div id="box" class="sm-glass"></div></body>
+</html>
