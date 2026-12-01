@@ -1,9 +1,13 @@
 # @stonemind/workspace
 
-The workspace kit, step 1 of `docs/StoneMind-App-Build-Plan-M4.md`: how a workspace's panels tile its space, the
-layout presets of each device profile, and a workspace's layout state, as plain data with no DOM. It holds no Go
-knowledge: panels and goban types are names the app gives. The drawing (tiles, dragged splits, tabs) comes in step 2;
-the app's workspaces, and its starting presets, in step 3.
+The workspace kit, steps 1 and 2 of `docs/StoneMind-App-Build-Plan-M4.md`. It has two parts:
+- **The model** (`@stonemind/workspace`), plain data with no DOM: how a workspace's panels tile its space, the layout
+  presets of each device profile, and a workspace's layout state.
+- **The drawing** (`@stonemind/workspace/view` and `@stonemind/workspace/workspace.css`): `<sm-tiles>`, a custom
+  element that lays out a workspace's tiles, with dragged splits, tabs, and maximise and restore.
+
+It holds no Go knowledge: panels and goban types are names the app gives. The app's workspaces, and its starting
+presets, come in step 3.
 
 ## What it has
 
@@ -37,11 +41,31 @@ the app's workspaces, and its starting presets, in step 3.
   it is, and refuse the whole thing if there is one. `readPresets` leaves a damaged preset out, never half-used, and
   reads the rest.
 
-The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42.
+### The drawing
+
+- **`<sm-tiles>`** (light DOM). Load the brand's `tokens.css` and `components.css`, then `workspace.css`.
+  - **`setPanel(name, element, label?)`** registers a panel's element, and the name its tab shows.
+  - **`workspace`** (property) draws a workspace, and gives back the one drawn now.
+  - **The `tiles-change` event** brings the new workspace after every change the player makes, with its cause
+    (`ratio`, `tab`, `maximise`, `restore` or `focus`), for the app to keep. A drag announces once, when it ends.
+- **Tiles** are glass, placed from the model's geometry (`rects`, with an 8px gap), and placed again when the
+  element's size changes. Each has its panels as tabs and a button that maximises it or restores the layout. The tile
+  the player last used, by pointer or keyboard, is the workspace's focused tile.
+- **Splits** are dragged with the pointer, and moved with the arrow keys (2% a press), Home and End when focused, as
+  the ARIA window splitter does. No tile is made smaller than 160 by 120 pixels (`fitRatio`).
+- **Tabs** follow the ARIA tabs pattern: only the showing tab is in the Tab order, and the arrow keys, Home and End
+  move to a tab and show it.
+- **A panel's element is kept**, and moved between tiles, never rebuilt, so its own state (a text field, a scroll
+  position) survives any change of layout.
+- **Colours** all come from the brand's tokens.
+
+The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42 (the model) and §45 (the drawing).
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/` (22 tests, about 1.2 s with the build).
+`npm run check`: typecheck, build, then `node --test` on `dist/` (23 tests, about 1.2 s with the build). `npm run e2e`:
+the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI runs it). There are 4 tests
+a browser, taking about 5 s for Chromium and Firefox together.
 
 - **Layouts:** reading order and ids; splitting right and below; tabs added, shown, moved and removed; tiles removed
   at any depth; the last tile kept; ratios set within limits and put back from a preset; every refusal.
@@ -52,6 +76,13 @@ The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42.
   and left out; files that can't be used (not JSON, another version, another profile); export and import.
 - **Workspaces:** a new one; dragging and Reset splits leaving the preset alone; maximise and restore; added panels;
   switching presets, with extra panels kept and the focused panel showing; the JSON read back and damaged ones refused.
+- **The stylesheet** (node): every colour, and every variable it uses, is one of the brand's tokens.
+- **The drawing in browsers:**
+  - tiles placed exactly as the model places them, at a phone's, a tablet's and a desktop's size, with their tabs,
+    panels and dividers and their roles;
+  - splits dragged and moved by keyboard, fitted at the minimum tile size, announced once a drag;
+  - tabs by click and keyboard, the Tab order, a panel registered after the workspace naming it, the focused tile;
+  - maximise and restore, and a panel keeping its element and its text when its tab moves to another tile.
 - **The tests can fail:** seven deliberate breaks of the built kit were each caught:
   - removing a tile keeping the wrong part;
   - ratios not kept within limits;
@@ -61,9 +92,15 @@ The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42.
   - switching preset dropping the extra panels;
   - a removed tile left maximised.
 
+  Three breaks of the drawing were each caught by the browser tests: dragged splits not fitted, every tab's panel
+  shown, and every tab in the Tab order.
+
 ## Depends on
 
-Nothing. No outside packages.
+Nothing. No outside packages. Dev only:
+- `@stonemind/brand`: the stylesheet test reads its tokens, and the browser tests load its stylesheets. Pages that use
+  the drawing load the brand's stylesheets themselves.
+- `playwright` 1.65.0 (Apache-2.0): browser tests, as the goban kit and the app use it.
 
 ## Used by
 

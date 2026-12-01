@@ -741,7 +741,23 @@ Interim: `packages/ontology/src/ontology.json`, `packages/ontology/test/ontology
   `EXTERNAL_MATCH_KINDS`: an additive change, so `@stonemind/domain` is 0.1.1, `@stonemind/ontology` 0.3.0 (new
   validator rule, new data) and `@stonemind/provider-sdk` 0.0.3 (only the pinned dependency changed).
 
-## 45. Ontology: the general vocabulary as glossary entries (Phase 1b)
+## 45. The workspace kit's drawing: what it decides (packages/workspace, Milestone 4 step 2)
+
+Decided in the code, where the design and the Milestone 4 plan leave it open:
+- **Tiles are placed in pixels from the model's geometry** (`rects`), not by nested CSS flex boxes, so the drawing is
+  exactly what the model computes, and the model's minimum sizes (`fitRatio`) hold on screen. The element places them
+  again when its size changes (`ResizeObserver`).
+- **Sizes:** an 8px gap between parts (the dividers sit in it, with a hit area reaching 14px past each side for
+  fingers); no tile dragged below 160 by 120 pixels; the arrow keys move a split by 2% of its space.
+- **Tabs show when chosen by the arrow keys** (the ARIA pattern's automatic activation): showing a panel costs nothing,
+  as its element is already built.
+- **The focused tile** is the one last used by pointer or keyboard, and has a focus-coloured edge, so the player can
+  see where an added panel will go.
+- **No minimise button:** minimise isn't modelled (§42). Each tile has one button, maximise or restore.
+- **One `tiles-change` event per change,** with the new workspace; a drag announces once, when it ends. The app keeps
+  the workspace (and, from step 3, saves it).
+
+## 46. Ontology: the general vocabulary as glossary entries (Phase 1b)
 
 - **Format (owner's choice):** a general word that is not a concept (komi, nigiri, byo-yomi, kyu) is a `GlossaryEntry`: an
   id, a topic, an original definition, an optional note, sources, and the terms that name it. Terms stay per language;
@@ -773,4 +789,3 @@ Interim: `packages/ontology/src/ontology.json`, `packages/ontology/test/ontology
 - **Versions:** `glossary` is a required field of the document, which breaks code that builds an `OntologyDocument`, so
   `@stonemind/domain` is 0.2.0 and `@stonemind/ontology` 0.4.0; `@stonemind/provider-sdk` 0.0.4 takes only the pinned
   dependency. Ontology data is 0.5.0.
-
