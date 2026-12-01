@@ -1,0 +1,112 @@
+/* The workspace kit's drawing (src/view.ts), on the brand's tokens. Load after tokens.css and components.css.
+   Every colour is a token (test/css.test.mjs). Tiles are glass over the table, as the brand's panels are; they are
+   placed by the element, from the model's geometry, so this sheet gives them no size or position of their own. */
+
+sm-tiles,
+.sm-tiles {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sm-tile {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* The header and the panel space themselves; the glass's own padding would crowd the tabs. */
+  padding: 0;
+}
+.sm-tile[hidden],
+.sm-tiles-divider[hidden],
+.sm-tile-panel[hidden] { display: none; }
+.sm-tile.is-focused { border-color: var(--focus); }
+
+/* The tabs, and the maximise or restore button. */
+.sm-tile-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) 0 var(--space-2);
+  min-width: 0;
+}
+.sm-tile-tabs {
+  flex: 1 1 auto;
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.sm-tile-tab {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+.sm-tile-tab:hover { color: var(--text); background: var(--glass-well); }
+.sm-tile-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--primary); }
+.sm-tile-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sm-tile-toggle { flex: none; }
+.sm-tile-toggle svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.sm-tile-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sm-tile-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+}
+
+/* A divider fills the gap between two parts. Its hit area reaches past the gap, so it is easy to take with a finger. */
+.sm-tiles-divider {
+  position: absolute;
+  box-sizing: border-box;
+  touch-action: none;
+  z-index: 1;
+}
+.sm-tiles-divider::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+}
+.sm-tiles-divider[data-side="below"]::before { inset: -14px 0; }
+.sm-tiles-divider[data-side="right"] { cursor: col-resize; }
+.sm-tiles-divider[data-side="below"] { cursor: row-resize; }
+/* The grip: a short line in the middle of the gap, stronger while it is used. */
+.sm-tiles-divider::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 20px) 2px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-edge);
+}
+.sm-tiles-divider[data-side="below"]::after { inset: 2px calc(50% - 20px); }
+.sm-tiles-divider:hover::after,
+.sm-tiles-divider:focus-visible::after,
+.sm-tiles.is-dragging .sm-tiles-divider:focus::after { background: var(--primary); }
+.sm-tiles-divider:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-radius: var(--radius-pill); }
+.sm-tiles.is-dragging { user-select: none; -webkit-user-select: none; }

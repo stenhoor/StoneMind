@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Workspace kit test page</title>
+  <link rel="stylesheet" href="../../../brand/tokens/tokens.css">
+  <link rel="stylesheet" href="../../../brand/styles/components.css">
+  <link rel="stylesheet" href="../../styles/workspace.css">
+  <style>
+    /* Test scaffolding only: a box of a set size for the tiles to fill, on the table. */
+    body { margin: 0; background: var(--table); }
+    #box { width: 1000px; height: 600px; }
+  </style>
+  <script type="module">
+    // The browser tests drive the kit through window.kit: mount(workspace, panels) puts an <sm-tiles> in the box with
+    // plain panels (a heading and a text field each, so a panel's own state can be checked), and every tiles-change
+    // event is kept in window.changes.
+    import * as logic from '../../dist/index.js';
+    import { MIN_TILE, TILE_GAP, KEY_STEP } from '../../dist/view.js';
+    window.changes = [];
+    window.kit = {
+      ...logic,
+      MIN_TILE,
+      TILE_GAP,
+      KEY_STEP,
+      mount(workspace, labels = {}) {
+        const box = document.getElementById('box');
+        const tiles = document.createElement('sm-tiles');
+        for (const panel of logic.panels(workspace.layout)) {
+          const el = document.createElement('div');
+          el.className = 'test-panel';
+          el.dataset.name = panel;
+          const h = document.createElement('h2');
+          h.textContent = labels[panel] ?? panel;
+          const input = document.createElement('input');
+          input.setAttribute('aria-label', `${labels[panel] ?? panel} text`);
+          el.append(h, input);
+          tiles.setPanel(panel, el, labels[panel] ?? panel);
+        }
+        tiles.workspace = workspace;
+        box.replaceChildren(tiles);
+        window.tiles = tiles;
+        return tiles;
+      },
+    };
+    document.getElementById('box').addEventListener('tiles-change', (e) => window.changes.push({ cause: e.detail.cause, workspace: e.detail.workspace }));
+    document.body.dataset.ready = 'true';
+  </script>
+</head>
+<body><div id="box"></div></body>
+</html>
