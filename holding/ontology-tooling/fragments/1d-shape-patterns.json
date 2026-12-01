@@ -1,0 +1,200 @@
+{
+  "slice": "1d-shape-patterns",
+  "sources": [
+    { "id": "src-sl-japanese-go-terms", "kind": "web", "title": "Sensei's Library: Japanese Go Terms", "url": "https://senseis.xmp.net/?JapaneseGoTerms" },
+    { "id": "src-sl-chinese-go-terms", "kind": "web", "title": "Sensei's Library: Chinese Go Terms", "url": "https://senseis.xmp.net/?ChineseGoTerms" },
+    { "id": "src-sl-korean-go-terms", "kind": "web", "title": "Sensei's Library: Korean Go Terms", "url": "https://senseis.xmp.net/?KoreanGoTerms" },
+    { "id": "src-sl-shape", "kind": "web", "title": "Sensei's Library: Shape", "url": "https://senseis.xmp.net/?Shape" },
+    { "id": "src-sl-bad-shape", "kind": "web", "title": "Sensei's Library: Bad Shape", "url": "https://senseis.xmp.net/?BadShape" },
+    { "id": "src-sl-empty-triangle", "kind": "web", "title": "Sensei's Library: Empty triangle", "url": "https://senseis.xmp.net/?EmptyTriangle" },
+    { "id": "src-sl-good-empty-triangle", "kind": "web", "title": "Sensei's Library: Good Empty Triangle", "url": "https://senseis.xmp.net/?GoodEmptyTriangle" },
+    { "id": "src-sl-tigers-mouth", "kind": "web", "title": "Sensei's Library: Tiger's mouth", "url": "https://senseis.xmp.net/?TigersMouth" },
+    { "id": "src-sl-hanging-connection", "kind": "web", "title": "Sensei's Library: Hanging connection", "url": "https://senseis.xmp.net/?HangingConnection" },
+    { "id": "src-sl-bamboo-joint", "kind": "web", "title": "Sensei's Library: Bamboo joint", "url": "https://senseis.xmp.net/?BambooJoint" },
+    { "id": "src-sl-bamboo-joint-short-of-liberties", "kind": "web", "title": "Sensei's Library: The bamboo joint may be short of liberties", "url": "https://senseis.xmp.net/?TheBambooJointMayBeShortOfLiberties" },
+    { "id": "src-sl-dynamic-nature-of-shape", "kind": "web", "title": "Sensei's Library: Dynamic Nature of Shape", "url": "https://senseis.xmp.net/?DynamicNatureOfShape" },
+    { "id": "src-sl-ponnuki", "kind": "web", "title": "Sensei's Library: Ponnuki", "url": "https://senseis.xmp.net/?Ponnuki" },
+    { "id": "src-sl-dango", "kind": "web", "title": "Sensei's Library: Dango", "url": "https://senseis.xmp.net/?Dango" },
+    { "id": "src-sl-table-shape", "kind": "web", "title": "Sensei's Library: Table shape", "url": "https://senseis.xmp.net/?TableShape" }
+  ],
+  "nodes": [
+    {
+      "id": "empty-triangle",
+      "kind": "Pattern",
+      "definition": "Three stones of one colour that fill three points of a 2x2 square in an L, with the fourth point empty; if the opponent holds that fourth point the shape is a full triangle and not this pattern. Compared with three stones in a row it works less efficiently and has fewer liberties, so it can leave the stones open to pressure on their liberties. Sensei's Library also collects many positions where making an empty triangle was the right move, for example when it is the vital point or late in the game, so whether it was right depends on the position.",
+      "detectability": "high",
+      "detectionNote": "Scan every 2x2 window for three stones of one colour and an empty fourth point; a fourth point held by the opponent (full triangle) does not match.",
+      "commonMisunderstandings": [
+        "Treating every empty triangle as a mistake: Sensei's Library has a page of positions where it is the vital point or the correct local move."
+      ],
+      "attributes": { "stones": 3 },
+      "sources": ["src-sl-empty-triangle", "src-sl-good-empty-triangle", "src-sl-bad-shape", "src-sl-chinese-go-terms", "src-sl-japanese-go-terms", "src-sl-korean-go-terms"],
+      "relations": [
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.7 },
+        { "type": "EXERCISES", "to": "efficiency", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "shortage-of-liberties", "weight": 0.3 }
+      ],
+      "terms": {
+        "en": { "preferred": "Empty triangle" },
+        "ja": [
+          { "written": "空き三角", "reading": "あき さんかく", "preferred": true },
+          { "written": "アキ三角", "reading": "あき さんかく" }
+        ],
+        "zh": [ { "hans": "空三角", "hant": "空三角", "pinyin": "kōng sān jiǎo", "preferred": true } ],
+        "ko": [ { "written": "빈삼각", "mr": "Pinsamgak", "preferred": true } ]
+      },
+      "uncertain": [
+        "Sensei's Library files the page under the path 'Mistake' and says most people call it bad; the definition keeps it neutral per D32 and points to the Good Empty Triangle page.",
+        "The Good Empty Triangle page links good empty triangles to the Japanese term guzumi; guzumi is not added here."
+      ]
+    },
+    {
+      "id": "tigers-mouth",
+      "kind": "Pattern",
+      "definition": "Three stones of one colour on three of the four points next to an empty point, made by two diagonal steps in different directions, so that an opponent stone played on the empty point would be in atari at once. Its most common use is the hanging connection, which guards a cutting point indirectly and reaches further than a solid connection, at the cost of leaving a point the opponent can peep at. Whether it was the right way to connect or block depends on the position.",
+      "detectability": "high",
+      "detectionNote": "Find an empty point with exactly three same-colour stones among its four neighbours, the two outer ones on a line one point apart; the edge of the board can stand in for a missing stone in edge variants.",
+      "attributes": { "stones": 3 },
+      "sources": ["src-sl-tigers-mouth", "src-sl-hanging-connection", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "relations": [
+        { "type": "EXERCISES", "to": "connection-shape", "weight": 0.7 },
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "cutting-points", "weight": 0.4 }
+      ],
+      "terms": {
+        "en": { "preferred": "Tiger's mouth", "alt": ["Tiger shape"] },
+        "ja": [ { "written": "猫の顔", "reading": "ねこ の かお", "preferred": true } ],
+        "zh": [
+          { "hans": "虎口", "hant": "虎口", "pinyin": "hǔ kǒu", "preferred": true },
+          { "hans": "虎", "hant": "虎", "pinyin": "hǔ" }
+        ],
+        "ko": [ { "written": "호구", "preferred": true, "termSource": "src-sl-tigers-mouth" } ]
+      },
+      "uncertain": [
+        "No single Japanese term for the shape was found. 猫の顔 (neko no kao) is glossed on the Japanese terms page as a tiger's mouth not touching the opponent's stones, so it may be narrower than this node. カケツギ (kaketsugi) names the hanging connection and ワリコミ the push-through; both were left out as move names.",
+        "The Tiger's mouth page also calls pushing through into the opponent's shape a tiger's mouth; that sense is not covered here.",
+        "EXERCISES cutting-points rests on the Hanging connection page, which calls the hanging connection an application of the tiger's mouth that defends a cutting point.",
+        "Korean 호구 comes from the Tiger's mouth page; the Korean terms page has no entry, so no McCune-Reischauer form is given.",
+        "The Chinese 虎接 (hǔ jiē) on the Hanging connection page names the connecting move, not the shape, and is not added."
+      ]
+    },
+    {
+      "id": "bamboo-joint",
+      "kind": "Pattern",
+      "definition": "Two pairs of stones of one colour, each pair side by side, set parallel with one line between them so that two empty points separate the pairs; if the opponent plays on one empty point, the owner connects on the other, so the shape is very hard to cut directly. An isolated bamboo joint has ten liberties and pushing into it costs the owner liberties, so it can still be attacked through shortage of liberties. Its value depends on the stones around it.",
+      "detectability": "high",
+      "detectionNote": "Match two parallel same-colour pairs with both points between them empty, under rotation and reflection; whether it is a real connection needs the liberty count checked.",
+      "commonMisunderstandings": [
+        "Assuming a bamboo joint can never be cut: when its liberties are short, an opponent push can become sente and the connection can fail, as the Sensei's Library proverb page shows."
+      ],
+      "attributes": { "stones": 4 },
+      "sources": ["src-sl-bamboo-joint", "src-sl-bamboo-joint-short-of-liberties", "src-sl-dynamic-nature-of-shape", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms", "src-sl-korean-go-terms"],
+      "relations": [
+        { "type": "EXERCISES", "to": "connection-shape", "weight": 0.7 },
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "shortage-of-liberties", "weight": 0.3 }
+      ],
+      "terms": {
+        "en": { "preferred": "Bamboo joint" },
+        "ja": [
+          { "written": "タケフ", "reading": "たけふ", "preferred": true },
+          { "written": "二丁ツギ", "reading": "にちょう つぎ" }
+        ],
+        "zh": [ { "hans": "双", "hant": "雙", "pinyin": "shuāng", "preferred": true } ],
+        "ko": [ { "written": "쌍립", "mr": "Ssangnip", "preferred": true } ]
+      },
+      "uncertain": [
+        "The Japanese terms page also lists 節 (fushi), 'bamboo joint' by its outside look, for a wall with a pair of cutting points; that is a different shape and is not added.",
+        "The Bamboo joint page gives a colloquial Chinese name ('benches') whose characters did not come through cleanly in the fetched copy; it is not added.",
+        "The Bamboo joint page has a heading asking why the shape is good; the definition keeps to what it does and notes that its value depends on context, as the page itself says."
+      ]
+    },
+    {
+      "id": "ponnuki",
+      "kind": "Pattern",
+      "definition": "The diamond of four stones of one colour around an empty point, left after those stones capture a single opponent stone on that point. Because the captured stone was part of the exchange, it is an economical way to get four solid stones with eye potential that project influence in every direction; Sensei's Library cites the proverb 'a ponnuki is worth thirty points' and adds that its real worth depends on the position. A diamond made without a capture is usually not called a ponnuki.",
+      "detectability": "high",
+      "detectionNote": "Match four same-colour stones on the four neighbours of an empty point, and confirm from the move record that a single opponent stone was captured there.",
+      "commonMisunderstandings": [
+        "Taking the thirty-points proverb literally: Sensei's Library says the value depends heavily on the position, and that capturing to make one is right only when it fits the game."
+      ],
+      "attributes": { "stones": 4 },
+      "sources": ["src-sl-ponnuki", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "relations": [
+        { "type": "EXERCISES", "to": "thickness", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.4 },
+        { "type": "EXERCISES", "to": "efficiency", "weight": 0.4 },
+        { "type": "EXERCISES", "to": "capture", "weight": 0.3 }
+      ],
+      "terms": {
+        "en": { "preferred": "Ponnuki" },
+        "ja": [ { "written": "ポン抜き", "reading": "ぽんぬき", "preferred": true } ],
+        "zh": [ { "hans": "开花", "hant": "開花", "pinyin": "kāi huā", "preferred": true } ],
+        "ko": [
+          { "written": "빵따냄", "preferred": true, "termSource": "src-sl-ponnuki" },
+          { "written": "빵때림", "termSource": "src-sl-ponnuki" }
+        ]
+      },
+      "uncertain": [
+        "EXERCISES points at the existing Concept thickness, which matches the page's 'solid thickness'; the slice node thick-play may be the better target and the owner may move it.",
+        "The Korean terms are from the Ponnuki page only (the Korean terms page has none); which of the two is the usual one is not stated, so the first listed is marked preferred. The page's romanisation 'pang-tarim' is in no standard scheme and is not given.",
+        "The page says some players do not count a diamond with an extra fifth stone as a true ponnuki, and some keep the name for cases where the shape is powerful; the definition does not settle this."
+      ]
+    },
+    {
+      "id": "dumpling",
+      "kind": "Pattern",
+      "definition": "A solid clump of stones of one colour that fills at least a 2x2 square, with no eye and few liberties for the number of stones; four stones in a square is the smallest. Filling the empty point of an empty triangle makes one, and squeeze sequences can force the defender's stones into this form. Whether the moves that formed it were mistakes depends on the position, for example on what the alternatives were.",
+      "detectability": "high",
+      "detectionNote": "Find same-colour chains that contain a fully occupied 2x2 square, and compare the chain's liberties with its size.",
+      "attributes": { "minStones": 4 },
+      "sources": ["src-sl-dango", "src-sl-bad-shape", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms", "src-sl-korean-go-terms"],
+      "relations": [
+        { "type": "EXERCISES", "to": "efficiency", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "shortage-of-liberties", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.4 }
+      ],
+      "terms": {
+        "en": { "preferred": "Dumpling", "alt": ["Dumpling shape"] },
+        "ja": [
+          { "written": "団子", "reading": "だんご", "preferred": true },
+          { "written": "ダンゴ", "reading": "だんご" }
+        ],
+        "zh": [ { "hans": "愚形", "hant": "愚形", "pinyin": "yú xíng", "preferred": true, "sense": "dumpling shape" } ],
+        "ko": [ { "written": "포도송이", "mr": "P'odosong'i", "preferred": true } ]
+      },
+      "uncertain": [
+        "Chinese 愚形 carries a verdict in itself (the Dango page translates it as 'foolish shape'), and the Bad Shape page gives it as a general Chinese term for bad shape; it may belong on bad-shape rather than here. The same characters are the Japanese term gukei already on bad-shape.",
+        "The Dango page gives Korean 응형, which differs from the Korean terms page's 포도송이 ('a bunch of grapes'); 응형 was left out as doubtful.",
+        "Sensei's Library files the page under 'Mistake' and calls the dango very inefficient; the definition keeps that as a description of liberties and size, not as a verdict on the pattern.",
+        "Detection by a fully occupied 2x2 square is a working rule from the page's 'smallest dango'; larger clumps with few liberties but no full square (such as the six-stone triangle the page mentions) may also be called dango."
+      ]
+    },
+    {
+      "id": "table-shape",
+      "kind": "Pattern",
+      "definition": "Four stones of one colour arranged like a bamboo joint with one stone moved one point further out: two stones side by side, a one-point jump from one of them, and a fourth stone a one-point jump sideways from that stone. It appears in close fights where it keeps the stones linked and gives some eye potential, like the mouth shape it resembles; it is less firmly connected than a bamboo joint but covers more ground, and opponent stones nearby can wedge into it. Whether it was right depends on the position.",
+      "detectability": "high",
+      "detectionNote": "Match the four-stone template under rotation and reflection with the three interior points empty; nearby opponent stones decide whether a wedge works.",
+      "attributes": { "stones": 4 },
+      "sources": ["src-sl-table-shape"],
+      "relations": [
+        { "type": "EXERCISES", "to": "connection-shape", "weight": 0.6 },
+        { "type": "EXERCISES", "to": "good-shape", "weight": 0.5 },
+        { "type": "EXERCISES", "to": "make-eye-shape", "weight": 0.3 }
+      ],
+      "terms": {
+        "en": { "preferred": "Table shape" }
+      },
+      "uncertain": [
+        "The page shows the shape only as a diagram; the geometric description was read from that diagram and from the page's remark that moving one stone one point makes a bamboo joint.",
+        "The page says the term was coined by Charles Matthews in Shape Up! and that no Chinese, Japanese or Korean name is known, so the gap in those languages is expected. The book was not read and is not cited.",
+        "The page calls it good shape and shows a weakness when opponent stones are near (a wedge leading to a squeeze); the definition keeps it neutral."
+      ]
+    }
+  ],
+  "existing": [],
+  "deferred": [
+    { "from": "squeeze", "type": "RESULTS_IN", "to": "dumpling", "note": "The Dango page shows a six-stone dango formed by the squeeze tesuji. Proposed only; the owner decides whether a technique should point at a pattern this way." }
+  ]
+}

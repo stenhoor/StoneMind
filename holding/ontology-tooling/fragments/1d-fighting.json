@@ -1,0 +1,298 @@
+{
+  "slice": "1d-fighting",
+  "sources": [
+    { "id": "src-sl-japanese-go-terms", "kind": "web", "title": "Sensei's Library: Japanese Go Terms", "url": "https://senseis.xmp.net/?JapaneseGoTerms" },
+    { "id": "src-sl-chinese-go-terms", "kind": "web", "title": "Sensei's Library: Chinese Go Terms", "url": "https://senseis.xmp.net/?ChineseGoTerms" },
+    { "id": "src-sl-korean-go-terms", "kind": "web", "title": "Sensei's Library: Korean Go Terms", "url": "https://senseis.xmp.net/?KoreanGoTerms" },
+    { "id": "src-sl-attack", "kind": "web", "title": "Sensei's Library: Attack", "url": "https://senseis.xmp.net/?Attack" },
+    { "id": "src-sl-attack-and-defense", "kind": "web", "title": "Sensei's Library: Attack and Defense", "url": "https://senseis.xmp.net/?AttackAndDefense" },
+    { "id": "src-sl-defence", "kind": "web", "title": "Sensei's Library: Defence", "url": "https://senseis.xmp.net/?Defence" },
+    { "id": "src-sl-leaning", "kind": "web", "title": "Sensei's Library: Leaning", "url": "https://senseis.xmp.net/?Leaning" },
+    { "id": "src-sl-motare", "kind": "web", "title": "Sensei's Library: Motare (alias LeaningAttack)", "url": "https://senseis.xmp.net/?LeaningAttack" },
+    { "id": "src-sl-attack-and-defense-the-book", "kind": "web", "title": "Sensei's Library: Attack and Defense - the book", "url": "https://senseis.xmp.net/?AttackAndDefenseTheBook" },
+    { "id": "src-ishida-davies-attack-and-defense", "kind": "book", "title": "Ishida Akira and James Davies, Attack and Defense (Elementary Go Series, vol. 5)", "locator": "chapter 'Attacking Strategy', section 'Indirect or Leaning Attacks' (as listed in the table of contents on Sensei's Library)" },
+    { "id": "src-sl-splitting-attack", "kind": "web", "title": "Sensei's Library: Splitting Attack (alias Karami)", "url": "https://senseis.xmp.net/?SplittingAttack" },
+    { "id": "src-sl-running", "kind": "web", "title": "Sensei's Library: Running", "url": "https://senseis.xmp.net/?Running" },
+    { "id": "src-sl-on-the-run", "kind": "web", "title": "Sensei's Library: On the run", "url": "https://senseis.xmp.net/?OnTheRun" },
+    { "id": "src-sl-weak-group", "kind": "web", "title": "Sensei's Library: Weak Group", "url": "https://senseis.xmp.net/?WeakGroup" },
+    { "id": "src-sl-base", "kind": "web", "title": "Sensei's Library: Base", "url": "https://senseis.xmp.net/?Base" },
+    { "id": "src-sl-shinogi", "kind": "web", "title": "Sensei's Library: Shinogi", "url": "https://senseis.xmp.net/?Shinogi" },
+    { "id": "src-sl-amashi", "kind": "web", "title": "Sensei's Library: Amashi", "url": "https://senseis.xmp.net/?Amashi" },
+    { "id": "src-sl-sabaki", "kind": "web", "title": "Sensei's Library: Sabaki", "url": "https://senseis.xmp.net/?Sabaki" },
+    { "id": "src-sl-overplay", "kind": "web", "title": "Sensei's Library: Overplay", "url": "https://senseis.xmp.net/?Overplay" },
+    { "id": "src-sl-furikawari", "kind": "web", "title": "Sensei's Library: Furikawari", "url": "https://senseis.xmp.net/?Furikawari" },
+    { "id": "src-sl-sacrifice", "kind": "web", "title": "Sensei's Library: Sacrifice", "url": "https://senseis.xmp.net/?Sacrifice" }
+  ],
+  "nodes": [
+    {
+      "id": "leaning-attack",
+      "kind": "Technique",
+      "assessment": "pooled",
+      "definition": "Playing contact moves against an opponent's stones that must be answered, so that both sides grow stronger locally while the balance of strength shifts against a different, weaker enemy group nearby. The real target is that other group, which the leaning side then attacks.",
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Contact moves next to a stable enemy group, followed soon after by moves that lower the engine's ownership of a different enemy group close by.",
+      "sources": ["src-sl-leaning", "src-sl-motare", "src-sl-attack-and-defense", "src-ishida-davies-attack-and-defense", "src-sl-attack-and-defense-the-book", "src-sl-japanese-go-terms"],
+      "relations": [
+        { "type": "IS_A", "to": "attack" },
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "USES", "to": "attachment" }
+      ],
+      "terms": {
+        "en": { "preferred": "Leaning attack", "alt": ["Leaning", "Leaning move"] },
+        "ja": [ { "written": "モタレ", "reading": "もたれ", "preferred": true } ]
+      },
+      "uncertain": [
+        "Sensei's Library (Leaning) files leaning under Tactics and the Motare page under middle-game strategy; the Attack and Defense page lists it as a type of fight. IS_A attack fits all three but the pages do not say it in those words.",
+        "The Ishida and Davies book is cited from its table of contents on Sensei's Library ('Indirect or Leaning Attacks'); the book itself was not read.",
+        "No Chinese or Korean term found: the Leaning page and the term pages give none."
+      ]
+    },
+    {
+      "id": "splitting-attack",
+      "kind": "Technique",
+      "assessment": "pooled",
+      "definition": "Playing between two weak enemy groups so that the same moves press on both, keeping them apart; the defender usually cannot settle one without the other suffering. It matters when the opponent has two unsettled groups close together, and often ends with one of them lost or the opponent losing control of the position.",
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "A move between two enemy groups that both have low or unsettled ownership, after which the engine's ownership of both falls.",
+      "sources": ["src-sl-splitting-attack", "src-sl-attack-and-defense", "src-sl-japanese-go-terms"],
+      "relations": [
+        { "type": "IS_A", "to": "attack" },
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "REQUIRES", "to": "weak-group" }
+      ],
+      "attributes": { "wideSense": "Some players use karami for any dual-purpose move that threatens two things at once (Sensei's Library, Splitting Attack); this node uses the narrow sense of an attack on two weak groups." },
+      "terms": {
+        "en": { "preferred": "Splitting attack" },
+        "ja": [
+          { "written": "絡み", "reading": "からみ", "preferred": true },
+          { "written": "カラミ", "reading": "からみ" }
+        ]
+      },
+      "uncertain": [
+        "Chinese left out: the Splitting Attack page gives 缠绕攻击 (chan2 rao4 gong1 ji1, 'twisting attack'), but the Chinese Go Terms page lists only 缠绕 chánrǎo, glossed 'harassment technique', and the two disagree on the tone of 绕.",
+        "The Japanese Go Terms page also lists 三方ガラミ (sanpougarami), a splitting attack on three weak groups; not added, as it names a special case.",
+        "Ishida and Davies has a section 'Divide and Conquer' that is probably this idea, but the fetched table of contents does not name it as a splitting attack, so the book is not cited here.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "running",
+      "kind": "Technique",
+      "assessment": "pooled",
+      "definition": "Moving a weak group out towards open space, the centre or friendly stones before it can be surrounded, so that it gains liberties and room to make eyes later. Running moves need to be hard to cut, and when both sides are running, staying ahead of the opponent's group matters.",
+      "band": "15k-5k",
+      "detectability": "medium",
+      "detectionNote": "Moves that extend a group with low or unsettled ownership towards the centre or towards its own strong groups, raising its liberties and the engine's ownership of it.",
+      "sources": ["src-sl-running", "src-sl-on-the-run", "src-sl-weak-group", "src-sl-defence"],
+      "relations": [
+        { "type": "IS_A", "to": "defense" },
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "SERVES", "to": "escape" },
+        { "type": "USES", "to": "one-space-jump" }
+      ],
+      "terms": {
+        "en": { "preferred": "Running", "alt": ["Running to freedom"] }
+      },
+      "uncertain": [
+        "The Running page uses the word in two senses: a fast, loose 'running move' as opposed to a slow 'walking move' (part of haengma), and running to freedom. This node is the second sense.",
+        "No Japanese, Chinese or Korean term for running as a technique: the Japanese page has only compounds with 逃げ (nigekosu, nige-kou, nige-nige), and the Chinese page lists 逃遁 táodùn as a general word for fleeing (marked not specific to Go).",
+        "The existing goal 'escape' has a similar definition; running is the method, escape the aim."
+      ]
+    },
+    {
+      "id": "base-making",
+      "kind": "Technique",
+      "assessment": "pooled",
+      "definition": "Securing a base for a group: enough space on the side or in the corner to give it eye potential, so that it is stable without spending the moves needed to make it fully alive. Bases are made mostly in the opening and early middle game, often with an extension along the third line, and many joseki are about making one's own base or denying the opponent's.",
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Extensions or other moves that raise the engine's ownership of a group's edge area and of the group itself, without making it unconditionally alive.",
+      "sources": ["src-sl-base", "src-sl-weak-group", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms", "src-sl-korean-go-terms"],
+      "relations": [
+        { "type": "IS_A", "to": "defense" },
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "SERVES", "to": "live" },
+        { "type": "USES", "to": "extension" }
+      ],
+      "terms": {
+        "en": { "preferred": "Making a base", "alt": ["Base"] },
+        "ja": [ { "written": "根拠", "reading": "こんきょ", "preferred": true } ],
+        "zh": [ { "hans": "根据地", "hant": "根據地", "pinyin": "gēn jù dì", "preferred": true } ],
+        "ko": [ { "written": "근거", "mr": "Kŭngŏ", "preferred": true } ]
+      },
+      "uncertain": [
+        "I decided this node covers the base as well as the act of making it, because there is no separate 'base' node; the Japanese 根拠 (konkyo, 'base of a group'), Chinese 根据地 and Korean 근거 name the base itself. The owner may prefer a separate base node.",
+        "根据地 is marked on the Chinese Go Terms page as not specific to Go, but the Base page gives it as the Chinese for a group's base; the shorter 根据 (also 'base*') and 根 gēn ('root', Base page only) were left out.",
+        "The Base page rates the topic 'Beginner', which suggests the idea is met earlier than 10k; the band 10k-1d is kept for handling it well in play.",
+        "SL pages Konkyo and MakingABase do not exist (404); Base is the page used.",
+        "The Weak Group page says a group deprived of a base must run to the centre, which links this node and running."
+      ]
+    },
+    {
+      "id": "shinogi",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "Skilful defence under pressure: bringing a group through an attack, typically by making life in the opponent's sphere of influence, while giving away as little as possible elsewhere, and in a wider sense parrying an attack, such as answering a move that carries two threats. Players who let the opponent build a large area and then live inside it, a whole-game plan called amashi, depend on it.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Hard to detect: a group with low ownership inside the opponent's area that ends with settled ownership, without large losses to the player's other groups.",
+      "attributes": { "amashi": "A territory-first, whole-game plan of letting the opponent take influence or big points and then weathering the attack or living inside, which relies on shinogi (Sensei's Library, Amashi). Not a separate node." },
+      "sources": ["src-sl-shinogi", "src-sl-amashi", "src-sl-sabaki", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "relations": [
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "SERVES", "to": "live" },
+        { "type": "ENABLES", "to": "territory-influence", "pole": "left", "strength": 0.5 },
+        { "type": "OVERLAPS_WITH", "to": "sabaki", "note": "Sabaki is a way of handling weak stones lightly and flexibly, which may end in life, a ko, a trade through sacrifice or an escape; shinogi is the successful pulling through of a group under attack, usually by living, and Sensei's Library (Sabaki) lists it as one of the forms sabaki can take." },
+        { "type": "OVERLAPS_WITH", "to": "invasion", "note": "An invasion is the act of starting a new group inside the opponent's area; shinogi is the skill of keeping a group under attack alive, which an invasion often then needs, but it also applies to groups that were never invasions (Sensei's Library, Shinogi)." }
+      ],
+      "terms": {
+        "en": { "preferred": "Shinogi" },
+        "ja": [
+          { "written": "凌ぎ", "reading": "しのぎ", "preferred": true },
+          { "written": "シノギ", "reading": "しのぎ" }
+        ],
+        "zh": [ { "hans": "治孤", "hant": "治孤", "pinyin": "zhì gū", "preferred": true } ]
+      },
+      "uncertain": [
+        "The Shinogi page itself disagrees on scope: one contributor uses it for living inside a big framework, another (Charles Matthews) for saving a large group while limiting damage elsewhere, and Cho Chikun (quoted there) for parrying an attack in general. The definition covers all three.",
+        "The Japanese Go Terms page glosses it narrowly as 'making life within your opponent's sphere of influence'.",
+        "治孤 is glossed on the Chinese Go Terms page as 'managing isolated weak group', which is broader than shinogi and close to sabaki; the Shinogi page gives it as the Chinese for shinogi.",
+        "Sources describe shinogi as a kind of defence; an IS_A defense parent may fit as well as PART_OF fighting.",
+        "Band 5k-1d is a judgement: the Shinogi page rates it 'Advanced'.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "overplay",
+      "kind": "Concept",
+      "assessment": "direct",
+      "polarity": "error",
+      "definition": "A move that tries to gain more than the position justifies, so that it succeeds only if the opponent answers timidly or wrongly and loses against correct replies. It is a mistake judged in its position, not a style: preferring fights is a style and can be sound, while an overplay is a move whose loss against the best reply is real.",
+      "band": "10k-1d",
+      "detectability": "high",
+      "detectionNote": "The engine shows the loss: the move scores worse than the engine's choice in that position, and the engine's best reply is the refutation; the move is an ambitious one such as an attack, a cut, a deep invasion or a loose framework.",
+      "sources": ["src-sl-overplay", "src-sl-amashi", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms", "src-sl-korean-go-terms"],
+      "relations": [
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "FAILURE_OF", "to": "attack" }
+      ],
+      "terms": {
+        "en": { "preferred": "Overplay" },
+        "ja": [ { "written": "打ちすぎ", "reading": "うちすぎ", "preferred": true } ],
+        "zh": [
+          { "hans": "过分", "hant": "過分", "pinyin": "guò fèn", "preferred": true },
+          { "hans": "无理", "hant": "無理", "pinyin": "wú lǐ" }
+        ],
+        "ko": [
+          { "written": "과수", "mr": "Kwasu", "preferred": true },
+          { "written": "무리수", "mr": "Murisu" }
+        ]
+      },
+      "uncertain": [
+        "Sensei's Library (Overplay) uses the word for any move that tries to gain too much in any phase, including loose frameworks in the opening, invasions that give away too much influence, and trick plays; FAILURE_OF attack covers only the fighting case.",
+        "The Overplay page notes that overplays in handicap games by White, and while learning, are a deliberate practical choice; the node still records them as losses in the position.",
+        "The Japanese term is written 打ちすぎ on the term pages, not 打ち過ぎ.",
+        "Which of the two Korean terms is the more usual is not stated; 과수 was made preferred only because it is listed first. The Korean page also lists bare 무리 as 'overplay' in its reading section; not added.",
+        "无理手 (wu2 li3 shou3) appears on the Overplay page but not on the Chinese Go Terms page; not added."
+      ]
+    },
+    {
+      "id": "furikawari",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "A trade in which each side gives up one potential area to take another: territory for territory, territory for influence, or influence for influence, usually by sacrificing stones. It often arises when one player ignores a forcing move or a ko threat, and the skill is judging whether the trade keeps the balance of the whole board.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Large swings of engine ownership in two separate regions within a few moves, in opposite directions for the two players.",
+      "sources": ["src-sl-furikawari", "src-sl-sacrifice", "src-sl-sabaki", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "relations": [
+        { "type": "PART_OF", "to": "fighting" },
+        { "type": "PART_OF", "to": "whole-board-strategy" },
+        { "type": "USES", "to": "sacrifice" },
+        { "type": "EXPRESSES", "to": "save-trade", "pole": "right", "strength": 0.7 },
+        { "type": "OVERLAPS_WITH", "to": "sabaki", "note": "Sabaki is the light handling of weak stones under attack, and one of its outcomes is giving some stones up for compensation elsewhere; furikawari is the trade itself, which can come from any side's initiative, including ignored kikashi and ko threats, not only from a group under attack." }
+      ],
+      "terms": {
+        "en": { "preferred": "Furikawari", "alt": ["Trade"] },
+        "ja": [
+          { "written": "振り替わり", "reading": "ふりかわり", "preferred": true },
+          { "written": "フリカワリ", "reading": "ふりかわり" }
+        ],
+        "zh": [ { "hans": "转换", "hant": "轉換", "pinyin": "zhuǎn huàn", "preferred": true } ]
+      },
+      "uncertain": [
+        "转换 is marked on the Chinese Go Terms page as 'exchange*', not specific to Go; the Furikawari page gives it (with 交换) as the Chinese for furikawari, so it was added. 交换 jiāo huàn was left out because in Go it also names an exchange of moves.",
+        "The Furikawari page says the usual English renderings are 'exchange' and 'trade'; only 'Trade' was added, since 'Exchange' also means a pair of forcing move and answer.",
+        "A ko furikawari (ignoring a ko threat to win the ko) is included in the definition; the Japanese page lists コウ替り (kougawari) for the gain in compensation, not added here.",
+        "Band 5k-1d is a judgement: the Furikawari page rates it 'Advanced'.",
+        "No Korean term found."
+      ]
+    }
+  ],
+  "existing": [
+    {
+      "id": "defense",
+      "terms": {
+        "ja": [ { "written": "守り", "reading": "まもり", "preferred": true } ],
+        "zh": [ { "hans": "防守", "hant": "防守", "pinyin": "fáng shǒu", "preferred": true } ]
+      },
+      "sources": ["src-sl-defence", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "uncertain": [
+        "守り (mamori) is glossed on the Japanese Go Terms page as 'prophylactic defence', narrower than this node; the Defence page gives it as the Japanese for defence.",
+        "防守 is marked on the Chinese Go Terms page as 'defend*', not specific to Go; the Defence page gives it, with 防 and 守, as the Chinese for defence. 防 and 守 alone were left out."
+      ]
+    },
+    {
+      "id": "weak-group",
+      "terms": {
+        "ja": [ { "written": "弱い石", "reading": "よわいいし" } ],
+        "ko": [ { "written": "곤마", "mr": "Konma", "preferred": true } ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-korean-go-terms"],
+      "uncertain": [
+        "곤마 is glossed 'baseless group of stones' on the Korean Go Terms page; the Weak Group page gives it as the Korean for weak group. The Korean page also has 미생마 ('a group not yet alive'), not added."
+      ]
+    },
+    {
+      "id": "strong-group",
+      "terms": {
+        "zh": [ { "hans": "强棋", "hant": "強棋", "pinyin": "qiáng qí", "preferred": true } ]
+      },
+      "sources": ["src-sl-chinese-go-terms"],
+      "uncertain": ["No Japanese or Korean term for strong group found on the term pages."]
+    },
+    {
+      "id": "sacrifice",
+      "terms": {
+        "ko": [ { "written": "사석작전", "mr": "Sasŏkchakchŏn", "preferred": true } ]
+      },
+      "sources": ["src-sl-korean-go-terms"],
+      "uncertain": ["사석작전 is glossed 'Sacrifice Stone Plan/Play' on the Korean Go Terms page: it names a plan of sacrifice rather than the sacrificed stone, which fits this node's sense of giving up stones on purpose."]
+    },
+    {
+      "id": "sabaki",
+      "terms": {
+        "ja": [ { "written": "サバキ", "reading": "さばき" } ],
+        "ko": [ { "written": "타개", "preferred": true, "termSource": "src-sl-sabaki" } ]
+      },
+      "sources": ["src-sl-sabaki", "src-sl-japanese-go-terms"],
+      "uncertain": ["타개 (tagae) is from the Sabaki page, not the Korean Go Terms page, which has no entry for sabaki; that page gives no McCune-Reischauer form."]
+    },
+    {
+      "id": "fighting",
+      "terms": {
+        "ja": [ { "written": "攻防", "reading": "こうぼう", "preferred": true } ],
+        "zh": [ { "hans": "攻守", "hant": "攻守", "pinyin": "gōng shǒu", "preferred": true } ]
+      },
+      "sources": ["src-sl-attack-and-defense", "src-sl-attack", "src-sl-japanese-go-terms", "src-sl-chinese-go-terms"],
+      "uncertain": [
+        "攻防 (kōbō) and 攻守 both mean 'attack and defence'; the Attack and Defence pages call attack and defence 'the general topic of fighting', which is why they are given for this domain.",
+        "攻守 is marked on the Chinese Go Terms page as not specific to Go.",
+        "No Korean term found."
+      ]
+    }
+  ],
+  "deferred": []
+}

@@ -1,0 +1,647 @@
+{
+  "slice": "1e-endgame",
+  "sources": [
+    {
+      "id": "src-sl-yose",
+      "kind": "web",
+      "title": "Sensei's Library: Yose",
+      "url": "https://senseis.xmp.net/?Yose"
+    },
+    {
+      "id": "src-sl-basic-endgame-theory",
+      "kind": "web",
+      "title": "Sensei's Library: Basic endgame theory",
+      "url": "https://senseis.xmp.net/?BasicEndgameTheory"
+    },
+    {
+      "id": "src-sl-deiri-counting",
+      "kind": "web",
+      "title": "Sensei's Library: Deiri Counting",
+      "url": "https://senseis.xmp.net/?DeiriCounting"
+    },
+    {
+      "id": "src-sl-miai-counting",
+      "kind": "web",
+      "title": "Sensei's Library: Miai counting",
+      "url": "https://senseis.xmp.net/?MiaiCounting"
+    },
+    {
+      "id": "src-sl-value-of-a-move",
+      "kind": "web",
+      "title": "Sensei's Library: Value (alias Value of a Move)",
+      "url": "https://senseis.xmp.net/?ValueOfAMove"
+    },
+    {
+      "id": "src-sl-reverse-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Reverse Sente",
+      "url": "https://senseis.xmp.net/?ReverseSente"
+    },
+    {
+      "id": "src-sl-sente-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Sente Sente (alias Double Sente)",
+      "url": "https://senseis.xmp.net/?DoubleSente"
+    },
+    {
+      "id": "src-sl-double-sente-is-relative",
+      "kind": "web",
+      "title": "Sensei's Library: Double Sente is Relative",
+      "url": "https://senseis.xmp.net/?DoubleSenteIsRelative"
+    },
+    {
+      "id": "src-sl-dame",
+      "kind": "web",
+      "title": "Sensei's Library: Dame",
+      "url": "https://senseis.xmp.net/?Dame"
+    },
+    {
+      "id": "src-sl-monkey-jump",
+      "kind": "web",
+      "title": "Sensei's Library: Monkey Jump",
+      "url": "https://senseis.xmp.net/?MonkeyJump"
+    },
+    {
+      "id": "src-sl-hane-tsugi",
+      "kind": "web",
+      "title": "Sensei's Library: Hane tsugi",
+      "url": "https://senseis.xmp.net/?Hanetsugi"
+    },
+    {
+      "id": "src-sl-endgame-tesuji",
+      "kind": "web",
+      "title": "Sensei's Library: Endgame tesuji",
+      "url": "https://senseis.xmp.net/?EndgameTesuji"
+    },
+    {
+      "id": "src-sl-tedomari",
+      "kind": "web",
+      "title": "Sensei's Library: Tedomari",
+      "url": "https://senseis.xmp.net/?Tedomari"
+    },
+    {
+      "id": "src-ogawa-davies-endgame",
+      "kind": "book",
+      "title": "Ogawa and Davies, The Endgame (Elementary Go Series, vol. 6; Ishi Press 1976, Kiseido 2000)",
+      "locator": "the book's description of the endgame as many small boundary battles between separate territories, as quoted by Sensei's Library (Endgame; Basic endgame theory); page not given there"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "endgame-value",
+      "kind": "Concept",
+      "assessment": "direct",
+      "definition": "How much an endgame play is worth, found by comparing the local result when Black plays there first with the result when White does. Deiri counting, the older method, gives the whole difference (the swing); miai counting divides the swing by how many more moves the first player spent locally, giving the average gain per move. Values are quoted together with whether the play is sente or gote, because a sente and a gote play of the same swing are not equally urgent.",
+      "band": "10k-1d",
+      "detectability": "medium",
+      "detectionNote": "Compare engine or local-search scores of the position with each player moving first, and count the moves each side spent, to get swing and miai values.",
+      "rulesNote": "Sensei's Library (Deiri Counting) notes that under area scoring values can differ by about a point from territory scoring, because a played stone counts, and that seki and ko can add other differences depending on the rule set.",
+      "commonMisunderstandings": [
+        "Ranking plays by swing (deiri) value alone, ignoring sente and gote, gives a wrong order; swing values also do not add up across several positions, while miai values do (Basic endgame theory, Miai counting)."
+      ],
+      "attributes": {
+        "conventions": "deiri (swing between Black-first and White-first results); miai (swing divided by local tally)",
+        "miaiFromDeiri": "gote: half the swing; one-sided sente or reverse sente: the full swing; double sente: unbounded"
+      },
+      "sources": [
+        "src-sl-deiri-counting",
+        "src-sl-miai-counting",
+        "src-sl-value-of-a-move",
+        "src-sl-basic-endgame-theory",
+        "src-sl-japanese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "counting"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "sente"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "gote"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "endgame-order",
+          "note": "Endgame value is the size of one local play; endgame order is the whole-board choice of which play to make next. Values are the main input to the order, but the order also depends on sente, follow-ups and getting the last play at each size (tedomari)."
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "counting",
+          "note": "Counting covers estimating the whole score and scoring the finished game as well as sizing moves; endgame value is only the local size of a play, computed by comparing each player moving first."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Endgame value",
+          "alt": [
+            "Move value",
+            "Swing value",
+            "Miai value"
+          ]
+        },
+        "ja": [
+          {
+            "written": "出入り",
+            "reading": "でいり",
+            "preferred": true,
+            "literalMeaning": "outs and ins"
+          },
+          {
+            "written": "出入り計算",
+            "reading": "でいり けいさん",
+            "sense": "deiri counting: the value taken as the full swing"
+          },
+          {
+            "written": "見合い計算",
+            "reading": "みあい けいさん",
+            "sense": "miai counting: the swing divided by the local tally"
+          }
+        ]
+      },
+      "uncertain": [
+        "出入り is glossed by the Japanese terms page as a numerical evaluation of a play in points, but Sensei's Library uses deiri for the swing convention specifically; it may be too narrow as the preferred Japanese name for the general value.",
+        "'Swing value' and 'Miai value' name the two conventions, not the general idea; they are listed as search aliases.",
+        "No Chinese or Korean term for the value of a move was found on the term pages (the Deiri and Miai counting pages give none either).",
+        "The Deiri Counting page says area-scoring miai values are generally one point greater, then says only one-sided sente gains the extra point; I kept the rules note general."
+      ]
+    },
+    {
+      "id": "reverse-sente",
+      "kind": "Concept",
+      "assessment": "direct",
+      "definition": "A play that ends in gote but takes away a move that would have been sente for the opponent. Because it saves the opponent's sente gain, its miai value equals the full swing, so it is worth about twice a gote play of the same swing; the side that holds the sente can usually play it first, so a reverse sente is played less often than its size suggests.",
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Classify the local position by whether each side's first move keeps sente (from engine replies or local search); a gote move that removes the opponent's sente sequence is an instance.",
+      "commonMisunderstandings": [
+        "Comparing a reverse sente with gote plays by its raw point count: '3 points in reverse sente' is 3 in miai counting, the same urgency as a 6-point-swing gote play (Reverse Sente, Basic endgame theory)."
+      ],
+      "sources": [
+        "src-sl-reverse-sente",
+        "src-sl-basic-endgame-theory",
+        "src-sl-miai-counting",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "sente"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "gote"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "endgame-value"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Reverse sente"
+        },
+        "ja": [
+          {
+            "written": "逆先手",
+            "reading": "ぎゃく せんて",
+            "preferred": true
+          },
+          {
+            "written": "逆ヨセ",
+            "reading": "ぎゃく よせ"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "逆先手",
+            "hant": "逆先手",
+            "pinyin": "nì xiān shǒu",
+            "preferred": true
+          },
+          {
+            "hans": "逆先",
+            "hant": "逆先",
+            "pinyin": "nì xiān"
+          },
+          {
+            "hans": "逆官子",
+            "hant": "逆官子",
+            "pinyin": "nì guān zǐ",
+            "usageNote": "Glossed as 'reverse endgame move' on the Chinese terms page."
+          }
+        ]
+      },
+      "uncertain": [
+        "Korean: the Reverse Sente page gives only romanisations (yeokseonsu, yeokkkeunnaegi) with no Hangul, and the Korean terms page has no entry, so no Korean term is given.",
+        "Sensei's Library marks the Reverse Sente page 'Beginner'; the 5k-1d band is for using it correctly in play, which the pages do not state."
+      ]
+    },
+    {
+      "id": "double-sente",
+      "kind": "Concept",
+      "assessment": "direct",
+      "definition": "A play that is sente for whichever player makes it, so the first to play there gains points and keeps the initiative; in miai counting its value is unbounded, and it is normally played as soon as it appears. Whether a position is double sente depends on the rest of the board: it holds only while each side's reply is bigger than any other play available.",
+      "band": "5k-1d",
+      "detectability": "medium",
+      "detectionNote": "Check with the engine that each side's first move here would be answered locally given the other plays on the board; both being answered makes it double sente.",
+      "commonMisunderstandings": [
+        "Labelling a local shape double sente without looking at the rest of the board; Double Sente is Relative shows a position given as a two-point double sente in a yose dictionary that is really a gote play worth about 3 2/3 points.",
+        "Judging a double sente by its stated point count; the Sente Sente page notes that the count understates how urgent it is."
+      ],
+      "sources": [
+        "src-sl-sente-sente",
+        "src-sl-double-sente-is-relative",
+        "src-sl-basic-endgame-theory",
+        "src-sl-deiri-counting",
+        "src-sl-japanese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "sente"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "endgame-value"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Double sente",
+          "alt": [
+            "Sente-sente"
+          ]
+        },
+        "ja": [
+          {
+            "written": "両先手",
+            "reading": "りょう せんて",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "双先",
+            "hant": "雙先",
+            "pinyin": "shuāngxiān",
+            "preferred": true,
+            "termSource": "src-sl-sente-sente"
+          }
+        ]
+      },
+      "uncertain": [
+        "The Chinese 双先 is not on the Chinese terms page; it comes from the Sente Sente page, which gives only the simplified form. Per the brief the traditional is set to the same string, but the traditional form would normally be 雙先: the owner should check or drop it.",
+        "Sensei's Library's Endgame index lists 'Sente-sente' as an outdated concept, and the Reverse Sente page says professionals have long found double sente problematic; the node is kept because the traditional four-way classification still uses it.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "dame",
+      "kind": "Concept",
+      "assessment": "direct",
+      "definition": "An empty point between the two sides that is not, and cannot become, territory for either player, so playing it gains nothing under territory scoring. Such points are normally filled last, in turn; filling one can force a protecting move inside one's own territory. In the opening the word is also used for an area of no interest to either side.",
+      "band": "20k-10k",
+      "detectability": "high",
+      "detectionNote": "At the end of the game, empty points not enclosed by live stones of one colour (or with ownership near zero in engine estimates) are dame.",
+      "rulesNote": "Under territory scoring filling a dame earns nothing; under area scoring the filled point counts for the player who fills it. Sensei's Library notes the Japanese rules define dame as an open point not surrounded by live stones of only one colour, and that those rules can make filling dame necessary in practice.",
+      "sources": [
+        "src-sl-dame",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "territory"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Dame",
+          "alt": [
+            "Neutral point"
+          ]
+        },
+        "ja": [
+          {
+            "written": "駄目",
+            "reading": "だめ",
+            "preferred": true,
+            "sense": "neutral point"
+          },
+          {
+            "written": "ダメ",
+            "reading": "だめ",
+            "sense": "neutral point"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "单官",
+            "hant": "單官",
+            "pinyin": "dān guān",
+            "preferred": true
+          }
+        ],
+        "ko": [
+          {
+            "written": "공배",
+            "mr": "Kongbae",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "Japanese 駄目/ダメ also means a liberty, and in everyday Japanese 'no good'; the liberty sense is added to the existing `liberties` node with a sense note. Sensei's Library says the liberty sense is uncommon in English, so the English term is not added there.",
+        "The Dame page uses 'dame' for neutral points in all phases; the definition centres on the endgame meaning, which the page calls the main one."
+      ]
+    },
+    {
+      "id": "monkey-jump",
+      "kind": "Technique",
+      "assessment": "direct",
+      "definition": "A slide from one's own second-line stone to the first line with a large knight's move, running under the opponent's stones to cut into their edge territory; a smaller version uses an ordinary knight's move. Its value and whether it keeps sente depend on the position, and so does the right answer to it.",
+      "band": "12k-5k",
+      "detectability": "high",
+      "detectionNote": "A first-line move a large knight's move (or knight's move) from one's own second-line stone, into an area bordered by opponent stones, can be matched geometrically.",
+      "commonMisunderstandings": [
+        "Taking the proverbial value (8 or 9 points in sente) as fixed: the Monkey Jump page says it may be gote and often wrong when it is, and its linked analysis puts the value at roughly four to six points."
+      ],
+      "attributes": {
+        "line": "second line to first line",
+        "variants": "large monkey jump (large knight's move, ōzaru); small monkey jump (knight's move, kozaru)"
+      },
+      "sources": [
+        "src-sl-monkey-jump",
+        "src-sl-endgame-tesuji",
+        "src-sl-endgame",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "IS_A",
+          "to": "endgame-tesuji"
+        },
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "watari",
+          "note": "A monkey jump is a first-line slide whose main aim is to reduce the opponent's edge territory; it can also link two second-line stones, and then it works as a watari. Watari is any connection underneath the opponent's stones, on the first three lines."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Monkey jump"
+        },
+        "ja": [
+          {
+            "written": "サルスベリ",
+            "reading": "さるすべり",
+            "preferred": true,
+            "literalMeaning": "monkey slide"
+          },
+          {
+            "written": "猿滑り",
+            "reading": "さるすべり",
+            "termSource": "src-sl-monkey-jump"
+          },
+          {
+            "written": "大ザル",
+            "reading": "おおざる",
+            "sense": "large monkey jump"
+          },
+          {
+            "written": "小ザル",
+            "reading": "こざる",
+            "sense": "small monkey jump (an ordinary knight's move to the first line)"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "伸腿",
+            "hant": "伸腿",
+            "pinyin": "shēn tuǐ",
+            "preferred": true
+          },
+          {
+            "hans": "大伸腿",
+            "hant": "大伸腿",
+            "pinyin": "dà shēn tuǐ",
+            "sense": "large monkey jump"
+          },
+          {
+            "hans": "小伸腿",
+            "hant": "小伸腿",
+            "pinyin": "xiǎo shēn tuǐ",
+            "sense": "small monkey jump"
+          }
+        ],
+        "ko": []
+      },
+      "uncertain": [
+        "Not linked IS_A reduce-eye-space: the sources describe it as reducing the opponent's (potential) territory, not eye space.",
+        "Korean 비마 comes from the Monkey Jump page only (not on the Korean terms page) and no McCune-Reischauer form is given; I could not confirm whether it names the monkey jump specifically or any large knight's move on the edge.",
+        "The Monkey Jump page also lists Chinese 大飛 ('large fly') and Japanese 大猿; 大飛 looks like the general large knight's move, so it is left out. 大猿 is covered by 大ザル from the terms page.",
+        "The literalMeaning 'monkey slide' is my reading of 猿滑り; the page has an etymology sub-page I did not fetch.",
+        "There is no move-form node for the large knight's move; the small knight's move version could USE `knights-move`, but the default (large) form cannot, so no USES edge is given.",
+        "Values differ by convention: the 8-9 point proverb is a traditional sente value, while the Value of a Monkey Jump analysis (linked, not fetched) gives about four to six."
+      ]
+    },
+    {
+      "id": "hane-connect",
+      "kind": "Technique",
+      "assessment": "direct",
+      "detectability": "high",
+      "definition": "The endgame sequence of a hane along the edge, most often on the first line, followed by connecting behind the hane stone, which pushes the boundary into the opponent's side. It can also be played on the second line; whether it is sente or gote, and how much it gains, depends on the position.",
+      "detectionNote": "A hane on the first or second line followed by the same player connecting at the cutting point behind it can be matched from the move sequence.",
+      "attributes": {
+        "lines": "1-2"
+      },
+      "sources": [
+        "src-sl-hane-tsugi",
+        "src-sl-endgame",
+        "src-sl-miai-counting",
+        "src-sl-japanese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        },
+        {
+          "type": "USES",
+          "to": "hane"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Hane-connect",
+          "alt": [
+            "Hane and connect"
+          ]
+        },
+        "ja": [
+          {
+            "written": "ハネツギ",
+            "reading": "はねつぎ",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "Not linked IS_A endgame-tesuji: Sensei's Library calls the hane-connect a typical endgame move and lists it under endgame techniques, not on the Endgame tesuji page; it is an ordinary play, not a tesuji. PART_OF endgame is the only parent. The owner may still want the IS_A.",
+        "The sources do not restrict the hane-connect to the first line (the Hane tsugi page shows a second-line version), so the id 'hane-connect' is narrower than the named technique; the owner may want to rename it.",
+        "No Chinese or Korean term for the hane-connect was found on the term pages.",
+        "No band: the Hane tsugi page is marked 'Introductory', but nothing supports a playing-strength band."
+      ]
+    },
+    {
+      "id": "endgame-tesuji",
+      "kind": "Technique",
+      "assessment": "pooled",
+      "definition": "The family of skilful endgame moves that gain more locally than the obvious move, or keep sente where the obvious move ends in gote. Sensei's Library counts any skilful endgame play as a tesuji; the monkey jump is one example.",
+      "sources": [
+        "src-sl-endgame-tesuji",
+        "src-sl-endgame"
+      ],
+      "relations": [
+        {
+          "type": "IS_A",
+          "to": "tesuji"
+        },
+        {
+          "type": "PART_OF",
+          "to": "endgame"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Endgame tesuji"
+        }
+      },
+      "uncertain": [
+        "No source names the family in Japanese, Chinese or Korean (the Japanese terms page names single endgame tesuji such as 兼ね継ぎ, not the family)."
+      ]
+    }
+  ],
+  "existing": [
+    {
+      "id": "endgame",
+      "sources": [
+        "src-ogawa-davies-endgame",
+        "src-sl-basic-endgame-theory"
+      ],
+      "terms": {
+        "ja": [
+          {
+            "written": "終盤",
+            "reading": "しゅうばん"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "终盘",
+            "hant": "終盤",
+            "pinyin": "zhōng pán"
+          }
+        ]
+      },
+      "uncertain": [
+        "The Endgame page notes that 寄せ properly means drawing territory together and that the Japanese word for the endgame phase is 終盤 (shūban); the owner may want 終盤 as the preferred Japanese term for this domain instead of 寄せ.",
+        "The Endgame page gives a Korean 'jongban' with no Hangul, and the Korean terms page has no entry for it, so no Korean term is added.",
+        "The Endgame page and Ogawa/Davies agree with the current definition; no change proposed."
+      ]
+    },
+    {
+      "id": "endgame-order",
+      "sources": [
+        "src-sl-basic-endgame-theory",
+        "src-sl-miai-counting",
+        "src-sl-tedomari"
+      ],
+      "terms": {},
+      "proposedDefinition": "Choosing which endgame play to make next across the board: as a rule the play with the largest miai value, which puts double sente first and treats sente and reverse sente as worth about twice a gote play of the same swing, while watching for exceptions where getting the last play at a given size matters more.",
+      "proposedReason": "Basic endgame theory and Miai counting give the ordering rules (double sente, sente and reverse sente, gote; play by miai value), and Tedomari gives the exception; the current text ('biggest and most urgent first') does not say how size and urgency are measured.",
+      "uncertain": [
+        "Sensei's Library has no page named Endgame Order (404); the literature sources are the pages that discuss move order."
+      ]
+    },
+    {
+      "id": "yose",
+      "sources": [
+        "src-sl-yose"
+      ],
+      "terms": {
+        "ja": [
+          {
+            "written": "ヨセ",
+            "reading": "よせ"
+          }
+        ]
+      },
+      "proposedDefinition": "Boundary plays that enlarge one's own fairly settled territory or shrink the opponent's. They are usually smaller than opening and middle-game plays, so most are played in the endgame, but a large one can arise earlier; the word is also used loosely for the endgame itself.",
+      "proposedReason": "The Yose page defines yose as the boundary plays themselves and says they may occur at any stage, even the opening; the current definition makes yose the act of optimising plays at the end of the game, which describes endgame order more than yose.",
+      "uncertain": [
+        "The Yose page gives Chinese 收官, which the Endgame page notes is a verb for playing the endgame; it is not added."
+      ]
+    },
+    {
+      "id": "counting",
+      "terms": {},
+      "uncertain": [
+        "The Counting page lists four senses (estimating the score, calculating the local count for the endgame, forms of scoring, determining the final score). The current definition covers the first two, which fit this node's place under positional judgment and endgame; no change proposed.",
+        "Chinese 计算 (計算) is on the Counting page but the Chinese terms page marks it as a general word (to count, calculate, read), so it is not added."
+      ]
+    },
+    {
+      "id": "liberties",
+      "sources": [
+        "src-sl-dame"
+      ],
+      "terms": {
+        "ja": [
+          {
+            "written": "駄目",
+            "reading": "だめ",
+            "sense": "liberty (the less common sense of dame)"
+          },
+          {
+            "written": "ダメ",
+            "reading": "だめ",
+            "sense": "liberty (the less common sense of dame)"
+          }
+        ]
+      },
+      "uncertain": [
+        "The Japanese terms page and the Dame page give 駄目/ダメ for both a liberty and a neutral point; the compounds ダメ詰まり, 外ダメ and 内ダメ already in the ontology use the liberty sense."
+      ]
+    }
+  ],
+  "deferred": []
+}

@@ -1,0 +1,667 @@
+{
+  "slice": "1b-eyeshapes",
+  "sources": [
+    {
+      "id": "src-sl-japanese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Japanese Go Terms",
+      "url": "https://senseis.xmp.net/?JapaneseGoTerms"
+    },
+    {
+      "id": "src-sl-chinese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Chinese Go Terms",
+      "url": "https://senseis.xmp.net/?ChineseGoTerms"
+    },
+    {
+      "id": "src-sl-korean-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Korean Go Terms",
+      "url": "https://senseis.xmp.net/?KoreanGoTerms"
+    },
+    {
+      "id": "src-sl-killable-eyeshapes",
+      "kind": "web",
+      "title": "Sensei's Library: Killable eye shapes",
+      "url": "https://senseis.xmp.net/?KillableEyeshapes"
+    },
+    {
+      "id": "src-sl-eye-shape",
+      "kind": "web",
+      "title": "Sensei's Library: Eye shape",
+      "url": "https://senseis.xmp.net/?EyeShape"
+    },
+    {
+      "id": "src-sl-nakade",
+      "kind": "web",
+      "title": "Sensei's Library: Nakade",
+      "url": "https://senseis.xmp.net/?Nakade"
+    },
+    {
+      "id": "src-sl-straight-three",
+      "kind": "web",
+      "title": "Sensei's Library: Three in a row (Straight three)",
+      "url": "https://senseis.xmp.net/?StraightThree"
+    },
+    {
+      "id": "src-sl-bent-three",
+      "kind": "web",
+      "title": "Sensei's Library: Bent Three",
+      "url": "https://senseis.xmp.net/?BentThree"
+    },
+    {
+      "id": "src-sl-squared-four",
+      "kind": "web",
+      "title": "Sensei's Library: Squared four",
+      "url": "https://senseis.xmp.net/?SquareFour"
+    },
+    {
+      "id": "src-sl-pyramid-four",
+      "kind": "web",
+      "title": "Sensei's Library: Pyramid Four",
+      "url": "https://senseis.xmp.net/?PyramidFour"
+    },
+    {
+      "id": "src-sl-farmers-hat",
+      "kind": "web",
+      "title": "Sensei's Library: Farmer's Hat",
+      "url": "https://senseis.xmp.net/?FarmersHat"
+    },
+    {
+      "id": "src-sl-bulky-five",
+      "kind": "web",
+      "title": "Sensei's Library: Bulky five",
+      "url": "https://senseis.xmp.net/?BulkyFive"
+    },
+    {
+      "id": "src-sl-crossed-five",
+      "kind": "web",
+      "title": "Sensei's Library: Crossed five",
+      "url": "https://senseis.xmp.net/?CrossedFive"
+    },
+    {
+      "id": "src-sl-rabbitty-six",
+      "kind": "web",
+      "title": "Sensei's Library: Rabbitty Six",
+      "url": "https://senseis.xmp.net/?RabbitySix"
+    },
+    {
+      "id": "src-sl-rectangular-six",
+      "kind": "web",
+      "title": "Sensei's Library: Rectangular six",
+      "url": "https://senseis.xmp.net/?RectangularSix"
+    },
+    {
+      "id": "src-sl-rectangular-six-in-the-corner",
+      "kind": "web",
+      "title": "Sensei's Library: Rectangular six in the corner",
+      "url": "https://senseis.xmp.net/?RectangularSixInTheCorner"
+    },
+    {
+      "id": "src-davies-life-and-death",
+      "kind": "book",
+      "title": "Davies, Life and Death (Elementary Go Series)",
+      "locator": "source of the names 'four-space pyramid' and 'rabbity six', as stated by Sensei's Library (Pyramid Four footnote; Rabbitty Six page)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "straight-three",
+      "kind": "Pattern",
+      "definition": "An eye space of three empty points in a straight line, enclosed by one side's stones. The middle point is the vital point: if the defender plays there first the group has two eyes and lives, and if the attacker plays there first only one eye remains and the group dies. Sensei's Library shows the same vital point on the side and in the corner.",
+      "band": "25k-20k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 3,
+        "liberties": 3
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-straight-three",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Straight three",
+          "alt": [
+            "Three in a row"
+          ]
+        },
+        "zh": [
+          {
+            "hans": "直三",
+            "hant": "直三",
+            "pinyin": "zhí sān",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "No Japanese term for this shape is on the Japanese Go Terms page (only the general Sanmoku nakade under Nakade); none added.",
+        "No Korean term found for any eye shape on the Korean Go Terms page."
+      ]
+    },
+    {
+      "id": "bent-three",
+      "kind": "Pattern",
+      "definition": "An eye space of three empty points forming an L, enclosed by one side's stones. The point at the bend, which touches the other two, is the vital point; the shape is unsettled, so the defender lives with two eyes by playing there first and the attacker kills by playing there first.",
+      "band": "25k-20k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 3,
+        "liberties": 3
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-bent-three",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Bent three"
+        },
+        "ja": [
+          {
+            "written": "曲三",
+            "reading": "きょくさん",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "曲三",
+            "hant": "曲三",
+            "pinyin": "qū sān",
+            "preferred": true
+          },
+          {
+            "hans": "弯三",
+            "hant": "彎三",
+            "pinyin": "wān sān"
+          }
+        ]
+      },
+      "uncertain": [
+        "Sensei's Library does not discuss bent three in the corner; it is assumed to behave the same there, so no corner relation was added.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "square-four",
+      "kind": "Pattern",
+      "definition": "An eye space of four empty points forming a two-by-two square, enclosed by one side's stones. A group whose only eye space is this shape is dead whichever side moves next, because a defending move inside leaves a bent three for the attacker to take at its vital point; Sensei's Library states this holds in the corner as well.",
+      "band": "25k-20k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 4,
+        "liberties": 5
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-squared-four",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Square four",
+          "alt": [
+            "Squared four",
+            "Bulky four"
+          ]
+        },
+        "ja": [
+          {
+            "written": "角四",
+            "reading": "かくし",
+            "preferred": true
+          },
+          {
+            "written": "集四",
+            "reading": "しゅうし"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "方四",
+            "hant": "方四",
+            "pinyin": "fāng sì",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "Sensei's Library's page title is 'Squared four'; 'Square four' is the id given in the task and the Chinese page's gloss. Owner may prefer 'Squared four' as preferred.",
+        "The Nakade page files square four under dead eye shapes, which need no nakade to kill; the EXERCISES nakade weight of 0.8 may be too high for this shape.",
+        "A Sensei's Library page comment says that in the corner the shape counts three liberties in a capturing race instead of five; the life-and-death status is unchanged, so no corner relation was added.",
+        "The Japanese page lists both Kakushi 角四 and Shuushi 集四 for this shape; 角四 was made preferred arbitrarily. Bakayon バカ四 (marked a joking name) was left out.",
+        "Page comments propose 'coffin' and 'tombstone'; not added as they are not established names.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "pyramid-four",
+      "kind": "Pattern",
+      "definition": "An eye space of four empty points in a T shape: three in a row and a fourth beside the middle one, enclosed by one side's stones. The middle point of the row, which touches the other three, is the vital point; the shape is unsettled, so the side that plays there first decides whether the group lives with two eyes or dies with one.",
+      "band": "20k-15k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 4,
+        "liberties": 5
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-pyramid-four",
+        "src-sl-farmers-hat",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms",
+        "src-davies-life-and-death"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Pyramid four",
+          "alt": [
+            "Farmer's hat",
+            "Four-space pyramid",
+            "T-four"
+          ]
+        },
+        "zh": [
+          {
+            "hans": "丁四",
+            "hant": "丁四",
+            "pinyin": "dīng sì",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "'Farmer's hat' also names a stone shape made of two empty triangles (Sensei's Library: Farmer's Hat); readers may confuse the two senses. There is no node for the stone shape, so no OVERLAPS_WITH was added.",
+        "Japanese Jingasa 陣笠 is glossed 'Farmer's Hat' on the Japanese page, but it is not clear whether it names the eye shape or the stone shape; left out.",
+        "Davies is cited only because Sensei's Library attributes the name 'four-space pyramid' to his Life and Death; the book was not read.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "bulky-five",
+      "kind": "Pattern",
+      "definition": "An eye space of five empty points made of a two-by-two square with one more point attached to one side, enclosed by one side's stones. The vital point is the square's point next to the extra point; the shape is unsettled, so the defender lives by playing there first and the attacker kills by playing there first. Sensei's Library notes the defender has other living moves in the open, but these can fail when the shape sits in the corner.",
+      "band": "20k-12k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 5,
+        "liberties": 8
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-bulky-five",
+        "src-sl-crossed-five",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Bulky five"
+        },
+        "zh": [
+          {
+            "hans": "刀把五",
+            "hant": "刀把五",
+            "pinyin": "dāo bǎ wǔ",
+            "preferred": true
+          },
+          {
+            "hans": "刀板五",
+            "hant": "刀板五",
+            "pinyin": "dāo bǎn wǔ"
+          },
+          {
+            "hans": "刀柄五",
+            "hant": "刀柄五",
+            "pinyin": "dāo bǐng wǔ"
+          },
+          {
+            "hans": "刀五",
+            "hant": "刀五",
+            "pinyin": "dāo wǔ"
+          }
+        ]
+      },
+      "uncertain": [
+        "The status at the vital point does not change in the corner, but the alternative living moves (making a bent four or twisted four) can fail there; no corner relation added. Owner may want one.",
+        "Page comments mention 'knife five' and 'hatchet five' as English names; not added as they appear only in comments.",
+        "No Japanese term specific to this shape found (Gomoku nakade covers both five-point shapes and the page says it is not equivalent); no Korean term found."
+      ]
+    },
+    {
+      "id": "crossed-five",
+      "kind": "Pattern",
+      "definition": "An eye space of five empty points in a plus shape: a centre point with one point on each of its four sides, enclosed by one side's stones. The centre is the vital point; the shape is unsettled, so the defender lives by taking the centre first and the attacker kills by taking it first.",
+      "band": "20k-12k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 5,
+        "liberties": 8
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-crossed-five",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Crossed five",
+          "alt": [
+            "Greek cross"
+          ]
+        },
+        "ja": [
+          {
+            "written": "花五",
+            "reading": "はなご",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "花五",
+            "hant": "花五",
+            "pinyin": "huā wǔ",
+            "preferred": true
+          },
+          {
+            "hans": "梅花五",
+            "hant": "梅花五",
+            "pinyin": "méi huā wǔ"
+          }
+        ]
+      },
+      "uncertain": [
+        "'Plus-shaped five' and 'flower five' were not found as English names on the fetched pages (Flower five appears only as the meaning of the CJK terms); not added.",
+        "That the vital point is the centre is read from the Sensei's Library diagram (point a), not from its text.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "rabbity-six",
+      "kind": "Pattern",
+      "definition": "An eye space of six empty points: a crossed five with one more point diagonally next to the centre, touching two of the arms, enclosed by one side's stones. The centre, which touches four other points, is the vital point; the attacker kills by playing there first and the defender lives by playing there first. Sensei's Library says it is the only six-point eye space that can be killed this way apart from the rectangular six in the corner.",
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 6,
+        "liberties": 12
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-rabbitty-six",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms",
+        "src-davies-life-and-death"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Rabbity six",
+          "alt": [
+            "Rabbitty six",
+            "Flower six",
+            "Flowery six"
+          ]
+        },
+        "ja": [
+          {
+            "written": "花六",
+            "reading": "はなろく",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "花六",
+            "hant": "花六",
+            "pinyin": "huā liù",
+            "preferred": true
+          },
+          {
+            "hans": "梅花六",
+            "hant": "梅花六",
+            "pinyin": "méi huā liù"
+          },
+          {
+            "hans": "葡萄六",
+            "hant": "葡萄六",
+            "pinyin": "pú tao liù"
+          }
+        ]
+      },
+      "uncertain": [
+        "Spelling disagrees: Sensei's Library uses 'Rabbitty six'; a page comment says Davies spells it 'Rabbity six'. Other names in use per that page: flower six, flowery six (Kano), nutcracker.",
+        "That the defender lives by playing the vital point first is from the general nakade description and the killable-shapes table (one stone needed to kill), not stated on the Rabbitty Six page itself.",
+        "Davies is cited only because Sensei's Library attributes the name to him; the book was not read.",
+        "Pinyin pú tao liù is given with a neutral tone on tao, as on the page.",
+        "No Korean term found."
+      ]
+    },
+    {
+      "id": "rectangular-six",
+      "kind": "Pattern",
+      "definition": "An eye space of six empty points in a two-by-three rectangle, enclosed by one side's stones. Away from the corner, with no cutting points, a group with this space is alive because its two vital points are miai. In the corner the status depends on outside liberties: with none the attacker kills by playing first at the vital point, with exactly one the attacker can at best make an approach ko, and with two or more the group is alive.",
+      "band": "15k-8k",
+      "detectability": "high",
+      "detectionNote": "Extract the empty region enclosed by one side's stones and compare it with the shape under rotation and reflection; the status also needs the surroundings checked (outside liberties, cutting points, position on the board, stones already inside).",
+      "attributes": {
+        "points": 6,
+        "liberties": 12
+      },
+      "sources": [
+        "src-sl-killable-eyeshapes",
+        "src-sl-rectangular-six",
+        "src-sl-rectangular-six-in-the-corner",
+        "src-sl-eye-shape",
+        "src-sl-nakade",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "EXERCISES",
+          "to": "nakade",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "eye-space",
+          "weight": 0.8
+        },
+        {
+          "type": "EXERCISES",
+          "to": "life-and-death",
+          "weight": 0.4
+        },
+        {
+          "type": "EXERCISES",
+          "to": "corner-special-properties",
+          "weight": 0.5
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Rectangular six"
+        },
+        "ja": [
+          {
+            "written": "板六",
+            "reading": "いたろく",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "板六",
+            "hant": "板六",
+            "pinyin": "bǎn liù",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "Cutting points in the surrounding wall can make the open-board shape killable (Sensei's Library: Rectangular six with cutting points); the definition mentions the no-cutting-points condition only.",
+        "Chinese 盘角板六 (盤角板六) pán jiǎo bǎn liù names the rectangular six in the corner specifically; not added because there is no separate node for the corner case. Owner may want it as a second term.",
+        "No Korean term found."
+      ]
+    }
+  ],
+  "existing": [],
+  "deferred": []
+}

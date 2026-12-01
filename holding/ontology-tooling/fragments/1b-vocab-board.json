@@ -1,0 +1,718 @@
+{
+  "slice": "1b-vocab-board",
+  "sources": [
+    { "id": "src-sl-go-board", "kind": "web", "title": "Sensei's Library: Go Board", "url": "https://senseis.xmp.net/?GoBoard" },
+    { "id": "src-sl-go-stones", "kind": "web", "title": "Sensei's Library: Go stones", "url": "https://senseis.xmp.net/?GoStones" },
+    { "id": "src-sl-material-bowls", "kind": "web", "title": "Sensei's Library: Material Bowls", "url": "https://senseis.xmp.net/?MaterialBowls" },
+    { "id": "src-sl-clocks", "kind": "web", "title": "Sensei's Library: Clocks", "url": "https://senseis.xmp.net/?Clocks" },
+    { "id": "src-sl-point", "kind": "web", "title": "Sensei's Library: Point", "url": "https://senseis.xmp.net/?Point" },
+    { "id": "src-sl-edge-of-the-board", "kind": "web", "title": "Sensei's Library: Edge of the board", "url": "https://senseis.xmp.net/?EdgeOfTheBoard" },
+    { "id": "src-sl-corner", "kind": "web", "title": "Sensei's Library: Corner", "url": "https://senseis.xmp.net/?Corner" },
+    { "id": "src-sl-side", "kind": "web", "title": "Sensei's Library: Side", "url": "https://senseis.xmp.net/?Side" },
+    { "id": "src-sl-center", "kind": "web", "title": "Sensei's Library: Center", "url": "https://senseis.xmp.net/?Center" },
+    { "id": "src-sl-first-line", "kind": "web", "title": "Sensei's Library: First line", "url": "https://senseis.xmp.net/?FirstLine" },
+    { "id": "src-sl-second-line", "kind": "web", "title": "Sensei's Library: Second Line", "url": "https://senseis.xmp.net/?SecondLine" },
+    { "id": "src-sl-third-line", "kind": "web", "title": "Sensei's Library: Third Line", "url": "https://senseis.xmp.net/?ThirdLine" },
+    { "id": "src-sl-fourth-line", "kind": "web", "title": "Sensei's Library: Fourth Line", "url": "https://senseis.xmp.net/?FourthLine" },
+    { "id": "src-sl-fifth-line", "kind": "web", "title": "Sensei's Library: Fifth line", "url": "https://senseis.xmp.net/?FifthLine" },
+    { "id": "src-sl-know-your-lines", "kind": "web", "title": "Sensei's Library: Know Your Lines", "url": "https://senseis.xmp.net/?KnowYourLines" },
+    { "id": "src-sl-tengen", "kind": "web", "title": "Sensei's Library: Tengen", "url": "https://senseis.xmp.net/?Tengen" },
+    { "id": "src-sl-star-point", "kind": "web", "title": "Sensei's Library: Star Point", "url": "https://senseis.xmp.net/?StarPoint" },
+    { "id": "src-sl-34-point", "kind": "web", "title": "Sensei's Library: 3-4 point", "url": "https://senseis.xmp.net/?34Point" },
+    { "id": "src-sl-44-point", "kind": "web", "title": "Sensei's Library: 4-4 Point", "url": "https://senseis.xmp.net/?44Point" },
+    { "id": "src-sl-45-point", "kind": "web", "title": "Sensei's Library: 4-5 point", "url": "https://senseis.xmp.net/?45Point" },
+    { "id": "src-sl-35-point", "kind": "web", "title": "Sensei's Library: 3-5 point", "url": "https://senseis.xmp.net/?35Point" },
+    { "id": "src-sl-55-point", "kind": "web", "title": "Sensei's Library: 5-5 point", "url": "https://senseis.xmp.net/?55Point" },
+    { "id": "src-sl-named-points", "kind": "web", "title": "Sensei's Library: Named points", "url": "https://senseis.xmp.net/?NamedPoints" },
+    { "id": "src-sl-coordinates", "kind": "web", "title": "Sensei's Library: Coordinates", "url": "https://senseis.xmp.net/?Coordinates" },
+    { "id": "src-sl-adjacent", "kind": "web", "title": "Sensei's Library: Adjacent", "url": "https://senseis.xmp.net/?Adjacent" },
+    { "id": "src-sl-hoshishita", "kind": "web", "title": "Sensei's Library: Hoshishita", "url": "https://senseis.xmp.net/?Hoshishita" }
+  ],
+  "entries": [
+    {
+      "id": "go-board",
+      "topic": "equipment",
+      "definition": "The playing surface: a grid of lines, normally 19 by 19, on whose crossings the stones are placed. Nine of the crossings on a full-size board carry a dot to help players find their way.",
+      "note": "Many English speakers say \"board\" or \"go board\"; \"goban\" is common in some other languages. In Japanese 碁盤 means any go board, with or without legs, not only the floor board with legs.",
+      "terms": {
+        "en": { "preferred": "Go board", "alt": ["Board", "Goban"] },
+        "ja": [
+          { "written": "碁盤", "reading": "ごばん", "termSource": "src-sl-go-board" },
+          { "written": "盤", "reading": "ばん", "usageNote": "short form: the board", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "zh": [
+          { "hans": "棋盘", "hant": "棋盤", "pinyin": "qí pán", "termSource": "src-sl-go-board" },
+          { "hans": "棋板", "pinyin": "qí bǎn", "termSource": "src-sl-go-board" }
+        ],
+        "ko": [
+          { "written": "바둑판", "mr": "paduk p'an", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-board", "src-sl-star-point"],
+      "uncertain": []
+    },
+    {
+      "id": "board-19x19",
+      "topic": "board",
+      "definition": "The standard board, with 19 lines in each direction and so 361 points.",
+      "note": "Statements about lines (third line for territory, fourth for influence) are usually made with this size in mind.",
+      "terms": {
+        "en": { "preferred": "19×19 board", "alt": ["Large board", "Standard board"] },
+        "zh": [
+          { "hans": "大盘", "hant": "大盤", "pinyin": "dà pán", "termSource": "src-sl-chinese-go-terms" },
+          { "hans": "大棋盘", "hant": "大棋盤", "pinyin": "dà qí pán", "termSource": "src-sl-chinese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-board", "src-sl-chinese-go-terms"],
+      "uncertain": ["\"Standard board\" follows the Go Board page caption \"Standard 19x19 go board\"."]
+    },
+    {
+      "id": "small-board",
+      "topic": "board",
+      "definition": "A board with fewer lines than the standard 19, most often 13×13 or 9×9. Small boards give shorter games and are widely used for learning and quick play.",
+      "note": "On both 13×13 and 9×9 boards five points are marked as star points, though some 9×9 boards mark only the centre or only the corners.",
+      "terms": {
+        "en": { "preferred": "Small board", "alt": ["13×13 board", "9×9 board"] },
+        "ja": [
+          { "written": "九路盤", "reading": "きゅうろばん", "usageNote": "specifically the 9×9 board (路 counts the lines)", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "zh": [
+          { "hans": "小盘", "hant": "小盤", "pinyin": "xiǎo pán", "usageNote": "13×13 or smaller", "termSource": "src-sl-chinese-go-terms" },
+          { "hans": "小棋盘", "hant": "小棋盤", "pinyin": "xiǎo qí pán", "usageNote": "13×13 or smaller", "termSource": "src-sl-chinese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-board", "src-sl-star-point", "src-sl-chinese-go-terms"],
+      "uncertain": ["The claim that small boards suit learning and quick play is general knowledge, not stated on a page read; the pages only say 9×9 and 13×13 are common alternative sizes."]
+    },
+    {
+      "id": "go-stone",
+      "topic": "equipment",
+      "definition": "One of the round playing pieces, one colour per player, placed on the points of the board. A standard set holds 181 black and 180 white stones.",
+      "note": "Japanese and Korean stones bulge on both faces; Chinese stones are flat on one side. In Japanese 石 also means a group of stones.",
+      "terms": {
+        "en": { "preferred": "Stone", "alt": ["Go stone"] },
+        "ja": [
+          { "written": "碁石", "reading": "ごいし", "termSource": "src-sl-go-stones" },
+          { "written": "石", "reading": "いし", "usageNote": "also a group of stones", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "zh": [
+          { "hans": "棋子", "pinyin": "qí zǐ", "termSource": "src-sl-go-stones" },
+          { "hans": "棋石", "pinyin": "qí shí", "termSource": "src-sl-go-stones" },
+          { "hans": "子", "pinyin": "zǐ", "usageNote": "also the unit in Chinese counting", "termSource": "src-sl-chinese-go-terms" }
+        ],
+        "ko": [
+          { "written": "바둑돌", "termSource": "src-sl-go-stones" }
+        ]
+      },
+      "sources": ["src-sl-go-stones"],
+      "uncertain": ["Which Chinese term to show first is our choice; the Go stones page lists 棋石 first, the Chinese terms page lists both."]
+    },
+    {
+      "id": "black",
+      "topic": "equipment",
+      "definition": "The darker of the two stone colours, and by extension the player who holds those stones. Black makes the first move.",
+      "terms": {
+        "en": { "preferred": "Black" },
+        "ja": [
+          { "written": "黒", "reading": "くろ", "usageNote": "noun; the adjective is 黒い", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "ko": [
+          { "written": "흑", "mr": "hŭk", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-stones", "src-sl-chinese-go-terms"],
+      "uncertain": ["Chinese 黑 (hēi) is on the Chinese terms page but marked as not specific to Go, so it is left out.", "\"Black moves first\" rests on the Chinese terms page entry 黑先; handicap placement is not covered here."]
+    },
+    {
+      "id": "white",
+      "topic": "equipment",
+      "definition": "The lighter of the two stone colours, and by extension the player who holds those stones. White moves second.",
+      "terms": {
+        "en": { "preferred": "White" },
+        "ja": [
+          { "written": "白", "reading": "しろ", "usageNote": "noun; the adjective is 白い", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "ko": [
+          { "written": "백", "mr": "paek", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-stones", "src-sl-chinese-go-terms"],
+      "uncertain": ["Chinese 白 (bái) is on the Chinese terms page but marked as not specific to Go, so it is left out."]
+    },
+    {
+      "id": "stone-bowl",
+      "topic": "equipment",
+      "definition": "A container that holds one player's stones during a game, one for each colour. Traditional bowls are turned from wood and come with lids.",
+      "terms": {
+        "en": { "preferred": "Bowl", "alt": ["Stone bowl", "Go bowl"] },
+        "ja": [
+          { "written": "碁笥", "reading": "ごけ", "termSource": "src-sl-material-bowls" }
+        ],
+        "zh": [
+          { "hans": "棋盒", "pinyin": "qí hé", "termSource": "src-sl-material-bowls" }
+        ],
+        "ko": [
+          { "written": "바둑통", "termSource": "src-sl-material-bowls" }
+        ]
+      },
+      "sources": ["src-sl-material-bowls"],
+      "uncertain": ["The Japanese terms page writes \"Goke?\" with a question mark; the Material Bowls page gives 碁笥 (goke) without doubt.", "No page read describes the lid (its use for captured stones); \"lid\" is not written as an entry."]
+    },
+    {
+      "id": "game-clock",
+      "topic": "equipment",
+      "definition": "A device with two timers, one per player, that measures how much thinking time each side has used and has left. Only the timer of the player to move runs.",
+      "note": "Clocks can be analogue or digital; the time systems they run are separate glossary entries.",
+      "terms": {
+        "en": { "preferred": "Game clock", "alt": ["Go clock", "Clock"] },
+        "ja": [
+          { "written": "対局時計", "reading": "たいきょくどけい", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-clocks"],
+      "uncertain": ["Chinese 棋钟 (qí zhōng) and 钟 are on the Chinese terms page but marked as not specific to Go, so they are left out.", "\"Only the running player's timer runs\" is inferred from the Clocks page's description of pressing the button; the page does not state it as a rule."]
+    },
+    {
+      "id": "demonstration-board",
+      "topic": "equipment",
+      "definition": "A large board hung upright on a wall or stand so that a teacher or commentator can show moves to an audience.",
+      "terms": {
+        "en": { "preferred": "Demonstration board", "alt": ["Teaching board"] },
+        "ja": [
+          { "written": "大盤", "reading": "おおばん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms"],
+      "uncertain": ["Only the Japanese terms page was read for this word (gloss: large vertical teaching goban, demonstration board)."]
+    },
+    {
+      "id": "point",
+      "topic": "board",
+      "definition": "A crossing of two lines on the board, where a stone may be placed. The edge lines and the corners count as points too, so a 19×19 board has 361.",
+      "note": "In English \"point\" also means a unit of score and the gap between stones (one-point jump). Chinese, Japanese and Korean use different words for these senses; the terms here are for the board point only.",
+      "terms": {
+        "en": { "preferred": "Point", "alt": ["Intersection"] },
+        "ja": [
+          { "written": "交点", "reading": "こうてん", "termSource": "src-sl-point" },
+          { "written": "点", "reading": "てん", "termSource": "src-sl-point" }
+        ],
+        "zh": [
+          { "hans": "交叉点", "hant": "交叉點", "pinyin": "jiāo chā diǎn", "termSource": "src-sl-point" },
+          { "hans": "交点", "hant": "交點", "pinyin": "jiāo diǎn", "termSource": "src-sl-point" }
+        ],
+        "ko": [
+          { "written": "점", "termSource": "src-sl-point" }
+        ]
+      },
+      "sources": ["src-sl-point", "src-sl-go-board"],
+      "uncertain": ["The Japanese terms page also lists 交点 (kōten) with the gloss \"point, point of intersection\"; a different word 好点, also read kōten, means a good point to play."]
+    },
+    {
+      "id": "empty-point",
+      "topic": "board",
+      "definition": "A point on which no stone stands.",
+      "terms": {
+        "en": { "preferred": "Empty point" },
+        "ja": [
+          { "written": "空点", "reading": "くうてん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-adjacent"],
+      "uncertain": []
+    },
+    {
+      "id": "adjacent",
+      "topic": "board",
+      "definition": "Two points are adjacent when they lie next to each other along a line, with no point between. Points that touch only diagonally are not adjacent, so a point has at most four neighbours: four in the middle, three on the edge and two in the corner.",
+      "terms": {
+        "en": { "preferred": "Adjacent" }
+      },
+      "sources": ["src-sl-adjacent"],
+      "uncertain": ["No Japanese, Chinese or Korean term found in the sources read."]
+    },
+    {
+      "id": "line",
+      "topic": "board",
+      "definition": "One of the straight lines that form the grid of the board. In Go talk a line is usually counted from the nearest edge, so \"the third line\" means the ring of points three lines in from the edge.",
+      "terms": {
+        "en": { "preferred": "Line" },
+        "ja": [
+          { "written": "線", "reading": "せん", "usageNote": "a line counted from the edge (issen, nisen, sansen... for the first, second, third line)", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-go-board", "src-sl-know-your-lines", "src-sl-second-line"],
+      "uncertain": ["The Japanese terms page gives the numbered forms only in romaji (issen to gosen), so they are not written in kanji on the line entries."]
+    },
+    {
+      "id": "first-line",
+      "topic": "board",
+      "definition": "The outermost line of the board, running all the way round it. Stones played there alone are rarely good, but first-line moves matter in the endgame and in life and death.",
+      "terms": {
+        "en": { "preferred": "First line" }
+      },
+      "sources": ["src-sl-first-line", "src-sl-know-your-lines"],
+      "uncertain": ["Japanese issen (first line) appears in romaji only; no Chinese or Korean term found."]
+    },
+    {
+      "id": "second-line",
+      "topic": "board",
+      "definition": "The ring of points one line in from the edge. Crawling along it gains very little territory per stone, but many large endgame moves and some tesuji happen there.",
+      "note": "Calling it \"the line of defeat\" is a rule of thumb, not a law: whether a second-line move is good depends on the position.",
+      "terms": {
+        "en": { "preferred": "Second line", "alt": [{ "written": "Line of defeat", "sense": "nickname for crawling on it" }] }
+      },
+      "sources": ["src-sl-second-line", "src-sl-know-your-lines"],
+      "uncertain": ["Japanese nisen appears in romaji only; no Chinese or Korean term found."]
+    },
+    {
+      "id": "third-line",
+      "topic": "board",
+      "definition": "The ring of points two lines in from the edge. Stones there are called low; they suit taking secure territory and making a base.",
+      "note": "\"Line of territory\" is a rule of thumb for the 19×19 board and does not decide any particular move.",
+      "terms": {
+        "en": { "preferred": "Third line", "alt": [{ "written": "Line of territory", "sense": "nickname" }, { "written": "Territory line", "sense": "nickname" }] }
+      },
+      "sources": ["src-sl-third-line", "src-sl-know-your-lines"],
+      "uncertain": ["Japanese sansen appears in romaji only; no Chinese or Korean term found."]
+    },
+    {
+      "id": "fourth-line",
+      "topic": "board",
+      "definition": "The ring of points three lines in from the edge. Stones there are called high; they face the centre and build influence and frameworks, but leave room for the opponent to invade underneath.",
+      "note": "\"Line of influence\" and \"line of victory\" are rules of thumb; the Fourth Line page itself warns against taking them too seriously.",
+      "terms": {
+        "en": { "preferred": "Fourth line", "alt": [{ "written": "Line of influence", "sense": "nickname" }, { "written": "Line of victory", "sense": "nickname" }] }
+      },
+      "sources": ["src-sl-fourth-line", "src-sl-know-your-lines"],
+      "uncertain": ["Japanese yonsen appears in romaji only; no Chinese or Korean term found."]
+    },
+    {
+      "id": "fifth-line",
+      "topic": "board",
+      "definition": "The ring of points four lines in from the edge. Stones there take little secure territory and are usually played next to existing stones, for example to cap or to firm up a framework.",
+      "terms": {
+        "en": { "preferred": "Fifth line" }
+      },
+      "sources": ["src-sl-fifth-line", "src-sl-know-your-lines"],
+      "uncertain": ["Japanese gosen appears in romaji only; no Chinese or Korean term found."]
+    },
+    {
+      "id": "edge-of-the-board",
+      "topic": "board",
+      "definition": "The first line of the board, or more loosely the band of the first few lines next to it, where tactics differ from the centre. It never means the rim of the wooden board itself.",
+      "terms": {
+        "en": { "preferred": "Edge", "alt": ["Edge of the board"] },
+        "ja": [
+          { "written": "盤端", "reading": "ばんたん", "termSource": "src-sl-edge-of-the-board" }
+        ]
+      },
+      "sources": ["src-sl-edge-of-the-board"],
+      "uncertain": ["The Edge of the board page gives no Chinese or Korean term."]
+    },
+    {
+      "id": "corner",
+      "topic": "board",
+      "definition": "One of the four areas of the board where two edges meet. Making a base is easiest there, so the opening usually starts in the corners.",
+      "terms": {
+        "en": { "preferred": "Corner" },
+        "ja": [
+          { "written": "隅", "reading": "すみ", "termSource": "src-sl-corner" }
+        ],
+        "zh": [
+          { "hans": "角", "pinyin": "jiǎo", "usageNote": "also an everyday word for angle or horn", "termSource": "src-sl-corner" }
+        ]
+      },
+      "sources": ["src-sl-corner"],
+      "uncertain": ["The Chinese terms page marks 角 as not specific to Go; it is kept because the Corner page gives it as the Go term.", "The Japanese terms page says 角 is sometimes used for corner but gives no reading for it, so it is left out.", "No Korean term found."]
+    },
+    {
+      "id": "side",
+      "topic": "board",
+      "definition": "The area along an edge of the board between two corners, not counting the corners themselves. The word can also mean a strip of the board along one edge, several lines deep.",
+      "note": "Not the same as the edge, which is the first line and its close neighbourhood.",
+      "terms": {
+        "en": { "preferred": "Side" },
+        "ja": [
+          { "written": "辺", "reading": "へん", "termSource": "src-sl-side" }
+        ],
+        "zh": [
+          { "hans": "边", "hant": "邊", "pinyin": "biān", "termSource": "src-sl-side" }
+        ]
+      },
+      "sources": ["src-sl-side"],
+      "uncertain": ["The Chinese terms page marks 边 as not specific to Go; it is kept because the Side page gives it as the Go term.", "No Korean term found."]
+    },
+    {
+      "id": "center",
+      "topic": "board",
+      "definition": "The middle area of the board, bounded by the edges and the corners.",
+      "terms": {
+        "en": { "preferred": "Center", "alt": ["Centre"] },
+        "ja": [
+          { "written": "中央", "reading": "ちゅうおう", "termSource": "src-sl-center" }
+        ],
+        "zh": [
+          { "hans": "中腹", "pinyin": "zhōng fù", "termSource": "src-sl-center" },
+          { "hans": "中原", "pinyin": "zhōng yuán", "termSource": "src-sl-center" },
+          { "hans": "中央", "pinyin": "zhōng yāng", "termSource": "src-sl-center" },
+          { "hans": "中心", "pinyin": "zhōng xīn", "termSource": "src-sl-center" }
+        ]
+      },
+      "sources": ["src-sl-center", "src-sl-chinese-go-terms"],
+      "uncertain": ["The Center page lists five Chinese words without ranking them, and the Chinese terms page marks all of them as not specific to Go; which to show first is our guess. The bare 中 is left out as too general.", "No Korean term found."]
+    },
+    {
+      "id": "upper-side",
+      "topic": "board",
+      "definition": "The side along the top edge of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Upper side" },
+        "ja": [
+          { "written": "上辺", "reading": "じょうへん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-side"],
+      "uncertain": ["\"As shown in a diagram\" is our reading; the pages do not define the viewpoint for upper and lower."]
+    },
+    {
+      "id": "lower-side",
+      "topic": "board",
+      "definition": "The side along the bottom edge of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Lower side" },
+        "ja": [
+          { "written": "下辺", "reading": "かへん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-side"],
+      "uncertain": []
+    },
+    {
+      "id": "left-side",
+      "topic": "board",
+      "definition": "The side along the left edge of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Left side" },
+        "ja": [
+          { "written": "左辺", "reading": "さへん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-side"],
+      "uncertain": []
+    },
+    {
+      "id": "right-side",
+      "topic": "board",
+      "definition": "The side along the right edge of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Right side" },
+        "ja": [
+          { "written": "右辺", "reading": "うへん", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-side"],
+      "uncertain": []
+    },
+    {
+      "id": "upper-right-corner",
+      "topic": "board",
+      "definition": "The corner at the top right of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Upper right corner" },
+        "ja": [
+          { "written": "右上隅", "reading": "みぎうわすみ", "usageNote": "also read みぎうえすみ", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-corner"],
+      "uncertain": []
+    },
+    {
+      "id": "upper-left-corner",
+      "topic": "board",
+      "definition": "The corner at the top left of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Upper left corner" },
+        "ja": [
+          { "written": "左上隅", "reading": "ひだりうわすみ", "usageNote": "also read ひだりうえすみ", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-corner"],
+      "uncertain": []
+    },
+    {
+      "id": "lower-right-corner",
+      "topic": "board",
+      "definition": "The corner at the bottom right of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Lower right corner" },
+        "ja": [
+          { "written": "右下隅", "reading": "みぎしたすみ", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-corner"],
+      "uncertain": []
+    },
+    {
+      "id": "lower-left-corner",
+      "topic": "board",
+      "definition": "The corner at the bottom left of the board as it is shown in a diagram.",
+      "terms": {
+        "en": { "preferred": "Lower left corner" },
+        "ja": [
+          { "written": "左下隅", "reading": "ひだりしたすみ", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-japanese-go-terms", "src-sl-corner"],
+      "uncertain": []
+    },
+    {
+      "id": "tengen",
+      "topic": "board",
+      "definition": "The point at the exact middle of the board: the 10-10 point, K10, on a 19×19 board. It is one of the marked star points.",
+      "note": "A Japanese word (\"origin of heaven\") now used in English. It is also the name of a Japanese title, and in Chinese (Tianyuan) of a Chinese tournament.",
+      "terms": {
+        "en": { "preferred": "Tengen", "alt": ["Center point"] },
+        "ja": [
+          { "written": "天元", "reading": "てんげん", "termSource": "src-sl-tengen" }
+        ],
+        "zh": [
+          { "hans": "天元", "pinyin": "tiān yuán", "termSource": "src-sl-tengen" }
+        ],
+        "ko": [
+          { "written": "천원", "mr": "ch'ŏnwŏn", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-tengen", "src-sl-star-point"],
+      "uncertain": []
+    },
+    {
+      "id": "star-point",
+      "topic": "board",
+      "definition": "One of the points marked with a dot on the board: nine on a 19×19 board, at the 4-4 points of the corners, the 4-10 points of the sides and the centre. The dots help players get their bearings and show where handicap stones go; they have no effect on the rules.",
+      "note": "The word also names a play on such a point, especially the corner 4-4 point. On 13×13 and 9×9 boards there are five; some 9×9 boards mark fewer. The Korean 화점 means \"flower point\", after old boards that marked these points with flowers.",
+      "terms": {
+        "en": { "preferred": "Star point", "alt": ["Hoshi"] },
+        "ja": [
+          { "written": "星", "reading": "ほし", "termSource": "src-sl-star-point" }
+        ],
+        "zh": [
+          { "hans": "星位", "pinyin": "xīng wèi", "termSource": "src-sl-star-point" },
+          { "hans": "星", "pinyin": "xīng", "termSource": "src-sl-chinese-go-terms" }
+        ],
+        "ko": [
+          { "written": "화점", "mr": "hwajŏm", "termSource": "src-sl-korean-go-terms" },
+          { "written": "성점", "mr": "sŏngjŏm", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-star-point", "src-sl-go-board"],
+      "uncertain": []
+    },
+    {
+      "id": "four-four-point",
+      "topic": "board",
+      "definition": "The point four lines in from both edges of a corner: the corner star point. As an opening move it leans towards speed and influence rather than a secure corner, and leaves room for an invasion at the 3-3 point.",
+      "note": "The same words as for star point are used; in context they mean the corner star point.",
+      "terms": {
+        "en": { "preferred": "4-4 point", "alt": ["Corner star point", "Hoshi"] },
+        "ja": [
+          { "written": "星", "reading": "ほし", "usageNote": "same word as star point", "termSource": "src-sl-44-point" }
+        ],
+        "zh": [
+          { "hans": "星位", "pinyin": "xīng wèi", "usageNote": "same word as star point", "termSource": "src-sl-44-point" }
+        ],
+        "ko": [
+          { "written": "화점", "mr": "hwajŏm", "usageNote": "same word as star point", "termSource": "src-sl-44-point" }
+        ]
+      },
+      "sources": ["src-sl-44-point", "src-sl-star-point", "src-sl-named-points"],
+      "uncertain": ["These terms are shared with star-point; the merge must let one term name both entries."]
+    },
+    {
+      "id": "three-four-point",
+      "topic": "board",
+      "definition": "The point three lines in from one edge and four from the other, near a corner. As a first move in a corner it takes some territory while looking outward, and usually needs a second move to close the corner.",
+      "note": "Each corner has two such points, so a board has eight. \"Komoku\" is common in English.",
+      "terms": {
+        "en": { "preferred": "3-4 point", "alt": ["Komoku", "4-3 point"] },
+        "ja": [
+          { "written": "小目", "reading": "こもく", "termSource": "src-sl-34-point" }
+        ],
+        "zh": [
+          { "hans": "小目", "pinyin": "xiǎo mù", "termSource": "src-sl-34-point" }
+        ],
+        "ko": [
+          { "written": "소목", "mr": "somok", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-34-point", "src-sl-named-points", "src-sl-coordinates"],
+      "uncertain": []
+    },
+    {
+      "id": "four-five-point",
+      "topic": "board",
+      "definition": "The point four lines in from one edge and five from the other, near a corner. As a first move in a corner it does little to secure the corner and aims at influence towards the centre.",
+      "note": "Called the 5-4 point as well; the two names are the same point. Popular until the 1930s and rare in modern play.",
+      "terms": {
+        "en": { "preferred": "4-5 point", "alt": ["5-4 point", "Takamoku"] },
+        "ja": [
+          { "written": "高目", "reading": "たかもく", "termSource": "src-sl-45-point" }
+        ],
+        "zh": [
+          { "hans": "高目", "pinyin": "gāo mù", "termSource": "src-sl-45-point" }
+        ],
+        "ko": [
+          { "written": "고목", "mr": "komok", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-45-point", "src-sl-named-points"],
+      "uncertain": []
+    },
+    {
+      "id": "three-five-point",
+      "topic": "board",
+      "definition": "The point three lines in from one edge and five from the other, near a corner. As a first move in a corner it leans towards a side and gives up part of the corner in return for outside play.",
+      "note": "Called the 5-3 point as well; the two names are the same point. Classical, but uncommon in modern top-level play.",
+      "terms": {
+        "en": { "preferred": "3-5 point", "alt": ["5-3 point", "Mokuhazushi"] },
+        "ja": [
+          { "written": "目外し", "reading": "もくはずし", "termSource": "src-sl-35-point" }
+        ],
+        "zh": [
+          { "hans": "目外", "pinyin": "mù wài", "termSource": "src-sl-35-point" },
+          { "hans": "外目", "pinyin": "wài mù", "termSource": "src-sl-chinese-go-terms" }
+        ],
+        "ko": [
+          { "written": "외목", "mr": "oemok", "termSource": "src-sl-korean-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-35-point", "src-sl-named-points"],
+      "uncertain": []
+    },
+    {
+      "id": "five-five-point",
+      "topic": "board",
+      "definition": "The point five lines in from both edges of a corner. As a first move in a corner it is aimed at the centre and is seen only occasionally.",
+      "terms": {
+        "en": { "preferred": "5-5 point", "alt": ["Gonogo"] },
+        "ja": [
+          { "written": "五の五", "reading": "ごのご", "termSource": "src-sl-55-point" }
+        ],
+        "zh": [
+          { "hans": "五五", "pinyin": "wǔ wǔ", "termSource": "src-sl-55-point" }
+        ],
+        "ko": [
+          { "written": "오오", "termSource": "src-sl-55-point" }
+        ]
+      },
+      "sources": ["src-sl-55-point", "src-sl-named-points"],
+      "uncertain": []
+    },
+    {
+      "id": "six-three-point",
+      "topic": "board",
+      "definition": "The point three lines in from one edge and six from the other, near a corner. It is a rare first move in a corner.",
+      "terms": {
+        "en": { "preferred": "6-3 point", "alt": ["3-6 point", "Oomokuhazushi"] },
+        "ja": [
+          { "written": "大目ハズシ", "reading": "おおもくはずし", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-named-points", "src-sl-japanese-go-terms"],
+      "uncertain": ["\"Rare\" is inferred from Named Points, which says such names are more often given by coordinates; no page on the point itself was read."]
+    },
+    {
+      "id": "six-four-point",
+      "topic": "board",
+      "definition": "The point four lines in from one edge and six from the other, near a corner. It is a rare first move in a corner.",
+      "terms": {
+        "en": { "preferred": "6-4 point", "alt": ["4-6 point", "Ootakamoku"] },
+        "ja": [
+          { "written": "大高目", "reading": "おおたかもく", "termSource": "src-sl-japanese-go-terms" }
+        ],
+        "zh": [
+          { "hans": "超高目", "pinyin": "chāo gāo mù", "usageNote": "glossed as 4-6 point", "termSource": "src-sl-chinese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-named-points", "src-sl-japanese-go-terms"],
+      "uncertain": ["The Chinese page glosses 超高目 as \"4-6 point\"; we take 4-6 and 6-4 to be the same point by symmetry, as with 3-5 and 5-3.", "\"Rare\" is inferred as for the 6-3 point."]
+    },
+    {
+      "id": "one-one-point",
+      "topic": "board",
+      "definition": "The very corner point of the board, on the first line of both edges.",
+      "terms": {
+        "en": { "preferred": "1-1 point" },
+        "ja": [
+          { "written": "一の一", "reading": "いちのいち", "termSource": "src-sl-japanese-go-terms" },
+          { "written": "絶隅", "reading": "ぜつすみ", "usageNote": "literally \"extreme corner\"", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-named-points", "src-sl-japanese-go-terms"],
+      "uncertain": ["The Sensei's Library 1-1 Point page has almost no text and is not cited."]
+    },
+    {
+      "id": "two-two-point",
+      "topic": "board",
+      "definition": "The point two lines in from both edges of a corner.",
+      "terms": {
+        "en": { "preferred": "2-2 point" },
+        "ja": [
+          { "written": "二の二", "reading": "にのに", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-named-points", "src-sl-japanese-go-terms"],
+      "uncertain": []
+    },
+    {
+      "id": "hoshishita",
+      "topic": "board",
+      "definition": "The third-line point directly below a side star point, between it and the edge.",
+      "terms": {
+        "en": { "preferred": "Hoshishita", "alt": ["Point under the side star point"] },
+        "ja": [
+          { "written": "星下", "reading": "ほしした", "termSource": "src-sl-hoshishita" }
+        ]
+      },
+      "sources": ["src-sl-hoshishita", "src-sl-named-points"],
+      "uncertain": ["Named Points calls the name infrequently used."]
+    },
+    {
+      "id": "hoshiwaki",
+      "topic": "board",
+      "definition": "Either of the third-line points beside the hoshishita, diagonally below a side star point.",
+      "terms": {
+        "en": { "preferred": "Hoshiwaki" },
+        "ja": [
+          { "written": "星脇", "reading": "ほしわき", "termSource": "src-sl-japanese-go-terms" }
+        ]
+      },
+      "sources": ["src-sl-named-points", "src-sl-japanese-go-terms"],
+      "uncertain": ["Named Points calls the name infrequently used."]
+    },
+    {
+      "id": "coordinates",
+      "topic": "board",
+      "definition": "A system of labels that names each point of the board, used to record games and talk about positions. The common Western form gives the column as a letter from A to T, skipping I, and the row as a number from 1 to 19, with A1 at the lower left as Black sees the board.",
+      "note": "Japanese records count both ways from the upper left (1-1 to 19-19); the SGF file format uses two letters (aa to ss on 19×19) and skips no letter. Corner points are also named relative to the nearest corner, such as 3-4 or 4-4.",
+      "terms": {
+        "en": { "preferred": "Coordinates" },
+        "ja": [
+          { "written": "座標", "reading": "ざひょう", "termSource": "src-sl-coordinates" },
+          { "written": "符号", "reading": "ふごう", "termSource": "src-sl-coordinates" }
+        ]
+      },
+      "sources": ["src-sl-coordinates"],
+      "uncertain": ["The Coordinates page gives no Chinese or Korean term."]
+    }
+  ],
+  "skipped": [
+    { "word": "3-3 point (三々 / 三三 / 삼삼)", "node": "early-three-three" },
+    { "word": "1-2 point (二の一)", "node": "two-one-point" }
+  ],
+  "uncertain": [
+    "Sensei's Library blocked further requests after about 45 fetches, so Board Geography, Go Terms Used for Go Equipment and Different Sized Boards were not read; no page for Lid, Go Clock, Line or Board Size exists under those names.",
+    "\"Diagonal\" redirects to Kosumi, a move rather than a board relation; it is left to whoever covers moves.",
+    "Ear point (耳, mimi) is a point defined relative to an opponent's stone, closer to shape than to board geography; not written.",
+    "The four corner and four side entries use \"as shown in a diagram\"; Coordinates places A1 at the lower left from Black's view, but no page read defines upper and lower for these names."
+  ]
+}
