@@ -59,7 +59,7 @@ presets, come in step 3.
   position) survives any change of layout.
 - **Colours** all come from the brand's tokens.
 
-The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42 (the model) and §43 (the drawing).
+The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42 (the model) and §45 (the drawing).
 
 ## How it's checked
 
