@@ -10,7 +10,7 @@ Specification: docs/StoneMind-Ontology-Design.md. Style: docs/StoneMind-Style-Mo
 
 | Export | What it is |
 |---|---|
-| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.3.0: 202 active nodes, about 1,000 terms) and its seven style dimensions |
+| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.4.0: 202 active nodes, about 1,000 terms, and outside problem-tag names matched to 130 of them) and its seven style dimensions |
 | `validateOntology`, `errorsOf`, `incompleteOf`, `findCycles` | The checks. `error` findings must be none; `incomplete` findings are content still to write |
 | `EDGE_RULES`, `ACYCLIC_GROUPS`, `PARENT_LINK_WEIGHTS` | Which kinds each edge type connects, which types must be acyclic, and the starting weight of each parent link |
 | `OntologyIndex` | Named queries: `parentsOf`, `childrenOf`, `ancestorsOf`, `prerequisitesOf`, `termsOf`, `preferredTerm`, `name`, `meaningsOf`, `resolve` (retired id → active ids) |

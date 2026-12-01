@@ -40,7 +40,11 @@ export interface ExternalMatch {
   scheme: string;
   ref: string;
   kind: "exact" | "close" | "broad" | "narrow" | "related";
+  /** Where the two differ, for any match that is not exact. */
+  note?: string;
 }
+
+export const EXTERNAL_MATCH_KINDS = ["exact", "close", "broad", "narrow", "related"] as const;
 
 export interface OntologyNode {
   /** kebab-case, unique across every kind of record in the document, never reused. */

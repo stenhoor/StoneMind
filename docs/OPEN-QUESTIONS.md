@@ -591,29 +591,6 @@ validated and checked by the project. What it does and does not claim:
   techniques are filed where Sensei's Library files them, not under the capturing family; the early 3-3 invasion is
   detected as a stone under the opponent's 4-4 stone). Each such case is in the node's research notes.
 
-## 41. Ontology: names and structure decided while writing the content
-
-- **Names the ontology chose, not the sources:** `connection-shape` (no source treats choosing a connection as a skill),
-  `eye-tesuji`, `capturing-tesuji`, `sacrifice-tesuji`, `liberty-tesuji` and `connection-tesuji` (no source names these
-  as families; they follow the design), and `hane-connect` (the design's `first-line-hane-connect` was renamed, since the
-  sources show the technique on the second line too).
-- **Id collisions resolved (see §34):** the goal is `shrink-eye-space` (the technique keeps `reduce-eye-space`), and the move
-  form is `cutting-move` (the goal keeps `cut`; "Cut" is an English term of both, with a sense).
-- **Error forms are failures of a named skill, judged in the position:** `bad-shape`, `heavy` (of `light-play`), `thin`
-  (of `thick-play`), `overplay` (of `attack`), `aji-keshi` (of `kikashi` and of `aji`), `bad-aji` (of `aji`) and
-  `overconcentration`. `bad-aji` is the design's idea: the source describes a state of a position, not a move.
-- **Ko types hang off the `ko` domain along one axis,** the nature of the fight. Sensei's Library lists several
-  independent axes, so each ko node records the axis it is filed under in a `koTypesAxis` attribute.
-- **`no-eye-race` is narrower than its job:** it covers races where neither side has an eye and races where both have
-  equal eyes. It may be split or renamed.
-- **`base-making` carries the terms for the base itself** (根拠, 근거), because there is no separate base node.
-- **Named stone and eye shapes are patterns with no estimate** (design rule D32); a pattern's definition says what the
-  shape is and that whether it was right depends on the position.
-- **The Phase 1 content release is ontology version 0.3.0,** not 1.0.0: 1.0.0 is reserved for when the owner declares the
-  ontology complete. The package `@stonemind/ontology` is 0.2.0.
-
-Interim: `packages/ontology/src/ontology.json`, `packages/ontology/test/ontology.test.ts`.
-
 ## 36. Ontology: starting weights for the hierarchy
 
 `PARENT_LINK_WEIGHTS` gives `IS_A` 1.0, `PART_OF` 0.7 and `APPLIED_IN` 0.3, applied before normalising (an edge's own
@@ -709,3 +686,57 @@ it open:
   JSON; the buttons come with step 4.
 - **The profile widths** (760 and 1180) are the kit's defaults, as the frame's `deviceProfile` already uses. The frame
   switches to the kit's `profileFor` when the app first uses the kit (step 3).
+
+## 43. Ontology: names and structure decided while writing the content
+
+- **Names the ontology chose, not the sources:** `connection-shape` (no source treats choosing a connection as a skill),
+  `eye-tesuji`, `capturing-tesuji`, `sacrifice-tesuji`, `liberty-tesuji` and `connection-tesuji` (no source names these
+  as families; they follow the design), and `hane-connect` (the design's `first-line-hane-connect` was renamed, since the
+  sources show the technique on the second line too).
+- **Id collisions resolved (see §34):** the goal is `shrink-eye-space` (the technique keeps `reduce-eye-space`), and the move
+  form is `cutting-move` (the goal keeps `cut`; "Cut" is an English term of both, with a sense).
+- **Error forms are failures of a named skill, judged in the position:** `bad-shape`, `heavy` (of `light-play`), `thin`
+  (of `thick-play`), `overplay` (of `attack`), `aji-keshi` (of `kikashi` and of `aji`), `bad-aji` (of `aji`) and
+  `overconcentration`. `bad-aji` is the design's idea: the source describes a state of a position, not a move.
+- **Ko types hang off the `ko` domain along one axis,** the nature of the fight. Sensei's Library lists several
+  independent axes, so each ko node records the axis it is filed under in a `koTypesAxis` attribute.
+- **`no-eye-race` is narrower than its job:** it covers races where neither side has an eye and races where both have
+  equal eyes. It may be split or renamed.
+- **`base-making` carries the terms for the base itself** (根拠, 근거), because there is no separate base node.
+- **Named stone and eye shapes are patterns with no estimate** (design rule D32); a pattern's definition says what the
+  shape is and that whether it was right depends on the position.
+- **The Phase 1 content release is ontology version 0.3.0,** not 1.0.0: 1.0.0 is reserved for when the owner declares the
+  ontology complete. The package `@stonemind/ontology` is 0.2.0.
+
+Interim: `packages/ontology/src/ontology.json`, `packages/ontology/test/ontology.test.ts`.
+
+## 44. Ontology: style links and problem-tag mappings (Phase 1f)
+
+- **Style links:** 40 `EXPRESSES` and `ENABLES` edges give the nodes added in Phase 1 a place on the seven style
+  dimensions (for example `wall` expresses influence, `big-point-vs-urgent` enables tenuki). Like the earlier ones they
+  are design judgments with provisional strengths, cited to the specification, not to the literature.
+- **Tag mappings:** a node's `externalMatches` records which outside problem-tag names mean it, so problem import can
+  map a collection's tags onto the ontology. Only the tag name, the kind of match and (where not exact) a one-line note are
+  stored; no problem, description or other site text. The owner approved reading public tag lists on those terms.
+  Licences: none of the sites states an open one for its labels; short factual names with our own mapping is the least
+  that can be taken.
+- **Schemes:** `tsumego-hero` (70 tags, 61 matched), `101weiqi-problem-type` (13 types, 10 matched),
+  `101weiqi-knowledge-point` (209 matched of 246) and `ogs-puzzle-type` (7 values, 5 matched). Each scheme has a source
+  `src-<scheme>`; the validator requires it. GoProblems could not be read (its pages need JavaScript and its API is
+  excluded by robots.txt), so it has no scheme yet.
+- **101weiqi's topic-training page** draws its list with a script from data inlined in the same HTML. It was read from
+  the page source with no further requests and no login. If that counts as going around the script, drop the entries
+  whose note says "category heading on /training/" or that come only from it.
+- **The OGS values** were read from OGS's public API and its open-source code, not from a live page.
+- **Weak mappings** were demoted to unmapped (盘龙眼, 相思断, whose meanings could not be confirmed from the site). A few
+  Chinese and Tsumego Hero tag meanings (大头鬼, 门吃, 靠单, 黄莺扑蝶, Tombstone, Hekomi) were checked against outside
+  glossaries; they are mapped `narrow` or `related` with a note.
+- **Tags with no node are the signal of what the ontology may lack.** Candidates for later slices: more named corner
+  group shapes (Long L, J+1, a weak carpenter's square); named tesuji (Raccoon's Belly, symmetry point, 1-1 point play,
+  老鼠偷油, 门吃); enclosures (shimari); basic moves (冲, 尖, 弯, 挤, 长, 跨, the large knight's move 大飞); straight four
+  and bent four away from the corner; pincer (夹击); third and fourth line (三路和四路); key stones against useless stones
+  (要子与废子); haengma as a topic. Tags that are not concepts (a problem's format or level: best move, elementary, 欣赏题,
+  猜子题) are left out on purpose.
+- **Versions:** the ontology data is 0.4.0. The domain's `ExternalMatch` gained an optional `note` and the list
+  `EXTERNAL_MATCH_KINDS`: an additive change, so `@stonemind/domain` is 0.1.1, `@stonemind/ontology` 0.3.0 (new
+  validator rule, new data) and `@stonemind/provider-sdk` 0.0.3 (only the pinned dependency changed).

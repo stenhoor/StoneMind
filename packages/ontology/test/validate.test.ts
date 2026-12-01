@@ -333,3 +333,27 @@ describe("issue helpers", () => {
     expect(incompleteOf(issues).every((i) => i.severity === "incomplete")).toBe(true);
   });
 });
+
+describe("external matches", () => {
+  const withMatch = (m: { scheme: string; ref: string; kind: string }) => (d: OntologyDocument) => {
+    d.sources.push({ id: "src-example-site", kind: "web", title: "Example", url: "https://example.org" });
+    d.nodes[1]!.externalMatches = [m as never];
+  };
+
+  it("accepts a match whose scheme has a source", () => {
+    expect(after(withMatch({ scheme: "example-site", ref: "Tag", kind: "exact" }))).toEqual([]);
+  });
+
+  it("rejects an unknown kind, an empty reference and a scheme without a source", () => {
+    expect(after(withMatch({ scheme: "example-site", ref: "Tag", kind: "same" }))).toContain("external-match");
+    expect(after(withMatch({ scheme: "example-site", ref: " ", kind: "exact" }))).toContain("external-match");
+    expect(after(withMatch({ scheme: "other-site", ref: "Tag", kind: "exact" }))).toContain("unknown-source");
+  });
+
+  it("rejects the same reference twice on a node", () => {
+    expect(after((d) => {
+      withMatch({ scheme: "example-site", ref: "Tag", kind: "exact" })(d);
+      d.nodes[1]!.externalMatches!.push({ scheme: "example-site", ref: "Tag", kind: "close" });
+    })).toContain("external-match");
+  });
+});

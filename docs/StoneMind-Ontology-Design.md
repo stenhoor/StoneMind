@@ -151,7 +151,7 @@ These start as `pooled`. A node moves up a mode when a calibrated source with me
 | `rulesNote` | Where the answer depends on the rule set (bent four in the corner, superko) |
 | `commonMisunderstandings` | Original text |
 | `attributes` | Flat values only. Variants of a pattern and secondary classification axes live here |
-| `externalMatches` | Links to outside vocabularies (`exact`, `close`, `broad`, `narrow`, `related`) |
+| `externalMatches` | Links to outside vocabularies: `scheme`, `ref` (the outside name as written), `kind` (`exact`, `close`, `broad`, `narrow`, `related`, read from the node to the outside name) and a `note` where the match is not exact. Each scheme has a source `src-<scheme>` |
 | `sources`, `since` | Citations, and the ontology version that introduced the node |
 
 ## The twelve domains
@@ -592,6 +592,8 @@ The validator in `packages/ontology` (`validateOntology`) reports two classes of
   exactly one preferred English term; more than one preferred term per language for a target; a romanization that
   fails the checks above.
 - Deprecation: `replacedBy` missing on a deprecated node or present on an active one, or naming an unknown record.
+- External matches: an unknown kind, an empty reference, the same reference twice on a node, or a scheme with no source
+  `src-<scheme>`.
 - Style records: missing names, poles or descriptions; a context factor with fewer than two levels or a repeated level.
 - Change log: an entry naming an unknown id, a version after the document's or out of order, or no date; a deprecated
   node with no `deprecate`, `split` or `merge` entry; a `deprecate` or `merge` that disagrees with the node's
