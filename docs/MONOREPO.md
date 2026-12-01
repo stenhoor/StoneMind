@@ -37,6 +37,7 @@ StoneMind/
 │   ├── rules/               @stonemind/rules: the rules kit
 │   ├── sgf/                 @stonemind/sgf: the SGF kit
 │   ├── tree/                @stonemind/tree: the tree kit
+│   ├── workspace/           @stonemind/workspace: the workspace kit (layouts, presets, profiles)
 │   ├── goban/               @stonemind/goban: the goban kit (the board)
 │   ├── history/             @stonemind/history: the history kit
 │   ├── storage/             @stonemind/storage
@@ -69,6 +70,7 @@ from the root builds dependencies before dependents.
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/tree` | Library (the tree kit: navigation and the lane layout) | npm package; loaded in pages without a bundler | none | none yet (planned: sgf, history, web) |
+| `@stonemind/workspace` | Library (the workspace kit: layouts as trees of splits and tabbed tiles, layout presets for each device profile, a workspace's layout state; no Go knowledge) | npm package; loaded in pages without a bundler | none | none yet (planned: web, from Milestone 4 step 3) |
 | `@stonemind/goban` | Library (the goban kit: the board's logic, checked against native KataGo, and its drawing in SVG) | npm package; loaded in pages without a bundler (`.` the logic, `./view` the drawing, `./goban.css` its styles) | rules (types only); dev only: sgf (golden capture script), brand (contrast tests, browser test page), playwright 1.65.0 (browser tests) | history, web (Files' board preview) |
 | `@stonemind/history` | Library (the history kit: positions along a line, superko, passes, the end and the button, reading a record's line, and counting; checked against native KataGo) | npm package; loaded in pages without a bundler | goban, rules, sgf | web (Files' board preview) |
 | `@stonemind/ontology` | Library (the Go Ontology: data, validation, queries, romanization checks, SKOS/JSON-LD export) | npm package; `ontology.json` is also a standalone data artifact (the `@stonemind/ontology/ontology.json` export) | domain | none yet (planned: evidence-engine, player-graph, style-engine, tactics, web) |

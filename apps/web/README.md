@@ -108,7 +108,7 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
 
 **Play** (Milestone 3, step 2; `src/play/app.ts`) opens from the Apps bar and fills the desk, as Files does, until the
 workspace kit gives it a workspace. It keeps its game for the whole visit
-([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 33):
+([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 41):
 
 - **A new game:** board size (9, 13 or 19), rule set, komi (the rule set's own, or half a point with a handicap),
   colour, handicap, and an engine running in Engines with its strength. With no engine running, Play says so and

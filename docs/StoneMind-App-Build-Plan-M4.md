@@ -74,6 +74,10 @@ design says ("Workspace kit"). Its first part is plain TypeScript with no DOM:
 **Tests:** `node --test` on `dist/`: the trees and every edit, ratios and their limits, reading damaged presets, the
 starting presets, the profiles. `docs/MONOREPO.md` and the READMEs get the new package.
 
+**Built (2026-11-30):** in `packages/workspace`. Splits are binary, written `right` or `below`. The starting presets
+are the app's, as they name its panels; they come with step 3. Export and import are in the model already. See
+`docs/OPEN-QUESTIONS.md` §42.
+
 ## Step 2: Tiling in the browser
 
 **Builds**, **Proposed:** the kit's drawing, as the goban kit's is (`@stonemind/workspace/view` and a stylesheet): a
