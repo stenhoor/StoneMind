@@ -1,0 +1,178 @@
+# StoneMind App Build Plan: Milestone 5 (The panels, and Review)
+
+**Status:** a draft for the owner. Each item is marked **Decided** (by the owner, with the date), **Proposed** (by this
+plan, approved with it) or **Open** (a question for the owner).
+
+# Purpose
+
+Milestone 4 built the workspace kit and put Play in a workspace of its own. The design's order of work
+(`docs/StoneMind-App-Interface-Design.md`, "Order of work") goes on with:
+- 8. panels: game tree, notes, analysis, territory;
+- 9. the three uses: review, play, problems.
+
+The panels share a workspace's game session (design, "Workspaces" and "Components"). Play's session is one line of
+moves, so a game tree, notes on moves and a review of the whole game have little to work on there. Review, opening a
+recorded game for analysis and editing, is where they are used.
+
+**Proposed: the scope is step 8, the panels, with Review,** the first goban type they are built for. Problems gets its
+own plan: where problems come from, and how each source marks right and wrong answers, is still an open question in
+the design (Open question 5). See **Open 1**.
+
+# What is already decided
+
+From the Interface Design (decided 2026-11-27):
+- **The game tree, analysis and notes are optional panels,** not part of any type. The panels in a workspace share its
+  goban's game session.
+- **Review's source** is an SGF file in OPFS: "opening a game for analysis and editing".
+- **Notes are Markdown,** with Read and Edit as a toggle, never side by side.
+- **Components are native custom elements** in light DOM, sharing one game session object per workspace through
+  `EventTarget` events.
+- **Any panel can also run in a tab of its own.** **Decided (2026-11-30, Milestone 4 answer 3):** this comes with the
+  panels, with the session kept in step between tabs by `BroadcastChannel`.
+
+From the owner's Milestone 3 answers (2026-11-29): no teaching games; no clocks; strength in visits.
+
+# What exists to build on
+
+- **The SGF kit** reads and writes whole game trees as plain JSON, with comments and markup kept (`parseSgf`,
+  `writeSgf`), and the game information (`gameInfo`).
+- **The tree kit** navigates any tree (`TreeIndex`: parent, children, variations, the main line, paths) and lays it out
+  in lanes as the design's Game tree section describes (`laneLayout`). Its drawing "waits for the panels" (M2 plan).
+- **The history kit** gives the position along any path of SGF nodes (`readSgfLine`), checked against native KataGo,
+  and counts it (`count`).
+- **The goban kit's drawing** already shows candidate moves, ownership, marks and the last move, and takes moves by
+  pointer and keyboard.
+- **The engine host** runs KataGo's analysis protocol for every tab, including `analyzeTurns` for a whole game, and
+  each Play workspace already names its engine.
+- **The workspace kit** has `addPanel` (a tab of the focused tile), presets per goban type and profile, and the preset
+  editor.
+- **Files** recognises games and previews them; the Apps bar already has disabled tiles for the panels and Review.
+- **OPEN-QUESTIONS §28** ("For the owner"): with the design's lane drawing, a variation at every move needs one lane
+  each, a staircase. See **Open 4**.
+
+# Steps
+
+One pull request per step.
+
+## Step 1: The game session (no DOM)
+
+**Builds**, **Proposed:** a new package, `@stonemind/session`, as the Milestone 3 plan said: Play's logic moves to a
+package once Review needs the same code.
+- **A game session** holds an SGF game tree and the node shown. Positions come from the history kit along the path to
+  that node, kept for nodes already visited.
+- **Navigation:** forward and back along the line, to a variation, to the start and the end, to any node.
+- **Edits:** playing a move goes to the child with that move if there is one, else adds a variation; a variation can be
+  deleted or made the main line; a node's comment can be changed.
+- **Events** (`EventTarget`): the node shown changed, the tree changed. Panels listen and act through it.
+- **JSON** for saving between visits: the tree, the node shown (by route), and whether there are unsaved edits.
+- **Play** keeps its game logic (`apps/web/src/play/game.ts`) and gives its moves to a session as a one-line tree, so
+  the panels work in a Play workspace too. See **Open 3**.
+
+**Tests:** `node --test`: navigation on the SGF kit's sample files, edits and their events, positions matching the
+history kit's, and JSON read back.
+
+## Step 2: Review
+
+**Builds**, **Proposed:**
+- **Opening a game:** "Open in Review" in Files for a game, and Review on the Apps bar, which asks which of Files'
+  games to open. Each opens a Review workspace named from its players (or the file's name).
+- **The Review goban** shows the session's position, with the last move marked. Clicking plays a move (a new variation
+  if the record has another). Keys: Left and Right go back and forward, Up and Down choose a variation, Home and End go
+  to the start and the end of the line.
+- **The game panel for Review:** the game information, the move number, the players' captures, the comment of the
+  node shown, and buttons for the same navigation.
+- **Saving edits:** see **Open 2**. Unsaved edits are kept between visits, as a game in progress is in Play.
+- **Its starting presets:** the goban with the game panel beside it; the panels join them in later steps.
+
+**Tests:** browser tests in all three browsers: opening from Files and from the Apps bar, navigation by key and
+button, a move adding a variation, saving, and the workspace restored after a reload.
+
+## Step 3: Adding and removing panels
+
+**Builds**, **Proposed:**
+- **The panels group on the Apps bar** adds a panel to the current workspace, as a tab of its focused tile (the
+  design's "the optional panels the player adds to it"). Without a workspace, the tiles say why they can't be used.
+- **A panel's tab can be closed;** the goban can't be.
+- **Presets may name the optional panels;** a panel named in a preset joins the workspace when the preset is used.
+
+**Tests:** browser tests: adding each panel to Review and to Play, closing one, and a preset that names one.
+
+## Step 4: The game tree panel
+
+**Builds**, **Proposed:** the tree kit's drawing (`@stonemind/tree/view`, as the goban and workspace kits have one): a
+custom element that draws `laneLayout` in SVG, as the design describes. Moves show their numbers, a dot marks a move
+with a comment, and the node shown has a shu ring. Clicking a move shows it; the arrow keys move as on the goban. The
+node shown stays scrolled into view. Long games stay quick: only the part in view is drawn, if measurements show the
+whole tree is too slow.
+
+**Tests:** node tests for what is drawn where; browser tests for clicks, keys and scrolling, and timings on a
+300-move game with variations.
+
+## Step 5: Notes
+
+**Builds**, **Proposed:** the notes panel, on the node shown. Read shows the Markdown; Edit is a text area with a
+toolbar for heading, bold, italic and list items, and for inserting the current board point. In Read, board points
+written in the text (such as Q11) are chips that mark the point on the goban. Where notes are kept: see **Open 5**.
+The Markdown is rendered by our own small renderer, for the subset the toolbar writes; no outside code.
+
+**Tests:** node tests for the renderer and the board points; browser tests for the toggle, the toolbar and the chips.
+
+## Step 6: Analysis
+
+**Builds**, **Proposed:**
+- **The live search** of the node shown, by the workspace's engine: candidate moves on the goban and listed with win
+  rate, score lead and visits; it follows the node shown, and stops when the panel closes or the workspace is hidden.
+- **The workspace's engine** is chosen on the Layouts bar, from the engines running in Engines, as Play's is chosen in
+  its new-game form.
+- **A full review:** the main line analysed in one query (`analyzeTurns`), shown as a score graph of the game. Clicking
+  the graph shows that move. The results are kept with the session for the visit.
+
+**Tests:** node tests with a scripted engine; browser tests with the stand-in engine, and the real browser engine in
+the Engines test that already starts it.
+
+## Step 7: Territory
+
+**Builds**, **Proposed:** the territory panel: the engine's ownership of the node shown on the goban, and the estimated
+score; for a finished game, the count by the rule set (the history kit), with the dead stones marked as in Play.
+
+**Tests:** browser tests with the stand-in engine's ownership, and a finished game counted.
+
+## Step 8: A panel in a tab of its own
+
+**Builds**, **Proposed:** a panel's tab gets "Open in a new tab". The new browser tab shows that panel alone, on a copy
+of the workspace's session kept in step with `BroadcastChannel`; a move or a change of node in either tab shows in
+both. Closing the tab puts the panel back.
+
+**Tests:** browser tests in all three browsers with two pages in one context: the node shown and an edit followed both
+ways, and the panel back after its tab closes.
+
+# Not in this milestone
+
+**Proposed:**
+- **Problems:** its own plan, once the sources of problems and their answer conventions are researched (design, Open
+  question 5).
+- **Coach:** it needs the coaching engines, which aren't built.
+- **More than one engine per workspace** (design, Open question 7).
+- **Saving a review's analysis to a file:** the analysis is kept for the visit; how it is stored is a question for
+  later.
+
+# Milestone 5 is done when
+
+In Chromium, Firefox and WebKit:
+1. A game in Files opens in a Review workspace; the player moves through it and its variations, adds moves, and saves.
+2. The game tree, notes, analysis and territory panels can be added to Review and Play workspaces and closed again.
+3. The game tree shows the whole record; notes are written and read on any move; the analysis follows the move shown,
+   and a full review draws the game's score graph; territory shows the engine's ownership and the count.
+4. Any panel can run in a tab of its own, kept in step with its workspace.
+
+# Open questions for the owner
+
+1. **Scope:** the panels with Review (**Proposed**), the panels alone in Play, or the panels with Review and Problems.
+2. **Saving Review's edits:** on Save, with the edits kept across a reload until then (**Proposed**); saved to the file
+   as they happen; or always to a new file, leaving the original as it was.
+3. **The panels in Play during a game:** shown, but the analysis and territory panels wait until the game ends
+   (**Proposed**: the engine is the opponent, so its analysis mid-game would show its own reading); or no limit.
+4. **The game tree's staircase** (OPEN-QUESTIONS §28): keep the design's drawing, one lane per variation where every
+   move has one (**Proposed**), or change the drawing so such variations share lanes.
+5. **Where notes are kept** (design, Open question 4): in the SGF's comments (`C[]`), so a game is one file that other
+   programs show, where the Markdown reads as plain text (**Proposed**); or beside it as a Markdown file per game.
