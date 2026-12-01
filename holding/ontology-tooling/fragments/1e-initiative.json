@@ -1,0 +1,537 @@
+{
+  "slice": "1e-initiative",
+  "sources": [
+    {
+      "id": "src-sl-japanese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Japanese Go Terms",
+      "url": "https://senseis.xmp.net/?JapaneseGoTerms"
+    },
+    {
+      "id": "src-sl-chinese-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Chinese Go Terms",
+      "url": "https://senseis.xmp.net/?ChineseGoTerms"
+    },
+    {
+      "id": "src-sl-korean-go-terms",
+      "kind": "web",
+      "title": "Sensei's Library: Korean Go Terms",
+      "url": "https://senseis.xmp.net/?KoreanGoTerms"
+    },
+    {
+      "id": "src-sl-sente",
+      "kind": "web",
+      "title": "Sensei's Library: Sente",
+      "url": "https://senseis.xmp.net/?Sente"
+    },
+    {
+      "id": "src-sl-gote",
+      "kind": "web",
+      "title": "Sensei's Library: Gote",
+      "url": "https://senseis.xmp.net/?Gote"
+    },
+    {
+      "id": "src-sl-aji",
+      "kind": "web",
+      "title": "Sensei's Library: Aji",
+      "url": "https://senseis.xmp.net/?Aji"
+    },
+    {
+      "id": "src-sl-timing",
+      "kind": "web",
+      "title": "Sensei's Library: Timing",
+      "url": "https://senseis.xmp.net/?Timing"
+    },
+    {
+      "id": "src-sl-miai",
+      "kind": "web",
+      "title": "Sensei's Library: Miai",
+      "url": "https://senseis.xmp.net/?Miai"
+    },
+    {
+      "id": "src-sl-ko-threat",
+      "kind": "web",
+      "title": "Sensei's Library: Ko Threat",
+      "url": "https://senseis.xmp.net/?KoThreat"
+    },
+    {
+      "id": "src-sl-tenuki",
+      "kind": "web",
+      "title": "Sensei's Library: Tenuki",
+      "url": "https://senseis.xmp.net/?Tenuki"
+    },
+    {
+      "id": "src-sl-kikashi",
+      "kind": "web",
+      "title": "Sensei's Library: Kikashi",
+      "url": "https://senseis.xmp.net/?Kikashi"
+    },
+    {
+      "id": "src-sl-aji-keshi",
+      "kind": "web",
+      "title": "Sensei's Library: Aji keshi",
+      "url": "https://senseis.xmp.net/?AjiKeshi"
+    },
+    {
+      "id": "src-sl-bad-aji",
+      "kind": "web",
+      "title": "Sensei's Library: Bad Aji",
+      "url": "https://senseis.xmp.net/?BadAji"
+    },
+    {
+      "id": "src-sl-probe",
+      "kind": "web",
+      "title": "Sensei's Library: Probe (page name Yosumiru)",
+      "url": "https://senseis.xmp.net/?Yosumiru"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tenuki",
+      "kind": "Concept",
+      "assessment": "direct",
+      "definition": "Playing elsewhere instead of answering the opponent's last move locally, leaving the local position as it is. It is a choice judged in its position: not answering is right when a play elsewhere is worth more than the local reply, and wrong when the local follow-up is the larger one.",
+      "band": "15k-5k",
+      "detectability": "high",
+      "detectionNote": "Measure how far the reply is from the opponent's last move and whether it changes the local position (a distant ladder breaker does not count as tenuki); whether ignoring was right needs an engine comparison of the local and distant moves.",
+      "commonMisunderstandings": [
+        "Staying locked in a local exchange, answering every move nearby, when a larger play is available elsewhere.",
+        "Answering a move that could safely be ignored because the player cannot read the local life and death, which hands the opponent the choice of where to play."
+      ],
+      "sources": [
+        "src-sl-tenuki",
+        "src-sl-sente",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        },
+        {
+          "type": "EXPRESSES",
+          "to": "local-tenuki",
+          "pole": "right",
+          "strength": 0.7
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Tenuki"
+        },
+        "ja": [
+          {
+            "written": "手抜き",
+            "reading": "てぬき",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "脱先",
+            "hant": "脫先",
+            "pinyin": "tuō xiān",
+            "preferred": true
+          }
+        ],
+        "ko": [
+          {
+            "written": "손뺌",
+            "mr": "Sonppaem",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "The Tenuki page quotes two proverbs that favour tenuki ('if it's worth only 15 points, play tenuki'; 'when in doubt, tenuki') and itself calls both debatable, so they are not used as guidance here.",
+        "The Sente page describes 'taking sente' as declining a local reply to play first elsewhere, which is the same act as tenuki; that link is proposed in `deferred` from sente."
+      ]
+    },
+    {
+      "id": "kikashi",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "A forcing move in sente whose exchange with the opponent's reply leaves the player with some lasting benefit, while the reply itself gains little. It is played when the benefit is needed, and the stone usually needs no follow-up and can later be given up without great loss. Whether a given move is a kikashi or a waste of potential is judged in its position, and its timing matters as much as its content.",
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "An engine can find a move that was answered and compare the position with and without the exchange; whether the exchange helped, and whether it was well timed, is a fine judgement that even professionals dispute.",
+      "commonMisunderstandings": [
+        "Treating any move that gets answered as a kikashi; being answered shows the move was sente, not that the exchange helped.",
+        "Playing forcing moves early that firm up the opponent's shape, remove other forcing options or spend ko threats."
+      ],
+      "sources": [
+        "src-sl-kikashi",
+        "src-sl-ko-threat",
+        "src-sl-timing",
+        "src-sl-probe",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "yosu-miru",
+          "note": "A kikashi gains: the exchange leaves the player a lasting benefit. A probe asks: it is played to learn how the opponent will answer, so that the player can choose a plan, and need not gain anything by itself. One move can be both."
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "move-order",
+          "note": "Kikashi is the forcing move itself and the benefit its exchange leaves; move order is the sequencing of several moves, often forcing ones, so that each gets the reply it needs."
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "sente",
+          "note": "Every kikashi is sente, but a sente move is a kikashi only when the exchange does more for the player than the reply does for the opponent (Sakata, quoted on SL Kikashi). Sente is about keeping the initiative; kikashi is about the lasting effect of the exchange."
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "ko-threat",
+          "note": "Both are moves the opponent is expected to answer. A kikashi is judged by the lasting benefit the exchange leaves; a ko threat is played to lift a ko ban and need not gain anything locally. Playing a kikashi before it is needed can spend a move that would have served as a ko threat."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Kikashi",
+          "alt": [
+            "Forcing move"
+          ]
+        },
+        "ja": [
+          {
+            "written": "利かし",
+            "reading": "きかし",
+            "preferred": true
+          },
+          {
+            "written": "効かし",
+            "reading": "きかし"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "先手利",
+            "hant": "先手利",
+            "pinyin": "xiān shǒu lì",
+            "preferred": true
+          }
+        ],
+        "ko": []
+      },
+      "uncertain": [
+        "강요 is given only on the Kikashi page (as 'gang-yo'), not on the Korean Go Terms page, and it is also the ordinary Korean word for coercion; no McCune-Reischauer form is given. The owner may prefer to leave Korean as a gap.",
+        "The Chinese Go Terms page glosses 先手利 as 'forcing move' and gives no separate traditional form, so hant repeats hans.",
+        "Sakata's definition (sente is a condition of kikashi) would support IS_A sente; the Kikashi page also says a kikashi is light and may not need an immediate follow-up, and mentions han-kiki (a kiki threatening only a ko), so OVERLAPS_WITH was chosen. The owner may prefer IS_A.",
+        "The Kikashi page distinguishes kiki (the forcing point, with an immediate local gain) from kikashi (its timely use, with a subtler whole-board effect); this node covers kikashi only.",
+        "The Kikashi page notes that strong professionals differed greatly in when they played kikashi (Sakata early, Takagawa late or never), so timing preference may also carry a style signal; no EXPRESSES edge is proposed."
+      ]
+    },
+    {
+      "id": "aji-keshi",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "polarity": "error",
+      "definition": "A move that removes, without need, the latent possibilities a player holds against the opponent's position, often a forcing move played too early so that the opponent's answer repairs a defect. It is judged in its position: the same exchange can be right later, when it is needed or in the endgame, and a loss-making ko threat can be worth it when a big ko is at stake.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Needs an engine to compare the position after the exchange with the position where the forcing move was kept, at a later point in the game where the kept possibility could have been used; the loss is often a lost ko threat or option rather than points.",
+      "commonMisunderstandings": [
+        "Playing an automatic atari or peep because the opponent must answer, without noticing that the answer fixes a weakness that could have been used later.",
+        "Taking a small sure gain in sente now, when leaving the position unsettled keeps several larger possibilities and the small gain can still be taken in the endgame."
+      ],
+      "sources": [
+        "src-sl-aji-keshi",
+        "src-sl-aji",
+        "src-sl-kikashi",
+        "src-sl-ko-threat",
+        "src-sl-japanese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        },
+        {
+          "type": "FAILURE_OF",
+          "to": "kikashi"
+        },
+        {
+          "type": "FAILURE_OF",
+          "to": "aji"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Aji-keshi",
+          "alt": [
+            "Aji keshi"
+          ]
+        },
+        "ja": [
+          {
+            "written": "味消し",
+            "reading": "あじけし",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "The pages support FAILURE_OF aji as strongly as FAILURE_OF kikashi: the Aji and Aji keshi pages define aji-keshi as removing one's own aji in the opponent's position, while the Kikashi page lists aji-keshi among the downsides of misused kikashi. Both edges are given; the owner may keep only kikashi if double counting is a concern.",
+        "The Aji keshi page gives Chinese 解消餘味 (jiěxiāo yúwèi) in traditional characters only; it is not on the Chinese Go Terms page and no simplified form is sourced, so Chinese is left out. Korean is marked '-' on that page.",
+        "The Aji keshi page discussion records disagreement over whether such a move can be a good ko threat; the definition follows the view that a loss-making threat can be right for a large ko (Ko Threat page)."
+      ]
+    },
+    {
+      "id": "yosu-miru",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "A probing move played to see how the opponent answers before the player commits to a plan. The opponent usually has to choose between two or three replies, such as territory on one side or the other, and the choice tells the player which line to take elsewhere.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "A probe is visible as a move the opponent answered followed by a plan that depends on the answer; that the move was played to ask is an intention and must be inferred, for example by an engine finding that the best continuation differs by reply.",
+      "sources": [
+        "src-sl-probe",
+        "src-sl-timing",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Probe",
+          "alt": [
+            "Probing move",
+            "Asking move"
+          ]
+        },
+        "ja": [
+          {
+            "written": "様子見",
+            "reading": "ようすみ",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "试应手",
+            "hant": "試應手",
+            "pinyin": "shì yìng shǒu",
+            "preferred": true
+          },
+          {
+            "hans": "问应手",
+            "hant": "問應手",
+            "pinyin": "wèn yìng shǒu"
+          }
+        ],
+        "ko": [
+          {
+            "written": "응수타진",
+            "mr": "Ŭngsut'ajin",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "The Sensei's Library page named Yosumiru is titled 'Probe' and gives Japanese 様子見 (yosu-mi); the Japanese Go Terms page lists 'Yousumi/Yōsu-mi (probe)' with the same characters. Neither gives the verb form yosu-miru, so the reading is given as ようすみ.",
+        "'Asking move' is Yang Yilun's rendering of 问应手, quoted on the Probe page."
+      ]
+    },
+    {
+      "id": "bad-aji",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "polarity": "error",
+      "definition": "Weaknesses left in a player's own position after a local sequence, such as cutting points, a shortage of liberties or a stone caught in a ladder that could later be broken, which the opponent can use later, often by steering a fight towards them or through a ko. Leaving some is often right, because repairing them can be too slow; it counts as an error only where a timely reinforcement or a different sequence would have been better in that position.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Defects such as cutting points and shortages of liberties can be found on the board, but whether leaving them was a mistake needs an engine to show that the opponent could profit from them and that repairing or avoiding them was worth the move.",
+      "sources": [
+        "src-sl-bad-aji",
+        "src-sl-aji",
+        "src-sl-japanese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        },
+        {
+          "type": "FAILURE_OF",
+          "to": "aji"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Bad aji"
+        },
+        "ja": [
+          {
+            "written": "味悪",
+            "reading": "あじわる",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "The Bad Aji page describes bad aji as a state of a position, not a move, and says fixing it is often too slow; the error reading (judged where a better-kept option existed) is the design's and is not stated on the page.",
+        "The Aji page links bad aji with bad shape and thin positions, which may make `thin` or `bad-shape` a closer parent for some evidence; not linked here.",
+        "No Chinese or Korean term found on the term pages or on the Bad Aji page.",
+        "The reading あじわる is inferred from the romanisation 'Ajiwaru' on the Japanese Go Terms page, which gives no kana."
+      ]
+    },
+    {
+      "id": "miai",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "Two options related so that when one player takes or prevents one, the other player takes the other, for example two points that each give a group its second eye, or two endgame moves of about equal size. Because the outcome is settled either way, miai points are usually left unplayed until there is a reason, and keeping them can preserve a ko threat.",
+      "band": "15k-5k",
+      "detectability": "medium",
+      "detectionNote": "Local search can find pairs of points where the opponent's move at one is answered at the other with about the same result; recognising strategic miai across the board is harder.",
+      "sources": [
+        "src-sl-miai",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "initiative"
+        },
+        {
+          "type": "APPLIED_IN",
+          "to": "life-and-death"
+        },
+        {
+          "type": "APPLIED_IN",
+          "to": "endgame"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "sabaki",
+          "note": "Miai is a structure of two roughly equal options, one of which is always left; sabaki is a way of handling weak stones lightly that creates such flexibility, so that its options become miai."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Miai"
+        },
+        "ja": [
+          {
+            "written": "見合い",
+            "reading": "みあい",
+            "preferred": true
+          }
+        ],
+        "zh": [
+          {
+            "hans": "见合",
+            "hant": "見合",
+            "pinyin": "jiàn hé",
+            "preferred": true
+          }
+        ],
+        "ko": [
+          {
+            "written": "맞보기",
+            "mr": "Matpogi",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "The Miai page files miai under the Endgame and Good Play paths, not Forcing and initiative; PART_OF initiative follows the design, and APPLIED_IN life-and-death and endgame follow the page's examples.",
+        "The Miai page says the two options typically do not depend on which player gets which, but sometimes each player has only one of them; the definition keeps to the general case."
+      ]
+    }
+  ],
+  "existing": [
+    {
+      "id": "initiative",
+      "terms": {},
+      "sources": [
+        "src-sl-sente"
+      ],
+      "uncertain": [
+        "Sensei's Library 'Initiative' is an alias that opens the Sente page, which is cited here. The current domain definition fits that page and is left alone.",
+        "Chinese 主动 (主動) zhǔdòng '(to take the) initiative' is on the Chinese Go Terms page but marked as not specific to Go, so it is left out. Japanese and Korean give initiative only as a gloss of 先手/선수, already on `sente`; no term was added."
+      ]
+    },
+    {
+      "id": "sente",
+      "terms": {},
+      "sources": [
+        "src-sl-sente"
+      ],
+      "proposedDefinition": "Having the move, so that the player can choose where to play next. A sente move is one the opponent should answer because ignoring it would cost more than the largest play elsewhere, so its player gets the choice again; whether a move is sente can change during the game as other plays become larger or smaller.",
+      "proposedReason": "The Sente page gives several senses (a player having sente, taking sente by playing first elsewhere, a sente move, a sente position) and says a move is sente only relative to the largest play on the board. The current text covers only the move sense and says the opponent 'must' answer, which hides that relativity.",
+      "uncertain": []
+    },
+    {
+      "id": "gote",
+      "terms": {},
+      "sources": [
+        "src-sl-gote"
+      ],
+      "proposedDefinition": "A move or sequence that the opponent need not answer, so that the opponent gets the free choice of the next play; also the state of having lost the initiative in this way. A gote move can still be the best move when it is worth clearly more than the sente plays available.",
+      "proposedReason": "The current text ('a move after which the opponent gets the next move') is true of every move. The Gote page defines gote as a move that need not be answered and so loses the initiative, and also uses the word for the resulting state and for positions.",
+      "uncertain": [
+        "The Gote page gives Korean 후수 with hanja 後手; the Hangul term is already recorded, so nothing is added."
+      ]
+    },
+    {
+      "id": "aji",
+      "terms": {},
+      "sources": [
+        "src-sl-aji"
+      ],
+      "proposedDefinition": "Latent possibilities that remain in a position because a group has a defect, such as a cutting point, a shortage of liberties or a stone that could escape if a ladder is broken, which usually cannot be used at once but may come to life later. Stones with few such defects are said to have good aji; many defects are bad aji.",
+      "proposedReason": "The Aji page warns that 'possibilities left in a position' read literally is too broad (an empty corner is not aji) and says the term is used only where existing groups have a weakness the opponent might exploit later. The current text uses that broad phrasing.",
+      "uncertain": []
+    },
+    {
+      "id": "timing",
+      "terms": {},
+      "sources": [
+        "src-sl-timing"
+      ],
+      "uncertain": [
+        "The Timing page agrees with the current definition; no change proposed. It also says timing is required to play kikashi and links probing with timing.",
+        "No Japanese, Chinese or Korean term for timing found on the three term pages."
+      ]
+    }
+  ],
+  "deferred": [
+    {
+      "from": "live-or-connect",
+      "type": "OVERLAPS_WITH",
+      "to": "miai",
+      "note": "Live or connect is a specific defensive technique in life and death whose two routes to safety are miai; miai is the general structure of two equivalent options, which also occurs in the endgame and across the board."
+    },
+    {
+      "from": "gain-tempo-to-live",
+      "type": "OVERLAPS_WITH",
+      "to": "kikashi",
+      "note": "The threats used to gain time for life are usually forcing moves; kikashi is any forcing exchange that leaves a lasting benefit, while gaining tempo to live uses one specifically to buy the move a group needs for eyes."
+    },
+    {
+      "from": "sente",
+      "type": "OVERLAPS_WITH",
+      "to": "tenuki",
+      "note": "The Sente page calls declining a local reply to play first elsewhere 'taking sente'. Sente is having the free choice of where to play; tenuki is the act of using it away from the local position, which may be right or wrong depending on what the local follow-up is worth."
+    }
+  ]
+}

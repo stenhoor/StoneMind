@@ -143,6 +143,13 @@ migration and export path first.
 
 # Working Rules
 
+## Holding area
+
+`holding/` is for work that has been brought into the repository but not yet reviewed. It is not a sub-project: it is not in
+the root `workspaces` list, nothing may depend on it, and CI ignores it. `holding/ontology-tooling/` holds the scripts, briefs
+and intermediate files used to build the ontology content (see its README). Reviewed parts move to a proper package; the rest is
+deleted.
+
 ## Adding a sub-project
 
 1. Create `packages/<name>/` (library) or `apps/<name>/` (deployable).

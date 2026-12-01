@@ -1,0 +1,34 @@
+{
+  "site": "goproblems-ogs",
+  "accessed": "2026-11-30",
+  "schemes": [
+    {
+      "scheme": "goproblems-genre",
+      "source": { "id": "src-goproblems-genre", "kind": "web", "title": "GoProblems.com: problem genres", "url": "https://www.goproblems.com/problems" },
+      "matches": [],
+      "unmapped": []
+    },
+    {
+      "scheme": "ogs-puzzle-type",
+      "source": { "id": "src-ogs-puzzle-type", "kind": "web", "title": "Online-Go.com: puzzle types (puzzle_type)", "url": "https://online-go.com/api/v1/puzzles/45/" },
+      "matches": [
+        { "node": "life-and-death", "ref": "life_and_death", "kind": "exact", "note": "label shown: Life and Death" },
+        { "node": "joseki", "ref": "joseki", "kind": "exact", "note": "label shown: Joseki" },
+        { "node": "fuseki", "ref": "fuseki", "kind": "exact", "note": "label shown: Fuseki" },
+        { "node": "tesuji", "ref": "tesuji", "kind": "exact", "note": "label shown: Tesuji" },
+        { "node": "endgame", "ref": "endgame", "kind": "exact", "note": "label shown: End Game" }
+      ],
+      "unmapped": [
+        { "ref": "best_move", "reason": "not a concept: a problem format (find the best move), label shown: Best Move" },
+        { "ref": "elementary", "reason": "not a concept: a difficulty/level label, label shown: Elementary" }
+      ]
+    }
+  ],
+  "uncertain": [
+    "goproblems-genre: every goproblems.com page (/, /problems, /sitemap.xml) returns the same script-rendered app shell; the genre list needs JavaScript to show, and robots.txt disallows /api/. Per the brief I stopped and recorded no genre tags.",
+    "goproblems-genre: the only text readable without a script is the shared meta description/keywords, which name the topics tesuji, life and death, joseki and fuseki (which would map exactly to tesuji, life-and-death, joseki, fuseki); these are not a genre list, so they are not recorded as matches.",
+    "ogs-puzzle-type: puzzle_type values seen in the public API: life_and_death (puzzles 2, 45, 100, 60000), elementary (1000), joseki (40000); puzzles 5000 and 20000 were inaccessible. The list endpoint does not return puzzle_type.",
+    "ogs-puzzle-type: the puzzle page is script-rendered; the full list of values and their labels (Life and Death, Joseki, Fuseki, Tesuji, Best Move, End Game, Elementary) was read from the type <select> in OGS's public open-source client, src/views/Puzzle/Puzzle.tsx at github.com/online-go/online-go.com. fuseki, tesuji, best_move and endgame were not seen on a fetched puzzle.",
+    "ogs-puzzle-type: ref holds the API value (what a puzzle carries); the label shown on the site is given in note/reason."
+  ]
+}

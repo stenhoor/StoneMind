@@ -1,0 +1,616 @@
+{
+  "slice": "1e-wholeboard",
+  "sources": [
+    {
+      "id": "src-sl-big-point",
+      "kind": "web",
+      "title": "Sensei's Library: Big Point",
+      "url": "https://senseis.xmp.net/?BigPoint"
+    },
+    {
+      "id": "src-sl-urgent-point",
+      "kind": "web",
+      "title": "Sensei's Library: Urgent Point",
+      "url": "https://senseis.xmp.net/?UrgentPoint"
+    },
+    {
+      "id": "src-sl-play-urgent-moves-before-big-moves",
+      "kind": "web",
+      "title": "Sensei's Library: Play urgent moves before big moves",
+      "url": "https://senseis.xmp.net/?PlayUrgentMovesBeforeBigMoves"
+    },
+    {
+      "id": "src-sl-wall",
+      "kind": "web",
+      "title": "Sensei's Library: Wall",
+      "url": "https://senseis.xmp.net/?Wall"
+    },
+    {
+      "id": "src-sl-extension-from-a-wall",
+      "kind": "web",
+      "title": "Sensei's Library: Extension From a Wall",
+      "url": "https://senseis.xmp.net/?ExtensionFromAWall"
+    },
+    {
+      "id": "src-sl-play-away-from-thickness",
+      "kind": "web",
+      "title": "Sensei's Library: Play away from thickness",
+      "url": "https://senseis.xmp.net/?PlayAwayFromThickness"
+    },
+    {
+      "id": "src-sl-dont-use-thickness-to-make-territory",
+      "kind": "web",
+      "title": "Sensei's Library: Don't use thickness to make territory",
+      "url": "https://senseis.xmp.net/?DontUseThicknessToMakeTerritory"
+    },
+    {
+      "id": "src-sl-33-point-invasion",
+      "kind": "web",
+      "title": "Sensei's Library: 33 Point Invasion",
+      "url": "https://senseis.xmp.net/?33PointInvasion"
+    },
+    {
+      "id": "src-sl-44-point-33-invasion-joseki",
+      "kind": "web",
+      "title": "Sensei's Library: 4-4 Point 3-3 Invasion Joseki",
+      "url": "https://senseis.xmp.net/?44Point33InvasionJoseki"
+    },
+    {
+      "id": "src-sl-strategy",
+      "kind": "web",
+      "title": "Sensei's Library: Strategy",
+      "url": "https://senseis.xmp.net/?Strategy"
+    },
+    {
+      "id": "src-sl-whole-board-thinking",
+      "kind": "web",
+      "title": "Sensei's Library: Whole Board Thinking",
+      "url": "https://senseis.xmp.net/?WholeBoardThinking"
+    },
+    {
+      "id": "src-kajiwara-direction-of-play",
+      "kind": "book",
+      "title": "Kajiwara Takeo, The Direction of Play",
+      "locator": "preface (named on Sensei's Library: Direction of Play as the book that coined the phrase)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "big-point-vs-urgent",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "Choosing between a big point, a large move such as an empty corner, an enclosure or a side extension that either player could still take later, and an urgent point, a move that changes the stability of groups so that whoever plays there shifts the balance of the position. The proverb 'urgent points before big points' says the urgent move usually comes first, because the opponent will take it if it is left; it is a guideline, and each candidate is judged in its position.",
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "Telling a big point from an urgent one needs whole-board judgement of group stability; an engine can show that a stabilising move was preferred, but not reliably why.",
+      "commonMisunderstandings": [
+        "Players readily see urgent points when attacking but tend to miss them in their own unsettled groups; the proverb mainly warns about the defensive case of making good shape."
+      ],
+      "sources": [
+        "src-sl-urgent-point",
+        "src-sl-big-point",
+        "src-sl-play-urgent-moves-before-big-moves",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "whole-board-strategy"
+        },
+        {
+          "type": "APPLIED_IN",
+          "to": "fuseki"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "weak-group"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "timing",
+          "note": "Timing is the general question of when any move should be played; big point versus urgent point is the specific ranking of a large move that can wait against a move that settles or unsettles groups now."
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "vital-point",
+          "note": "A vital point is a specific key point of a local shape or group; an urgent point is a whole-board priority, usually an area rather than one point, in which the vital point may or may not be the best move (Sensei's Library, Urgent Point)."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Big point versus urgent point",
+          "alt": [
+            {
+              "written": "Big point",
+              "sense": "the big point (large move that can wait)"
+            },
+            {
+              "written": "Urgent point",
+              "sense": "the urgent point (move that must be played now)"
+            }
+          ]
+        },
+        "ja": [
+          {
+            "written": "大場",
+            "reading": "おおば",
+            "preferred": true,
+            "sense": "big point"
+          },
+          {
+            "written": "急場",
+            "reading": "きゅうば",
+            "sense": "urgent point"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "大场",
+            "hant": "大場",
+            "pinyin": "dà chǎng",
+            "preferred": true,
+            "sense": "big point"
+          }
+        ],
+        "ko": [
+          {
+            "written": "급한 곳",
+            "preferred": true,
+            "sense": "urgent point",
+            "termSource": "src-sl-urgent-point"
+          }
+        ]
+      },
+      "uncertain": [
+        "The node names a choice between two things, so every non-English term names one side of it; each carries a sense. Making 大場 / 大场 the preferred terms rather than 急場 is my choice.",
+        "zh 急所 is listed as 'urgent point' on both the Chinese term page and the Urgent Point page, but it is also the ordinary word for vital point (Japanese kyūsho); kept as non-preferred with a usage note.",
+        "ko 급한 곳 ('urgent place') comes only from the Urgent Point page, not the Korean term page; no Korean term for big point exists on either page (Big Point page gives '-').",
+        "Sensei's Library treats big point mainly as a fuseki concept (Big Point page) but notes it is also used for any large move later; I used APPLIED_IN fuseki, not PART_OF.",
+        "REQUIRES weak-group is my reading of the Urgent Point page (urgent points affect the stability of groups); the page does not state a prerequisite.",
+        "No page I read for this node names Kageyama or Kajiwara, so no book is cited."
+      ]
+    },
+    {
+      "id": "wall",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "A line of connected stones, often the result of a joseki such as the 3-3 invasion, that divides parts of the board and projects influence over the area it faces. Its worth depends on its defects, such as cutting points, peeps or lack of eye space, and on whether it can be used to build a framework or to attack; a wall with nothing useful to face, or one that is neglected, can itself become a weak group.",
+      "band": "10k-1d",
+      "detectability": "low",
+      "detectionNote": "A long connected line of stones is easy to find on the board, but whether it works as a wall, and how much it is worth, depends on its defects and on what it faces.",
+      "commonMisunderstandings": [
+        "Treating a wall as territory to be closed off at once; Sensei's Library notes that a wall normally makes a framework first, and that using it only to enclose nearby territory leaves its strength unused."
+      ],
+      "sources": [
+        "src-sl-wall",
+        "src-sl-thickness",
+        "src-sl-extension-from-a-wall",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "whole-board-strategy"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "thickness",
+          "note": "A wall is a shape: a line of stones dividing the board. Thickness is strength facing outward, an asset measured by how hard the stones are to attack. A wall with no defects and good eye potential is thickness; a wall with cutting points or no eyes is not, and the Japanese term page notes that kabe now often means an eyeless wall, as against atsumi with rich eye potential. Stored from thickness, which sorts first."
+        },
+        {
+          "type": "SUPPORTS",
+          "to": "moyo"
+        },
+        {
+          "type": "SUPPORTS",
+          "to": "attack"
+        },
+        {
+          "type": "SUPPORTS",
+          "to": "influence"
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Wall"
+        },
+        "ja": [
+          {
+            "written": "壁",
+            "reading": "かべ",
+            "preferred": true,
+            "usageNote": "In recent years often used for an eyeless wall, as against atsumi (thickness) with rich eye potential (Japanese Go Terms)."
+          }
+        ],
+        "zh": [
+          {
+            "hans": "墙",
+            "hant": "牆",
+            "pinyin": "qiáng",
+            "preferred": true
+          },
+          {
+            "hans": "墙壁",
+            "hant": "牆壁",
+            "pinyin": "qiáng bì"
+          }
+        ],
+        "ko": [
+          {
+            "written": "벽",
+            "preferred": true,
+            "termSource": "src-sl-wall"
+          }
+        ]
+      },
+      "uncertain": [
+        "zh 墙 and 墙壁 are marked on the Chinese term page as not specific to Go. I kept them because the Wall page gives exactly these two as the Chinese terms for the Go concept in its term header; the owner may prefer to drop them.",
+        "ko 벽 comes only from the Wall page header; it is not on the Korean term page. No McCune-Reischauer form is given.",
+        "Sensei's Library tags Wall with the keyword Shape and files it under 'All about influence'; PART_OF whole-board-strategy follows the task.",
+        "The OVERLAPS_WITH to thickness is written on this node as the task asks, but 'thickness' sorts before 'wall', so the merge stores it from thickness.",
+        "SUPPORTS influence, moyo and attack follow the Wall page (influence, framework, attack); the page gives no source beyond itself for these."
+      ]
+    },
+    {
+      "id": "play-away-from-thickness",
+      "kind": "Concept",
+      "assessment": "pooled",
+      "definition": "The proverb that one should not play close to thick stones: not near the opponent's, where a new stone is easily attacked and does nothing to the strong group, and not near one's own, where an extra stone adds little and becomes overconcentrated. Its corollary is not to spend one's own thickness on small nearby territory but to use it for attack and influence. It is a guideline with exceptions: Sensei's Library names a large territory or the endgame as times when making territory with thickness is acceptable.",
+      "band": "5k-1d",
+      "detectability": "low",
+      "detectionNote": "Distance from strong stones can be measured, but whether a move near thickness was a mistake needs whole-board judgement of what the thickness was for.",
+      "commonMisunderstandings": [
+        "Using strong outside stones to fence in a few points of territory early in the game; Sensei's Library calls this overconcentrated, because the points were already largely secured by the strength."
+      ],
+      "sources": [
+        "src-sl-play-away-from-thickness",
+        "src-sl-dont-use-thickness-to-make-territory",
+        "src-sl-thickness",
+        "src-sl-direction-of-play"
+      ],
+      "relations": [
+        {
+          "type": "PART_OF",
+          "to": "whole-board-strategy"
+        },
+        {
+          "type": "REQUIRES",
+          "to": "thickness"
+        },
+        {
+          "type": "APPLIED_IN",
+          "to": "direction-of-play"
+        },
+        {
+          "type": "OVERLAPS_WITH",
+          "to": "overconcentration",
+          "note": "Overconcentration is the failure itself: too many stones for what they achieve. The proverb is a guideline that avoids one cause of it (adding stones next to one's own thickness), and it also covers staying away from the opponent's thickness, which is about the safety of the new stone rather than overconcentration."
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Play away from thickness",
+          "alt": [
+            "Don't use thickness to make territory"
+          ]
+        }
+      },
+      "uncertain": [
+        "No Japanese, Chinese or Korean term for this proverb on the three term pages or on the proverb's own page; the gap is left open.",
+        "'Don't use thickness to make territory' is a separate Sensei's Library page that calls itself one aspect of this proverb; I listed it as an English alternate rather than a node.",
+        "APPLIED_IN direction-of-play follows the Direction of Play page, which lists this proverb among those related to direction of play.",
+        "Bill Spight's note on the page gives 'Do not approach strength' as a more general form; not added as a term."
+      ]
+    },
+    {
+      "id": "early-three-three",
+      "kind": "Technique",
+      "assessment": "direct",
+      "definition": "An invasion at the 3-3 point under an opponent's 4-4 stone early in the opening, aiming to live in the corner with some territory, while the defender gains outside strength or keeps the corner by another line. Sensei's Library records that before 2016 it was widely judged premature because it was thought to give the defender too much outward strength, and that after strong AI programs began playing it often it became a standard opening move at all levels, with new follow-ups replacing the old main line. Whether it is right depends on the whole board, for example on how useful the defender's resulting wall would be.",
+      "band": "5k-1d",
+      "detectability": "high",
+      "detectionNote": "A stone played at the 3-3 point of a corner held only by an opponent's 4-4 stone, in the opening; whether it was the right move needs an engine comparison with the alternatives.",
+      "commonMisunderstandings": [
+        "Treating the 3-3 point as a point the defender must occupy first to stop the invasion; Sensei's Library notes that the 'opponent's key point is mine' proverb does not apply here, and that an enclosure is the usual way to make the invasion less attractive."
+      ],
+      "sources": [
+        "src-sl-33-point-invasion",
+        "src-sl-44-point-33-invasion-joseki",
+        "src-sl-wall",
+        "src-sl-japanese-go-terms",
+        "src-sl-chinese-go-terms",
+        "src-sl-korean-go-terms"
+      ],
+      "relations": [
+        {
+          "type": "IS_A",
+          "to": "invasion"
+        },
+        {
+          "type": "PART_OF",
+          "to": "whole-board-strategy"
+        },
+        {
+          "type": "APPLIED_IN",
+          "to": "fuseki"
+        },
+        {
+          "type": "RESULTS_IN",
+          "to": "wall"
+        },
+        {
+          "type": "EXPRESSES",
+          "to": "territory-influence",
+          "pole": "left",
+          "strength": 0.5
+        }
+      ],
+      "terms": {
+        "en": {
+          "preferred": "Early 3-3 invasion",
+          "alt": [
+            "3-3 point invasion"
+          ]
+        },
+        "ja": [
+          {
+            "written": "ダイレクト三三",
+            "reading": "だいれくと さんさん",
+            "preferred": true
+          },
+          {
+            "written": "三々",
+            "reading": "さんさん",
+            "sense": "the 3-3 point itself; used for the invasion there"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "三三",
+            "hant": "三三",
+            "pinyin": "sān sān",
+            "preferred": true,
+            "sense": "the 3-3 point itself; used for the invasion there"
+          }
+        ],
+        "ko": [
+          {
+            "written": "삼삼",
+            "mr": "Samsam",
+            "preferred": true,
+            "sense": "the 3-3 point itself; used for the invasion there"
+          }
+        ]
+      },
+      "uncertain": [
+        "The task's detection rule said 'a stone on the 3-3 point of an empty corner'. Both Sensei's Library pages define the invasion as a 3-3 stone under an opponent's 4-4 stone, so I changed the detection note; a 3-3 stone in a truly empty corner is an opening move, not an invasion.",
+        "ja ダイレクト三三 (dairekuto sansan) is the only term on the three pages that names the invasion itself ('33 point invasion without other stones nearby, often played by AIs'), so it is preferred. 三々, 三三 and 삼삼 name the point; they are added with a sense note.",
+        "Date: the 4-4 Point 3-3 Invasion Joseki page gives 'prior to 2016' and 'in 2016, the AI revolution'; the 33 Point Invasion page gives no date, only 'since the arrival of strong AI based bots'.",
+        "Band 5k-1d follows the task, but the sources disagree with a narrow band: the 33 Point Invasion page is marked Beginner, and the joseki page says it is played at all levels while some teachers discourage beginners from invading at once.",
+        "APPLIED_IN fuseki and RESULTS_IN wall are mine: the Wall page uses the 3-3 invasion as its example of how a wall arises, and the pages place the move in the opening.",
+        "EXPRESSES territory-influence left 0.5 is the design's judgement; the joseki page says the invasion 'emphasizes territory at the expense of influence', which supports the pole."
+      ]
+    }
+  ],
+  "existing": [
+    {
+      "id": "whole-board-strategy",
+      "sources": [
+        "src-sl-strategy",
+        "src-sl-whole-board-thinking"
+      ],
+      "terms": {
+        "zh": [
+          {
+            "hans": "大局感",
+            "hant": "大局感",
+            "pinyin": "dà jú gǎn",
+            "preferred": true,
+            "sense": "whole-board thinking, the sense of the whole board that strategy needs"
+          }
+        ]
+      },
+      "uncertain": [
+        "Added Sensei's Library Strategy and Whole Board Thinking as literature sources. The current definition fits them; left alone.",
+        "zh 大局感 is glossed 'whole board thinking' on the Chinese term page, which names the way of thinking more than the domain; the Japanese 大局観 (taikyokukan) is glossed as intuitive judgement without counting and was not added. No Japanese or Korean term for 'strategy' found."
+      ]
+    },
+    {
+      "id": "fuseki",
+      "uncertain": [
+        "Fuseki page agrees with the definition; all three languages already have terms. No change."
+      ]
+    },
+    {
+      "id": "joseki",
+      "proposedDefinition": "Standard sequences, usually in a corner, that strong players accept as giving both sides a locally even result. Locally even does not mean right for the whole board: the choice of joseki depends on the surrounding stones, and which sequences count as joseki has changed over time, most recently through AI analysis.",
+      "proposedReason": "The Sensei's Library Joseki page stresses that a locally even result is neither optimal nor even on the whole board, that the choice must come from whole-board thinking, and that the accepted set changes (komi, professional research, AI). The current text omits this, and adding it matches design rule D32.",
+      "uncertain": [
+        "All three languages already have terms (ko 정석 also matches the page)."
+      ]
+    },
+    {
+      "id": "direction-of-play",
+      "sources": [
+        "src-kajiwara-direction-of-play"
+      ],
+      "terms": {
+        "ja": [
+          {
+            "written": "方向",
+            "reading": "ほうこう",
+            "preferred": true,
+            "usageNote": "Literally 'direction'."
+          }
+        ],
+        "zh": []
+      },
+      "uncertain": [
+        "方向 is the term the Direction of Play page gives for both Japanese and Chinese, but it is the everyday word for 'direction' (asterisked on the Chinese term page). Kept because the page gives it as the term; no Korean term ('-').",
+        "Kajiwara's The Direction of Play is cited because the Direction of Play page names it as the book that coined the phrase; I did not read the book.",
+        "The definition fits the page; left alone."
+      ]
+    },
+    {
+      "id": "thickness",
+      "terms": {
+        "zh": [
+          {
+            "hans": "厚",
+            "hant": "厚",
+            "pinyin": "hòu",
+            "preferred": true,
+            "sense": "thickness as a whole-board asset (atsumi); the same word also names thick play",
+            "termSource": "src-sl-thickness"
+          }
+        ],
+        "ko": [
+          {
+            "written": "세력",
+            "mr": "Seryŏk",
+            "preferred": true
+          }
+        ]
+      },
+      "proposedDefinition": "Strong stones facing outward that are hard to attack and project power over the area they face; by extension, how such strength is balanced between the two players. Its value lies mainly in the fighting it makes possible, for attack and influence, rather than in the territory it can enclose nearby.",
+      "proposedReason": "The Sensei's Library Thickness page says thickness is usually thought of as strength facing outward (a living group that only makes territory is not called thick), and its second meaning is the comparison of strength across the board. The current text says 'strong, well-connected stones' without the outward direction, which would also cover an inward-facing living group. The other meanings on the page (playing style; the quality of being thick) stay with the style pole and thick-play.",
+      "uncertain": [
+        "zh 厚 already names thick-play; the Thickness page gives 厚 as the Chinese for thickness, so it is added here with a sense. 厚势 is glossed 'influence' on both term sources and was put on influence instead.",
+        "ko 세력 is glossed 'Thickness' on the Korean term page, but the Influence page gives the same word for influence; it is given on both nodes, preferred here.",
+        "ja 厚さ (atsusa) and 手厚さ (te-atsusa) on the Thickness page describe a lack of defects, which is the thick-play sense; not added here."
+      ]
+    },
+    {
+      "id": "influence",
+      "terms": {
+        "ja": [
+          {
+            "written": "外勢",
+            "reading": "がいせい",
+            "sense": "outside influence"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "厚势",
+            "hant": "厚勢",
+            "pinyin": "hòu shì"
+          }
+        ],
+        "ko": [
+          {
+            "written": "세력",
+            "mr": "Seryŏk",
+            "preferred": true,
+            "sense": "influence; the Korean term page glosses the same word as thickness",
+            "termSource": "src-sl-influence"
+          }
+        ]
+      },
+      "uncertain": [
+        "zh 厚势 is asterisked on the Chinese term page (not specific to Go) but is the first Chinese term on the Influence page; added as non-preferred beside the existing 势力.",
+        "The definition matches the Influence page's impact model; left alone."
+      ]
+    },
+    {
+      "id": "territory",
+      "terms": {
+        "ja": [
+          {
+            "written": "実利",
+            "reading": "じつり",
+            "sense": "secured territory; literally 'real profit'"
+          }
+        ],
+        "zh": [
+          {
+            "hans": "实地",
+            "hant": "實地",
+            "pinyin": "shí dì",
+            "preferred": true
+          },
+          {
+            "hans": "地盘",
+            "hant": "地盤",
+            "pinyin": "dì pán"
+          }
+        ],
+        "ko": [
+          {
+            "written": "집",
+            "mr": "Chip",
+            "preferred": true
+          }
+        ]
+      },
+      "uncertain": [
+        "Chinese: the Territory page lists 地盘, 地, 空 and 地域; the Chinese term page asterisks 地, 地盘 and 地域 as not specific to Go and lists 实地 as 'solid territory' without an asterisk. I made 实地 preferred for that reason; the owner may prefer 地盘, which the Territory page lists first.",
+        "The Territory page uses 'territory' for definite, estimated and potential territory; the current definition keeps only the secured sense, which keeps it apart from moyo. Left alone."
+      ]
+    },
+    {
+      "id": "moyo",
+      "terms": {
+        "ko": [
+          {
+            "written": "모양",
+            "mr": "Moyang",
+            "preferred": true,
+            "sense": "framework; the same word means shape"
+          }
+        ]
+      },
+      "uncertain": [
+        "ko 모양 already names shape; the Korean term page and the Moyo (Framework) page both give it for a moyo, so it is added here with a sense.",
+        "ja 地模様 (ji-moyō, a nearly secured framework) is narrower and was not added. The definition fits the page; left alone."
+      ]
+    },
+    {
+      "id": "reduction",
+      "terms": {
+        "zh": [
+          {
+            "hans": "浅消",
+            "hant": "淺消",
+            "pinyin": "qiǎn xiāo",
+            "preferred": true
+          },
+          {
+            "hans": "侵消",
+            "hant": "侵消",
+            "pinyin": "qīn xiāo"
+          }
+        ]
+      },
+      "proposedDefinition": "A high, shallow move at the edge of an opponent's framework that limits its size without trying to live inside it. It is usually less risky than an invasion, because the reducing stones can run away, but there is no sharp line between the two.",
+      "proposedReason": "The Sensei's Library Reduction page describes a reduction as high and shallow and 'often less risky' than an invasion, and says there is no hard and fast distinction between them. The current text calls the move 'safe', which overstates it.",
+      "uncertain": [
+        "Both Chinese terms are glossed 'erasure' on the Chinese term page; 侵消 is given only in one form, so hant repeats hans."
+      ]
+    },
+    {
+      "id": "invasion",
+      "terms": {
+        "zh": [
+          {
+            "hans": "侵入",
+            "hant": "侵入",
+            "pinyin": "qīn rù"
+          }
+        ]
+      },
+      "uncertain": [
+        "The Invasion page names sacrifice as a third aim beside living and escaping; the current 'cause damage' is close enough. Left alone."
+      ]
+    },
+    {
+      "id": "positional-judgment",
+      "uncertain": [
+        "The Positional Judgment page agrees with the definition. No Korean term on the page ('-') or the Korean term page."
+      ]
+    }
+  ],
+  "deferred": []
+}
