@@ -178,8 +178,8 @@ export class LayoutsApp {
       profiles.append(b);
     }
     const exp = this.#button('Export layouts', 'export', () => {
-      downloadBlob(new Blob([this.#store.exportText()], { type: 'application/json' }), 'StoneMind layouts.json');
-      this.#message = 'Exported every profile’s presets as “StoneMind layouts.json”.';
+      downloadBlob(new Blob([this.#store.exportText()], { type: 'application/json' }), 'StoneMind-layouts.json');
+      this.#message = 'Exported every profile’s presets as “StoneMind-layouts.json”.';
       this.#render();
     });
     const imp = this.#button('Import layouts…', 'import', () => this.#picker.click());

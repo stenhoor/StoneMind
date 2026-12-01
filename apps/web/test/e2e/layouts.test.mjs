@@ -128,7 +128,7 @@ for (const name of BROWSERS) {
 
       // Export: every profile in one file.
       const [download] = await Promise.all([page.waitForEvent('download'), app.getByRole('button', { name: 'Export layouts' }).click()]);
-      assert.equal(download.suggestedFilename(), 'StoneMind layouts.json');
+      assert.equal(download.suggestedFilename(), 'StoneMind-layouts.json');
       const exported = JSON.parse(readFileSync(await download.path(), 'utf8'));
       assert.deepEqual(exported.profiles.map((p) => p.profile), ['mobile', 'tablet', 'desktop']);
       // Import, changed: it asks first, then replaces the presets.

@@ -851,7 +851,8 @@ Decided in the code, where the design ("Device profiles", "Tiling") and the Mile
   when a preset changes or goes; Reset splits is disabled for a workspace whose preset was deleted.
 - **Import asks before replacing,** naming the profiles in the file; profiles the file doesn't have are left alone,
   and a goban type the file has no preset for keeps its starting presets. Export is every profile in one file,
-  "StoneMind layouts.json".
+  "StoneMind-layouts.json", with no space: Playwright's WebKit saved "StoneMind layouts.json" as
+  "StoneMind_layouts.json" (seen in CI), so a name with a space wouldn't be the same in every browser.
 - **Import keeps one file input for the app's life,** read on `change` alone: the file kit's `pickFiles` settles on the
   first of `change` and `cancel`, and Firefox under Playwright fires `cancel` and then `change` for one pick.
 
