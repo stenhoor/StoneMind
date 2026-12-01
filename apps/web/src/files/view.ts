@@ -111,6 +111,11 @@ export class FilesView {
   #steps = new Map<string, number>();
   #onChange: () => void;
   #options: FilesOptions;
+  /** The parts kept between renders (`render`): the body, its main pane, and the table shown with what it shows. */
+  #body: HTMLElement | null = null;
+  #main: HTMLElement | null = null;
+  #table: { readonly key: string; readonly wrap: HTMLElement } | null = null;
+  #bar: { readonly root: HTMLElement; readonly buttons: Record<'move' | 'download' | 'rename' | 'remove', HTMLButtonElement>; folder: string | null } | null = null;
   #shown = '';
 
   constructor(onMenusChanged: () => void = () => {}, options: FilesOptions = {}) {
@@ -496,10 +501,20 @@ export class FilesView {
       return;
     }
     // Keep where each pane is scrolled: a re-render would otherwise jump a long list back to the top under the player's
-    // pointer (and a double-click's second click would land on whatever moved there).
-    const panes = ['.files-body', '.files-side', '.files-main', '.files-inspector'];
+    // pointer (and a double-click's second click would land on whatever moved there). The body and the main pane are
+    // kept, and keep theirs.
+    const panes = ['.files-side', '.files-inspector'];
     const scroll = panes.map((sel) => this.element.querySelector(sel)?.scrollTop ?? 0);
-    this.#replaceContent(this.#toolbar(), el('div', { className: 'files-body' }, this.#sidebar(), this.#main(), this.#inspector()));
+    if (!this.#body) {
+      this.#main = this.#newMain();
+      this.#body = el('div', { className: 'files-body' }, el('div', { className: 'files-side' }), this.#main, el('aside', { className: 'files-inspector' }));
+    }
+    const body = this.#body;
+    const toolbar = this.#toolbar();
+    if (body.parentNode !== this.element || toolbar.parentNode !== this.element) this.#replaceContent(toolbar, body);
+    body.querySelector(':scope > .files-side')?.replaceWith(this.#sidebar());
+    this.#fillMain(this.#main!);
+    body.querySelector(':scope > .files-inspector')?.replaceWith(this.#inspector());
     panes.forEach((sel, i) => {
       const pane = this.element.querySelector(sel);
       if (pane) pane.scrollTop = scroll[i] ?? 0;
@@ -516,7 +531,41 @@ export class FilesView {
     this.element.prepend(...nodes);
   }
 
+  /**
+   * The toolbar, made once: its buttons stay under the player's hand through every render (a press on one is lost in
+   * WebKit and Firefox if it is replaced mid-press). Only the trail, when the folder changes, and which buttons are
+   * enabled change.
+   */
   #toolbar(): HTMLElement {
+    if (!this.#bar) {
+      const buttons = {
+        move: button('Move to…', () => void this.move(), { dataset: { key: 'move' } }),
+        download: button('Download', () => void this.download(), { dataset: { key: 'download' } }),
+        rename: button('Rename…', () => void this.rename(), { dataset: { key: 'rename' } }),
+        remove: button('Delete…', () => void this.remove(), { dataset: { key: 'delete' } }),
+      };
+      const root = el('div', { className: 'files-toolbar' }, el('nav', { className: 'files-path' }), el('span', { className: 'files-spacer' }),
+        button('Import…', () => this.importPicked(), { className: 'sm-btn sm-btn--primary files-btn', dataset: { key: 'import' } }),
+        button('New folder…', () => void this.newFolder(), { dataset: { key: 'mkdir' } }),
+        buttons.move, buttons.download, buttons.rename, buttons.remove);
+      root.setAttribute('role', 'toolbar');
+      root.setAttribute('aria-label', 'Files');
+      this.#bar = { root, buttons, folder: null };
+    }
+    const bar = this.#bar;
+    if (bar.folder !== this.#folder) {
+      bar.root.querySelector(':scope > .files-path')?.replaceWith(this.#trail());
+      bar.folder = this.#folder;
+    }
+    const s = this.selected;
+    bar.buttons.move.disabled = !s;
+    bar.buttons.download.disabled = s?.kind !== 'file';
+    bar.buttons.rename.disabled = !s;
+    bar.buttons.remove.disabled = !s;
+    return bar.root;
+  }
+
+  #trail(): HTMLElement {
     // The breadcrumb trail: every folder from This browser down to the open one. Each one above the open folder is a
     // link back up to it; the open folder ends the trail. "Up one folder" goes to the folder above.
     const trail = el('ol', { className: 'files-trail' });
@@ -537,17 +586,7 @@ export class FilesView {
     up.setAttribute('aria-label', 'Up one folder');
     const where = el('nav', { className: 'files-path' }, up, trail);
     where.setAttribute('aria-label', 'Breadcrumb');
-    const s = this.selected;
-    const bar = el('div', { className: 'files-toolbar' }, where, el('span', { className: 'files-spacer' }),
-      button('Import…', () => this.importPicked(), { className: 'sm-btn sm-btn--primary files-btn', dataset: { key: 'import' } }),
-      button('New folder…', () => void this.newFolder(), { dataset: { key: 'mkdir' } }),
-      button('Move to…', () => void this.move(), { disabled: !s, dataset: { key: 'move' } }),
-      button('Download', () => void this.download(), { disabled: s?.kind !== 'file', dataset: { key: 'download' } }),
-      button('Rename…', () => void this.rename(), { disabled: !s, dataset: { key: 'rename' } }),
-      button('Delete…', () => void this.remove(), { disabled: !s, dataset: { key: 'delete' } }));
-    bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', 'Files');
-    return bar;
+    return where;
   }
 
   #sidebar(): HTMLElement {
@@ -629,7 +668,8 @@ export class FilesView {
     });
   }
 
-  #main(): HTMLElement {
+  /** The main pane, made once: its drop handlers stay, and a table it keeps stays in place (`#fillMain`). */
+  #newMain(): HTMLElement {
     const main = el('div', { className: 'files-main' });
     main.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -642,18 +682,50 @@ export class FilesView {
       const files = filesFromDrop(e.dataTransfer);
       if (files.length) void this.import(files);
     });
+    return main;
+  }
+
+  /**
+   * Fills the main pane: what changed is replaced, and the table is rebuilt only when what it shows has changed. A
+   * refresh can come while the player presses a row (a move sets off three), and WebKit sends no click or double-click
+   * when the pressed element leaves the page, so the rows stay unless they must change.
+   */
+  #fillMain(main: HTMLElement): void {
+    const before: Node[] = [];
     if (this.#error) {
       const error = el('p', { className: 'files-error' }, `✗ ${this.#error}`);
       error.setAttribute('role', 'alert');
-      main.append(error);
+      before.push(error);
     }
     if (this.#messages.length) {
       const list = el('ul', { className: 'files-messages' }, ...this.#messages.map((m) => el('li', { className: m.ok ? 'files-ok' : 'files-refused' }, `${m.ok ? '✓' : '✗'} ${m.text}`)));
       list.setAttribute('role', 'status');
-      main.append(list);
+      before.push(list);
     }
-    main.append(el('div', { className: 'files-task-host' }));
+    before.push(el('div', { className: 'files-task-host' }));
+    const wrap = this.#tableWrap();
+    const after: Node[] = [];
+    const on = KINDS.filter((k) => this.#filters.has(k)).map((k) => KIND_NAMES[k].plural.toLowerCase());
+    if (!this.#entries.length) after.push(el('p', { className: 'files-note' }, 'This folder is empty.'));
+    else if (!this.#visible().length) after.push(el('p', { className: 'files-note' }, `Nothing here matches the filters (${on.join(', ')}).`));
+    after.push(el('p', { className: 'files-note' }, `Import files, or drop them here, to put them in this folder. Each file’s kind is worked out from the file. ${ACCEPTED}`));
+    for (const child of [...main.children]) if (child !== wrap) child.remove();
+    if (wrap.parentNode !== main) main.append(wrap);
+    wrap.before(...before);
+    wrap.after(...after);
+    this.#markSelected();
+    queueMicrotask(() => this.#renderTask());
+  }
+
+  /** The table of the open folder: the one shown, if nothing it shows has changed, else a new one. */
+  #tableWrap(): HTMLElement {
     const cols = this.#columns();
+    const sorted = this.#sorted();
+    const on = KINDS.filter((k) => this.#filters.has(k)).map((k) => KIND_NAMES[k].plural.toLowerCase());
+    const caption = `Contents of ${folderName(this.#folder)}${on.length ? `, showing ${on.join(' and ')}` : ''}`;
+    // The selected row is marked in place (`#markSelected`), so choosing a row doesn't rebuild the rows.
+    const key = JSON.stringify([caption, this.#sort, cols.map((c) => c.label), sorted.map((e) => [e.path, e.kind, ...cols.map((c) => c.cell(e))])]);
+    if (this.#table?.key === key) return this.#table.wrap;
     const head = el('tr', {}, ...cols.map((c) => {
       const th = el('th', { scope: 'col', className: c.numeric ? 'files-num' : '' });
       if (c.key) {
@@ -664,7 +736,7 @@ export class FilesView {
       return th;
     }));
     const body = el('tbody');
-    for (const e of this.#sorted()) {
+    for (const e of sorted) {
       const selected = e.path === this.#selected;
       const tr = el('tr', { className: selected ? 'files-row files-selected' : 'files-row', dataset: { path: e.path } });
       tr.setAttribute('aria-selected', String(selected));
@@ -692,15 +764,10 @@ export class FilesView {
       });
       body.append(tr);
     }
-    const on = KINDS.filter((k) => this.#filters.has(k)).map((k) => KIND_NAMES[k].plural.toLowerCase());
-    const caption = `Contents of ${folderName(this.#folder)}${on.length ? `, showing ${on.join(' and ')}` : ''}`;
     const table = el('table', { className: 'files-table' }, el('caption', { className: 'files-caption' }, caption), el('thead', {}, head), body);
-    main.append(el('div', { className: 'files-table-wrap' }, table));
-    if (!this.#entries.length) main.append(el('p', { className: 'files-note' }, 'This folder is empty.'));
-    else if (!this.#visible().length) main.append(el('p', { className: 'files-note' }, `Nothing here matches the filters (${on.join(', ')}).`));
-    main.append(el('p', { className: 'files-note' }, `Import files, or drop them here, to put them in this folder. Each file’s kind is worked out from the file. ${ACCEPTED}`));
-    queueMicrotask(() => this.#renderTask());
-    return main;
+    const wrap = el('div', { className: 'files-table-wrap' }, table);
+    this.#table = { key, wrap };
+    return wrap;
   }
 
   /**
@@ -709,14 +776,19 @@ export class FilesView {
    */
   #select(path: string): void {
     this.#selected = path;
+    this.#markSelected();
+    this.#toolbar();
+    this.element.querySelector('.files-inspector')?.replaceWith(this.#inspector());
+    this.#onChange();
+  }
+
+  /** Marks the selected row, and only it. */
+  #markSelected(): void {
     for (const tr of this.element.querySelectorAll<HTMLTableRowElement>('tbody tr')) {
-      const on = tr.dataset['path'] === path;
+      const on = tr.dataset['path'] === this.#selected;
       tr.classList.toggle('files-selected', on);
       tr.setAttribute('aria-selected', String(on));
     }
-    this.element.querySelector('.files-toolbar')?.replaceWith(this.#toolbar());
-    this.element.querySelector('.files-inspector')?.replaceWith(this.#inspector());
-    this.#onChange();
   }
 
   #renderTask(): void {
