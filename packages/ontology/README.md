@@ -10,10 +10,11 @@ Specification: docs/StoneMind-Ontology-Design.md. Style: docs/StoneMind-Style-Mo
 
 | Export | What it is |
 |---|---|
-| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.4.0: 202 active nodes, about 1,000 terms, and outside problem-tag names matched to 130 of them) and its seven style dimensions |
+| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.5.0: 202 active nodes, 162 glossary entries, about 1,600 terms, and outside problem-tag names matched to 130 of the nodes) and its seven style dimensions |
 | `validateOntology`, `errorsOf`, `incompleteOf`, `findCycles` | The checks. `error` findings must be none; `incomplete` findings are content still to write |
 | `EDGE_RULES`, `ACYCLIC_GROUPS`, `PARENT_LINK_WEIGHTS` | Which kinds each edge type connects, which types must be acyclic, and the starting weight of each parent link |
 | `OntologyIndex` | Named queries: `parentsOf`, `childrenOf`, `ancestorsOf`, `prerequisitesOf`, `termsOf`, `preferredTerm`, `name`, `meaningsOf`, `resolve` (retired id → active ids) |
+| `buildGlossary`, `findGlossaryEntries` | The general-vocabulary glossary by topic and language, and a search over it by any written form or romanization |
 | `hepburn`, `revisedRomanization`, `stripDiacritics`, `normalizeRomanization`, `isPinyinSyllables`, `romanizationConsistent` | The romanization code the validator uses |
 | `exportSkosJsonLd` | SKOS / JSON-LD view of the ontology, for other tools. Not the store |
 
@@ -21,7 +22,7 @@ Specification: docs/StoneMind-Ontology-Design.md. Style: docs/StoneMind-Style-Mo
 
 ## Depends on
 
-`@stonemind/domain`: the document types (`OntologyDocument`, `OntologyNode`, `OntologyEdge`, `Term`, `Source`, `StyleDimension`, and the others) and the run-time lists `ONTOLOGY_NODE_KINDS`, `ESTIMATED_NODE_KINDS`, `EDGE_TYPES`, `TERM_LANGUAGES` and `ROMANIZATION_SCHEMES`.
+`@stonemind/domain`: the document types (`OntologyDocument`, `OntologyNode`, `OntologyEdge`, `Term`, `Source`, `StyleDimension`, and the others) and the run-time lists `ONTOLOGY_NODE_KINDS`, `ESTIMATED_NODE_KINDS`, `EDGE_TYPES`, `TERM_LANGUAGES`, `ROMANIZATION_SCHEMES`, `EXTERNAL_MATCH_KINDS` and `GLOSSARY_TOPICS`.
 
 ## Used by
 

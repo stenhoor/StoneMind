@@ -331,7 +331,20 @@ Terms are recorded in five languages: `en`, `ja`, `zh-Hans`, `zh-Hant`, `ko`.
 
 A term records its `written` form in its own script, the kana `reading` for Japanese, `romanizations`, a
 `literalMeaning` (geta = "wooden clogs"), a `usageNote` (regional use, register, false-friend warnings) and its
-`sources`. A term that names no node (komi, nigiri, byo-yomi) carries its own `definition`, in original text.
+`sources`. A term that names no node (komi, nigiri, byo-yomi) belongs to a glossary entry (below).
+
+## Glossary entries
+
+A general Go word that is not a concept (komi, nigiri, byo-yomi, tengen, kyu) is a `GlossaryEntry`: an `id`, a `topic`
+(`rules`, `scoring`, `equipment`, `board`, `play`, `timing`, `ranks`, `competition`, `etiquette` or `proverbs`), an
+original `definition`, an optional `note`, `sources`, and `terms`, the ids of the terms that name it. The first term of a
+language is the one shown. An entry carries no estimate and no edges, so it stays out of the concept graph; a word that a
+node already covers gets no entry. Each term belongs to at most one entry. Entries share the id space of every other
+record. A proverb entry says in its `note` that it is a rule of thumb, judged in its position.
+
+`buildGlossary(doc, lang)` makes the glossary the app and the site show: entries grouped by topic and sorted by the name
+shown, falling back to English where a language has no term. `findGlossaryEntries(doc, text)` finds an entry by any
+written form or romanization. The SKOS export carries each entry as a `sm:GlossaryEntry` concept.
 
 ## Links
 
@@ -360,8 +373,8 @@ Search aliases are terms too. "Undercut" is not a node: it is an English term wi
 ## Scope
 
 - **Phase 1:** terms for every ontology node.
-- **Phase 1b:** general Go vocabulary that names no node (about 150 entries: rules, equipment, board points, ranks,
-  timing, etiquette, common proverbs), with definitions, and a glossary generated from the terms.
+- **Phase 1b:** general Go vocabulary that names no node (about 160 entries: rules, scoring, equipment, board points,
+  play, timing, ranks, competition, etiquette, common proverbs) as glossary entries, and a glossary generated from them.
 
 The dictionary serves search (any script or romanization finds the node), problem-tag import (Chinese and romaji tags
 map through terms), a player setting for how Go terms are shown, AI-provider prompts, and the glossary.
@@ -588,10 +601,12 @@ The validator in `packages/ontology` (`validateOntology`) reports two classes of
   one where it does not belong; a `weight` or `strength` outside 0 to 1; an active edge that touches a deprecated node.
 - Hierarchy: a concept or technique with no `IS_A` or `PART_OF` parent (goals and domains are exempt); a cycle in
   `IS_A` and `PART_OF` together, or in `APPLIED_IN`, `REQUIRES`, `USES` or `FAILURE_OF`.
-- Terms: an unknown language; an empty written form; a term that denotes nothing and has no definition; a node without
+- Terms: an unknown language; an empty written form; a term that denotes nothing, belongs to no glossary entry and has no definition; a node without
   exactly one preferred English term; more than one preferred term per language for a target; a romanization that
   fails the checks above.
 - Deprecation: `replacedBy` missing on a deprecated node or present on an active one, or naming an unknown record.
+- Glossary entries: an unknown topic; no English definition; no term, an unknown term, no English term, or a term listed by
+  two entries; a missing source.
 - External matches: an unknown kind, an empty reference, the same reference twice on a node, or a scheme with no source
   `src-<scheme>`.
 - Style records: missing names, poles or descriptions; a context factor with fewer than two levels or a repeated level.
@@ -599,7 +614,7 @@ The validator in `packages/ontology` (`validateOntology`) reports two classes of
   node with no `deprecate`, `split` or `merge` entry; a `deprecate` or `merge` that disagrees with the node's
   `replacedBy`; split weights that do not match the targets.
 
-**Completeness findings** (the document is sound but not finished; content releases drive them down):
+**Completeness findings** (the document is sound but not finished; content releases drive them down; glossary entries with no term in a language are reported as `glossary-gap`):
 
 - An estimated node without a preferred term in Japanese, Simplified Chinese, Traditional Chinese or Korean, and without
   a recorded `noTerm` for that language.
@@ -641,7 +656,7 @@ The ontology work is planned in phases, each shippable on its own. Phase 0 is th
 the validator. Phase 1 writes the content (about 230 nodes with definitions, terms and citations); its tactics, shape,
 fighting, initiative, whole-board and endgame content is in `ontology.json` (version 0.3.0, 202 active nodes, every one
 citing a literature source), and the style links for the new nodes and the problem-tag mappings follow separately.
-Phase 1b is the general Go vocabulary. Phase 2 builds the inference core, tested by simulation. Phase 3 adds tsumego evidence, Phase 4
+Phase 1b is the general Go vocabulary (162 glossary entries, in `ontology.json` since version 0.5.0). Phase 2 builds the inference core, tested by simulation. Phase 3 adds tsumego evidence, Phase 4
 board detectors, Phase 5 game-review evidence, Phase 6 the style engine, Phase 7 teaching games, Phase 8 classifiers and
 calibration, and Phase 9 the move to a graph database once Smaltworks is available. The phase details and their
 progress are tracked in the project's plan notes and issues; porting KataGo's human-like model to the browser engine is

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ONTOLOGY, OntologyIndex, STYLE_DIMENSIONS, errorsOf, incompleteOf, validateOntology } from "../src/index.js";
+import { GLOSSARY_TOPICS } from "@stonemind/domain";
+import { ONTOLOGY, OntologyIndex, STYLE_DIMENSIONS, buildGlossary, errorsOf, incompleteOf, validateOntology } from "../src/index.js";
 
 const issues = validateOntology(ONTOLOGY);
 const index = new OntologyIndex(ONTOLOGY);
@@ -21,6 +22,7 @@ const SEED_V0_1 = [
  */
 const KNOWN_UNCITED: string[] = [];
 const KNOWN_MISSING_TERMS = { ja: 51, "zh-Hans": 54, "zh-Hant": 54, ko: 99 };
+const KNOWN_GLOSSARY_GAPS = { ja: 54, "zh-Hans": 95, "zh-Hant": 95, ko: 123 };
 
 describe("the shipped ontology", () => {
   it("has no structural errors", () => {
@@ -28,7 +30,7 @@ describe("the shipped ontology", () => {
   });
 
   it("has only the known completeness gaps", () => {
-    const rest = incompleteOf(issues).filter((i) => i.kind !== "missing-term" && i.kind !== "no-literature-source");
+    const rest = incompleteOf(issues).filter((i) => i.kind !== "missing-term" && i.kind !== "no-literature-source" && i.kind !== "glossary-gap");
     expect(rest).toEqual([]);
 
     expect(incompleteOf(issues).filter((i) => i.kind === "no-literature-source").map((i) => i.id).sort()).toEqual(KNOWN_UNCITED);
@@ -39,6 +41,13 @@ describe("the shipped ontology", () => {
       missing[lang] = (missing[lang] ?? 0) + 1;
     }
     expect(missing).toEqual(KNOWN_MISSING_TERMS);
+
+    const gaps: Record<string, number> = {};
+    for (const i of incompleteOf(issues).filter((x) => x.kind === "glossary-gap")) {
+      const lang = i.message.replace(/ term\.$/, "").split(" ").pop()!;
+      gaps[lang] = (gaps[lang] ?? 0) + 1;
+    }
+    expect(gaps).toEqual(KNOWN_GLOSSARY_GAPS);
   });
 
   it("is plain JSON, so every record can be exported", () => {
@@ -513,3 +522,37 @@ describe("Phase 1f: style links and problem-tag mappings", () => {
   });
 });
 
+describe("Phase 1b: the general vocabulary", () => {
+  const entry = (id: string) => ONTOLOGY.glossary.find((g) => g.id === id);
+  const written = (id: string, lang: string) => (entry(id)?.terms ?? []).map((t) => ONTOLOGY.terms.find((x) => x.id === t)).filter((t) => t?.lang === lang).map((t) => t?.written);
+
+  it("holds about 160 entries, every topic with some", () => {
+    expect(ONTOLOGY.glossary.length).toBe(162);
+    for (const topic of GLOSSARY_TOPICS) expect(ONTOLOGY.glossary.filter((g) => g.topic === topic).length, topic).toBeGreaterThanOrEqual(6);
+  });
+
+  it("names the words the design called out, in the languages the sources give", () => {
+    expect(written("komi", "ja")).toContain("コミ");
+    expect(written("komi", "ko")).toContain("덤");
+    expect(written("nigiri", "ja")).toContain("握り");
+    expect(written("byo-yomi", "ko")).toContain("초읽기");
+    expect(written("tengen", "ja")).toEqual(["天元"]);
+    expect(written("kyu", "zh-Hans")).toContain("级");
+  });
+
+  it("keeps words a node already covers out of the glossary", () => {
+    for (const id of ["dame", "seki", "ko", "ladder", "sente", "joseki", "fuseki", "handicap"]) expect(entry(id), id).toBeUndefined();
+  });
+
+  it("says that a proverb is a rule of thumb, and does not call a move good in itself", () => {
+    for (const g of ONTOLOGY.glossary.filter((x) => x.topic === "proverbs")) expect(g.note, g.id).toMatch(/rule of thumb|proverb/i);
+    for (const id of ["mistake", "good-move", "slack-move", "useless-move"]) expect(entry(id)?.definition["en"] + (entry(id)?.note ?? ""), id).toMatch(/position/i);
+  });
+
+  it("builds a glossary in every section order, with no empty topic", () => {
+    const sections = buildGlossary(ONTOLOGY, "ja");
+    expect(sections.map((s) => s.topic)).toEqual([...GLOSSARY_TOPICS]);
+    expect(sections.flatMap((s) => s.items).length).toBe(162);
+    expect(sections.find((s) => s.topic === "scoring")?.items.find((i) => i.id === "komi")?.name.written).toBe("コミ");
+  });
+});

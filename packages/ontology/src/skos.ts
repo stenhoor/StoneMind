@@ -197,6 +197,37 @@ export function exportSkosJsonLd(doc: OntologyDocument, options: SkosExportOptio
     graph.push(entry);
   }
 
+  for (const g of doc.glossary) {
+    const terms = g.terms.map((id) => termById.get(id)).filter((t): t is Term => t !== undefined);
+    const first = new Set<string>();
+    const pref = terms.filter((t) => !first.has(t.lang) && first.add(t.lang));
+    const alt = terms.filter((t) => !pref.includes(t));
+    const entry: JsonLdNode = {
+      "@id": iri(g.id),
+      "@type": ["skos:Concept", "sm:GlossaryEntry"],
+      "skos:inScheme": ref("scheme"),
+      "sm:glossaryTopic": g.topic,
+    };
+    put(entry, "skos:definition", Object.entries(g.definition).map(([lang, text]) => lit(text, lang)));
+    if (g.note) entry["skos:scopeNote"] = lit(g.note, "en");
+    if (g.status === "deprecated") entry["owl:deprecated"] = true;
+    put(entry, "skos:prefLabel", pref.map((t) => lit(t.written, t.lang)));
+    put(entry, "skos:altLabel", alt.map((t) => lit(t.written, t.lang)));
+    put(entry, "skosxl:prefLabel", pref.map((t) => ref(t.id)));
+    put(entry, "skosxl:altLabel", alt.map((t) => ref(t.id)));
+    const hidden: unknown[] = [];
+    for (const t of terms) {
+      for (const r of t.romanizations ?? []) {
+        const tag = romanizationLanguageTag(t.lang, r.scheme);
+        hidden.push(lit(r.text, tag));
+        if (r.ascii !== r.text) hidden.push(lit(r.ascii, tag));
+      }
+    }
+    put(entry, "skos:hiddenLabel", hidden);
+    put(entry, "dcterms:source", sourcesOf(g.sources));
+    graph.push(entry);
+  }
+
   const used = new Set<string>();
   for (const e of activeEdges) if (e.type !== "DENOTES") for (const key of [...PREDICATES[e.type].skos, ...(PREDICATES[e.type].sm ? [PREDICATES[e.type].sm!] : [])]) used.add(key);
   for (const key of [...used].filter((k) => k.startsWith("sm:")).sort()) {
