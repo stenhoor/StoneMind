@@ -30,6 +30,7 @@ Status: **Milestone 0, Project Foundation.** The specifications are drafts and t
 | [Technical Architecture](docs/StoneMind-Technical-Architecture.md) | Runtime, storage, engines, V1 scope |
 | [Data Model](docs/StoneMind-Data-Model-Specification.md) | Core entities |
 | [Ontology Design](docs/StoneMind-Ontology-Design.md) | Go concept graph, terms dictionary, ability model (the seed it replaced is [archived](docs/StoneMind-Ontology-Seed.md)) |
+| [Ontology Plan](docs/StoneMind-Ontology-Plan.md) | The approved ontology design decisions (D1–D36) and the phased plan, Phase 0 to 9 |
 | [Style Model](docs/StoneMind-Style-Model.md) | Style dimensions |
 | [Heuristics & Inference](docs/StoneMind-Heuristics-and-Inference-Engine.md) | Evidence → understanding |
 | [Goal Management](docs/StoneMind-Goal-Management.md) | Player-defined goals |
