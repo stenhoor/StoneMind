@@ -1,15 +1,17 @@
-// The player's frame settings: theme, backdrop, and the device profiles' widths.
+// The player's frame settings: theme, backdrop, the device profiles' widths, and the keys.
 //
 // Until the materials kit exists (design doc, Kits), these are kept in localStorage. The theme uses the brand's own key,
 // `stonemind.theme` (packages/brand/components/ThemePicker), so the theme script in <head> can apply it before first
 // paint. Recorded in docs/OPEN-QUESTIONS.md.
 import type { ProfileWidths } from '@stonemind/workspace';
 import { parseWidths, writeWidths } from '../workspaces/profiles.js';
+import { type Keymap, parseKeymap, writeKeymap } from './keys.js';
 import { type Backdrop, type Theme, parseBackdrop, parseTheme } from './logic.js';
 
 const THEME_KEY = 'stonemind.theme';
 const BACKDROP_KEY = 'stonemind.backdrop';
 const WIDTHS_KEY = 'stonemind.profileWidths';
+const KEYS_KEY = 'stonemind.keys';
 
 function read(key: string): string | null {
   try {
@@ -56,4 +58,13 @@ export function loadWidths(): ProfileWidths {
 
 export function saveWidths(widths: ProfileWidths): void {
   write(WIDTHS_KEY, writeWidths(widths));
+}
+
+/** The player's keys (keys.ts): those that differ from the standard ones are kept. */
+export function loadKeys(): Keymap {
+  return parseKeymap(read(KEYS_KEY));
+}
+
+export function saveKeys(keys: Keymap): void {
+  write(KEYS_KEY, writeKeymap(keys));
 }

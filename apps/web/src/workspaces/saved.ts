@@ -27,7 +27,7 @@ export function writeDesk(desk: SavedDesk): string {
   return `${JSON.stringify(desk)}\n`;
 }
 
-const TYPES = new Set(['play']);
+const TYPES = new Set(['play', 'review']);
 
 /**
  * Reads the saved workspaces. A damaged workspace, or one of a type this app doesn't have, is left out and reported;

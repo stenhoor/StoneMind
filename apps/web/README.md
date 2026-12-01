@@ -5,8 +5,9 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 [App Interface Design](../../docs/StoneMind-App-Interface-Design.md). It runs locally for now.
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
-Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), and workspaces, with
-Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4).
+Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
+Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), and Review, with the player's keys
+(Milestone 5, step 2).
 
 The frame:
 
@@ -16,17 +17,23 @@ The frame:
   focused app.
 - **The bar under it** for whichever button is active.
 - **The Apps bar:** each app is an icon tile with its name, in three groups (optional panels, goban types and singleton
-  apps) divided by hairlines; on a narrow bar each group takes its own line. Panels and gobans are not built
+  apps) divided by hairlines; on a narrow bar each group takes its own line. The panels and Problems are not built
   yet, so their buttons are disabled.
 - **Singleton apps** open over the workspaces, one instance each, and close back to them: Settings (theme, backdrop,
-  and the widths at which Tablet and Desktop start), Files and Engines (below), and Layouts.
+  the widths at which Tablet and Desktop start, and the keys), Files and Engines (below), and Layouts.
+- **The player's keys** (Milestone 5, step 2; `src/frame/keys.ts`;
+  [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 50): each key action has a key the player changes in Settings (Change, then the key), or none. As standard, Shift
+  and the arrows move through a game in Review (back, forward, previous and next variation), and Home and End go to
+  its start and the end of the line; the arrows alone stay with the board's cursor. A key the app keeps (1 to 9, Tab,
+  Escape, the board's arrows, Enter and Space) or one already given is refused, saying why. They act anywhere in the
+  shown workspace, but not in a field.
 - **Workspaces** (Milestone 4, step 3; `src/workspaces/`): each is a goban type's session in the workspace kit's tiles
-  (`@stonemind/workspace`). Play is the only goban type so far
-  ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 47):
-  - **Play on the Apps bar opens a new Play workspace,** with the profile's default preset: the goban with the game
-    panel beside it, or one tile of tabs on Mobile.
+  (`@stonemind/workspace`): Play and Review so far ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 47 and 50):
+  - **Play or Review on the Apps bar opens a new workspace of that type,** with the profile's default preset: the goban
+    with the game panel beside it, or one tile of tabs on Mobile.
   - **The workspaces lie side by side** in a strip that scrolls and snaps. The Workspaces bar shows them as numbered
-    cards, named from their game, with a close button (a game in progress asks first) and New workspace. Keys 1 to 9
+    cards, named from their game, with a close button (a game in progress, or a review's changes not saved, ask
+    first) and New workspace. Keys 1 to 9
     show workspaces 1 to 9.
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
@@ -150,6 +157,20 @@ goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md)
   Cancel. While the game goes on it holds analysis back (`ANALYSIS_DURING_GAME`, the owner's decision of 2026-12-01;
   [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 49).
 
+**Review** (Milestone 5, step 2; `src/review/`) opens a recorded game from Files in a workspace of its own, with two
+panels, the goban and the game panel, on a game session (`@stonemind/session`) the workspace's other panels will
+share ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 50):
+
+- **Opening a game:** "Open in Review" in Files' inspector (and its File menu) for a game, or Review on the Apps bar,
+  whose game panel lists Files' games to choose from. The file's first game is opened.
+- **The goban** shows the position at the move shown, with that move marked. A click, or Enter on the board's cursor,
+  plays a move there: the record's own next move if it is that one, else a new variation.
+- **Moving through the game:** the player's keys, and the game panel's buttons (start, back, forward, end, previous
+  and next variation), which name their keys.
+- **The game panel:** the game information, the move shown with its variations and the captures, its comment, and
+  Save, which writes the game back to its file in UTF-8, the file's other games kept (the owner's decision,
+  2026-12-01: on Save). Until then the changes are kept between visits, and closing the workspace asks first.
+
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
 KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
 
@@ -194,8 +215,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/index.html`, `src/app.css`: the page and its layout, on the brand's tokens.
 - `src/frame/logic.ts`: the frame's rules (bars, menu bar modes, device profiles, clock), free of the DOM.
 - `src/frame/menu-bar.ts`: `<sm-menu-bar>`. `src/frame/menu.ts`: drop-down menus with keyboard support.
-- `src/frame/settings.ts`: theme and backdrop, in `localStorage` until the materials kit exists
-  (docs/OPEN-QUESTIONS.md, 17).
+- `src/frame/settings.ts`: theme, backdrop, the profile widths and the keys, in `localStorage` until the materials kit
+  exists (docs/OPEN-QUESTIONS.md, 17). `src/frame/keys.ts`: the key actions, the standard keys and the player's
+  changes, free of the DOM.
 - `src/main.ts`: the page: bars, the Apps bar, singleton apps, menus, and the keys 1 to 9.
 - `src/workspaces/`: the workspaces: `desk.ts` (the strip, the Workspaces and Layouts bars, the profiles, saving and
   restoring), `store.ts` (every profile's presets, shared by the desk and the Layouts app), `editor.ts` (the Layouts
@@ -213,6 +235,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/play/`: Play. `app.ts` is a workspace's session, with its two panels; the rest is free of the DOM: `game.ts` (the game and the engine's turn),
   `engine.ts` (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts`, `record.ts` (the SGF) and
   `words.ts` (what the page says, and its defaults).
+- `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
+  says about the move shown, and the file's text on Save) is free of the DOM.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.

@@ -69,6 +69,8 @@ but doesn't copy.
   caller plays the move with the logic. A stone of the player's colour shows under the pointer. The point under the
   cursor is announced to screen readers. While stones are picked, a click on a stone, or Enter or Space on one, sends a
   `goban-pick` event with `{ point }` instead, and no stone shows under the pointer.
+- **Keys with a modifier** (Shift, Ctrl, Alt or Meta) are left to the page, so Shift and the arrows can move through a
+  game while the board has focus.
 - **Colours** all come from tokens:
   - **The board's ink** (coordinates, stone outlines, marks on the board) is `--text`.
   - **Marks on stones** take the other stone's colour.

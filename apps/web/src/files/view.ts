@@ -83,6 +83,11 @@ const withCatalogLock = <T>(fn: () => Promise<T>): Promise<T> => navigator.locks
 /** A folder's name for the player: "This browser" for the top. */
 export const folderName = (path: string): string => (path === '/' ? 'This browser' : path);
 
+export interface FilesOptions {
+  /** Opens a game in a new Review workspace (Milestone 5, step 2). */
+  readonly openReview?: (path: string) => void;
+}
+
 export class FilesView {
   readonly element = el('div', { className: 'files' });
   #store: OpfsFileStore | null = null;
@@ -105,10 +110,12 @@ export class FilesView {
   #previewing = new Set<string>();
   #steps = new Map<string, number>();
   #onChange: () => void;
+  #options: FilesOptions;
   #shown = '';
 
-  constructor(onMenusChanged: () => void = () => {}) {
+  constructor(onMenusChanged: () => void = () => {}, options: FilesOptions = {}) {
     this.#onChange = onMenusChanged;
+    this.#options = options;
     void this.#open();
   }
 
@@ -411,6 +418,7 @@ export class FilesView {
       {
         label: 'File',
         items: [
+          ...(this.#options.openReview ? [{ label: 'Open in Review', disabled: !this.#reviewable(s), run: () => this.#openReview() }] : []),
           { label: 'Import…', run: () => this.importPicked() },
           { label: 'New folder…', run: () => void this.newFolder() },
           { label: 'Move to…', disabled: !s, run: () => void this.move() },
@@ -836,6 +844,16 @@ export class FilesView {
     return el('div', { className: 'files-preview-block' }, box, controls, caption);
   }
 
+  /** Whether a file is a game Review can open. */
+  #reviewable(e: FileEntry | null): e is FileEntry {
+    return !!e && e.kind === 'file' && this.kindOf(e.path) === 'game';
+  }
+
+  #openReview(): void {
+    const s = this.selected;
+    if (this.#reviewable(s)) this.#options.openReview?.(s.path);
+  }
+
   #kindControl(e: FileEntry): Node {
     const kind = this.kindOf(e.path);
     if (!kind) return document.createTextNode('Not recognised');
@@ -888,7 +906,10 @@ export class FilesView {
     rows.push(['Folder', folderName(parentOf(e.path))]);
     const dl = el('dl', { className: 'files-details' });
     for (const [k, v] of rows) dl.append(el('dt', {}, k), el('dd', {}, v));
-    aside.append(el('h3', { className: 'files-inspector-title' }, nameOf(e.path)), this.#preview(e) ?? '', dl);
+    const review = this.#options.openReview && this.#reviewable(e)
+      ? el('div', { className: 'files-inspector-actions' }, button('Open in Review', () => this.#openReview(), { className: 'sm-btn sm-btn--primary files-btn', dataset: { key: 'review' } }))
+      : '';
+    aside.append(el('h3', { className: 'files-inspector-title' }, nameOf(e.path)), review, this.#preview(e) ?? '', dl);
     return aside;
   }
 }

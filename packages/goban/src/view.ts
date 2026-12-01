@@ -338,7 +338,8 @@ export class GobanView {
 
   private key(e: KeyboardEvent): void {
     const g = this.g;
-    if (!g || !this.inputOn()) return;
+    // Keys with a modifier are the page's (Shift and the arrows move through a game in Review).
+    if (!g || !this.inputOn() || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
     const { left, top, right, bottom } = g.region;
     const step: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const move = step[e.key];

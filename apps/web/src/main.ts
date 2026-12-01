@@ -1,17 +1,19 @@
 // The app shell (build plan, Milestone 1, step 1): the frame from the App Interface Design.
 //
 // The menu bar, the one bar under it (Workspaces, Layouts or Apps, at most one), the backdrop, the workspaces on the
-// desk (Milestone 4, step 3; Play is the one goban type so far), and the singleton apps, which open over them.
+// desk (Milestone 4, step 3; Play, and Review from Milestone 5, step 2), and the singleton apps, which open over them.
 // Optional panels arrive in a later milestone; until then their places say so plainly.
 import { type Backdrop, type BarId, BACKDROPS, BACKDROP_NAMES, BAR_IDS, PROFILE_NAMES, THEMES, THEME_NAMES, type Theme, deviceProfile, toggleBar } from './frame/logic.js';
 import { type FocusedApp, SmMenuBar } from './frame/menu-bar.js';
 import type { Menu } from './frame/menu.js';
-import { applyBackdrop, applyTheme, loadBackdrop, loadTheme, loadWidths, saveWidths } from './frame/settings.js';
+import { applyBackdrop, applyTheme, loadBackdrop, loadKeys, loadTheme, loadWidths, saveKeys, saveWidths } from './frame/settings.js';
+import { type KeyAction, type Keymap, KEY_ACTIONS, STANDARD_KEYS, assignKey, keyOf, keyText } from './frame/keys.js';
 import { PROFILE_WIDTHS } from '@stonemind/workspace';
 import { WIDTH_LIMITS, checkWidths } from './workspaces/profiles.js';
 import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
 import { Desk } from './workspaces/desk.js';
+import type { GobanType } from './workspaces/presets.js';
 import { LayoutsApp } from './workspaces/editor.js';
 
 type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
@@ -29,6 +31,7 @@ const state = {
   theme: loadTheme(),
   backdrop: loadBackdrop(),
   widths: loadWidths(),
+  keys: loadKeys(),
   sheet: null as SingletonId | null,
   focused: null as SingletonId | null,
 };
@@ -148,7 +151,91 @@ function settingsBody(): Node[] {
     button.addEventListener('click', () => setBackdrop(b));
     backdrop.append(button);
   }
-  return [theme, el('div', { className: 'sheet-field' }, el('span', { className: 'sm-label', id: 'backdrop-label' }, 'Backdrop'), backdrop), widthsField()];
+  return [theme, el('div', { className: 'sheet-field' }, el('span', { className: 'sm-label', id: 'backdrop-label' }, 'Backdrop'), backdrop), widthsField(), keysField()];
+}
+
+function setKeys(keys: Keymap): void {
+  state.keys = keys;
+  saveKeys(keys);
+  desk.keysChanged();
+}
+
+/** The action whose key Settings is waiting for. */
+let keyWaiting: KeyAction | null = null;
+
+/**
+ * The player's keys (the owner's decision, 2026-12-01): each action's key, changed by pressing Change and then the
+ * key, or set to none. Escape keeps the key it had; Tab leaves.
+ */
+function keysField(): HTMLElement {
+  keyWaiting = null;
+  const problem = el('p', { className: 'settings-problem', role: 'alert' });
+  const rows = el('ul', { className: 'settings-keys-list' });
+  const draw = (focus?: string) => {
+    rows.replaceChildren(...KEY_ACTIONS.map((a) => {
+      const key = state.keys[a.id];
+      const waiting = keyWaiting === a.id;
+      const change = el('button', { type: 'button', className: 'sm-btn settings-key-change', textContent: waiting ? 'Press a key…' : 'Change' });
+      change.dataset['key'] = `change:${a.id}`;
+      change.setAttribute('aria-label', waiting ? `Press the key for ${a.name}, or Escape to keep ${key ? keyText(key) : 'none'}` : `Change the key for ${a.name}`);
+      change.addEventListener('click', () => {
+        keyWaiting = waiting ? null : a.id;
+        problem.textContent = '';
+        draw(`change:${a.id}`);
+      });
+      change.addEventListener('keydown', (e) => {
+        if (keyWaiting !== a.id) return;
+        if (e.key === 'Tab') {
+          keyWaiting = null;
+          change.textContent = 'Change';
+          return;
+        }
+        const pressed = keyOf(e);
+        if (!pressed) return;
+        // The key is the answer, not a press of the button or the sheet's Escape.
+        e.preventDefault();
+        e.stopPropagation();
+        if (pressed === 'Escape') {
+          keyWaiting = null;
+          draw(`change:${a.id}`);
+          return;
+        }
+        const done = assignKey(state.keys, a.id, pressed);
+        if (!done.ok) {
+          problem.textContent = done.why;
+          return;
+        }
+        problem.textContent = '';
+        keyWaiting = null;
+        setKeys(done.map);
+        draw(`change:${a.id}`);
+      });
+      const none = el('button', { type: 'button', className: 'sm-btn', textContent: 'None', disabled: key === null });
+      none.dataset['key'] = `none:${a.id}`;
+      none.setAttribute('aria-label', `No key for ${a.name}`);
+      none.addEventListener('click', () => {
+        const done = assignKey(state.keys, a.id, null);
+        if (done.ok) setKeys(done.map);
+        keyWaiting = null;
+        draw(`change:${a.id}`);
+      });
+      const shown = el('kbd', { className: 'settings-key' }, key ? keyText(key) : 'None');
+      return el('li', { className: 'settings-keys-row' }, el('span', { className: 'settings-key-name' }, a.name), shown, change, none);
+    }));
+    if (focus) rows.querySelector<HTMLElement>(`[data-key="${focus}"]`)?.focus();
+  };
+  draw();
+  const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Use the standard keys' });
+  reset.addEventListener('click', () => {
+    setKeys(STANDARD_KEYS);
+    keyWaiting = null;
+    problem.textContent = '';
+    draw();
+  });
+  return el('fieldset', { className: 'settings-keys' },
+    el('legend', { className: 'sm-label' }, 'Keys'),
+    el('p', { className: 'sm-secondary' }, 'Keys for moving through a game in Review, anywhere in its workspace. Press Change, then the key to use.'),
+    rows, problem, reset);
 }
 
 /** The device profiles' widths (design doc, "Device profiles"): where Tablet and Desktop start. */
@@ -194,7 +281,7 @@ function sheetBody(id: SingletonId): Node[] {
     case 'files':
       files ??= new FilesView(() => {
         if (state.focused === 'files') renderMenuBar();
-      });
+      }, { openReview: (path) => openGoban('review', path) });
       return [files.element];
     case 'engines':
       enginesApp ??= new EnginesApp({ workspacesUsing: (id) => desk.workspacesUsing(id) });
@@ -204,7 +291,7 @@ function sheetBody(id: SingletonId): Node[] {
       return [layoutsApp.element];
     case 'about':
       return [
-        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and Play, a game against an engine, in workspaces; Review, Problems and the panels are still to come.'),
+        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and in workspaces Play, a game against an engine, and Review, a recorded game to move through and add to; Problems and the panels are still to come.'),
       ];
     default:
       return [el('p', { className: 'sm-secondary' }, `${SINGLETONS[id]} is not built yet.`)];
@@ -275,6 +362,8 @@ $<HTMLElement>('#desk').addEventListener('pointerdown', (e) => {
 
 const desk = new Desk({
   openEngines: () => openSheet('engines'),
+  openFiles: () => openSheet('files'),
+  keys: () => state.keys,
   profile: () => profileNow(),
   changed: () => {
     desk.renderWorkspacesBar($<HTMLElement>('#workspaces-body'), () => setBar('apps'));
@@ -286,10 +375,11 @@ const desk = new Desk({
 });
 $<HTMLElement>('#desk').prepend(desk.strip);
 
-function openGoban(type: string): void {
-  if (type !== 'play') return;
+/** Opens a new workspace of a goban type; Review opens the game at `path`, if given. */
+function openGoban(type: string, path?: string): void {
+  if (type !== 'play' && type !== 'review') return;
   if (state.sheet) closeSheet();
-  desk.openPlay();
+  desk.open(type as GobanType, path);
   // The workspace takes the screen; the bars are a press away.
   setBar(null);
 }
@@ -304,6 +394,15 @@ document.addEventListener('keydown', (e) => {
   const t = e.target;
   if (t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"]'))) return;
   if (desk.showNumber(Number(e.key))) e.preventDefault();
+});
+// The player's keys (Settings) act in the shown workspace: from anywhere in it, or with nothing focused, but not in a
+// field, nor where something else used the key (the board's own arrow keys).
+document.addEventListener('keydown', (e) => {
+  if (state.sheet || e.defaultPrevented) return;
+  const t = e.target;
+  if (t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"]'))) return;
+  if (t instanceof Node && t !== document.body && t !== document.documentElement && !desk.strip.contains(t)) return;
+  if (desk.key(e)) e.preventDefault();
 });
 addEventListener('pagehide', () => void desk.flush());
 
