@@ -135,7 +135,7 @@ for (const name of BROWSERS) {
       assert.deepEqual(exported.profiles.map((p) => p.profile), ['mobile', 'tablet', 'desktop']);
       // Import, changed: it asks first, then replaces the presets.
       const desktop = exported.profiles.find((p) => p.profile === 'desktop');
-      desktop.presets[1].name = 'Imported';
+      desktop.presets.find((p) => p.id === 'preset-1').name = 'Imported';
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), app.getByRole('button', { name: 'Import layouts…' }).click()]);
       await chooser.setFiles({ name: 'layouts.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
       await app.getByText('Replace the presets of Mobile, Tablet, Desktop with the file’s?').waitFor();
