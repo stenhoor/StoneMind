@@ -166,8 +166,8 @@ for (const name of BROWSERS) {
       assert.equal(await shownInTree(), 'Move 3, Black F5');
 
       // Notes (step 5): the comment of the move shown, read as Markdown, written with the toolbar, and saved with Save.
-      // Added beside the game tree: a panel joins the focused tile, and the board's would hide the board.
-      await shown(page).getByRole('tab', { name: 'Game tree' }).click();
+      // Added with the board focused: a tile of its own, so the board stays in view (step 5b).
+      await board(page).focus();
       await (await appsBar(page)).getByRole('button', { name: 'Notes' }).click();
       const notes = shown(page).locator('.notes-panel');
       await notes.getByText('Move 3, Black F5').waitFor();

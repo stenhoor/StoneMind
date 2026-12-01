@@ -21,6 +21,7 @@ presets, are in the app (step 3).
   `last-tile`, `bad-ratio`):
   - `splitTile` (right or below, the new panel in the second part);
   - `addTab`, `showTab`, `moveTab`, `removePanel` (a tile left empty goes);
+  - `ownTile` (a panel out to a tile of its own, split off its own tile or another, right or below) and `pathTo`;
   - `removeTile` (the other part of its split takes its place);
   - `setRatio`, `ratios` and `withRatios` (Reset splits).
 - **Geometry:** `rects` places every node in a box, with a gap between parts; `minSize` is the smallest box a layout
@@ -35,8 +36,9 @@ presets, are in the app (step 3).
   - `writePresets` / `readPresets`, and `writeExport` / `readExport` for every profile in one file.
 - **A workspace's layout state:** its type, name, preset, its own copy of the layout (dragging a split changes the
   workspace, not the preset), its maximised tile and its focused tile.
-  - `openWorkspace`, `withLayout` (applies an edit), `resetSplits`, `usePreset`, `addPanel` (a tab of the focused
-    tile), `focusTile`, `maximise`, `restore` and `visibleTiles`.
+  - `openWorkspace`, `withLayout` (applies an edit), `resetSplits`, `usePreset`, `addPanel` (a tile of its own, split
+    below the focused tile; `keepClear` names panels whose tile it never joins or splits, such as an app's goban, and
+    `ownTile: false` makes it a tab, as a one-tile layout needs), `focusTile`, `maximise`, `restore` and `visibleTiles`.
 - **Reading JSON is checked whole:** `parseLayout`, `parsePreset` and `parseWorkspace` report every problem and where
   it is, and refuse the whole thing if there is one. `readPresets` leaves a damaged preset out, never half-used, and
   reads the rest.
@@ -50,8 +52,13 @@ presets, are in the app (step 3).
     and the focus goes to the tab shown in its place.
   - **`workspace`** (property) draws a workspace, and gives back the one drawn now.
   - **The `tiles-change` event** brings the new workspace after every change the player makes, with its cause
-    (`ratio`, `tab`, `maximise`, `restore`, `focus` or `close`, with the panel closed), for the app to keep. A drag
-    announces once, when it ends.
+    (`ratio`, `tab`, `maximise`, `restore`, `focus`, `close` or `move`, with the panel closed or moved), for the app to
+    keep. A drag announces once, when it ends.
+  - **Arranging panels** (decided 2026-12-01): a tab dragged onto another tile's tabs joins that tile; dragged onto a
+    tile's panel, it gets a tile of its own there, to the right or below, whichever edge is nearer, with the tile
+    marked while it would go there. Each tile's Move button, or the context-menu key or Shift+F10 on a tab, opens a
+    menu (the ARIA menu pattern) with the same moves: a tile of its own to the right or below, or joining each other
+    tile.
 - **Tiles** are glass, placed from the model's geometry (`rects`, with an 8px gap), and placed again when the
   element's size changes. Each has its panels as tabs and a button that maximises it or restores the layout. The tile
   the player last used, by pointer or keyboard, is the workspace's focused tile.
@@ -67,7 +74,7 @@ The choices the design leaves open are in `docs/OPEN-QUESTIONS.md` §42 (the mod
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/` (23 tests, about 1.2 s with the build). `npm run e2e`:
+`npm run check`: typecheck, build, then `node --test` on `dist/` (24 tests, about 1.2 s with the build). `npm run e2e`:
 the drawing in real browsers (Chromium by default; `BROWSERS=chromium,firefox,webkit` as CI runs it). There are 4 tests
 a browser, taking about 5 s for Chromium and Firefox together.
 
@@ -88,8 +95,11 @@ a browser, taking about 5 s for Chromium and Firefox together.
   - tabs by click and keyboard, the Tab order, a panel registered after the workspace naming it, the focused tile;
   - maximise and restore, and a panel keeping its element and its text when its tab moves to another tile;
   - closing a closable panel by its tile's button and by Delete, its tile going when left empty, the focus after it,
-    and a panel not registered as closable kept.
-- **The tests can fail:** seven deliberate breaks of the built kit were each caught:
+    and a panel not registered as closable kept;
+  - arranging panels: a tab dragged to join a tile and to a tile of its own, the tile marked first, the panel keeping
+    what was typed in it; the Move menu from Shift+F10 and from the button, its moves by keyboard, Escape.
+- **The tests can fail:** eight deliberate breaks of the built kit were each caught:
+  - a dragged tab's right and below swapped;
   - removing a tile keeping the wrong part;
   - ratios not kept within limits;
   - the gap left out of placing;

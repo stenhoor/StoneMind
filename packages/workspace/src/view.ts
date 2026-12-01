@@ -8,16 +8,20 @@
 // - Each tile has its panels as tabs (the ARIA tabs pattern: arrow keys, Home and End move between tabs and show them),
 //   and a button to maximise it, or restore the layout. A panel the app registers as closable has a close button in its
 //   tile's header while it shows, and Delete closes its tab (the pattern's optional key).
+// - Panels are arranged by the player (design doc, decided 2026-12-01): a tab dragged onto another tile's tabs joins
+//   them; dragged onto a tile's panel, it gets a tile of its own there, to the right or below, whichever edge is
+//   nearer. Each tile's Move button (and the context-menu key, or Shift+F10, on a tab) opens a menu that does the same
+//   from the keyboard: a tile of its own to the right or below, or joining another tile.
 // - Panels are elements the app registers by name with `setPanel`. The element only places them: a panel's element is
 //   kept, and moved between tiles, never rebuilt, so its own state survives any change of layout.
 // - Every change the player makes (a split, a tab, maximise or restore, the focused tile) is applied and announced in a
 //   `tiles-change` event with the new workspace, for the app to keep.
 // - Drawing again changes only what changed, so nothing under the pointer is replaced while it is pressed.
-import { type Layout, type Rect, type Size, type Split, type Tile, find, fitRatio, nodes, rects, removePanel, setRatio, showTab, tileOf, tiles } from './layout.js';
+import { type Edited, type Layout, type Rect, type Side, type Size, type Split, type Tile, find, fitRatio, moveTab, nodes, ownTile, rects, removePanel, setRatio, showTab, tileOf, tiles } from './layout.js';
 import { type Workspace, focusTile, maximise, restore, withLayout } from './workspace.js';
 
 /** What changed, in a `tiles-change` event. */
-export type TilesCause = 'ratio' | 'tab' | 'maximise' | 'restore' | 'focus' | 'close';
+export type TilesCause = 'ratio' | 'tab' | 'maximise' | 'restore' | 'focus' | 'close' | 'move';
 
 export interface TilesChangeDetail {
   readonly workspace: Workspace;
@@ -52,7 +56,14 @@ const ICONS = {
   maximise: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   restore: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
   close: 'M6 6l12 12M18 6L6 18',
+  move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
 };
+
+/** How far a pressed tab moves before it is dragged rather than clicked, in CSS pixels. */
+const DRAG_START = 6;
+
+/** Where a dragged tab would go. */
+type Drop = { readonly tile: string; readonly kind: 'join' } | { readonly tile: string; readonly kind: 'own'; readonly side: Side };
 
 let instances = 0;
 
@@ -62,6 +73,8 @@ interface TileView {
   readonly body: HTMLElement;
   readonly close: HTMLButtonElement;
   readonly toggle: HTMLButtonElement;
+  readonly move: HTMLButtonElement;
+  readonly menu: HTMLElement;
 }
 
 export class SmTiles extends HTMLElement {
@@ -74,6 +87,7 @@ export class SmTiles extends HTMLElement {
   #dividers = new Map<string, HTMLElement>();
   #resize: ResizeObserver | null = null;
   #dragging: { split: string; pointer: number; from: Workspace } | null = null;
+  #tabDrag: { panel: string; pointer: number; x: number; y: number; moving: boolean; drop: Drop | null } | null = null;
 
   connectedCallback(): void {
     this.classList.add('sm-tiles');
@@ -160,6 +174,22 @@ export class SmTiles extends HTMLElement {
       b.append(svg);
       return b;
     };
+    const move = iconButton('sm-tile-move');
+    move.querySelector('path')!.setAttribute('d', ICONS.move);
+    move.setAttribute('aria-haspopup', 'menu');
+    move.setAttribute('aria-expanded', 'false');
+    move.addEventListener('click', () => {
+      const t = this.#workspace && find(this.#workspace.layout, id);
+      if (t?.kind === 'tile') this.#openMenu(id, t.showing);
+    });
+    const menu = document.createElement('div');
+    menu.className = 'sm-tile-menu sm-glass';
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+    menu.addEventListener('keydown', (e) => this.#menuKey(e, id));
+    menu.addEventListener('focusout', (e) => {
+      if (!menu.contains(e.relatedTarget as Node | null)) this.#closeMenu(id, false);
+    });
     const close = iconButton('sm-tile-close');
     close.querySelector('path')!.setAttribute('d', ICONS.close);
     close.addEventListener('click', () => {
@@ -176,7 +206,7 @@ export class SmTiles extends HTMLElement {
     });
     const body = document.createElement('div');
     body.className = 'sm-tile-body';
-    header.append(tablist, close, toggle);
+    header.append(tablist, move, close, toggle, menu);
     root.append(header, body);
     // The tile the player works in takes the focus, by keyboard or pointer.
     const focus = () => {
@@ -185,7 +215,7 @@ export class SmTiles extends HTMLElement {
     };
     root.addEventListener('focusin', focus);
     root.addEventListener('pointerdown', focus);
-    view = { root, tablist, body, close, toggle };
+    view = { root, tablist, body, close, toggle, move, menu };
     this.#tiles.set(id, view);
     return view;
   }
@@ -250,6 +280,10 @@ export class SmTiles extends HTMLElement {
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-controls', `${this.#uid}-panel-${panel}`);
         tab.onclick = () => this.#show(panel);
+        tab.addEventListener('pointerdown', (e) => this.#tabDown(e, panel));
+        tab.addEventListener('pointermove', (e) => this.#tabMove(e));
+        tab.addEventListener('pointerup', (e) => this.#tabUp(e));
+        tab.addEventListener('pointercancel', (e) => this.#tabUp(e, true));
       }
       const selected = panel === t.showing;
       // Only what changed is written: a press on a tab takes the tile's focus, which draws the tile again, and the
@@ -273,6 +307,8 @@ export class SmTiles extends HTMLElement {
       view.close.setAttribute('aria-label', `Close ${this.#label(t.showing)}`);
       view.close.title = `Close ${this.#label(t.showing)} (Delete on its tab)`;
     }
+    view.move.setAttribute('aria-label', `Move ${this.#label(t.showing)}`);
+    view.move.title = `Move ${this.#label(t.showing)} (drag its tab, or Shift+F10 on it)`;
     const maximised = ws.maximised === t.id;
     const label = maximised ? 'Restore the layout' : `Maximise ${this.#label(t.showing)}`;
     view.toggle.setAttribute('aria-label', label);
@@ -356,6 +392,14 @@ export class SmTiles extends HTMLElement {
     const ws = this.#workspace;
     const t = ws && tiles(ws.layout).find((x) => x.id === tileId);
     if (!t) return;
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      const panel = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]')?.dataset['panel'];
+      if (panel) {
+        e.preventDefault();
+        this.#openMenu(tileId, panel);
+      }
+      return;
+    }
     if (e.key === 'Delete') {
       const panel = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]')?.dataset['panel'];
       if (panel && this.#closable(panel)) {
@@ -372,6 +416,154 @@ export class SmTiles extends HTMLElement {
     const panel = t.panels[to]!;
     this.#show(panel);
     this.#tiles.get(tileId)?.tablist.querySelector<HTMLElement>(`[data-panel="${CSS.escape(panel)}"]`)?.focus();
+  }
+
+  // ---------------------------------------------------------------- arranging panels
+
+  /** Moves a panel by an edit of the layout, and keeps the focus on its tab. */
+  #arrange(panel: string, edit: (layout: Layout) => Edited): void {
+    const ws = this.#workspace;
+    if (!ws) return;
+    const edited = edit(ws.layout);
+    if (!edited.ok) return;
+    const next = withLayout(ws, edited);
+    const to = tileOf(next.layout, panel);
+    this.#change(to ? focusTile(next, to.id) : next, 'move', panel);
+    document.getElementById(`${this.#uid}-tab-${panel}`)?.focus();
+  }
+
+  /** The moves the Move menu offers for a panel in a tile: a tile of its own, or another tile to join. */
+  #moves(tileId: string, panel: string): { label: string; edit: (layout: Layout) => Edited }[] {
+    const ws = this.#workspace;
+    const t = ws && find(ws.layout, tileId);
+    if (!ws || t?.kind !== 'tile') return [];
+    const out: { label: string; edit: (layout: Layout) => Edited }[] = [];
+    if (t.panels.length > 1) {
+      out.push({ label: 'Own tile, to the right', edit: (l) => ownTile(l, panel, tileId, 'right') });
+      out.push({ label: 'Own tile, below', edit: (l) => ownTile(l, panel, tileId, 'below') });
+    }
+    for (const other of tiles(ws.layout)) {
+      if (other.id === tileId) continue;
+      out.push({ label: `Join ${other.panels.map((p) => this.#label(p)).join(', ')}`, edit: (l) => moveTab(l, panel, other.id) });
+    }
+    return out;
+  }
+
+  #openMenu(tileId: string, panel: string): void {
+    const view = this.#tiles.get(tileId);
+    if (!view) return;
+    const items = this.#moves(tileId, panel).map((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sm-tile-menu-item';
+      b.setAttribute('role', 'menuitem');
+      b.tabIndex = -1;
+      b.textContent = m.label;
+      b.addEventListener('click', () => {
+        this.#closeMenu(tileId, false);
+        this.#arrange(panel, m.edit);
+      });
+      return b;
+    });
+    if (!items.length) {
+      const none = document.createElement('p');
+      none.className = 'sm-tile-menu-none';
+      none.setAttribute('role', 'none');
+      none.textContent = 'It is the only panel: nowhere to move it.';
+      items.push(none as unknown as HTMLButtonElement);
+    }
+    view.menu.setAttribute('aria-label', `Move ${this.#label(panel)}`);
+    view.menu.replaceChildren(...items);
+    view.menu.hidden = false;
+    view.move.setAttribute('aria-expanded', 'true');
+    (view.menu.querySelector<HTMLElement>('[role="menuitem"]') ?? view.menu).focus();
+    if (!view.menu.querySelector('[role="menuitem"]')) view.menu.tabIndex = -1;
+  }
+
+  #closeMenu(tileId: string, refocus: boolean): void {
+    const view = this.#tiles.get(tileId);
+    if (!view || view.menu.hidden) return;
+    view.menu.hidden = true;
+    view.move.setAttribute('aria-expanded', 'false');
+    if (refocus) view.move.focus();
+  }
+
+  #menuKey(e: KeyboardEvent, tileId: string): void {
+    const view = this.#tiles.get(tileId);
+    if (!view) return;
+    const items = Array.from(view.menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const n = items.length;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.#closeMenu(tileId, true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      this.#closeMenu(tileId, false);
+      return;
+    }
+    if (!n) return;
+    const to = { ArrowDown: (at + 1) % n, ArrowUp: (at - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    items[to]!.focus();
+  }
+
+  #tabDown(e: PointerEvent, panel: string): void {
+    if (e.button !== 0 || !this.#workspace) return;
+    this.#tabDrag = { panel, pointer: e.pointerId, x: e.clientX, y: e.clientY, moving: false, drop: null };
+  }
+
+  #tabMove(e: PointerEvent): void {
+    const drag = this.#tabDrag;
+    if (!drag || drag.pointer !== e.pointerId) return;
+    if (!drag.moving) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_START) return;
+      drag.moving = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      this.classList.add('is-moving-tab');
+    }
+    this.#markDrop(this.#dropAt(drag.panel, e.clientX, e.clientY));
+  }
+
+  #tabUp(e: PointerEvent, cancelled = false): void {
+    const drag = this.#tabDrag;
+    if (!drag || drag.pointer !== e.pointerId) return;
+    this.#tabDrag = null;
+    if (!drag.moving) return;
+    this.classList.remove('is-moving-tab');
+    const drop = cancelled ? null : this.#dropAt(drag.panel, e.clientX, e.clientY);
+    this.#markDrop(null);
+    if (!drop) return;
+    this.#arrange(drag.panel, (l) => (drop.kind === 'join' ? moveTab(l, drag.panel, drop.tile) : ownTile(l, drag.panel, drop.tile, drop.side)));
+  }
+
+  /** Where a tab dropped at a point would go, if anywhere it can: never the tile it is already alone in. */
+  #dropAt(panel: string, x: number, y: number): Drop | null {
+    const ws = this.#workspace;
+    if (!ws) return null;
+    const el = document.elementFromPoint(x, y);
+    const root = el?.closest<HTMLElement>('.sm-tile');
+    const id = root && this.contains(root) ? root.dataset['tile'] : undefined;
+    const t = id ? find(ws.layout, id) : undefined;
+    const from = tileOf(ws.layout, panel);
+    if (!id || t?.kind !== 'tile' || !from) return null;
+    if (el?.closest('.sm-tile-header')) return id === from.id ? null : { tile: id, kind: 'join' };
+    if (id === from.id && from.panels.length === 1) return null;
+    const r = root!.getBoundingClientRect();
+    const across = (x - r.left) / r.width;
+    const down = (y - r.top) / r.height;
+    return { tile: id, kind: 'own', side: across >= down ? 'right' : 'below' };
+  }
+
+  #markDrop(drop: Drop | null): void {
+    for (const [id, view] of this.#tiles) {
+      const mark = drop?.tile === id ? (drop.kind === 'join' ? 'join' : drop.side) : null;
+      if (mark) view.root.dataset['drop'] = mark;
+      else delete view.root.dataset['drop'];
+    }
   }
 
   #setRatio(splitId: string, ratio: number, announce: boolean): void {
