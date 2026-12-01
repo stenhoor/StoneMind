@@ -1,6 +1,6 @@
 // The open workspaces as saved between visits (Milestone 4 plan, step 3: they come back after a reload), free of the
 // DOM. Each is the workspace kit's layout state with its goban type's own data (for Play, its game), in one JSON file.
-import { type Workspace, parseWorkspace } from '@stonemind/workspace';
+import { PROFILES, type Profile, type Workspace, parseWorkspace } from '@stonemind/workspace';
 
 export const WORKSPACES_PATH = '/settings/workspaces.json';
 
@@ -8,6 +8,10 @@ export interface SavedWorkspace {
   readonly workspace: Workspace;
   /** The goban type's own data, which that type reads back (Play: its game and new-game choices). */
   readonly data: unknown;
+  /** The device profile the workspace is laid out for (from step 4; a file without it is read as the profile now). */
+  readonly profile?: Profile;
+  /** Its layouts in the other profiles it has been shown in, to go back to when the profile changes back. */
+  readonly layouts?: Partial<Record<Profile, Workspace>>;
 }
 
 export interface SavedDesk {
@@ -47,7 +51,20 @@ export function readDesk(text: string): { readonly desk: SavedDesk; readonly pro
     if (!ws.ok) problems.push(...ws.problems);
     else if (!TYPES.has(ws.value.type)) problems.push(`workspaces[${i}]: no goban type "${ws.value.type}"`);
     else if (workspaces.some((w) => w.workspace.id === ws.value.id)) problems.push(`workspaces[${i}]: the id "${ws.value.id}" is used twice`);
-    else workspaces.push({ workspace: ws.value, data: (entry as Record<string, unknown>)['data'] ?? null });
+    else {
+      const e = entry as Record<string, unknown>;
+      const profile = PROFILES.find((p) => p === e['profile']);
+      const layouts: Partial<Record<Profile, Workspace>> = {};
+      const given = e['layouts'];
+      for (const p of PROFILES) {
+        const value = typeof given === 'object' && given !== null ? (given as Record<string, unknown>)[p] : undefined;
+        if (value === undefined || p === profile) continue;
+        const other = parseWorkspace(value, `workspaces[${i}].layouts.${p}`);
+        if (other.ok) layouts[p] = other.value;
+        else problems.push(...other.problems);
+      }
+      workspaces.push({ workspace: ws.value, data: e['data'] ?? null, ...(profile ? { profile } : {}), ...(Object.keys(layouts).length ? { layouts } : {}) });
+    }
   }
   const current = workspaces.some((w) => w.workspace.id === d['current']) ? (d['current'] as string) : (workspaces[0]?.workspace.id ?? null);
   return { desk: { version: 1, workspaces, current }, problems };

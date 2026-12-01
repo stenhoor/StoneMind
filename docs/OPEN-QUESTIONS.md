@@ -820,7 +820,7 @@ open:
   can't be read is left out and named on the Workspaces bar; the rest come back.
 - **A restored game whose engine isn't running waits:** it says so, offers Engines, and goes on when the engine runs.
 - **Presets are taken from the device profile when a workspace opens.** Moving open workspaces to another profile's
-  preset as the window changes is step 4, with the profile settings. Play's starting presets: "Play" (the goban with
+  preset as the window changes is step 4, with the profile settings (done: §48). Play's starting presets: "Play" (the goban with
   the game panel to its right, the goban 66% of the width on Desktop and 60% on Tablet) and "Game below" (70% above);
   on Mobile one tile with the goban and game tabs. Presets files the player saves (step 4's editor) are read if present,
   with the starting presets for any goban type they lack.
@@ -829,3 +829,30 @@ open:
   sending work".
 - **The frame's device profile is the kit's `profileFor`,** at the frame's widths (760 and 1180, the kit's defaults),
   as §42 planned.
+
+## 48. Device profiles and the preset editor: what step 4 decides (apps/web, Milestone 4 step 4)
+
+Decided in the code, where the design ("Device profiles", "Tiling") and the Milestone 4 plan leave it open:
+- **Each workspace keeps a layout for each profile it is shown in.** When the profile changes, its layout for the old
+  profile is kept, and it takes its layout for the new one if it has one, else the new profile's preset with the same
+  id, else that profile's default. So splits dragged on Desktop survive a trip through Tablet width. These layouts are
+  saved with the workspace.
+- **The widths are player settings** in Settings (Tablet from, Desktop from), whole pixels from 320 to 3840, Tablet
+  below Desktop; kept in `localStorage` with theme and backdrop (§17). The menu bar's own modes stay at 760 and 1180:
+  they are about the menu bar fitting, whatever the profile.
+- **The editor's diagram is the workspace kit's `<sm-tiles>`,** holding a label for each panel, so a preset's splits
+  are dragged and its tabs chosen just as in a workspace; the tile last used is the one the tools act on. Maximising a
+  tile there is only a look, and isn't saved.
+- **A panel is in one tile only, so the tools move panels:** "Split right/below with" a panel already elsewhere moves
+  it to the new part; "Add as a tab" moves it from its tile. A tile's only panel can't be split off from it. On Mobile
+  there are no split tools (a mobile preset is one tile); its tabs' order changes by removing and adding a panel.
+- **Every edit is saved at once** to the profile's presets file. A new preset is a copy of the chosen one, named
+  "Preset 1" and so on. Deleting asks first; a goban type keeps at least one preset. Open workspaces keep their layouts
+  when a preset changes or goes; Reset splits is disabled for a workspace whose preset was deleted.
+- **Import asks before replacing,** naming the profiles in the file; profiles the file doesn't have are left alone,
+  and a goban type the file has no preset for keeps its starting presets. Export is every profile in one file,
+  "StoneMind-layouts.json", with no space: Playwright's WebKit saved "StoneMind layouts.json" as
+  "StoneMind_layouts.json" (seen in CI), so a name with a space wouldn't be the same in every browser.
+- **Import keeps one file input for the app's life,** read on `change` alone: the file kit's `pickFiles` settles on the
+  first of `change` and `cancel`, and Firefox under Playwright fires `cancel` and then `change` for one pick.
+

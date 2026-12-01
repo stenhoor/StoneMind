@@ -6,10 +6,13 @@
 import { type Backdrop, type BarId, BACKDROPS, BACKDROP_NAMES, BAR_IDS, PROFILE_NAMES, THEMES, THEME_NAMES, type Theme, deviceProfile, toggleBar } from './frame/logic.js';
 import { type FocusedApp, SmMenuBar } from './frame/menu-bar.js';
 import type { Menu } from './frame/menu.js';
-import { applyBackdrop, applyTheme, loadBackdrop, loadTheme } from './frame/settings.js';
+import { applyBackdrop, applyTheme, loadBackdrop, loadTheme, loadWidths, saveWidths } from './frame/settings.js';
+import { PROFILE_WIDTHS } from '@stonemind/workspace';
+import { WIDTH_LIMITS, checkWidths } from './workspaces/profiles.js';
 import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
 import { Desk } from './workspaces/desk.js';
+import { LayoutsApp } from './workspaces/editor.js';
 
 type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
 
@@ -25,6 +28,7 @@ const state = {
   bar: null as BarId | null,
   theme: loadTheme(),
   backdrop: loadBackdrop(),
+  widths: loadWidths(),
   sheet: null as SingletonId | null,
   focused: null as SingletonId | null,
 };
@@ -100,6 +104,7 @@ menuBar.stoneMindMenu = [
 let files: FilesView | null = null;
 // The Engines app lasts the whole visit, so its logs and graphs survive closing and reopening it.
 let enginesApp: EnginesApp | null = null;
+let layoutsApp: LayoutsApp | null = null;
 
 let opener: HTMLElement | null = null;
 
@@ -143,7 +148,43 @@ function settingsBody(): Node[] {
     button.addEventListener('click', () => setBackdrop(b));
     backdrop.append(button);
   }
-  return [theme, el('div', { className: 'sheet-field' }, el('span', { className: 'sm-label', id: 'backdrop-label' }, 'Backdrop'), backdrop)];
+  return [theme, el('div', { className: 'sheet-field' }, el('span', { className: 'sm-label', id: 'backdrop-label' }, 'Backdrop'), backdrop), widthsField()];
+}
+
+/** The device profiles' widths (design doc, "Device profiles"): where Tablet and Desktop start. */
+function widthsField(): HTMLElement {
+  const note = el('p', { className: 'sm-secondary' });
+  const problem = el('p', { className: 'settings-problem', role: 'alert' });
+  const input = (label: string, value: number) => {
+    const i = el('input', { type: 'number', className: 'settings-width', min: String(WIDTH_LIMITS.min), max: String(WIDTH_LIMITS.max), step: '1', value: String(value), required: true });
+    return [i, el('label', { className: 'settings-width-field' }, el('span', {}, label), i, el('span', { className: 'sm-secondary' }, 'pixels wide'))] as const;
+  };
+  const [tablet, tabletField] = input('Tablet from', state.widths.tablet);
+  const [desktop, desktopField] = input('Desktop from', state.widths.desktop);
+  const describe = () => {
+    note.textContent = `Narrower than Tablet is Mobile. This window is ${document.documentElement.clientWidth} pixels wide: ${PROFILE_NAMES[profileNow()]}.`;
+  };
+  const apply = (widths: { tablet: number; desktop: number }) => {
+    const why = checkWidths(widths);
+    problem.textContent = why ?? '';
+    if (why) return;
+    state.widths = widths;
+    saveWidths(widths);
+    onResize();
+    describe();
+  };
+  const changed = () => apply({ tablet: tablet.valueAsNumber, desktop: desktop.valueAsNumber });
+  tablet.addEventListener('change', changed);
+  desktop.addEventListener('change', changed);
+  const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Use the standard widths' });
+  reset.addEventListener('click', () => {
+    tablet.value = String(PROFILE_WIDTHS.tablet);
+    desktop.value = String(PROFILE_WIDTHS.desktop);
+    apply(PROFILE_WIDTHS);
+  });
+  describe();
+  const set = el('fieldset', { className: 'settings-widths' }, el('legend', { className: 'sm-label' }, 'Device profiles'), tabletField, desktopField, note, problem, reset);
+  return set;
 }
 
 function sheetBody(id: SingletonId): Node[] {
@@ -158,9 +199,12 @@ function sheetBody(id: SingletonId): Node[] {
     case 'engines':
       enginesApp ??= new EnginesApp({ workspacesUsing: (id) => desk.workspacesUsing(id) });
       return [enginesApp.element];
+    case 'layouts':
+      layoutsApp ??= new LayoutsApp(desk.presets, profileNow);
+      return [layoutsApp.element];
     case 'about':
       return [
-        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, and Play, a game against an engine; Review, Problems and the panels are still to come.'),
+        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and Play, a game against an engine, in workspaces; Review, Problems and the panels are still to come.'),
       ];
     default:
       return [el('p', { className: 'sm-secondary' }, `${SINGLETONS[id]} is not built yet.`)];
@@ -231,7 +275,7 @@ $<HTMLElement>('#desk').addEventListener('pointerdown', (e) => {
 
 const desk = new Desk({
   openEngines: () => openSheet('engines'),
-  profile: () => deviceProfile(document.documentElement.clientWidth),
+  profile: () => profileNow(),
   changed: () => {
     desk.renderWorkspacesBar($<HTMLElement>('#workspaces-body'), () => setBar('apps'));
     desk.renderLayoutsBar($<HTMLElement>('#layouts-body'));
@@ -277,16 +321,21 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [da
 
 const profile = $<HTMLElement>('#layouts-profile');
 let shownProfile = '';
-const onResize = () => {
-  const name = PROFILE_NAMES[deviceProfile(document.documentElement.clientWidth)];
+function profileNow() {
+  return deviceProfile(document.documentElement.clientWidth, state.widths);
+}
+function onResize(): void {
+  const now = profileNow();
+  const name = PROFILE_NAMES[now];
   profile.textContent = name;
   menuBar.status = [name];
-  // The Layouts bar lists the profile's presets. (Moving open workspaces to the new profile's preset is step 4.)
-  if (name !== shownProfile) {
-    shownProfile = name;
+  // A new profile: the open workspaces take their layouts for it, and the Layouts bar its presets.
+  if (now !== shownProfile) {
+    shownProfile = now;
+    desk.profileChanged();
     desk.renderLayoutsBar($<HTMLElement>('#layouts-body'));
   }
-};
+}
 new ResizeObserver(onResize).observe(document.documentElement);
 
 menuBar.addEventListener('sm-bar-toggle', (e) => setBar(toggleBar(state.bar, (e as CustomEvent<{ bar: BarId }>).detail.bar)));

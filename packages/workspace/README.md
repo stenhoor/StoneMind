@@ -104,4 +104,5 @@ Nothing. No outside packages. Dev only:
 
 ## Used by
 
-`apps/web`, for its workspaces and the Layouts bar (Milestone 4, step 3; the preset editor follows in step 4).
+`apps/web`, for its workspaces, the Layouts bar, the device profiles and the Layouts app's preset editor (Milestone 4,
+steps 3 and 4).

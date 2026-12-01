@@ -1,5 +1,5 @@
 // The frame's rules, kept free of the DOM so they can be tested with node --test.
-import { type Profile, profileFor } from '@stonemind/workspace';
+import { PROFILE_WIDTHS, type Profile, type ProfileWidths, profileFor } from '@stonemind/workspace';
 
 /** The three buttons at the right of the menu bar. At most one is active; its bar shows under the menu bar. */
 export type BarId = 'workspaces' | 'layouts' | 'apps';
@@ -29,11 +29,15 @@ export function menuBarMode(width: number): MenuBarMode {
   return 'full';
 }
 
-/** The device profile for the width of the app (design doc, Device profiles): the workspace kit's, at its default widths. */
+/**
+ * The device profile for the width of the app (design doc, Device profiles): the workspace kit's, at the player's
+ * widths (Settings), 760 and 1180 by default. The menu bar's own modes above stay at their widths, which are about
+ * fitting the menu bar, whatever the profile.
+ */
 export type DeviceProfile = Profile;
 
-export function deviceProfile(width: number): DeviceProfile {
-  return profileFor(width, { tablet: NARROW_BELOW, desktop: COMPACT_BELOW });
+export function deviceProfile(width: number, widths: ProfileWidths = PROFILE_WIDTHS): DeviceProfile {
+  return profileFor(width, widths);
 }
 
 export const PROFILE_NAMES: Readonly<Record<DeviceProfile, string>> = {

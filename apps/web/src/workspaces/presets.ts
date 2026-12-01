@@ -1,6 +1,6 @@
 // The app's panels and its starting layout presets (design doc, "Tiling and layout presets"), free of the DOM. The
 // workspace kit holds no Go knowledge, so the presets that name the app's panels live here (OPEN-QUESTIONS §42).
-import { type Preset, type PresetSet, type Profile, defaultPreset, readPresets, split, tile } from '@stonemind/workspace';
+import { type Preset, type PresetSet, type Profile, defaultPreset, readExport, readPresets, split, tile, writePresets } from '@stonemind/workspace';
 
 /** The goban types with a workspace so far. */
 export type GobanType = 'play';
@@ -44,4 +44,13 @@ export function profilePresets(profile: Profile, saved: string | null): { readon
   const missing = start.presets.filter((p) => !defaultPreset(read.set!, p.type));
   const defaults = { ...Object.fromEntries(Object.entries(start.defaults).filter(([type]) => missing.some((p) => p.type === type))), ...read.set.defaults };
   return { set: { ...read.set, presets: [...read.set.presets, ...missing], defaults }, problems: read.problems };
+}
+
+/**
+ * The profiles in an exported layouts file, each as the app uses it: a goban type the file has no preset for gets its
+ * starting presets. Profiles the file doesn't have aren't in the result.
+ */
+export function importedPresets(text: string): { readonly sets: readonly PresetSet[]; readonly problems: readonly string[] } {
+  const read = readExport(text);
+  return { sets: read.sets.map((set) => profilePresets(set.profile, writePresets(set)).set), problems: read.problems };
 }
