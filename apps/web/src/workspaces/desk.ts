@@ -1,26 +1,16 @@
 // The desk's workspaces (build plan, Milestone 4, step 3; design doc, "Workspaces"): each a goban type's session in
 // the workspace kit's tiles, side by side in a strip the player scrolls through, numbered for the keys 1 to 9. The
 // Workspaces bar lists them; the Layouts bar has the shown one's presets, Reset splits and its engine. They are saved as
-// they change, and come back on the next visit.
+// they change, and come back on the next visit. Each keeps a layout for each device profile it is shown in (step 4):
+// when the profile changes, it goes back to its layout there, or takes that profile's preset.
 import { OpfsFileStore } from '@stonemind/files';
-import {
-  PROFILES,
-  type PresetSet,
-  type Profile,
-  type Workspace,
-  defaultPreset,
-  openWorkspace,
-  panels,
-  presetsOf,
-  presetsPath,
-  resetSplits,
-  usePreset,
-} from '@stonemind/workspace';
+import { type Preset, type Profile, type Workspace, defaultPreset, openWorkspace, panels, presetsOf, resetSplits, usePreset } from '@stonemind/workspace';
 // Loading the view defines <sm-tiles>.
 import '@stonemind/workspace/view';
 import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
 import { PlaySession } from '../play/app.js';
-import { PANELS, profilePresets, startingPresets } from './presets.js';
+import { PANELS, startingPresets } from './presets.js';
+import { PresetStore } from './store.js';
 import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
 
 export interface DeskOptions {
@@ -33,6 +23,10 @@ export interface DeskOptions {
 
 interface Entry {
   workspace: Workspace;
+  /** The profile `workspace` is laid out for. */
+  profile: Profile;
+  /** Its layouts in the other profiles it has been shown in. */
+  layouts: Partial<Record<Profile, Workspace>>;
   readonly session: PlaySession;
   readonly page: HTMLElement;
   readonly tiles: SmTiles;
@@ -53,7 +47,8 @@ export class Desk {
   #options: DeskOptions;
   #entries: Entry[] = [];
   #current: string | null = null;
-  #presets = new Map<Profile, PresetSet>(PROFILES.map((p) => [p, startingPresets(p)]));
+  /** Every profile's presets, shared with the Layouts app. */
+  readonly presets = new PresetStore();
   #saveTimer: ReturnType<typeof setTimeout> | null = null;
   #saving: Promise<void> = Promise.resolve();
   #store: OpfsFileStore | null = null;
@@ -67,6 +62,9 @@ export class Desk {
 
   constructor(options: DeskOptions) {
     this.#options = options;
+    this.presets.addEventListener('change', () => {
+      if (this.#loaded) this.#options.changed();
+    });
     // Scrolling the strip shows another workspace: the one most in view becomes the current one.
     let settle: ReturnType<typeof setTimeout> | null = null;
     this.strip.addEventListener('scroll', () => {
@@ -84,23 +82,21 @@ export class Desk {
     try {
       const store = await OpfsFileStore.open();
       const text = async (path: string) => ((await store.stat(path))?.kind === 'file' ? (await store.read(path)).text() : null);
-      for (const p of PROFILES) {
-        const read = profilePresets(p, await text(presetsPath(p)));
-        this.#presets.set(p, read.set);
-        this.problems.push(...read.problems.map((x) => `Layouts (${p}): ${x}`));
-      }
+      await this.presets.load(store);
       this.#store = store;
       const saved = await text(WORKSPACES_PATH);
       if (saved !== null) {
         const read = readDesk(saved);
         this.problems.push(...read.problems.map((x) => `Workspaces: ${x}`));
-        for (const w of read.desk.workspaces) this.#add(w.workspace, w.data);
+        for (const w of read.desk.workspaces) this.#add(w.workspace, w.data, w.profile ?? this.#profile(), w.layouts ?? {});
         this.#current = read.desk.current;
       }
     } catch (e) {
       this.problems.push(`The saved workspaces couldn’t be read: ${e instanceof Error ? e.message : String(e)}`);
     }
     this.#loaded = true;
+    // Saved in another profile than the one now: each takes its layout for this one.
+    this.profileChanged();
     this.#layoutPages();
     if (this.#current) this.#show(this.#current, false);
     this.#options.changed();
@@ -125,7 +121,7 @@ export class Desk {
 
   // ------------------------------------------------------------- opening, showing, closing
 
-  #add(workspace: Workspace, data: unknown): Entry {
+  #add(workspace: Workspace, data: unknown, profile: Profile, layouts: Partial<Record<Profile, Workspace>>): Entry {
     const session = new PlaySession({ openEngines: this.#options.openEngines }, data);
     const tiles = document.createElement('sm-tiles');
     tiles.setPanel('goban', session.board, PANELS.goban);
@@ -134,7 +130,7 @@ export class Desk {
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
     const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, session, page, tiles };
+    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles };
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
       this.#changed();
@@ -152,10 +148,9 @@ export class Desk {
 
   /** Opens a new Play workspace with the profile's default Play preset, and shows it. */
   openPlay(): void {
-    const set = this.#presets.get(this.#profile())!;
-    const preset = defaultPreset(set, 'play') ?? defaultPreset(startingPresets(this.#profile()), 'play')!;
+    const profile = this.#profile();
     const id = freshWorkspaceId(this.#entries.map((e) => e.workspace.id));
-    const entry = this.#add(openWorkspace(id, 'New game', preset), null);
+    const entry = this.#add(openWorkspace(id, 'New game', this.#presetFor(profile, 'play')), null, profile, {});
     this.#layoutPages();
     this.#show(entry.workspace.id, true);
     entry.page.querySelector<HTMLElement>('.play select, .play input')?.focus();
@@ -205,9 +200,36 @@ export class Desk {
 
   // ------------------------------------------------------------- layouts
 
+  /** A profile's preset for a goban type: the one with this id if the profile has it, else the type's default. */
+  #presetFor(profile: Profile, type: string, id?: string): Preset {
+    const set = this.presets.get(profile);
+    return presetsOf(set, type).find((p) => p.id === id) ?? defaultPreset(set, type) ?? defaultPreset(startingPresets(profile), type)!;
+  }
+
+  /**
+   * The device profile has changed (or may have): each workspace laid out for another profile keeps that layout for
+   * when the profile changes back, and takes its layout for this profile, or this profile's preset.
+   */
+  profileChanged(): void {
+    const profile = this.#profile();
+    let changed = false;
+    for (const e of this.#entries) {
+      if (e.profile === profile) continue;
+      const { [profile]: kept, ...others } = e.layouts;
+      e.layouts = { ...others, [e.profile]: e.workspace };
+      const next = kept ?? usePreset(e.workspace, this.#presetFor(profile, e.workspace.type, e.workspace.preset));
+      e.workspace = { ...next, name: e.workspace.name };
+      e.profile = profile;
+      e.tiles.workspace = e.workspace;
+      changed = true;
+    }
+    if (changed) this.#changed();
+    else if (this.#loaded) this.#options.changed();
+  }
+
   #usePreset(presetId: string): void {
     const entry = this.current;
-    const preset = entry && presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type).find((p) => p.id === presetId);
+    const preset = entry && presetsOf(this.presets.get(this.#profile()), entry.workspace.type).find((p) => p.id === presetId);
     if (!entry || !preset) return;
     entry.workspace = usePreset(entry.workspace, preset);
     entry.tiles.workspace = entry.workspace;
@@ -216,7 +238,7 @@ export class Desk {
 
   #resetSplits(): void {
     const entry = this.current;
-    const preset = entry && presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type).find((p) => p.id === entry.workspace.preset);
+    const preset = entry && presetsOf(this.presets.get(this.#profile()), entry.workspace.type).find((p) => p.id === entry.workspace.preset);
     if (!entry || !preset) return;
     entry.workspace = resetSplits(entry.workspace, preset);
     entry.tiles.workspace = entry.workspace;
@@ -240,7 +262,7 @@ export class Desk {
   async #save(): Promise<void> {
     const desk: SavedDesk = {
       version: 1,
-      workspaces: this.#entries.map((e) => ({ workspace: e.workspace, data: e.session.snapshot() })),
+      workspaces: this.#entries.map((e) => ({ workspace: e.workspace, data: e.session.snapshot(), profile: e.profile, layouts: e.layouts })),
       current: this.#current,
     };
     const text = writeDesk(desk);
@@ -259,9 +281,8 @@ export class Desk {
 
   /** The Workspaces bar: a numbered card for each workspace, with its close button, and New workspace. */
   renderWorkspacesBar(host: HTMLElement, openApps: () => void): void {
-    const problems = this.problems.length
-      ? [el('p', { className: 'ws-problems' }, `Some saved workspaces or layouts couldn’t be read, and were left out: ${this.problems.join('; ')}`)]
-      : [];
+    const all = [...this.presets.problems, ...this.problems];
+    const problems = all.length ? [el('p', { className: 'ws-problems' }, `Some saved workspaces or layouts couldn’t be read, and were left out: ${all.join('; ')}`)] : [];
     if (!this.#entries.length) {
       host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play from the Apps bar.'), ...problems);
       return;
@@ -310,7 +331,7 @@ export class Desk {
       host.replaceChildren(el('p', { className: 'sm-secondary' }, 'Layouts belong to a workspace, and none is open.'));
       return;
     }
-    const presets = presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type);
+    const presets = presetsOf(this.presets.get(this.#profile()), entry.workspace.type);
     const group = el('div', { className: 'sm-segmented' });
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Layout');
@@ -320,7 +341,8 @@ export class Desk {
       b.addEventListener('click', () => this.#usePreset(p.id));
       group.append(b);
     }
-    const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Reset splits' });
+    // Reset splits needs the workspace's preset, which the player may have deleted.
+    const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Reset splits', disabled: !presets.some((p) => p.id === entry.workspace.preset) });
     reset.addEventListener('click', () => this.#resetSplits());
     host.replaceChildren(
       el('span', { className: 'sm-label' }, 'Layout'),

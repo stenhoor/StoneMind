@@ -132,6 +132,10 @@ is saved as it changes (at most every 200 ms), and a game is saved as its moves.
 **Tests:** node tests for export and import; browser tests in all three browsers for the editor, a preset used by a
 new workspace, and the profile changing with the width.
 
+**Built (2026-12-01):** in `apps/web` (`src/workspaces/editor.ts`, `store.ts`, `edit.ts`, `profiles.ts`), as proposed.
+Each workspace keeps a layout per profile, so changing profile and back keeps its splits; the editor's diagram is the
+kit's own tiles; import asks before replacing. See `docs/OPEN-QUESTIONS.md` §48.
+
 # Not in this milestone
 
 **Proposed:**

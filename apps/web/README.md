@@ -6,7 +6,7 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
 Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), and workspaces, with
-Play in them (Milestone 4, step 3).
+Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4).
 
 The frame:
 
@@ -18,8 +18,8 @@ The frame:
 - **The Apps bar:** each app is an icon tile with its name, in three groups (optional panels, goban types and singleton
   apps) divided by hairlines; on a narrow bar each group takes its own line. Panels and gobans are not built
   yet, so their buttons are disabled.
-- **Singleton apps** open over the workspaces, one instance each, and close back to them. Settings works (theme and
-  backdrop), and so do Files and Engines (below); Layouts says it is not built yet.
+- **Singleton apps** open over the workspaces, one instance each, and close back to them: Settings (theme, backdrop,
+  and the widths at which Tablet and Desktop start), Files and Engines (below), and Layouts.
 - **Workspaces** (Milestone 4, step 3; `src/workspaces/`): each is a goban type's session in the workspace kit's tiles
   (`@stonemind/workspace`). Play is the only goban type so far
   ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 47):
@@ -31,6 +31,15 @@ The frame:
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
     are saved as they change, in `/settings/workspaces.json`.
+  - **Device profiles** (Milestone 4, step 4; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 48): Mobile,
+    Tablet or Desktop, by the window's width. The widths are settings (760 and 1180 pixels by default). Each workspace
+    keeps a layout for each profile it is shown in: when the profile changes it goes back to its layout there, or takes
+    that profile's preset.
+- **The Layouts app** (Milestone 4, step 4; `src/workspaces/editor.ts`): each profile's presets for each goban type.
+  The chosen preset is shown in the workspace kit's own tiles, so its splits drag and its tabs work as in a workspace.
+  Choose a tile, then split it right or below with a panel, add a panel as a tab, or remove a panel or the tile.
+  Presets can be made (as a copy), renamed, made the default for new workspaces, and deleted (asking first). Export
+  saves every profile's presets to one file; Import reads one back, asking before it replaces any.
 - **The backdrop:** plain table (the default), wood grain or washi paper.
 
 **The Files app** (Milestone 1, step 4), from the Apps bar, is a file browser in the style of macOS Finder over the
@@ -182,8 +191,10 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/frame/settings.ts`: theme and backdrop, in `localStorage` until the materials kit exists
   (docs/OPEN-QUESTIONS.md, 17).
 - `src/main.ts`: the page: bars, the Apps bar, singleton apps, menus, and the keys 1 to 9.
-- `src/workspaces/`: the workspaces: `desk.ts` (the strip, the Workspaces and Layouts bars, saving and restoring), and,
-  free of the DOM, `presets.ts` (the app's panels and starting presets) and `saved.ts` (the saved workspaces file).
+- `src/workspaces/`: the workspaces: `desk.ts` (the strip, the Workspaces and Layouts bars, the profiles, saving and
+  restoring), `store.ts` (every profile's presets, shared by the desk and the Layouts app), `editor.ts` (the Layouts
+  app), and, free of the DOM, `presets.ts` (the app's panels, starting presets and imports), `saved.ts` (the saved
+  workspaces file), `edit.ts` (the editor's edits) and `profiles.ts` (the profile widths).
 - `src/files/view.ts`: the Files app. `src/files/kinds.ts`: the kinds, and how a file's kind is worked out.
   `src/files/catalog.ts`: where each file's kind is kept. `src/files/weights.ts`: what a KataGo weights file's name and first bytes say,
   free of the DOM.
@@ -218,7 +229,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   which it imports, are copied into `dist/site/vendor/sgf/` and `dist/site/vendor/rules/` and named in the page's
   import map. A game against an engine is written with `writeSgf`.
 - `@stonemind/workspace`: the workspace kit, for the workspaces (`openWorkspace`, `usePreset`, `resetSplits`,
-  `parseWorkspace`, `readPresets`, `profileFor`, and `<sm-tiles>`, which draws them, with `workspace.css`). Its compiled
+  `parseWorkspace`, `readPresets`, `profileFor`, and `<sm-tiles>`, which draws them, with `workspace.css`), and for the
+  Layouts app (the layout edits, `savePreset`, `setDefault`, `deletePreset`, `writeExport` and `readExport`). Its compiled
   modules are copied into `dist/site/vendor/workspace/` and named in the page's import map.
 - `@stonemind/rules`: the rules kit, for the rule set a game's `RU[]` maps to (`namedRuleSet`), and a game's rule set
   in KataGo's form (`toKataGoRules`).
