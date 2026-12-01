@@ -10,15 +10,19 @@
 // - **Save to Files:** the record, at the top of Files' storage, where Files shows it as a game.
 // - **Between visits:** `snapshot` gives the session as JSON (its game and new-game choices) and the constructor takes
 //   it back; a `change` event follows every change worth saving.
+// - **Its game session** (`gameSession`, the session kit's): the game as a one-line tree, followed after every change,
+//   for the workspace's panels. It holds analysis back while the game goes on (`ANALYSIS_DURING_GAME`).
 import { OpfsFileStore } from '@stonemind/files';
 import { Board, type Color, type Move, type Point } from '@stonemind/goban';
 import { GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
 import { NAMED_RULE_SETS, type RuleSetId } from '@stonemind/rules';
+import { GameSession } from '@stonemind/session';
+import { writeSgf, type SgfNode } from '@stonemind/sgf';
 import { loadDefinitions } from '../engines/app.js';
 import { type EngineHostClient, hostClient } from '../engines/client.js';
 import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup, type SavedGame } from './game.js';
 import { maxHandicap } from './handicap.js';
-import { gameRecord } from './record.js';
+import { gameRecord, gameTree, type RecordInfo } from './record.js';
 import { BOARD_SIZES, countLines, defaultKomi, freeName, isoDate, recordName, refusedText, resultText, strengthText } from './words.js';
 
 type Props<K extends keyof HTMLElementTagNameMap> = Partial<Omit<HTMLElementTagNameMap[K], 'dataset'>> & { dataset?: Record<string, string> };
@@ -76,6 +80,15 @@ export interface SavedPlay {
 let sessions = 0;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
+/**
+ * Whether the analysis and territory panels work while a game against the engine goes on. Not in this first version:
+ * they wait until the game ends (the owner's decision, 2026-12-01). An optional setting may later set this.
+ */
+export const ANALYSIS_DURING_GAME = false;
+
+/** Before a game: an empty board of the size chosen. */
+const emptyTree = (size: number): SgfNode => ({ properties: [{ id: 'SZ', values: [String(size)] }], children: [] });
+
 export class PlaySession extends EventTarget {
   /** The goban panel. */
   readonly board = el('div', { className: 'play-board' });
@@ -103,11 +116,15 @@ export class PlaySession extends EventTarget {
   /** Names this session's radio groups apart from another Play workspace's. */
   #uid = `play-${++sessions}`;
   #lastChange = '';
+  #lastTree = '';
+  /** The game as a game session, for the workspace's panels: followed after every change. */
+  readonly gameSession: GameSession;
 
   /** A new session, or one saved by `snapshot` (a saved game that can't be read leaves the new-game form, saying why). */
   constructor(options: PlayOptions, saved?: unknown) {
     super();
     this.#options = options;
+    this.gameSession = new GameSession(emptyTree(this.#choices.size));
     this.board.append(this.#view.element);
     this.#view.element.addEventListener('goban-play', (e) => this.#play((e as CustomEvent<PlayDetail>).detail.point));
     this.#view.element.addEventListener('goban-pick', (e) => this.#pick((e as CustomEvent<PickDetail>).detail.point));
@@ -358,9 +375,7 @@ export class PlaySession extends EventTarget {
     const game = this.#game;
     const opponent = this.#opponent;
     if (!game || !opponent) return;
-    const engineName = `${opponent.name} (${strengthText(game.setup.visits)})`;
-    const names = { [game.setup.player]: 'Player', [game.engine]: engineName } as Record<Color, string>;
-    const text = gameRecord(game, { black: names.B, white: names.W, date: isoDate(this.#started), dead: this.#dead });
+    const text = gameRecord(game, this.#recordInfo(game, opponent.name));
     try {
       const store = await OpfsFileStore.open();
       const taken = new Set((await store.list('/')).map((e) => e.name));
@@ -372,6 +387,13 @@ export class PlaySession extends EventTarget {
       this.#error = `The game couldn’t be saved: ${e instanceof Error ? e.message : String(e)}`;
     }
     this.#render();
+  }
+
+  /** The record's players, date and dead stones. */
+  #recordInfo(game: Game, opponentName: string): RecordInfo {
+    const engineName = `${opponentName} (${strengthText(game.setup.visits)})`;
+    const names = { [game.setup.player]: 'Player', [game.engine]: engineName } as Record<Color, string>;
+    return { black: names.B, white: names.W, date: isoDate(this.#started), dead: this.#dead };
   }
 
   #newGame(): void {
@@ -398,11 +420,24 @@ export class PlaySession extends EventTarget {
    * going on). A redraw for the engine host's status alone isn't a change.
    */
   #announce(): void {
+    this.#follow();
     const key = JSON.stringify([this.snapshot(), this.name, this.engineText, this.inProgress]);
     if (key !== this.#lastChange) {
       this.#lastChange = key;
       this.dispatchEvent(new Event('change'));
     }
+  }
+
+  /** The game session follows the game: a new tree when the record changes; analysis held while the game goes on. */
+  #follow(): void {
+    const game = this.#game;
+    const tree = game ? gameTree(game, this.#recordInfo(game, this.#opponent?.name ?? 'Engine')) : emptyTree(this.#choices.size);
+    const text = writeSgf([tree]);
+    if (text !== this.#lastTree) {
+      this.#lastTree = text;
+      this.gameSession.replace(tree);
+    }
+    this.gameSession.holdAnalysis = this.inProgress && !ANALYSIS_DURING_GAME;
   }
 
   #draw(): void {

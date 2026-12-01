@@ -26,6 +26,11 @@ const prop = (id: string, ...values: string[]): SgfProperty => ({ id, values });
 
 /** The game as SGF text. */
 export function gameRecord(game: Game, info: RecordInfo): string {
+  return writeSgf([gameTree(game, info)]);
+}
+
+/** The game as an SGF game tree: its root, then one node for each move, in one line (the game session takes it). */
+export function gameTree(game: Game, info: RecordInfo): SgfNode {
   const { width, height, komi, handicap } = game.setup;
   const start = game.history.origin.board;
   const root: SgfProperty[] = [
@@ -51,5 +56,5 @@ export function gameRecord(game: Game, info: RecordInfo): string {
   for (const { color, move } of moves.reverse()) {
     node = { properties: [prop(color, move === 'pass' ? '' : encodePoint(move))], children: node ? [node] : [] };
   }
-  return writeSgf([{ properties: root, children: node ? [node] : [] }]);
+  return { properties: root, children: node ? [node] : [] };
 }

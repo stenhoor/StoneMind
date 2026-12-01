@@ -859,3 +859,30 @@ Decided in the code, where the design ("Device profiles", "Tiling") and the Mile
 - **Import keeps one file input for the app's life,** read on `change` alone: the file kit's `pickFiles` settles on the
   first of `change` and `cancel`, and Firefox under Playwright fires `cancel` and then `change` for one pick.
 
+
+## 49. The game session: what step 1 decides (packages/session, Milestone 5 step 1)
+
+Decided in the code, where the design ("Components") and the Milestone 5 plan leave it open:
+- **The session is its own package,** `@stonemind/session`, with no DOM, as the Milestone 3 plan said Play's logic
+  would move once Review needed it. Play's own game logic (`apps/web/src/play/game.ts`) stays where it is: the session
+  holds a game tree, not a game against an engine.
+- **The tree stays the SGF kit's plain JSON; an edit makes a new tree,** copying the edited node and the nodes above
+  it and sharing the rest. Positions already read stay with the nodes they belong to, unless the edit changes a
+  property a position depends on (`SZ`, `RU`, `B`, `W`, `AB`, `AW`, `AE`, `PL`), when every position is read again.
+  Node ids are the tree kit's, so they hold until the next `tree` event.
+- **Positions are read a node at a time** from the parent's history. For this the history kit gained `sgfStart` and
+  `readSgfNode`, the two halves of `readSgfLine`, which now uses them; the session's tests check every node of three
+  sample files against `readSgfLine`. Reading stays tolerant, as for a record; a move the player adds is checked by
+  the rules (`History.play`), so a move a record holds can be shown even if the rules wouldn't take it now.
+- **Rules the rules kit doesn't know are read as Japanese,** with `assumedRules` set, as Files' preview does (§31).
+- **A move played where the node shown already has it as a child shows that child;** otherwise it is a new last
+  child, so a new move never displaces the record's own line. "Make main line" moves each node on the path to first
+  place among its siblings.
+- **A session's JSON is its tree as SGF text,** the node shown by route, and whether it has unsaved edits: compact,
+  and read back by the SGF kit, which keeps every property.
+- **Play gives its game to a session by replacing the tree after each change** (its record, as Play saves it). So
+  anything a panel added to that tree would be replaced too; the notes panel (step 5) decides how notes on a Play game
+  are kept.
+- **Holding analysis back is the session's `holdAnalysis`,** so the analysis and territory panels need only the
+  session. Play sets it while its game goes on, unless `ANALYSIS_DURING_GAME` (false in this first version: the
+  owner's decision of 2026-12-01) says otherwise; an optional setting can later set that one place.

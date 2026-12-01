@@ -1,6 +1,6 @@
 // Assemble the app in dist/site: the app page, the capability page, the stylesheet, the compiled modules, the file, SGF,
-// rules, goban, history and workspace kits' modules, and verbatim copies of the brand files. The page loads plain ES modules;
-// there is no bundler.
+// rules, goban, history, tree, session and workspace kits' modules, and verbatim copies of the brand files. The page
+// loads plain ES modules; there is no bundler.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +44,9 @@ copyJs(join(repo, 'packages', 'rules', 'dist'), join(site, 'vendor', 'rules'));
 copyJs(join(repo, 'packages', 'goban', 'dist'), join(site, 'vendor', 'goban'));
 cpSync(join(repo, 'packages', 'goban', 'styles', 'goban.css'), join(site, 'vendor', 'goban', 'goban.css'));
 copyJs(join(repo, 'packages', 'history', 'dist'), join(site, 'vendor', 'history'));
+// The tree kit and the session kit (a workspace's game session), for Play's game and the panels.
+copyJs(join(repo, 'packages', 'tree', 'dist'), join(site, 'vendor', 'tree'));
+copyJs(join(repo, 'packages', 'session', 'dist'), join(site, 'vendor', 'session'));
 // The workspace kit (layouts, presets, and <sm-tiles> with its stylesheet), for the desk's workspaces.
 copyJs(join(repo, 'packages', 'workspace', 'dist'), join(site, 'vendor', 'workspace'));
 cpSync(join(repo, 'packages', 'workspace', 'styles', 'workspace.css'), join(site, 'vendor', 'workspace', 'workspace.css'));

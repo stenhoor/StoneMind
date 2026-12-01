@@ -158,6 +158,7 @@ node packages/goban/scripts/capture-katago-goldens.mjs --katago <katago> --model
 ## Used by
 
 - `@stonemind/history`: its histories are built from the board, and its counting uses `areaOwners`.
+- `@stonemind/session`: the types of moves and colours.
 - `apps/web`: the drawing, for the board preview in Files and Play's board, where picking marks dead stones; the board
   and `pointName`, for a game against an engine. Planned: the goban panel and problem checking in
 `apps/web`.

@@ -11,7 +11,8 @@ import { Game, STRENGTHS, engineTurn, suggestDead } from '../dist/js/play/game.j
 import { EngineReplyError, GAME_SETTINGS, deadFromOwnership, engineChoice, locationOf, moveOf } from '../dist/js/play/engine.js';
 import { handicapPoints, maxHandicap } from '../dist/js/play/handicap.js';
 import { initialBlackAdvantage, shouldResign } from '../dist/js/play/resign.js';
-import { gameRecord } from '../dist/js/play/record.js';
+import { gameRecord, gameTree } from '../dist/js/play/record.js';
+import { GameSession } from '@stonemind/session';
 
 const golden = JSON.parse(readFileSync(new URL('./fixtures/katago-handicap.json', import.meta.url), 'utf8')).placements;
 
@@ -347,6 +348,24 @@ test('the record: the SGF kit reads it back as the same game, players, rules, ko
   // A game still going has no result; a resignation is written as one.
   assert.doesNotMatch(gameRecord(Game.start(SMALL), { black: 'B', white: 'W', date: '2026-11-30' }), /RE\[/);
   assert.match(gameRecord(Game.start(SMALL).resign(), { black: 'B', white: 'W', date: '2026-11-30' }), /RE\[W\+R\]/);
+});
+
+test('the game as a game session: its tree followed move by move, the node shown at the end, the positions the game’s', async () => {
+  const info = { black: 'B', white: 'W', date: '2026-12-01' };
+  const engine = scriptedEngine((q) => ({ move: ['D6', 'F4', 'E5', 'C5'][q.moves.length >> 1] }));
+  let game = Game.start({ ...SMALL, width: 9, height: 9, handicap: 2 });
+  const session = new GameSession(gameTree(game, info));
+  assert.equal(session.history().board.toString(), game.history.board.toString(), 'the handicap stones');
+  assert.equal(session.history().toPlay, 'W');
+  for (const name of ['D4', 'F6', 'pass']) {
+    game = await playOut(game, [name], engine);
+    session.replace(gameTree(game, info));
+    assert.equal(session.index.children(session.current).length, 0, 'the end of the line');
+    assert.ok(session.history().board.sameStones(game.history.board), name);
+    assert.equal(session.history().moveNumber, game.history.moveNumber);
+  }
+  assert.equal(session.history().moveNumber, 7);
+  assert.equal(session.edited, false);
 });
 
 test('an aborted engine turn throws, and the game is unchanged', async () => {

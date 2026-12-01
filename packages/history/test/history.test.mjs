@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { Board } from '@stonemind/goban';
 import { decodeSgf, parseSgf } from '@stonemind/sgf';
-import { History, readSgfLine } from '../dist/index.js';
+import { History, readSgfLine, readSgfNode, sgfStart } from '../dist/index.js';
 
 const rules = (ko, more = {}) => ({ ko, scoring: 'area', tax: 'none', multiStoneSuicide: false, button: false, whiteHandicapBonus: '0', friendlyPass: false, ...more });
 const at = (x, y) => ({ x, y });
@@ -126,6 +126,24 @@ test('reading a broken line: what can\'t be read or played is left out, with a w
   assert.equal(histories[7].board.toString().split('\n')[0], '.OX..');
   assert.equal(histories[7].moveNumber, 4);
   assert.deepEqual(readSgfLine([parseSgf('(;SZ[x])').trees[0]], rules('simple')).warnings, ['SZ[x] can\'t be read; read as 19×19']);
+});
+
+test('a record a node at a time: sgfStart, then readSgfNode from each parent, as readSgfLine reads the path', () => {
+  const root = parseSgf('(;SZ[5]AB[aa];W[ab];B[zz];W[bb](;B[cc])(;AW[dd]PL[W]))').trees[0];
+  const start = sgfStart(root, rules('simple'));
+  assert.deepEqual(start.warnings, []);
+  assert.equal(start.history.board.toString(), Board.empty(5).toString());
+  const r = readSgfNode(root, start.history);
+  const w = readSgfNode(root.children[0], r.history);
+  const bad = readSgfNode(root.children[0].children[0], w.history, 'there');
+  assert.deepEqual(bad.warnings, ['there: B[zz] isn\'t a move']);
+  const ww = readSgfNode(root.children[0].children[0].children[0], bad.history);
+  for (const [i, end] of root.children[0].children[0].children[0].children.entries()) {
+    const read = readSgfNode(end, ww.history);
+    const path = [root, root.children[0], root.children[0].children[0], root.children[0].children[0].children[0], end];
+    assert.equal(read.history.board.toString(), readSgfLine(path, rules('simple')).histories.at(-1).board.toString(), `variation ${i}`);
+  }
+  assert.deepEqual(sgfStart(parseSgf('(;SZ[x])').trees[0], rules('simple')).warnings, ['SZ[x] can\'t be read; read as 19×19']);
 });
 
 test('speed: every point\'s legality at every position of a 300-move game, under positional superko', () => {

@@ -59,4 +59,5 @@ shape reader of their own: the SGF kit will build on this kit, so the kit can't 
 
 ## Used by
 
-Nothing yet. Planned: the SGF kit's game tree, the history kit, and the game tree panel in `apps/web`.
+`@stonemind/session`: the game session navigates its game tree with `TreeIndex`, and `apps/web` serves the kit to the
+page for it. Planned: the game tree panel in `apps/web`.

@@ -9,7 +9,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "npm run build -w @stonemind/files && npm run build -w @stonemind/sgf && npm run build -w @stonemind/history && npm run build -w @stonemind/workspace && npm run build -w @stonemind/engine && npm run build -w @stonemind/engine-webgpu && tsc -p tsconfig.build.json && node scripts/assemble.mjs",
+    "build": "npm run build -w @stonemind/files && npm run build -w @stonemind/sgf && npm run build -w @stonemind/history && npm run build -w @stonemind/session && npm run build -w @stonemind/workspace && npm run build -w @stonemind/engine && npm run build -w @stonemind/engine-webgpu && tsc -p tsconfig.build.json && node scripts/assemble.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "e2e": "npm run build && npm run build -w @stonemind/katago-bridge && npm run fixtures -w @stonemind/engine-webgpu && node --test --test-timeout=300000 test/e2e/*.test.mjs",
@@ -25,6 +25,7 @@
     "@stonemind/goban": "0.0.1",
     "@stonemind/history": "0.0.1",
     "@stonemind/rules": "0.0.1",
+    "@stonemind/session": "0.0.1",
     "@stonemind/sgf": "0.0.1",
     "@stonemind/workspace": "0.0.1"
   },

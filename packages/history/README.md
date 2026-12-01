@@ -50,6 +50,9 @@ It works outside every engine. It builds on the goban kit's board, and is checke
 - **`readSgfLine(path, rules)`** reads a path of SGF nodes, root first: the board's size (`SZ`), then each node's setup,
   turn and move. It gives the history after each node. It reads tolerantly. A move that can't be read or played is
   left out, with a warning; so is setup that leaves stones without a liberty.
+- **`sgfStart(root, rules)`** and **`readSgfNode(node, before, where?)`** read a record a node at a time: the empty
+  board of the root's size, then one node after its parent's history. `readSgfLine` is the two along a path; the game
+  session (`@stonemind/session`) reads each node from its parent this way.
 - **`count(history, {komi, dead?})`** counts the game as it stands, under the rule set's scoring:
   - **Area:** each player's stones plus the points they surround.
   - **Territory:** the points each player surrounds plus their prisoners: stones captured during the game and dead
@@ -70,7 +73,7 @@ It works outside every engine. It builds on the goban kit's board, and is checke
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 195 tests, taking about 0.75 s, plus the
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 196 tests, taking about 0.75 s, plus the
 goban and SGF kits' builds.
 
 - **Against native KataGo:** `test/goldens/katago-history.json` holds 111 games, with 14314 positions in all. It was
@@ -158,4 +161,4 @@ No outside packages.
 
 `apps/web`: Files plays a game's main line with `readSgfLine` for its board preview. A game against an engine
 (`src/play/`) checks moves with `History`, counts with `count`, and reckons the engine's resignation in a handicap game
-with `handicapStones`. Planned: the goban panel and game tree in `apps/web`.
+with `handicapStones`. `@stonemind/session` reads each node of a game tree with `sgfStart` and `readSgfNode`.
