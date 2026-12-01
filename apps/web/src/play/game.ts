@@ -34,6 +34,14 @@ export interface GameSetup {
 /** The strengths a player can choose (the owner's decision, 2026-11-30): visits for each move. */
 export const STRENGTHS: readonly number[] = [1, 10, 100, 1000];
 
+/** A game as JSON data (`Game.toJSON`, `Game.restore`). */
+export interface SavedGame {
+  readonly setup: GameSetup;
+  readonly moves: readonly Move[];
+  readonly resigned: Color | null;
+  readonly engineValues: readonly number[];
+}
+
 export type GameOver =
   /** Two passes in a row, or under simple ko a repeated pass: counted. */
   | { readonly reason: 'passes' | 'repeated-pass' }
@@ -164,6 +172,44 @@ export class Game {
   count(dead: readonly Point[] = []): Count {
     if (!this.counted) throw new Error('Only a game ended by passes is counted');
     return count(this.history, { komi: this.setup.komi, dead });
+  }
+
+  /** The game as JSON data, for saving it: its setup, its moves, who resigned, and the engine's values. */
+  toJSON(): SavedGame {
+    return {
+      setup: this.setup,
+      moves: this.history.line().flatMap((h) => (h.played ? [h.played.move] : [])),
+      resigned: this.resigned ?? null,
+      engineValues: this.engineValues,
+    };
+  }
+
+  /**
+   * A saved game, played again from its setup through the history kit, so it is exactly the game that was saved. Data
+   * that isn't a game, or a move the rules refuse, is a RangeError saying what is wrong.
+   */
+  static restore(saved: unknown): Game {
+    if (typeof saved !== 'object' || saved === null) throw new RangeError('A saved game is an object');
+    const { setup, moves, resigned, engineValues } = saved as Record<string, unknown>;
+    if (typeof setup !== 'object' || setup === null) throw new RangeError('A saved game has its setup');
+    const s = setup as Record<string, unknown>;
+    if (!Number.isInteger(s['handicap']) || (s['handicap'] as number) < 0) throw new RangeError('A saved game’s handicap is a whole number');
+    let game = Game.start(setup as GameSetup);
+    if (!Array.isArray(moves)) throw new RangeError('A saved game’s moves are a list');
+    let history = game.history;
+    for (const [i, m] of moves.entries()) {
+      const move = m === 'pass' ? 'pass' : (m as Point | null);
+      if (move !== 'pass' && !(Number.isInteger(move?.x) && Number.isInteger(move?.y))) throw new RangeError(`Move ${i + 1} isn't a point or a pass`);
+      const played = history.play(move as Move);
+      if (!played.ok) throw new RangeError(`Move ${i + 1} is refused: ${played.reason}`);
+      history = played.history;
+    }
+    if (resigned !== null && resigned !== 'B' && resigned !== 'W') throw new RangeError('Who resigned is B, W or no one');
+    if (!Array.isArray(engineValues) || !engineValues.every((v) => typeof v === 'number' && Number.isFinite(v))) {
+      throw new RangeError('The engine’s values are a list of numbers');
+    }
+    game = new Game(game.setup, history, (resigned as Color | null) ?? undefined, engineValues as number[]);
+    return game;
   }
 
   /** The result as SGF writes it ("B+3.5", "W+R", "Draw", "Void"), or undefined while the game goes on. */

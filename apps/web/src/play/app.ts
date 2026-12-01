@@ -1,5 +1,6 @@
-// The Play app (Milestone 3, step 2): a game against an engine from Engines, on the goban kit's board, until the
-// workspace kit gives Play a workspace of its own. The game's rules are the play logic's (game.ts); this is the page.
+// Play (Milestone 3, step 2; in a workspace from Milestone 4, step 3): a game against an engine from Engines, on the
+// goban kit's board. The game's rules are the play logic's (game.ts); this is the session of one Play workspace, with
+// its two panels: the goban (`board`) and the game panel (`panel`), which the workspace tiles.
 //
 // - **A new game:** board size, rule set, komi, colour, handicap, and an engine running in Engines with its strength.
 // - **The game:** the board with the last move marked; captures; whose turn it is, or that the engine is thinking;
@@ -7,13 +8,15 @@
 // - **The end:** after two passes, the engine suggests the dead stones; the player changes them by picking stones, and
 //   the count and result follow. After a resignation, the result.
 // - **Save to Files:** the record, at the top of Files' storage, where Files shows it as a game.
+// - **Between visits:** `snapshot` gives the session as JSON (its game and new-game choices) and the constructor takes
+//   it back; a `change` event follows every change worth saving.
 import { OpfsFileStore } from '@stonemind/files';
-import { type Color, type Move, type Point } from '@stonemind/goban';
+import { Board, type Color, type Move, type Point } from '@stonemind/goban';
 import { GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
 import { NAMED_RULE_SETS, type RuleSetId } from '@stonemind/rules';
 import { loadDefinitions } from '../engines/app.js';
 import { type EngineHostClient, hostClient } from '../engines/client.js';
-import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup } from './game.js';
+import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup, type SavedGame } from './game.js';
 import { maxHandicap } from './handicap.js';
 import { gameRecord } from './record.js';
 import { BOARD_SIZES, countLines, defaultKomi, freeName, isoDate, recordName, refusedText, resultText, strengthText } from './words.js';
@@ -59,8 +62,25 @@ export interface PlayOptions {
   readonly openEngines: () => void;
 }
 
-export class PlayApp {
-  readonly element = el('div', { className: 'play' });
+/** A Play session as JSON data, saved between visits. */
+export interface SavedPlay {
+  readonly choices: Choices;
+  readonly game: SavedGame | null;
+  readonly opponent: Opponent | null;
+  /** When the game started, as an ISO date and time. */
+  readonly started: string;
+  readonly dead: readonly Point[];
+  readonly saved: string | null;
+}
+
+let sessions = 0;
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+export class PlaySession extends EventTarget {
+  /** The goban panel. */
+  readonly board = el('div', { className: 'play-board' });
+  /** The game panel: the new-game form, or the players, status and controls. */
+  readonly panel = el('div', { className: 'play' });
   #options: PlayOptions;
   #client: EngineHostClient | null = null;
   #connectError: string | null = null;
@@ -77,25 +97,122 @@ export class PlayApp {
   #suggesting = false;
   #saved: string | null = null;
   #view = new GobanView(document, { label: 'Go board' });
+  /** The engine wasn't running when it was its turn: it moves when it is running again. */
+  #waiting = false;
+  #disposed = false;
+  /** Names this session's radio groups apart from another Play workspace's. */
+  #uid = `play-${++sessions}`;
+  #lastChange = '';
 
-  constructor(options: PlayOptions) {
+  /** A new session, or one saved by `snapshot` (a saved game that can't be read leaves the new-game form, saying why). */
+  constructor(options: PlayOptions, saved?: unknown) {
+    super();
     this.#options = options;
+    this.board.append(this.#view.element);
     this.#view.element.addEventListener('goban-play', (e) => this.#play((e as CustomEvent<PlayDetail>).detail.point));
     this.#view.element.addEventListener('goban-pick', (e) => this.#pick((e as CustomEvent<PickDetail>).detail.point));
+    if (saved !== undefined && saved !== null) this.#restore(saved);
     this.#render();
     void this.#connect();
+  }
+
+  #restore(saved: unknown): void {
+    if (!isObject(saved)) return;
+    const c = saved['choices'];
+    if (isObject(c)) {
+      const n = (k: string, ok: (v: number) => boolean) => (typeof c[k] === 'number' && ok(c[k] as number) ? (c[k] as number) : undefined);
+      const size = n('size', (v) => BOARD_SIZES.includes(v));
+      const komi = n('komi', (v) => Number.isInteger(v * 2) && Math.abs(v) <= 400);
+      const handicap = n('handicap', (v) => Number.isInteger(v) && v >= 0);
+      const visits = n('visits', (v) => STRENGTHS.includes(v));
+      this.#choices = {
+        size: size ?? this.#choices.size,
+        rules: NAMED_RULE_SETS.some((r) => r.id === c['rules']) ? (c['rules'] as RuleSetId) : this.#choices.rules,
+        komi: komi ?? this.#choices.komi,
+        player: c['player'] === 'W' ? 'W' : 'B',
+        handicap: handicap !== undefined && handicap <= maxHandicap(size ?? 19, size ?? 19) ? handicap : 0,
+        engine: typeof c['engine'] === 'string' ? c['engine'] : '',
+        visits: visits ?? this.#choices.visits,
+      };
+    }
+    const o = saved['opponent'];
+    if (saved['game'] === null || saved['game'] === undefined) return;
+    try {
+      if (!isObject(o) || typeof o['id'] !== 'string' || typeof o['name'] !== 'string') throw new RangeError('it has no engine');
+      this.#game = Game.restore(saved['game']);
+      this.#opponent = { id: o['id'], name: o['name'] };
+      const started = new Date(String(saved['started']));
+      this.#started = Number.isNaN(started.getTime()) ? new Date() : started;
+      const dead = Array.isArray(saved['dead']) ? saved['dead'] : [];
+      this.#dead = dead.filter((p): p is Point => isObject(p) && Number.isInteger(p['x']) && Number.isInteger(p['y']));
+      this.#saved = typeof saved['saved'] === 'string' ? saved['saved'] : null;
+    } catch (e) {
+      this.#game = null;
+      this.#opponent = null;
+      this.#error = `The saved game couldn’t be read: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+
+  /** The session as JSON data, to save between visits. */
+  snapshot(): SavedPlay {
+    return {
+      choices: this.#choices,
+      game: this.#game?.toJSON() ?? null,
+      opponent: this.#opponent,
+      started: this.#started.toISOString(),
+      dead: this.#dead,
+      saved: this.#saved,
+    };
+  }
+
+  /** The workspace's name: the game's players, or a new game. */
+  get name(): string {
+    return this.#game && this.#opponent ? `You vs ${this.#opponent.name}` : 'New game';
+  }
+
+  /** The engine the workspace plays, or will play: its id. */
+  get engineId(): string | null {
+    return this.#opponent?.id ?? (this.#choices.engine || null);
+  }
+
+  /** The engine and its strength in words, for the Layouts bar. */
+  get engineText(): string {
+    const id = this.engineId;
+    if (!id) return 'No engine chosen yet';
+    const name = this.#opponent?.name ?? this.#opponents().find((o) => o.id === id)?.name ?? id;
+    return `${name}, ${strengthText(this.#game?.setup.visits ?? this.#choices.visits)}`;
+  }
+
+  /** Whether a game is going on, which closing the workspace would lose. */
+  get inProgress(): boolean {
+    return !!this.#game && !this.#game.over;
+  }
+
+  /** Stops the engine's search; the session is done with. */
+  dispose(): void {
+    this.#disposed = true;
+    this.#thinking?.abort();
+    this.#thinking = null;
   }
 
   async #connect(): Promise<void> {
     try {
       this.#client = await hostClient();
       this.#client.addEventListener('status', () => {
-        if (!this.#game) this.#render();
+        if (this.#disposed) return;
+        // An engine the game waits for is running again: it takes its turn.
+        if (this.#waiting && this.#opponent && this.#opponents().some((o) => o.id === this.#opponent!.id)) {
+          this.#waiting = false;
+          this.#error = null;
+          void this.#afterMove();
+        } else if (!this.#game || this.#waiting) this.#render();
       });
     } catch (e) {
       this.#connectError = e instanceof Error ? e.message : String(e);
     }
     this.#render();
+    // A restored game whose engine was to move, or count, goes on.
+    if (this.#game && (this.#game.turn === 'engine' || (this.#game.counted && !this.#dead.length && !this.#saved))) void this.#afterMove();
   }
 
   /** The engines running now, by their names in Engines. */
@@ -132,14 +249,15 @@ export class PlayApp {
     this.#dead = [];
     this.#saved = null;
     this.#render();
-    this.element.querySelector<HTMLElement>('.sm-goban-board')?.focus();
+    this.board.querySelector<HTMLElement>('.sm-goban-board')?.focus();
     void this.#engineMove();
   }
 
   /** Lets the engine move, if it is its turn. */
   async #engineMove(): Promise<void> {
     const game = this.#game;
-    if (!game || game.turn !== 'engine' || !this.#client || !this.#opponent) return;
+    if (!game || game.turn !== 'engine' || !this.#client || !this.#opponent || this.#thinking || this.#disposed) return;
+    if (!this.#running()) return;
     const abort = new AbortController();
     this.#thinking = abort;
     this.#error = null;
@@ -198,7 +316,8 @@ export class PlayApp {
   /** Asks the engine which stones are dead; the player can change them. */
   async #suggest(): Promise<void> {
     const game = this.#game;
-    if (!game || !this.#client || !this.#opponent) return;
+    if (!game || !this.#client || !this.#opponent || this.#disposed) return;
+    if (!this.#running()) return;
     this.#suggesting = true;
     this.#render();
     try {
@@ -211,6 +330,16 @@ export class PlayApp {
       this.#suggesting = false;
     }
     if (this.#game === game) this.#render();
+  }
+
+  /** Whether the game's engine is running; if not, the game waits for it, saying so. */
+  #running(): boolean {
+    const opponent = this.#opponent!;
+    if (this.#opponents().some((o) => o.id === opponent.id)) return true;
+    this.#waiting = true;
+    this.#error = `${opponent.name} isn’t running. Start it in Engines, and the game goes on.`;
+    this.#render();
+    return false;
   }
 
   /** Marks a stone's whole chain dead, or alive again. */
@@ -250,16 +379,41 @@ export class PlayApp {
     this.#thinking = null;
     this.#game = null;
     this.#opponent = null;
+    this.#waiting = false;
     this.#message = '';
     this.#error = null;
     this.#render();
-    this.element.querySelector<HTMLElement>('select, input')?.focus();
+    this.panel.querySelector<HTMLElement>('select, input')?.focus();
   }
 
   // ------------------------------------------------------------------ drawing
 
   #render(): void {
-    this.element.replaceChildren(this.#game ? this.#playing(this.#game) : this.#setup());
+    this.#draw();
+    this.#announce();
+  }
+
+  /**
+   * Fires `change` if anything the workspace saves or shows elsewhere has changed (its name, engine, whether a game is
+   * going on). A redraw for the engine host's status alone isn't a change.
+   */
+  #announce(): void {
+    const key = JSON.stringify([this.snapshot(), this.name, this.engineText, this.inProgress]);
+    if (key !== this.#lastChange) {
+      this.#lastChange = key;
+      this.dispatchEvent(new Event('change'));
+    }
+  }
+
+  #draw(): void {
+    if (this.#game) this.panel.replaceChildren(this.#playing(this.#game));
+    else {
+      // Before a game, the board shows the size chosen, empty, and takes no moves.
+      const size = this.#choices.size;
+      this.#view.configure({ label: `Go board, ${size} by ${size}` });
+      this.#view.update({ board: Board.empty(size, size) });
+      this.panel.replaceChildren(this.#setup());
+    }
   }
 
   #setup(): HTMLElement {
@@ -290,12 +444,12 @@ export class PlayApp {
     const resetKomi = () => (c.komi = defaultKomi(c.rules, c.handicap));
     const redraw = () => {
       const focused = document.activeElement;
-      const key = focused instanceof HTMLElement && this.element.contains(focused) ? focused.dataset['key'] : undefined;
+      const key = focused instanceof HTMLElement && this.panel.contains(focused) ? focused.dataset['key'] : undefined;
       this.#render();
-      if (key) this.element.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus();
+      if (key) this.panel.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus();
     };
 
-    const size = radios('Board', 'play-size', BOARD_SIZES.map((n) => [String(n), `${n}×${n}`] as const), String(c.size), (v) => {
+    const size = radios('Board', `${this.#uid}-size`, BOARD_SIZES.map((n) => [String(n), `${n}×${n}`] as const), String(c.size), (v) => {
       c.size = Number(v);
       if (c.handicap > maxHandicap(c.size, c.size)) {
         c.handicap = 0;
@@ -315,8 +469,9 @@ export class PlayApp {
       const v = Number(komi.value);
       if (Number.isFinite(v)) c.komi = v;
     });
-    const colour = radios('You play', 'play-colour', [['B', 'Black'], ['W', 'White']], c.player, (v) => {
+    const colour = radios('You play', `${this.#uid}-colour`, [['B', 'Black'], ['W', 'White']], c.player, (v) => {
       c.player = v as Color;
+      this.#announce();
     });
     const most = maxHandicap(c.size, c.size);
     const handicaps: [string, string][] = [['0', 'None']];
@@ -329,13 +484,17 @@ export class PlayApp {
     handicap.dataset['key'] = 'handicap';
     const strength = select(STRENGTHS.map((v) => [String(v), strengthText(v)] as const), String(c.visits), (v) => {
       c.visits = Number(v);
+      this.#announce();
     });
 
     const opponents = this.#opponents();
     if (!opponents.some((o) => o.id === c.engine)) c.engine = opponents[0]?.id ?? '';
     let engine: HTMLElement;
     if (opponents.length) {
-      engine = field('Engine', select(opponents.map((o) => [o.id, o.name] as const), c.engine, (v) => (c.engine = v)));
+      engine = field('Engine', select(opponents.map((o) => [o.id, o.name] as const), c.engine, (v) => {
+        c.engine = v;
+        this.#announce();
+      }));
     } else {
       const open = el('button', { type: 'button', className: 'sm-btn', textContent: 'Open Engines' });
       open.addEventListener('click', () => this.#options.openEngines());
@@ -391,6 +550,7 @@ export class PlayApp {
     let status: string;
     if (over) status = `Game over. ${this.#message}`.trim();
     else if (this.#thinking) status = `${this.#message} ${opponent.name} is thinking…`.trim();
+    else if (this.#waiting) status = `Waiting for ${opponent.name}.`;
     else if (game.turn === 'player') status = `${this.#message} Your move.`.trim();
     else status = this.#message || `${opponent.name} to move.`;
 
@@ -401,12 +561,15 @@ export class PlayApp {
     if (this.#error) {
       const retry = el('button', { type: 'button', className: 'sm-btn', textContent: 'Ask again' });
       retry.addEventListener('click', () => void this.#afterMove());
-      side.append(el('div', { className: 'play-problem' }, el('p', { className: 'play-error', role: 'alert' }, this.#error), ...(game.turn === 'engine' || game.counted ? [retry] : [])));
+      const open = el('button', { type: 'button', className: 'sm-btn', textContent: 'Open Engines' });
+      open.addEventListener('click', () => this.#options.openEngines());
+      const action = this.#waiting ? [open] : game.turn === 'engine' || game.counted ? [retry] : [];
+      side.append(el('div', { className: 'play-problem' }, el('p', { className: 'play-error', role: 'alert' }, this.#error), ...action));
     }
 
     if (!over) side.append(this.#controls(game, yourTurn));
     else side.append(this.#end(game, count));
-    return el('div', { className: 'play-game' }, el('div', { className: 'play-board' }, this.#view.element), side);
+    return side;
   }
 
   #controls(game: Game, yourTurn: boolean): HTMLElement {

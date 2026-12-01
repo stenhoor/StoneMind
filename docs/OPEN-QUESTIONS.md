@@ -295,6 +295,9 @@ Interim: `apps/web/src/engines/workspace.ts`, `apps/web/src/engines/host-worker.
 
 ## 24. Engines: "which workspace uses which" waits for workspaces (apps/web)
 
+**Done (Milestone 4, step 3; §46):** each engine's tab lists this tab's workspaces that play it, under "Tabs sending
+work". What follows is the interim this replaced.
+
 The build plan's step 6 lists "the engines and which workspace uses which". Workspaces come with the workspace kit,
 after Milestone 1, so there is nothing yet to show. Until then the monitor shows which tabs send each engine work (each
 tab's queries, open queries, results and visits, by the engine host's id for the tab), and the workspace column is
@@ -756,3 +759,40 @@ Decided in the code, where the design and the Milestone 4 plan leave it open:
 - **No minimise button:** minimise isn't modelled (§42). Each tile has one button, maximise or restore.
 - **One `tiles-change` event per change,** with the new workspace; a drag announces once, when it ends. The app keeps
   the workspace (and, from step 3, saves it).
+
+## 46. Workspaces in the app: what step 3 decides (apps/web, Milestone 4 step 3)
+
+Decided in the code, where the design ("Workspaces", "The three bars", "Components") and the Milestone 4 plan leave it
+open:
+- **Play's session is one object per workspace** (`PlaySession`, `src/play/app.ts`) that owns both panels' elements,
+  the goban and the game panel. They share its game directly, rather than through events between separate panels, as
+  only Play has panels so far; the workspace kit moves the elements without rebuilding them. Before a game starts the
+  goban shows an empty board of the size chosen.
+- **A workspace is named from its game:** "You vs" the engine's name, or "New game" before one starts. Two games
+  against the same engine have the same name; their numbers tell them apart.
+- **The workspaces lie side by side in a strip** that scrolls sideways and snaps to each. The one most in view is the
+  current one; the others are `inert`. The strip shows no scrollbar: the cards and keys 1 to 9 move between them, and a
+  touchpad or finger scrolls.
+- **Keys 1 to 9** switch only when no singleton app is open, no modifier key is held, and the key isn't typed into a
+  field.
+- **Opening Play hides the bars,** so the new workspace has the screen; closing the last workspace shows the Apps bar
+  again, as at startup. **New workspace** on the Workspaces bar opens the Apps bar, where the goban types are.
+- **Closing asks first only for a game in progress** (not over), in the workspace's own card: "Close" or "Keep it".
+  A workspace with no game, or a finished one, closes at once.
+- **Saved state is one file,** `/settings/workspaces.json`: each workspace's layout state (the kit's JSON) and its goban
+  type's own data, and which workspace was showing. Play's data is its game (the setup and the moves, played again
+  through the history kit when read, so a saved game is checked by the same rules), its new-game choices, the engine's
+  id and name, when the game started, the dead stones marked, and where the record was saved. The file is written at
+  most every 200 ms after a change, only when it would differ, and once more when the page is hidden. A workspace that
+  can't be read is left out and named on the Workspaces bar; the rest come back.
+- **A restored game whose engine isn't running waits:** it says so, offers Engines, and goes on when the engine runs.
+- **Presets are taken from the device profile when a workspace opens.** Moving open workspaces to another profile's
+  preset as the window changes is step 4, with the profile settings. Play's starting presets: "Play" (the goban with
+  the game panel to its right, the goban 66% of the width on Desktop and 60% on Tablet) and "Game below" (70% above);
+  on Mobile one tile with the goban and game tabs. Presets files the player saves (step 4's editor) are read if present,
+  with the starting presets for any goban type they lack.
+- **Engines' "which workspace uses which"** (§24): the engine host knows tabs, not workspaces, so each engine's tab
+  lists this tab's own workspaces that play it ("Workspaces in this tab using it"); other tabs' work stays under "Tabs
+  sending work".
+- **The frame's device profile is the kit's `profileFor`,** at the frame's widths (760 and 1180, the kit's defaults),
+  as §42 planned.

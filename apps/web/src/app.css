@@ -263,7 +263,7 @@ sm-menu-bar { display: block; }
 
 /* ------------------------------------------------------------ Files app */
 /* Finder-like: a library sidebar, the folder's contents, and an inspector for the selection. */
-.sheet[data-app="files"], .sheet[data-app="engines"], .sheet[data-app="play"] { width: 100%; height: 100%; box-sizing: border-box; min-height: 0; }
+.sheet[data-app="files"], .sheet[data-app="engines"] { width: 100%; height: 100%; box-sizing: border-box; min-height: 0; }
 
 /* Files fills the desk: the sheet takes all the space under the bars, and the list and inspector scroll inside it. */
 .files { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; flex: 1 1 auto; min-height: 0; }
@@ -481,8 +481,8 @@ sm-menu-bar { display: block; }
 .play-error::before { content: "✗ "; }
 .play-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .play-no-engine { align-items: flex-start; }
-.play-game { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-4); }
-.play-board { position: relative; min-width: 0; min-height: 320px; }
+/* The goban panel fills its tile; the board sizes itself to it. */
+.play-board { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
 .play-board > .sm-goban { position: absolute; inset: 0; }
 .play-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .play-players { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -500,9 +500,47 @@ sm-menu-bar { display: block; }
 .play-end { display: flex; flex-direction: column; gap: var(--space-2); }
 .play-count { margin: 0; padding-left: 1.2em; font-variant-numeric: tabular-nums; }
 .play-result { font: 700 18px/1.3 var(--font-brand); }
-@container (max-width: 700px) {
-  /* Stacked: the board, then the side, each its own height; Play scrolls when they don't fit. */
-  .play-game { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
-  .play-board { min-height: 0; aspect-ratio: 1; }
-  .play-side { min-height: auto; }
+
+/* ------------------------------------------------------------- Workspaces */
+/* The workspaces side by side in a strip, one page each, scrolled through (design doc, "Workspaces"). Singleton apps'
+   sheets open over it. */
+.desk-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
+.desk-strip:empty { display: none; }
+.desk-workspace {
+  flex: 0 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.sheet-host { z-index: 2; }
+
+/* The Workspaces bar: a numbered card for each workspace. */
+.bar-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; }
+.ws-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ws-card { display: flex; align-items: center; gap: var(--space-1); padding: 2px; border-radius: var(--radius-md); background: var(--glass-well); }
+.ws-card.is-confirming { padding: var(--space-1) var(--space-2); gap: var(--space-2); }
+.ws-card-show {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: 44px; padding: 0 var(--space-3); border: 2px solid transparent; border-radius: var(--radius-md);
+  background: transparent; color: var(--text); font: 600 14px/1.2 var(--font-sans); cursor: pointer;
+}
+.ws-card-show[aria-current="true"] { border-color: var(--primary); background: var(--glass-active); }
+.ws-card-show:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ws-number {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--text); color: var(--bg); font-variant-numeric: tabular-nums;
+}
+.ws-name { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-confirm { font-weight: 600; }
+.ws-problems { margin: 0; color: var(--danger); flex-basis: 100%; }
+.layouts-engine { color: var(--text-2); }

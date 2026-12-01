@@ -59,7 +59,11 @@ export class EnginesApp {
   #tabs = el('div', { className: 'eng-tabs' });
   #panel = el('div', { className: 'eng-panel' });
 
-  constructor() {
+  #workspacesUsing: (engineId: string) => readonly string[];
+
+  /** `workspacesUsing` lists this tab's workspaces that play an engine (none, when not given). */
+  constructor(options: { readonly workspacesUsing?: (engineId: string) => readonly string[] } = {}) {
+    this.#workspacesUsing = options.workspacesUsing ?? (() => []);
     this.#tabs.setAttribute('role', 'tablist');
     this.#tabs.setAttribute('aria-label', 'Engines');
     this.#panel.setAttribute('role', 'tabpanel');
@@ -134,6 +138,7 @@ export class EnginesApp {
         remove: (id) => this.remove(id),
         canRemove: () => this.#defs.length > 1,
         useBridge: () => this.select(this.#bridgeDefinition().id),
+        workspacesUsing: (id) => this.#workspacesUsing(id),
       }, def);
       this.#workspaces.set(def.id, w);
     }

@@ -46,6 +46,8 @@ export interface WorkspaceContext {
   canRemove(): boolean;
   /** Shows a native KataGo engine (adding one if there is none): the browser engine's alternative. */
   useBridge(): void;
+  /** This tab's workspaces that play the engine, as "1 · You vs Browser engine". */
+  workspacesUsing(engineId: string): readonly string[];
 }
 
 const MAX_LOG = 2000;
@@ -500,9 +502,13 @@ export class EngineWorkspace {
     const list = el('ul', { className: 'eng-tabwork-list' }, ...rows.map((w) => el('li', {},
       el('strong', {}, w.tab === mine ? 'This tab' : `Tab ${w.tab.slice(1)}`),
       ` · ${plural(w.queries, 'query', 'queries')} sent · ${w.open} open · ${plural(w.finals, 'result', 'results')} · ${plural(w.visits, 'visit', 'visits')}`)));
+    // Which workspace uses which (OPEN-QUESTIONS 24): the engine host knows tabs, so this tab's own workspaces are listed.
+    const using = this.#ctx.workspacesUsing(this.definition.id);
     this.#tabWork.replaceChildren(
       el('h4', { className: 'eng-subheading' }, 'Tabs sending work'),
-      !running ? el('p', { className: 'eng-muted' }, 'Shown while the engine runs.') : rows.length ? list : el('p', { className: 'eng-muted' }, 'No tab has sent this engine work yet.'));
+      !running ? el('p', { className: 'eng-muted' }, 'Shown while the engine runs.') : rows.length ? list : el('p', { className: 'eng-muted' }, 'No tab has sent this engine work yet.'),
+      el('h4', { className: 'eng-subheading' }, 'Workspaces in this tab using it'),
+      using.length ? el('ul', { className: 'eng-tabwork-list' }, ...using.map((w) => el('li', {}, w))) : el('p', { className: 'eng-muted' }, 'None.'));
   }
 
   #renderPerformance(): void {

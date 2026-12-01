@@ -1,22 +1,21 @@
 // The app shell (build plan, Milestone 1, step 1): the frame from the App Interface Design.
 //
-// The menu bar, the one bar under it (Workspaces, Layouts or Apps, at most one), the backdrop, and the singleton apps.
-// Workspaces, goban types and optional panels arrive in later milestones; until then their places say so plainly.
+// The menu bar, the one bar under it (Workspaces, Layouts or Apps, at most one), the backdrop, the workspaces on the
+// desk (Milestone 4, step 3; Play is the one goban type so far), and the singleton apps, which open over them.
+// Optional panels arrive in a later milestone; until then their places say so plainly.
 import { type Backdrop, type BarId, BACKDROPS, BACKDROP_NAMES, BAR_IDS, PROFILE_NAMES, THEMES, THEME_NAMES, type Theme, deviceProfile, toggleBar } from './frame/logic.js';
 import { type FocusedApp, SmMenuBar } from './frame/menu-bar.js';
 import type { Menu } from './frame/menu.js';
 import { applyBackdrop, applyTheme, loadBackdrop, loadTheme } from './frame/settings.js';
 import { EnginesApp } from './engines/app.js';
 import { FilesView } from './files/view.js';
-import { PlayApp } from './play/app.js';
+import { Desk } from './workspaces/desk.js';
 
-// Play opens like a singleton until the workspace kit gives it a workspace (build plan, Milestone 3, step 2).
-type SingletonId = 'files' | 'engines' | 'play' | 'layouts' | 'settings' | 'about';
+type SingletonId = 'files' | 'engines' | 'layouts' | 'settings' | 'about';
 
 const SINGLETONS: Readonly<Record<SingletonId, string>> = {
   files: 'Files',
   engines: 'Engines',
-  play: 'Play',
   layouts: 'Layouts',
   settings: 'Settings',
   about: 'About StoneMind',
@@ -101,8 +100,6 @@ menuBar.stoneMindMenu = [
 let files: FilesView | null = null;
 // The Engines app lasts the whole visit, so its logs and graphs survive closing and reopening it.
 let enginesApp: EnginesApp | null = null;
-// Play keeps its game for the whole visit, so closing it to look at Files or Engines doesn't lose the game.
-let playApp: PlayApp | null = null;
 
 let opener: HTMLElement | null = null;
 
@@ -119,8 +116,8 @@ function closeSheet(): void {
   state.focused = null;
   renderSheet();
   renderMenuBar();
-  // The screen is empty again (no workspace exists yet), so the Apps bar shows.
-  setBar('apps');
+  // With no workspace open the screen is empty again, so the Apps bar shows.
+  if (!desk.count) setBar('apps');
   if (opener?.isConnected) opener.focus();
 }
 
@@ -159,11 +156,8 @@ function sheetBody(id: SingletonId): Node[] {
       });
       return [files.element];
     case 'engines':
-      enginesApp ??= new EnginesApp();
+      enginesApp ??= new EnginesApp({ workspacesUsing: (id) => desk.workspacesUsing(id) });
       return [enginesApp.element];
-    case 'play':
-      playApp ??= new PlayApp({ openEngines: () => openSheet('engines') });
-      return [playApp.element];
     case 'about':
       return [
         el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, and Play, a game against an engine; Review, Problems and the panels are still to come.'),
@@ -180,8 +174,9 @@ function renderSheet(): void {
     if (tile.dataset['singleton'] === id) tile.setAttribute('aria-current', 'true');
     else tile.removeAttribute('aria-current');
   }
-  // The empty-desk note shows only while nothing is open.
-  $<HTMLElement>('.desk-empty').hidden = id !== null;
+  // The empty-desk note shows only while nothing is open; the workspaces take no input while an app is over them.
+  $<HTMLElement>('.desk-empty').hidden = id !== null || desk.count > 0;
+  desk.strip.inert = id !== null;
   if (!id) {
     sheetHost.replaceChildren();
     sheetHost.hidden = true;
@@ -200,7 +195,7 @@ function renderSheet(): void {
   sheet.dataset['app'] = id;
   sheetHost.replaceChildren(sheet);
   sheetHost.hidden = false;
-  if (activeKey && id !== 'files' && id !== 'engines' && id !== 'play') {
+  if (activeKey && id !== 'files' && id !== 'engines') {
     for (const c of sheet.querySelectorAll<HTMLElement>('input, button')) {
       if ((c.getAttribute('value') ?? c.textContent) === activeKey) {
         c.focus();
@@ -232,6 +227,42 @@ $<HTMLElement>('#desk').addEventListener('pointerdown', (e) => {
   }
 });
 
+// ------------------------------------------------------------- workspaces
+
+const desk = new Desk({
+  openEngines: () => openSheet('engines'),
+  profile: () => deviceProfile(document.documentElement.clientWidth),
+  changed: () => {
+    desk.renderWorkspacesBar($<HTMLElement>('#workspaces-body'), () => setBar('apps'));
+    desk.renderLayoutsBar($<HTMLElement>('#layouts-body'));
+    $<HTMLElement>('.desk-empty').hidden = state.sheet !== null || desk.count > 0;
+    // The last workspace closed: the screen is empty again, so the Apps bar shows.
+    if (!desk.count && !state.sheet && state.bar !== 'apps') setBar('apps');
+  },
+});
+$<HTMLElement>('#desk').prepend(desk.strip);
+
+function openGoban(type: string): void {
+  if (type !== 'play') return;
+  if (state.sheet) closeSheet();
+  desk.openPlay();
+  // The workspace takes the screen; the bars are a press away.
+  setBar(null);
+}
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [data-goban]')) {
+  button.addEventListener('click', () => openGoban(button.dataset['goban'] ?? ''));
+}
+
+// Keys 1 to 9 show workspaces 1 to 9 (design doc, "Workspaces"), unless an app is open or the key is typed into a field.
+document.addEventListener('keydown', (e) => {
+  if (state.sheet || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^[1-9]$/.test(e.key)) return;
+  const t = e.target;
+  if (t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"]'))) return;
+  if (desk.showNumber(Number(e.key))) e.preventDefault();
+});
+addEventListener('pagehide', () => void desk.flush());
+
 // ------------------------------------------------------------- apps bar
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [data-singleton]')) {
@@ -245,10 +276,16 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('#bar-apps [da
 // ------------------------------------------------------- profile, start
 
 const profile = $<HTMLElement>('#layouts-profile');
+let shownProfile = '';
 const onResize = () => {
   const name = PROFILE_NAMES[deviceProfile(document.documentElement.clientWidth)];
   profile.textContent = name;
   menuBar.status = [name];
+  // The Layouts bar lists the profile's presets. (Moving open workspaces to the new profile's preset is step 4.)
+  if (name !== shownProfile) {
+    shownProfile = name;
+    desk.renderLayoutsBar($<HTMLElement>('#layouts-body'));
+  }
 };
 new ResizeObserver(onResize).observe(document.documentElement);
 
@@ -260,3 +297,7 @@ setBar('apps');
 if (/[#&]bridge=/.test(location.hash)) openSheet('engines');
 renderMenuBar();
 onResize();
+// The workspaces of the last visit come back; with any, the workspace shows rather than the Apps bar.
+void desk.load().then(() => {
+  if (desk.count && state.bar === 'apps' && !state.sheet) setBar(null);
+});
