@@ -7,7 +7,7 @@ The workspace kit, steps 1 and 2 of `docs/StoneMind-App-Build-Plan-M4.md`. It ha
   element that lays out a workspace's tiles, with dragged splits, tabs, and maximise and restore.
 
 It holds no Go knowledge: panels and goban types are names the app gives. The app's workspaces, and its starting
-presets, come in step 3.
+presets, are in the app (step 3).
 
 ## What it has
 
@@ -104,4 +104,4 @@ Nothing. No outside packages. Dev only:
 
 ## Used by
 
-Nothing yet. Planned: `apps/web`, for its workspaces and Layouts (Milestone 4, steps 2 to 4).
+`apps/web`, for its workspaces and the Layouts bar (Milestone 4, step 3; the preset editor follows in step 4).

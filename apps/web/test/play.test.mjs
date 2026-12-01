@@ -173,6 +173,49 @@ test('the player resigns, and the game is over', () => {
   assert.throws(() => game.count(), /passes/);
 });
 
+test('a game saved as JSON comes back the same: moves, captures, turn, resignation and the engine’s values', async () => {
+  const engine = scriptedEngine((q) => ({ move: ['D3', 'D2', 'B2'][q.moves.length >> 1] ?? 'pass', winrate: 0.1 * q.moves.length }));
+  // The player's last move leaves the engine to move.
+  let game = (await playOut(Game.start(SMALL), ['C3', 'C2'], engine)).play(at('A1')).game;
+  const back = (g) => Game.restore(JSON.parse(JSON.stringify(g)));
+  const same = (a, b) => {
+    assert.deepEqual(b.toJSON(), a.toJSON());
+    const stones = (g) => Array.from({ length: 25 }, (_, i) => g.history.board.at({ x: i % 5, y: Math.floor(i / 5) }) ?? '.').join('');
+    assert.equal(stones(b), stones(a));
+    assert.deepEqual(b.history.board.captures, a.history.board.captures);
+    assert.deepEqual([b.turn, b.over, b.history.moveNumber], [a.turn, a.over, a.history.moveNumber]);
+  };
+  // Mid-game, with the engine to move.
+  assert.equal(game.turn, 'engine');
+  same(game, back(game));
+  assert.equal(back(game).engineValues.length, game.engineValues.length);
+  // Resigned.
+  const resigned = Game.start(SMALL).play(at('C3')).game.resign();
+  same(resigned, back(resigned));
+  assert.equal(back(resigned).result(), 'W+R');
+  // Ended by passes, then counted.
+  const passed = Game.start(SMALL).play('pass').game;
+  const ended = (await engineTurn(passed, scriptedEngine(() => ({ move: 'pass' })), 'p')).game;
+  assert.ok(back(ended).counted);
+  // A handicap game, White first.
+  const handicap = { ...SMALL, width: 9, height: 9, handicap: 2, player: 'W', komi: 0.5 };
+  const h = Game.start(handicap).play(at('E5', 9)).game;
+  assert.deepEqual(back(h).toJSON(), h.toJSON());
+  assert.equal(back(h).history.board.at(at('E5', 9)), 'W');
+});
+
+test('saved data that isn’t a game, or a move the rules refuse, is refused, saying what is wrong', () => {
+  const good = Game.start(SMALL).play(at('C3')).game.toJSON();
+  assert.throws(() => Game.restore(null), RangeError);
+  assert.throws(() => Game.restore({ ...good, setup: null }), /setup/);
+  assert.throws(() => Game.restore({ ...good, moves: 'C3' }), /moves/);
+  assert.throws(() => Game.restore({ ...good, moves: [{ x: 2, y: 2 }, { x: 2, y: 2 }] }), /Move 2 is refused/);
+  assert.throws(() => Game.restore({ ...good, moves: [{ x: 'a' }] }), /Move 1 isn't a point/);
+  assert.throws(() => Game.restore({ ...good, resigned: 'X' }), /resigned/);
+  assert.throws(() => Game.restore({ ...good, engineValues: [NaN] }), /values/);
+  assert.throws(() => Game.restore({ ...good, setup: { ...SMALL, rules: 'moon' } }), RangeError, 'the setup is checked as a new game’s');
+});
+
 test('the engine resigns below KataGo’s threshold on 3 of its turns in a row, and not before', async () => {
   // White's win rates on the engine's turns: under 5% is a win/loss value under -0.90.
   const rates = [0.04, 0.04, 0.06, 0.04, 0.04, 0.04];

@@ -1,6 +1,7 @@
-// The Play app in real browsers, with Playwright (build plan, Milestone 3, step 2). The games are against the stand-in
-// engine (src/engines/fake.ts), which plays the first free point from the top left and passes after a pass, so they
-// run in every browser. A game against the real browser engine is in engines.test.mjs, which starts it already.
+// Play in its workspaces, in real browsers, with Playwright (build plan, Milestone 3, step 2, and Milestone 4, step 3).
+// The games are against the stand-in engine (src/engines/fake.ts), which plays the first free point from the top left
+// and passes after a pass, so they run in every browser. A game against the real browser engine is in
+// engines.test.mjs, which starts it already.
 //
 //   npm run e2e -w @stonemind/web                      # Chromium
 //   BROWSERS=chromium,firefox,webkit npm run e2e -w @stonemind/web   # as CI runs it
@@ -53,9 +54,34 @@ for (const name of BROWSERS) {
       }, [request, Buffer.from(bytes).toString('base64')]);
     const FAKE = { engineId: 'browser', kind: 'fake', weightsPath: '/n.bin.gz' };
 
-    const openPlay = (page) => page.locator('#bar-apps').getByRole('button', { name: 'Play' }).click();
-    const status = (page) => page.locator('.play-status');
-    const stones = (page, colour) => page.locator(`.play .sm-goban-stone.is-${colour}:not(.is-ghost)`).count();
+    /** Shows the Apps bar (opening a workspace hides it). */
+    const appsBar = async (page) => {
+      if (await page.locator('#bar-apps').isHidden()) await page.getByRole('button', { name: 'Apps', exact: true }).click();
+    };
+    const openPlay = async (page) => {
+      await appsBar(page);
+      await page.locator('#bar-apps').getByRole('button', { name: 'Play' }).click();
+    };
+    const workspacesBar = async (page) => {
+      if (await page.locator('#bar-workspaces').isHidden()) await page.locator('sm-menu-bar').getByRole('button', { name: 'Workspaces' }).click();
+      return page.locator('#bar-workspaces');
+    };
+    const layoutsBar = async (page) => {
+      if (await page.locator('#bar-layouts').isHidden()) await page.locator('sm-menu-bar').getByRole('button', { name: 'Layouts' }).click();
+      return page.locator('#bar-layouts');
+    };
+    /** The workspace shown: the page that takes input. */
+    const shown = (page) => page.locator('.desk-workspace:not([inert])');
+    const cards = async (page) => (await workspacesBar(page)).locator('.ws-card-show').evaluateAll((cs) => cs.map((c) => `${c.getAttribute('aria-current') ? '*' : ''}${c.textContent}`));
+    const divider = (page) => shown(page).getByRole('separator');
+    /** A move by keyboard on the shown board: the first arrow puts the cursor on the centre, then Enter plays. */
+    const playKeys = async (page, keys) => {
+      await shown(page).locator('.sm-goban-board').focus();
+      for (const k of keys) await page.keyboard.press(k);
+      await page.keyboard.press('Enter');
+    };
+    const status = (page) => shown(page).locator('.play-status');
+    const stones = (page, colour) => shown(page).locator(`.play-board .sm-goban-stone.is-${colour}:not(.is-ghost)`).count();
     const newGame = async (page, { size = '9×9', rules = 'Chinese', colour = 'Black', strength = '1 visit a move' } = {}) => {
       await page.getByRole('radio', { name: size }).check();
       await page.getByLabel('Rules').selectOption({ label: rules });
@@ -74,8 +100,6 @@ for (const name of BROWSERS) {
       await page.getByLabel('Engine').waitFor();
       assert.equal(await page.getByLabel('Engine').locator('option:checked').textContent(), 'Browser engine');
       assert.equal(await page.getByRole('button', { name: 'Start game' }).isDisabled(), false);
-      await page.getByRole('button', { name: 'Close Play' }).click();
-      await openPlay(page);
       await page.getByLabel('Rules').selectOption({ label: 'AGA' });
       assert.equal(await page.getByLabel('Komi').inputValue(), '7.5');
       await page.getByLabel('Handicap').selectOption({ label: '4 stones' });
@@ -90,15 +114,15 @@ for (const name of BROWSERS) {
       await newGame(page);
       await status(page).filter({ hasText: 'Your move.' }).waitFor();
       // The keyboard: the first arrow puts the cursor on the centre (E5), Enter plays there.
-      const board = page.locator('.play .sm-goban-board');
+      const board = page.locator('.play-board .sm-goban-board');
       await board.focus();
       await page.keyboard.press('ArrowUp');
       await page.keyboard.press('Enter');
       // The stand-in answers at A9; the last move is marked.
-      await page.locator('.play .sm-goban-stone.is-white[data-x="0"][data-y="0"]').waitFor();
+      await page.locator('.play-board .sm-goban-stone.is-white[data-x="0"][data-y="0"]').waitFor();
       await status(page).filter({ hasText: 'Your move.' }).waitFor();
       assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 1]);
-      assert.equal(await page.locator('.play .sm-goban-last[data-x="0"][data-y="0"]').count(), 1);
+      assert.equal(await page.locator('.play-board .sm-goban-last[data-x="0"][data-y="0"]').count(), 1);
       assert.match(await page.locator('.play-side').textContent(), /Black: You.*White: Browser engine/);
       // Pass; the stand-in passes back, and the game is over and counted, nothing dead.
       await page.getByRole('button', { name: 'Pass' }).click();
@@ -107,9 +131,9 @@ for (const name of BROWSERS) {
       assert.equal(await page.locator('.play-result').textContent(), 'White wins by 7.5 points (W+7.5)');
       assert.match(await page.locator('.play-count').textContent(), /Black: 1 point \(1 stone and 0 territory\)/);
       // Marking the white stone dead gives Black the board.
-      await page.locator('.play .sm-goban-stone.is-white[data-x="0"][data-y="0"]').click();
+      await page.locator('.play-board .sm-goban-stone.is-white[data-x="0"][data-y="0"]').click();
       await page.locator('.play-result', { hasText: 'Black wins by 73.5 points (B+73.5)' }).waitFor();
-      assert.equal(await page.locator('.play .sm-goban-mark.is-cross').count(), 1);
+      assert.equal(await page.locator('.play-board .sm-goban-mark.is-cross').count(), 1);
       // Saved, Files shows it as a game with its players and result.
       await page.getByRole('button', { name: 'Save to Files' }).click();
       const saved = await page.locator('.play-end [role="status"]', { hasText: 'Saved as' }).textContent();
@@ -118,15 +142,16 @@ for (const name of BROWSERS) {
       const text = await page.evaluate(async (f) => (await (await (await navigator.storage.getDirectory()).getFileHandle(f)).getFile()).text(), file);
       assert.match(text, /SZ\[9\]RU\[chinese\]KM\[7\.5\]PB\[Player\]PW\[Browser engine \(1 visit a move\)\]DT\[\d{4}-\d\d-\d\d\]RE\[B\+73\.5\]/);
       assert.match(text, /;B\[ee\]\n;W\[aa\]\n;B\[\]\n;W\[\]\)/);
-      await page.getByRole('button', { name: 'Close Play' }).click();
+      // Files opens over the workspace, and closes back to it.
+      await appsBar(page);
       await page.locator('#bar-apps').getByRole('button', { name: 'Files' }).click();
       const row = page.locator('.files-table tbody tr', { hasText: file });
       await row.waitFor();
       assert.match(await row.textContent(), /Game.*Player.*Browser engine \(1 visit a move\).*B\+73\.5/);
-      // Back in Play, the game is still there; New game goes back to the form.
+      assert.equal(await page.locator('.desk-strip').evaluate((s) => s.inert), true, 'the workspace takes no input under an app');
       await page.getByRole('button', { name: 'Close Files' }).click();
-      await openPlay(page);
       assert.equal(await page.locator('.play-result').count(), 1);
+      assert.equal(await page.locator('.desk-strip').evaluate((s) => s.inert), false);
       await page.getByRole('button', { name: 'New game' }).click();
       await page.getByRole('button', { name: 'Start game' }).waitFor();
       assert.deepEqual(errors, []);
@@ -137,7 +162,7 @@ for (const name of BROWSERS) {
       await startEngine(page, FAKE);
       await openPlay(page);
       await newGame(page, { colour: 'White', size: '13×13', rules: 'Japanese' });
-      await page.locator('.play .sm-goban-stone.is-black[data-x="0"][data-y="0"]').waitFor();
+      await page.locator('.play-board .sm-goban-stone.is-black[data-x="0"][data-y="0"]').waitFor();
       await status(page).filter({ hasText: 'Your move.' }).waitFor();
       await page.getByRole('button', { name: 'Resign' }).click();
       await page.getByText('Resign this game?').waitFor();
@@ -147,6 +172,125 @@ for (const name of BROWSERS) {
       await page.getByRole('button', { name: 'Resign' }).click();
       assert.equal(await status(page).textContent(), 'Game over. You resigned.');
       assert.equal(await page.locator('.play-result').textContent(), 'Black wins by resignation (B+R)');
+      assert.deepEqual(errors, []);
+    });
+
+    test('two Play workspaces, each with its own game, splits and layout; shown by card and by key; closed, asking first', async () => {
+      const { page, errors } = await open();
+      await startEngine(page, FAKE);
+      // The Play preset: the goban, with the game panel beside it.
+      await openPlay(page);
+      assert.deepEqual(await shown(page).getByRole('tab').allTextContents(), ['Goban', 'Game']);
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), '66');
+      await newGame(page);
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      await playKeys(page, ['ArrowUp']);
+      await shown(page).locator('.sm-goban-stone.is-white[data-x="0"][data-y="0"]').waitFor();
+      // A second, playing White on 13×13: the engine moves first there.
+      await openPlay(page);
+      await newGame(page, { size: '13×13', colour: 'White' });
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 0]);
+      assert.deepEqual(await cards(page), ['1You vs Browser engine', '*2You vs Browser engine']);
+      // Its split moved by keyboard; the first's stays.
+      await divider(page).focus();
+      for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), '56');
+      // Shown by card: the first game, as it was.
+      await (await workspacesBar(page)).getByRole('button', { name: 'Workspace 1: You vs Browser engine' }).click();
+      assert.deepEqual(await cards(page), ['*1You vs Browser engine', '2You vs Browser engine']);
+      assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 1]);
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), '66');
+      // Shown by key; a key typed in a field is the field's.
+      await page.keyboard.press('2');
+      assert.deepEqual(await cards(page), ['1You vs Browser engine', '*2You vs Browser engine']);
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), '56');
+      await page.keyboard.press('9');
+      assert.deepEqual(await cards(page), ['1You vs Browser engine', '*2You vs Browser engine'], 'no ninth workspace');
+      // The Layouts bar: the presets, Reset splits, and the workspace's engine.
+      const layouts = await layoutsBar(page);
+      assert.match(await layouts.textContent(), /Engine Browser engine, 1 visit a move/);
+      assert.equal(await layouts.getByRole('button', { name: 'Play', exact: true }).getAttribute('aria-pressed'), 'true');
+      await layouts.getByRole('button', { name: 'Reset splits' }).click();
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), '66');
+      await layouts.getByRole('button', { name: 'Game below' }).click();
+      assert.equal(await divider(page).getAttribute('aria-orientation'), 'horizontal');
+      assert.equal(await shown(page).locator('.play-status').textContent(), 'Your move.', 'the panels are kept, not rebuilt');
+      // Engines lists the workspaces playing its engine, in this tab.
+      await appsBar(page);
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await page.locator('.eng-tabwork-list', { hasText: '2 · You vs Browser engine' }).waitFor();
+      assert.match(await page.locator('.sheet').textContent(), /Workspaces in this tab using it1 · You vs Browser engine2 · You vs Browser engine/);
+      await page.getByRole('button', { name: 'Close Engines' }).click();
+      // Closing a game in progress asks first.
+      const bar = await workspacesBar(page);
+      await bar.getByRole('button', { name: 'Close workspace 1, You vs Browser engine' }).click();
+      await bar.getByText('Close 1, You vs Browser engine? Its game in progress is lost.').waitFor();
+      await bar.getByRole('button', { name: 'Keep it' }).click();
+      assert.equal((await cards(page)).length, 2);
+      await bar.getByRole('button', { name: 'Close workspace 1, You vs Browser engine' }).click();
+      await bar.getByRole('button', { name: 'Close', exact: true }).click();
+      assert.deepEqual(await cards(page), ['*1You vs Browser engine']);
+      assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 0], 'the 13×13 game is left');
+      // A workspace with no game closes at once; with none left, the Apps bar shows again.
+      await shown(page).getByRole('button', { name: 'Resign' }).click();
+      await shown(page).getByRole('button', { name: 'Resign' }).click();
+      await bar.getByRole('button', { name: /^Close workspace 1/ }).click();
+      await page.locator('#bar-apps').waitFor();
+      assert.equal(await page.locator('.desk-workspace').count(), 0);
+      assert.equal(await page.locator('.desk-empty').isVisible(), true);
+      assert.deepEqual(errors, []);
+    });
+
+    test('the workspaces, their splits and a game in progress come back after a reload', async () => {
+      const { page, errors } = await open();
+      await startEngine(page, FAKE);
+      await openPlay(page);
+      await newGame(page);
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      await playKeys(page, ['ArrowUp']);
+      await shown(page).locator('.sm-goban-stone.is-white[data-x="0"][data-y="0"]').waitFor();
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      await openPlay(page);
+      await divider(page).focus();
+      await page.keyboard.press('End');
+      const end = await divider(page).getAttribute('aria-valuenow');
+      await page.keyboard.press('1');
+      // Saved as they change: wait for the file to say what the page shows. (Polled here: waitForFunction takes an async
+      // predicate's promise as true, without waiting for it.)
+      const saved = () => page.evaluate(async () => {
+        try {
+          const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('settings');
+          const desk = JSON.parse(await (await (await dir.getFileHandle('workspaces.json')).getFile()).text());
+          return desk.current === 'w1' && desk.workspaces.length === 2 && desk.workspaces[0].data.game.moves.length === 2;
+        } catch {
+          return false;
+        }
+      });
+      for (const end = Date.now() + 5000; !(await saved()); ) {
+        assert.ok(Date.now() < end, 'the workspaces are saved within 5 s');
+        await page.waitForTimeout(50);
+      }
+      await page.reload();
+      await page.locator('.desk-workspace').nth(1).waitFor({ state: 'attached' });
+      assert.deepEqual(await cards(page), ['*1You vs Browser engine', '2New game']);
+      assert.equal(await page.locator('#bar-apps').isHidden(), true, 'the workspace shows, not the Apps bar');
+      assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 1]);
+      assert.equal(await shown(page).locator('.sm-goban-last[data-x="0"][data-y="0"]').count(), 1);
+      await page.keyboard.press('2');
+      assert.equal(await divider(page).getAttribute('aria-valuenow'), end);
+      // The game goes on, once its engine runs (a reload may have stopped it).
+      await page.keyboard.press('1');
+      const running = await page.evaluate(async () => {
+        const { hostClient } = await import('./js/engines/client.js');
+        const c = await hostClient();
+        await new Promise((r) => setTimeout(r, 0));
+        return c.status.engines.some((e) => e.id === 'browser' && e.state === 'running');
+      });
+      if (!running) await startEngine(page, FAKE);
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      await playKeys(page, ['ArrowUp', 'ArrowLeft', 'ArrowLeft']);
+      await page.waitForFunction(() => document.querySelectorAll('.desk-workspace:not([inert]) .sm-goban-stone.is-white:not(.is-ghost)').length === 2);
       assert.deepEqual(errors, []);
     });
   });

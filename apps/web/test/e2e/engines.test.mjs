@@ -152,10 +152,10 @@ for (const name of BROWSERS) {
           await page.getByRole('radio', { name: '9×9' }).check();
           await page.getByLabel('Strength').selectOption({ label: '1 visit a move' });
           await page.getByRole('button', { name: 'Start game' }).click();
-          await page.locator('.play .sm-goban-board').focus();
+          await page.locator('.play-board .sm-goban-board').focus();
           await page.keyboard.press('ArrowUp');
           await page.keyboard.press('Enter');
-          await page.locator('.play .sm-goban-stone.is-white').waitFor({ timeout: 60_000 });
+          await page.locator('.play-board .sm-goban-stone.is-white').waitFor({ timeout: 60_000 });
           await page.locator('.play-status', { hasText: 'Your move.' }).waitFor();
           assert.equal(await page.locator('.play-error').count(), 0);
         } else assert.match(s.error, /WebGPU|adapter/i, `${name}: a failed start says why: ${s.error}`);

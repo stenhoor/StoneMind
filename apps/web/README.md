@@ -5,7 +5,8 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 [App Interface Design](../../docs/StoneMind-App-Interface-Design.md). It runs locally for now.
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
-Files' games (Milestone 2, step 6), and Play, a game against an engine (Milestone 3, steps 1 and 2).
+Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), and workspaces, with
+Play in them (Milestone 4, step 3).
 
 The frame:
 
@@ -17,8 +18,19 @@ The frame:
 - **The Apps bar:** each app is an icon tile with its name, in three groups (optional panels, goban types and singleton
   apps) divided by hairlines; on a narrow bar each group takes its own line. Panels and gobans are not built
   yet, so their buttons are disabled.
-- **Singleton apps** open over the workspaces, one instance each. Settings works (theme and backdrop) and so does Files
-  (below); Engines and Layouts say they are not built yet.
+- **Singleton apps** open over the workspaces, one instance each, and close back to them. Settings works (theme and
+  backdrop), and so do Files and Engines (below); Layouts says it is not built yet.
+- **Workspaces** (Milestone 4, step 3; `src/workspaces/`): each is a goban type's session in the workspace kit's tiles
+  (`@stonemind/workspace`). Play is the only goban type so far
+  ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 47):
+  - **Play on the Apps bar opens a new Play workspace,** with the profile's default preset: the goban with the game
+    panel beside it, or one tile of tabs on Mobile.
+  - **The workspaces lie side by side** in a strip that scrolls and snaps. The Workspaces bar shows them as numbered
+    cards, named from their game, with a close button (a game in progress asks first) and New workspace. Keys 1 to 9
+    show workspaces 1 to 9.
+  - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, and its engine.
+  - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
+    are saved as they change, in `/settings/workspaces.json`.
 - **The backdrop:** plain table (the default), wood grain or washi paper.
 
 **The Files app** (Milestone 1, step 4), from the Apps bar, is a file browser in the style of macOS Finder over the
@@ -106,9 +118,8 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
      machine. Not ported: KataGo's Elo estimate and thread auto-tuning (`src/engines/benchmark.ts` lists the small
      differences).
 
-**Play** (Milestone 3, step 2; `src/play/app.ts`) opens from the Apps bar and fills the desk, as Files does, until the
-workspace kit gives it a workspace. It keeps its game for the whole visit
-([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 41):
+**Play** (Milestone 3, step 2; `src/play/app.ts`) opens in a workspace of its own, one game each, with two panels: the
+goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 41 and 47):
 
 - **A new game:** board size (9, 13 or 19), rule set, komi (the rule set's own, or half a point with a handicap),
   colour, handicap, and an engine running in Engines with its strength. With no engine running, Play says so and
@@ -121,6 +132,8 @@ workspace kit gives it a workspace. It keeps its game for the whole visit
   result follow, with territory shown on the board.
 - **Save to Files:** the record goes to the top of Files' storage, named from when the game started (such as
   `Play 2026-11-30 14.05.sgf`), and Files shows it as a game.
+- **Between visits:** a game in progress comes back with its workspace. If its engine isn't running then, the game
+  says so, offers Engines, and goes on when the engine runs.
 
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
 KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
@@ -137,6 +150,8 @@ KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../do
 - **The count:** with the dead stones the player marks. The engine's ownership suggests them, as KataGo's GTP decides
   them.
 - **The record:** the game as SGF, which the SGF kit reads back as the same game.
+- **Saved between visits:** a game as JSON (`toJSON`), its setup and moves, which `Game.restore` plays again through
+  the history kit, refusing data that isn't a game or a move the rules refuse.
 
 **The capability page** (Milestone 1, step 2), at `/capabilities/`, opened from the StoneMind menu (Browser Info), checks what this
 browser offers: WebGPU in the page, a dedicated worker and a shared worker (with the default adapter, the adapter given
@@ -166,7 +181,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/frame/menu-bar.ts`: `<sm-menu-bar>`. `src/frame/menu.ts`: drop-down menus with keyboard support.
 - `src/frame/settings.ts`: theme and backdrop, in `localStorage` until the materials kit exists
   (docs/OPEN-QUESTIONS.md, 17).
-- `src/main.ts`: the page: bars, the Apps bar, singleton apps, menus.
+- `src/main.ts`: the page: bars, the Apps bar, singleton apps, menus, and the keys 1 to 9.
+- `src/workspaces/`: the workspaces: `desk.ts` (the strip, the Workspaces and Layouts bars, saving and restoring), and,
+  free of the DOM, `presets.ts` (the app's panels and starting presets) and `saved.ts` (the saved workspaces file).
 - `src/files/view.ts`: the Files app. `src/files/kinds.ts`: the kinds, and how a file's kind is worked out.
   `src/files/catalog.ts`: where each file's kind is kept. `src/files/weights.ts`: what a KataGo weights file's name and first bytes say,
   free of the DOM.
@@ -176,7 +193,7 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   after a pass); `app.ts` (the Engines app and its
   tabs), `workspace.ts` (one engine's tab), `chart.ts` (the performance charts), `benchmark.ts` (the benchmark, free of
   the DOM).
-- `src/play/`: Play. `app.ts` is the page; the rest is free of the DOM: `game.ts` (the game and the engine's turn),
+- `src/play/`: Play. `app.ts` is a workspace's session, with its two panels; the rest is free of the DOM: `game.ts` (the game and the engine's turn),
   `engine.ts` (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts`, `record.ts` (the SGF) and
   `words.ts` (what the page says, and its defaults).
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
@@ -200,6 +217,9 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   tells a game from a problem and reads its game information. Its compiled modules, and those of `@stonemind/rules`,
   which it imports, are copied into `dist/site/vendor/sgf/` and `dist/site/vendor/rules/` and named in the page's
   import map. A game against an engine is written with `writeSgf`.
+- `@stonemind/workspace`: the workspace kit, for the workspaces (`openWorkspace`, `usePreset`, `resetSplits`,
+  `parseWorkspace`, `readPresets`, `profileFor`, and `<sm-tiles>`, which draws them, with `workspace.css`). Its compiled
+  modules are copied into `dist/site/vendor/workspace/` and named in the page's import map.
 - `@stonemind/rules`: the rules kit, for the rule set a game's `RU[]` maps to (`namedRuleSet`), and a game's rule set
   in KataGo's form (`toKataGoRules`).
 - `@stonemind/goban` and `@stonemind/history`: the board preview in Files. The goban kit draws it (`GobanView`, with

@@ -1,0 +1,342 @@
+// The desk's workspaces (build plan, Milestone 4, step 3; design doc, "Workspaces"): each a goban type's session in
+// the workspace kit's tiles, side by side in a strip the player scrolls through, numbered for the keys 1 to 9. The
+// Workspaces bar lists them; the Layouts bar has the shown one's presets, Reset splits and its engine. They are saved as
+// they change, and come back on the next visit.
+import { OpfsFileStore } from '@stonemind/files';
+import {
+  PROFILES,
+  type PresetSet,
+  type Profile,
+  type Workspace,
+  defaultPreset,
+  openWorkspace,
+  panels,
+  presetsOf,
+  presetsPath,
+  resetSplits,
+  usePreset,
+} from '@stonemind/workspace';
+// Loading the view defines <sm-tiles>.
+import '@stonemind/workspace/view';
+import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
+import { PlaySession } from '../play/app.js';
+import { PANELS, profilePresets, startingPresets } from './presets.js';
+import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
+
+export interface DeskOptions {
+  readonly openEngines: () => void;
+  /** Called when the workspaces, or the one shown, change: the frame updates its bars and menus. */
+  readonly changed: () => void;
+  /** The device profile now, as the frame shows it. */
+  readonly profile: () => Profile;
+}
+
+interface Entry {
+  workspace: Workspace;
+  readonly session: PlaySession;
+  readonly page: HTMLElement;
+  readonly tiles: SmTiles;
+}
+
+/** How long after a change the workspaces are saved: changes closer together are saved once. */
+const SAVE_DELAY = 200;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+export class Desk {
+  /** The strip of workspaces, one page each. */
+  readonly strip = el('div', { className: 'desk-strip' });
+  #options: DeskOptions;
+  #entries: Entry[] = [];
+  #current: string | null = null;
+  #presets = new Map<Profile, PresetSet>(PROFILES.map((p) => [p, startingPresets(p)]));
+  #saveTimer: ReturnType<typeof setTimeout> | null = null;
+  #saving: Promise<void> = Promise.resolve();
+  #store: OpfsFileStore | null = null;
+  /** What the file holds, as far as this page knows: an unchanged desk isn't written again. */
+  #written: string | null = null;
+  /** The workspace whose closing asks first, in the Workspaces bar. */
+  #confirmClose: string | null = null;
+  #loaded = false;
+  /** Problems reading what was saved, to say once. */
+  problems: string[] = [];
+
+  constructor(options: DeskOptions) {
+    this.#options = options;
+    // Scrolling the strip shows another workspace: the one most in view becomes the current one.
+    let settle: ReturnType<typeof setTimeout> | null = null;
+    this.strip.addEventListener('scroll', () => {
+      if (settle) clearTimeout(settle);
+      settle = setTimeout(() => {
+        const i = Math.round(this.strip.scrollLeft / Math.max(1, this.strip.clientWidth));
+        const id = this.#entries[i]?.workspace.id;
+        if (id && id !== this.#current) this.#show(id, false);
+      }, 120);
+    });
+  }
+
+  /** Reads the saved presets and workspaces. The desk is empty until then, and stays empty if there are none. */
+  async load(): Promise<void> {
+    try {
+      const store = await OpfsFileStore.open();
+      const text = async (path: string) => ((await store.stat(path))?.kind === 'file' ? (await store.read(path)).text() : null);
+      for (const p of PROFILES) {
+        const read = profilePresets(p, await text(presetsPath(p)));
+        this.#presets.set(p, read.set);
+        this.problems.push(...read.problems.map((x) => `Layouts (${p}): ${x}`));
+      }
+      this.#store = store;
+      const saved = await text(WORKSPACES_PATH);
+      if (saved !== null) {
+        const read = readDesk(saved);
+        this.problems.push(...read.problems.map((x) => `Workspaces: ${x}`));
+        for (const w of read.desk.workspaces) this.#add(w.workspace, w.data);
+        this.#current = read.desk.current;
+      }
+    } catch (e) {
+      this.problems.push(`The saved workspaces couldn’t be read: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.#loaded = true;
+    this.#layoutPages();
+    if (this.#current) this.#show(this.#current, false);
+    this.#options.changed();
+  }
+
+  get count(): number {
+    return this.#entries.length;
+  }
+
+  get current(): Entry | undefined {
+    return this.#entries.find((e) => e.workspace.id === this.#current);
+  }
+
+  /** The workspaces in this tab playing an engine: "1 · You vs Browser engine". */
+  workspacesUsing(engineId: string): string[] {
+    return this.#entries.flatMap((e, i) => (e.session.engineId === engineId ? [`${i + 1} · ${e.workspace.name}`] : []));
+  }
+
+  #profile(): Profile {
+    return this.#options.profile();
+  }
+
+  // ------------------------------------------------------------- opening, showing, closing
+
+  #add(workspace: Workspace, data: unknown): Entry {
+    const session = new PlaySession({ openEngines: this.#options.openEngines }, data);
+    const tiles = document.createElement('sm-tiles');
+    tiles.setPanel('goban', session.board, PANELS.goban);
+    tiles.setPanel('game', session.panel, PANELS.game);
+    // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
+    for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
+    tiles.workspace = { ...workspace, name: session.name };
+    const page = el('section', { className: 'desk-workspace' }, tiles);
+    const entry: Entry = { workspace: tiles.workspace!, session, page, tiles };
+    tiles.addEventListener('tiles-change', (e) => {
+      entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
+      this.#changed();
+    });
+    session.addEventListener('change', () => {
+      if (entry.workspace.name !== session.name) {
+        entry.workspace = { ...entry.workspace, name: session.name };
+        tiles.workspace = entry.workspace;
+      }
+      this.#changed();
+    });
+    this.#entries.push(entry);
+    return entry;
+  }
+
+  /** Opens a new Play workspace with the profile's default Play preset, and shows it. */
+  openPlay(): void {
+    const set = this.#presets.get(this.#profile())!;
+    const preset = defaultPreset(set, 'play') ?? defaultPreset(startingPresets(this.#profile()), 'play')!;
+    const id = freshWorkspaceId(this.#entries.map((e) => e.workspace.id));
+    const entry = this.#add(openWorkspace(id, 'New game', preset), null);
+    this.#layoutPages();
+    this.#show(entry.workspace.id, true);
+    entry.page.querySelector<HTMLElement>('.play select, .play input')?.focus();
+  }
+
+  /** Shows a workspace by its number (1 for the first). */
+  showNumber(n: number): boolean {
+    const id = this.#entries[n - 1]?.workspace.id;
+    if (!id) return false;
+    this.#show(id, true);
+    return true;
+  }
+
+  #show(id: string, scroll: boolean): void {
+    this.#current = id;
+    this.#confirmClose = null;
+    const at = this.#entries.findIndex((e) => e.workspace.id === id);
+    for (const [i, e] of this.#entries.entries()) {
+      e.page.inert = i !== at;
+    }
+    if (scroll) this.strip.scrollTo({ left: at * this.strip.clientWidth, behavior: 'instant' });
+    this.#changed();
+  }
+
+  /** Closes a workspace; its game, if any, is let go. */
+  close(id: string): void {
+    const at = this.#entries.findIndex((e) => e.workspace.id === id);
+    const entry = this.#entries[at];
+    if (!entry) return;
+    entry.session.dispose();
+    entry.page.remove();
+    this.#entries.splice(at, 1);
+    this.#confirmClose = null;
+    const next = this.#entries[Math.min(at, this.#entries.length - 1)];
+    this.#current = next?.workspace.id ?? null;
+    this.#layoutPages();
+    if (next) this.#show(next.workspace.id, true);
+    else this.#changed();
+  }
+
+  /** Puts the pages in the strip in order, each the strip's full size. */
+  #layoutPages(): void {
+    const pages = this.#entries.map((e) => e.page);
+    if (pages.some((p, i) => this.strip.children[i] !== p) || this.strip.children.length !== pages.length) this.strip.replaceChildren(...pages);
+    for (const [i, e] of this.#entries.entries()) e.page.setAttribute('aria-label', `Workspace ${i + 1}: ${e.workspace.name}`);
+  }
+
+  // ------------------------------------------------------------- layouts
+
+  #usePreset(presetId: string): void {
+    const entry = this.current;
+    const preset = entry && presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type).find((p) => p.id === presetId);
+    if (!entry || !preset) return;
+    entry.workspace = usePreset(entry.workspace, preset);
+    entry.tiles.workspace = entry.workspace;
+    this.#changed();
+  }
+
+  #resetSplits(): void {
+    const entry = this.current;
+    const preset = entry && presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type).find((p) => p.id === entry.workspace.preset);
+    if (!entry || !preset) return;
+    entry.workspace = resetSplits(entry.workspace, preset);
+    entry.tiles.workspace = entry.workspace;
+    this.#changed();
+  }
+
+  // ------------------------------------------------------------- saving
+
+  #changed(): void {
+    if (!this.#loaded) return;
+    this.#layoutPages();
+    this.#options.changed();
+    // Saved at most once a delay: changes in between go into that save, and a steady stream of them still saves.
+    if (this.#saveTimer) return;
+    this.#saveTimer = setTimeout(() => {
+      this.#saveTimer = null;
+      this.#saving = this.#saving.then(() => this.#save());
+    }, SAVE_DELAY);
+  }
+
+  async #save(): Promise<void> {
+    const desk: SavedDesk = {
+      version: 1,
+      workspaces: this.#entries.map((e) => ({ workspace: e.workspace, data: e.session.snapshot() })),
+      current: this.#current,
+    };
+    const text = writeDesk(desk);
+    if (text === this.#written) return;
+    try {
+      this.#store ??= await OpfsFileStore.open();
+      await this.#store.write(WORKSPACES_PATH, text);
+      this.#written = text;
+    } catch (e) {
+      // Storage may be unavailable (a private window in some browsers): the workspaces still work for this visit.
+      console.warn('The workspaces couldn’t be saved', e);
+    }
+  }
+
+  // ------------------------------------------------------------- the bars
+
+  /** The Workspaces bar: a numbered card for each workspace, with its close button, and New workspace. */
+  renderWorkspacesBar(host: HTMLElement, openApps: () => void): void {
+    const problems = this.problems.length
+      ? [el('p', { className: 'ws-problems' }, `Some saved workspaces or layouts couldn’t be read, and were left out: ${this.problems.join('; ')}`)]
+      : [];
+    if (!this.#entries.length) {
+      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play from the Apps bar.'), ...problems);
+      return;
+    }
+    const list = el('ol', { className: 'ws-cards' });
+    for (const [i, e] of this.#entries.entries()) {
+      const n = i + 1;
+      const name = e.workspace.name;
+      if (this.#confirmClose === e.workspace.id) {
+        const yes = el('button', { type: 'button', className: 'sm-btn sm-btn--primary', textContent: 'Close' });
+        yes.addEventListener('click', () => this.close(e.workspace.id));
+        const no = el('button', { type: 'button', className: 'sm-btn', textContent: 'Keep it' });
+        no.addEventListener('click', () => {
+          this.#confirmClose = null;
+          this.#options.changed();
+        });
+        list.append(el('li', { className: 'ws-card is-confirming' }, el('span', { className: 'ws-confirm' }, `Close ${n}, ${name}? Its game in progress is lost.`), yes, no));
+        queueMicrotask(() => no.focus());
+        continue;
+      }
+      const card = el('button', { type: 'button', className: 'ws-card-show' }, el('span', { className: 'ws-number' }, String(n)), el('span', { className: 'ws-name' }, name));
+      card.setAttribute('aria-label', `Workspace ${n}: ${name}`);
+      card.title = `Workspace ${n} (key ${n})`;
+      if (e.workspace.id === this.#current) card.setAttribute('aria-current', 'true');
+      card.addEventListener('click', () => this.#show(e.workspace.id, true));
+      const close = el('button', { type: 'button', className: 'sm-btn sm-icon-btn ws-close', title: `Close workspace ${n}` });
+      close.setAttribute('aria-label', `Close workspace ${n}, ${name}`);
+      close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      close.addEventListener('click', () => {
+        if (e.session.inProgress) {
+          this.#confirmClose = e.workspace.id;
+          this.#options.changed();
+        } else this.close(e.workspace.id);
+      });
+      list.append(el('li', { className: 'ws-card' }, card, close));
+    }
+    const add = el('button', { type: 'button', className: 'sm-btn', textContent: 'New workspace' });
+    add.addEventListener('click', openApps);
+    host.replaceChildren(list, add, ...problems);
+  }
+
+  /** The Layouts bar: the shown workspace's presets, Reset splits, and its engine. */
+  renderLayoutsBar(host: HTMLElement): void {
+    const entry = this.current;
+    if (!entry) {
+      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'Layouts belong to a workspace, and none is open.'));
+      return;
+    }
+    const presets = presetsOf(this.#presets.get(this.#profile())!, entry.workspace.type);
+    const group = el('div', { className: 'sm-segmented' });
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Layout');
+    for (const p of presets) {
+      const b = el('button', { type: 'button', textContent: p.name });
+      b.setAttribute('aria-pressed', String(p.id === entry.workspace.preset));
+      b.addEventListener('click', () => this.#usePreset(p.id));
+      group.append(b);
+    }
+    const reset = el('button', { type: 'button', className: 'sm-btn', textContent: 'Reset splits' });
+    reset.addEventListener('click', () => this.#resetSplits());
+    host.replaceChildren(
+      el('span', { className: 'sm-label' }, 'Layout'),
+      group,
+      reset,
+      el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', entry.session.engineText),
+    );
+  }
+
+  /** Waits for any save in progress (for a page about to go). */
+  async flush(): Promise<void> {
+    if (this.#saveTimer) {
+      clearTimeout(this.#saveTimer);
+      this.#saveTimer = null;
+      this.#saving = this.#saving.then(() => this.#save());
+    }
+    await this.#saving;
+  }
+}

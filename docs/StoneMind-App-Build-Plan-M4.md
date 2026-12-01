@@ -116,6 +116,10 @@ placed from the model's own geometry; a panel's element is moved between tiles, 
 key, splits kept per workspace, Reset splits, closing, the workspaces and a game in progress restored after a reload,
 and Play's existing tests passing in a workspace.
 
+**Built (2026-12-01):** in `apps/web` (`src/workspaces/`, and Play's session in `src/play/app.ts`), as proposed. Play's
+two panels belong to one session object per workspace; the workspaces lie in a strip that scrolls and snaps; the state
+is saved as it changes (at most every 200 ms), and a game is saved as its moves. See `docs/OPEN-QUESTIONS.md` §47.
+
 ## Step 4: Device profiles, and the preset editor
 
 **Builds**, **Proposed:**

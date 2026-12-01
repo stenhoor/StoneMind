@@ -1,0 +1,47 @@
+// The app's panels and its starting layout presets (design doc, "Tiling and layout presets"), free of the DOM. The
+// workspace kit holds no Go knowledge, so the presets that name the app's panels live here (OPEN-QUESTIONS §42).
+import { type Preset, type PresetSet, type Profile, defaultPreset, readPresets, split, tile } from '@stonemind/workspace';
+
+/** The goban types with a workspace so far. */
+export type GobanType = 'play';
+
+/** The panels, by name, with what their tabs say. */
+export const PANELS = {
+  goban: 'Goban',
+  game: 'Game',
+} as const;
+
+export type PanelName = keyof typeof PANELS;
+
+/**
+ * Play's starting presets. The design's Play preset is the goban with the game panel beside it (coach and notes
+ * join it when they exist); "Game below" puts the game panel under the board, for tall windows. Mobile shows one panel
+ * at a time, so its preset is the order of the tabs.
+ */
+function playPresets(profile: Profile): Preset[] {
+  if (profile === 'mobile') return [{ id: 'play', name: 'Play', type: 'play', layout: tile('t1', ['goban', 'game']) }];
+  const beside = profile === 'desktop' ? 0.66 : 0.6;
+  return [
+    { id: 'play', name: 'Play', type: 'play', layout: split('s1', 'right', beside, tile('t1', ['goban']), tile('t2', ['game'])) },
+    { id: 'play-below', name: 'Game below', type: 'play', layout: split('s1', 'below', 0.7, tile('t1', ['goban']), tile('t2', ['game'])) },
+  ];
+}
+
+/** A profile's starting presets. */
+export function startingPresets(profile: Profile): PresetSet {
+  return { version: 1, profile, presets: playPresets(profile), defaults: { play: 'play' } };
+}
+
+/**
+ * The presets a profile uses: the player's saved ones (the presets file's text, if there is one), and for any goban
+ * type the file has no preset for, the starting ones.
+ */
+export function profilePresets(profile: Profile, saved: string | null): { readonly set: PresetSet; readonly problems: readonly string[] } {
+  const start = startingPresets(profile);
+  if (saved === null) return { set: start, problems: [] };
+  const read = readPresets(saved, profile);
+  if (!read.set) return { set: start, problems: read.problems };
+  const missing = start.presets.filter((p) => !defaultPreset(read.set!, p.type));
+  const defaults = { ...Object.fromEntries(Object.entries(start.defaults).filter(([type]) => missing.some((p) => p.type === type))), ...read.set.defaults };
+  return { set: { ...read.set, presets: [...read.set.presets, ...missing], defaults }, problems: read.problems };
+}
