@@ -597,7 +597,7 @@ The validator in `packages/ontology` (`validateOntology`) reports two classes of
   node with no `deprecate`, `split` or `merge` entry; a `deprecate` or `merge` that disagrees with the node's
   `replacedBy`; split weights that do not match the targets.
 
-**Completeness findings** (the document is sound but not finished; Phase 1 drives them to zero):
+**Completeness findings** (the document is sound but not finished; content releases drive them down):
 
 - An estimated node without a preferred term in Japanese, Simplified Chinese, Traditional Chinese or Korean, and without
   a recorded `noTerm` for that language.
@@ -636,8 +636,10 @@ The tests pin the current completeness findings of the shipped ontology, so a ne
 ## Phased plan
 
 The ontology work is planned in phases, each shippable on its own. Phase 0 is this specification, the JSON format and
-the validator. Phase 1 writes the content (about 230 nodes with definitions, terms and citations), and Phase 1b the
-general Go vocabulary. Phase 2 builds the inference core, tested by simulation. Phase 3 adds tsumego evidence, Phase 4
+the validator. Phase 1 writes the content (about 230 nodes with definitions, terms and citations); its tactics, shape,
+fighting, initiative, whole-board and endgame content is in `ontology.json` (version 0.3.0, 202 active nodes, every one
+citing a literature source), and the style links for the new nodes and the problem-tag mappings follow separately.
+Phase 1b is the general Go vocabulary. Phase 2 builds the inference core, tested by simulation. Phase 3 adds tsumego evidence, Phase 4
 board detectors, Phase 5 game-review evidence, Phase 6 the style engine, Phase 7 teaching games, Phase 8 classifiers and
 calibration, and Phase 9 the move to a graph database once Smaltworks is available. The phase details and their
 progress are tracked in the project's plan notes and issues; porting KataGo's human-like model to the browser engine is

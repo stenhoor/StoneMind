@@ -10,7 +10,7 @@ Specification: docs/StoneMind-Ontology-Design.md. Style: docs/StoneMind-Style-Mo
 
 | Export | What it is |
 |---|---|
-| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.2.0) and its seven style dimensions |
+| `ONTOLOGY`, `STYLE_DIMENSIONS` | The shipped document (version 0.3.0: 202 active nodes, about 1,000 terms) and its seven style dimensions |
 | `validateOntology`, `errorsOf`, `incompleteOf`, `findCycles` | The checks. `error` findings must be none; `incomplete` findings are content still to write |
 | `EDGE_RULES`, `ACYCLIC_GROUPS`, `PARENT_LINK_WEIGHTS` | Which kinds each edge type connects, which types must be acyclic, and the starting weight of each parent link |
 | `OntologyIndex` | Named queries: `parentsOf`, `childrenOf`, `ancestorsOf`, `prerequisitesOf`, `termsOf`, `preferredTerm`, `name`, `meaningsOf`, `resolve` (retired id → active ids) |
@@ -42,7 +42,7 @@ npm run build      # emit dist/
 
 ## Notes
 
-- Contributors editing the ontology touch `src/ontology.json` and run `npm test`. The tests validate the document, and pin the content still unfinished (missing terms in Japanese, Chinese and Korean; nodes cited only to the project's own notes). Close a gap, then shrink the pinned list in `test/ontology.test.ts`.
+- Contributors editing the ontology touch `src/ontology.json` and run `npm test`. The tests validate the document, and pin the content still unfinished (missing terms in Japanese, Chinese and Korean, mostly Korean). Every node cites a literature source; keep it so. Close a gap, then shrink the pinned count in `test/ontology.test.ts`.
 - Ids are unique across every kind of record and never reused. Retire a node by setting it `deprecated` with `replacedBy`, and add a `deprecate`, `split` or `merge` entry to `changes`. Player data records the ontology version it was built on.
 - Names are not stored on nodes: each node's name in a language is its preferred dictionary term (`DENOTES` edge with `preferred: true`).
 - Hepburn is recomputed from the kana reading and Revised Romanization from Hangul. Pinyin and McCune–Reischauer are reviewed by hand. See `docs/OPEN-QUESTIONS.md` §38.
