@@ -47,6 +47,13 @@ export interface SessionOptions {
   readonly edited?: boolean;
 }
 
+export interface PlayOptions {
+  /** The node to play at: the node shown by default. The move is shown only if this is the node shown. */
+  readonly at?: number;
+  /** A new node goes first among its siblings (the line it continues), not last (a new variation). */
+  readonly first?: boolean;
+}
+
 export type SessionPlay =
   /** The move was played: `added` if it made a new node, not if the node shown already had it as a child. */
   | { readonly ok: true; readonly added: boolean }
@@ -258,26 +265,36 @@ export class GameSession extends EventTarget {
   // ------------------------------------------------------------------ edits
 
   /**
-   * Plays a move at the node shown, by the player to move there, and shows it: the child with that move if there is
-   * one, or else a new child (a new variation, if the node has children). A move the rules refuse isn't played.
+   * Plays a move at a node (the node shown by default), by the player to move there: the child with that move if there
+   * is one, or else a new child (a new variation, if the node has children, unless `first`). If it was played at the
+   * node shown, it is shown. A move the rules refuse isn't played.
    */
-  play(move: Move): SessionPlay {
-    const before = this.history();
+  play(move: Move, options: PlayOptions = {}): SessionPlay {
+    const at = options.at ?? this.#current;
+    const before = this.history(at);
     const color = before.toPlay;
-    for (const child of this.#index.children(this.#current)) {
-      const held = propertyValue(this.#index.node(child), color);
-      const had = held === undefined ? undefined : decodeMove(held, this.size);
-      if (had && sameMove(had, move)) {
-        this.go(child);
-        return { ok: true, added: false };
-      }
+    const show = at === this.#current;
+    const had = this.childWith(color, move, at);
+    if (had !== undefined) {
+      if (show) this.go(had);
+      return { ok: true, added: false };
     }
     const played = before.play(move);
     if (!played.ok) return { ok: false, reason: played.reason };
-    const node = this.node;
+    const node = this.#index.node(at);
     const child: SgfNode = { properties: [{ id: color, values: [move === 'pass' ? '' : encodePoint(move)] }], children: [] };
-    this.#commit(this.#current, { ...node, children: [...node.children, child] }, child, false);
+    const children = options.first ? [child, ...node.children] : [...node.children, child];
+    this.#commit(at, { ...node, children }, show ? child : undefined, false);
     return { ok: true, added: true };
+  }
+
+  /** The child of a node (the node shown by default) that plays this move by this player, if it has one. */
+  childWith(color: Color, move: Move, id: number = this.#current): number | undefined {
+    return this.#index.children(id).find((child) => {
+      const held = propertyValue(this.#index.node(child), color);
+      const had = held === undefined ? undefined : decodeMove(held, this.size);
+      return had !== undefined && sameMove(had, move);
+    });
   }
 
   /** Sets a node's comment (the node shown by default); an empty one removes it. */

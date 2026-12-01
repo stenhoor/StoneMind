@@ -143,8 +143,10 @@ goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md)
   `Play 2026-11-30 14.05.sgf`), and Files shows it as a game.
 - **Between visits:** a game in progress comes back with its workspace. If its engine isn't running then, the game
   says so, offers Engines, and goes on when the engine runs.
-- **Its game session** (Milestone 5, step 1; `@stonemind/session`): the game as a one-line tree (the record Play
-  saves), followed after every change, for the panels its workspace will share. While the game goes on it holds
+- **Its game session** (Milestone 5, step 1; `@stonemind/session`), for the panels its workspace will share: each
+  move and the result are added to it as the game goes on, and nothing the panels add (comments, variations) is taken
+  away. It is saved with the workspace, and Save to Files writes it, with what the panels added. While the game goes
+  on it holds
   analysis back (`ANALYSIS_DURING_GAME`, the owner's decision of 2026-12-01;
   [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 49).
 

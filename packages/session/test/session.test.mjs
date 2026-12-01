@@ -122,6 +122,21 @@ test('playing: the child with the move is shown; a new move adds a variation; th
   assert.equal(writeSgf([s.root]), '(;SZ[9]\n;B[cc]\n(;W[dd])\n(;W[ee])\n(;W[ff]\n;B[]))\n');
 });
 
+test('playing at another node: the node shown stays; `first` puts the new node first; childWith finds a move', () => {
+  const s = new GameSession(tree('(;SZ[9];B[cc](;W[dd]))'));
+  s.forward();
+  const at = s.current;
+  s.back();
+  assert.deepEqual(events(s, () => s.play({ x: 5, y: 5 }, { at, first: true })), { seen: ['tree', 'edited'], result: { ok: true, added: true } });
+  assert.equal(s.current, 0);
+  assert.equal(writeSgf([s.root]), '(;SZ[9]\n;B[cc]\n(;W[ff])\n(;W[dd]))\n');
+  assert.equal(s.childWith('W', { x: 5, y: 5 }, at), s.index.children(at)[0]);
+  assert.equal(s.childWith('W', { x: 3, y: 3 }, at), s.index.children(at)[1]);
+  assert.equal(s.childWith('B', { x: 3, y: 3 }, at), undefined);
+  // A move already there, played elsewhere: nothing changes.
+  assert.deepEqual(events(s, () => s.play({ x: 3, y: 3 }, { at })), { seen: [], result: { ok: true, added: false } });
+});
+
 test('a comment: set and removed, escaped as SGF holds it; the node shown stays; positions already read are kept', () => {
   const s = new GameSession(sample('kgs.sgf'));
   s.toEnd();

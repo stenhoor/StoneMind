@@ -880,9 +880,11 @@ Decided in the code, where the design ("Components") and the Milestone 5 plan le
   place among its siblings.
 - **A session's JSON is its tree as SGF text,** the node shown by route, and whether it has unsaved edits: compact,
   and read back by the SGF kit, which keeps every property.
-- **Play gives its game to a session by replacing the tree after each change** (its record, as Play saves it). So
-  anything a panel added to that tree would be replaced too; the notes panel (step 5) decides how notes on a Play game
-  are kept.
+- **Play adds to its session; it never replaces what is there** (the owner: "Wiping is not acceptable. Append. Don't
+  wipe", 2026-12-01). After each change, the root's game information and result are set from the record, and each of
+  the game's moves not yet in the session is played along the game's own line, first among its siblings, so the game
+  stays the main line. Comments and variations the panels add stay. The session is saved with the workspace, and Save
+  to Files writes it, so they reach the file too. A new game in the workspace starts a new session tree.
 - **Holding analysis back is the session's `holdAnalysis`,** so the analysis and territory panels need only the
   session. Play sets it while its game goes on, unless `ANALYSIS_DURING_GAME` (false in this first version: the
   owner's decision of 2026-12-01) says otherwise; an optional setting can later set that one place.

@@ -75,9 +75,9 @@ package once Review needs the same code.
 **Tests:** `node --test`: navigation on the SGF kit's sample files, edits and their events, positions matching the
 history kit's, and JSON read back.
 
-**Built** (2026-12-01): `packages/session`, as above, with 13 node tests. The history kit reads a record a node at a
-time (`sgfStart`, `readSgfNode`). Play's workspace has a `gameSession` that follows its game and holds analysis back
-while it goes on. What the code decided is in `docs/OPEN-QUESTIONS.md` §49.
+**Built** (2026-12-01): `packages/session`, as above, with 14 node tests. The history kit reads a record a node at a
+time (`sgfStart`, `readSgfNode`). Play's workspace has a `gameSession`: each move is added to it, nothing in it is
+replaced, it is saved with the workspace and written by Save, and it holds analysis back while the game goes on. What the code decided is in `docs/OPEN-QUESTIONS.md` §49.
 
 ## Step 2: Review
 

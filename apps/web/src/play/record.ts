@@ -7,6 +7,7 @@
 //   resignation, or `Void` for no result.
 import type { Point } from '@stonemind/goban';
 import { namedRuleSet } from '@stonemind/rules';
+import type { GameSession } from '@stonemind/session';
 import { encodePoint, encodeText, writeSgf, type SgfNode, type SgfProperty } from '@stonemind/sgf';
 import type { Game } from './game.js';
 
@@ -23,6 +24,36 @@ export interface RecordInfo {
 }
 
 const prop = (id: string, ...values: string[]): SgfProperty => ({ id, values });
+
+/**
+ * Brings a game session up to date with the game by adding to it, never taking anything away. The root's game
+ * information is set from the record (the result once there is one); each of the game's moves not yet in the session
+ * is played along the game's own line, first among its siblings, so the game stays the main line. Comments,
+ * variations and anything else added to the session stay. A move the session refuses is an Error: the session and
+ * the game read the same rules, so it would be a fault.
+ */
+export function followGame(session: GameSession, game: Game, info: RecordInfo): void {
+  const tree = gameTree(game, info);
+  const root = session.index.root;
+  for (const p of tree.properties) session.setProperty(root, p.id, p.values);
+  if (!tree.properties.some((p) => p.id === 'RE')) session.setProperty(root, 'RE', null);
+  // The route to the game's last move in the session: ids change with each move added, routes don't.
+  const route: number[] = [];
+  let at = root;
+  for (const h of game.history.line()) {
+    if (!h.played) continue;
+    const { color, move } = h.played;
+    let child = session.childWith(color, move, at);
+    if (child === undefined) {
+      const toPlay = session.history(at).toPlay;
+      const played = toPlay === color ? session.play(move, { at, first: true }) : ({ ok: false, reason: 'turn' } as const);
+      if (!played.ok) throw new Error(`Move ${h.moveNumber} of the game can’t be added to its session (${played.reason})`);
+      child = session.childWith(color, move, session.index.follow(route)!);
+    }
+    route.push(session.index.place(child!));
+    at = child!;
+  }
+}
 
 /** The game as SGF text. */
 export function gameRecord(game: Game, info: RecordInfo): string {

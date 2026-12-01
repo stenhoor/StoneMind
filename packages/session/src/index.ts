@@ -1,1 +1,1 @@
-export { GameSession, type SavedSession, type SessionOptions, type SessionPlay } from './session.js';
+export { GameSession, type PlayOptions, type SavedSession, type SessionOptions, type SessionPlay } from './session.js';
