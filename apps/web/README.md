@@ -145,9 +145,9 @@ goban and the game panel ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md)
   says so, offers Engines, and goes on when the engine runs.
 - **Its game session** (Milestone 5, step 1; `@stonemind/session`), for the panels its workspace will share: each
   move and the result are added to it as the game goes on, and nothing the panels add (comments, variations) is taken
-  away. It is saved with the workspace, and Save to Files writes it, with what the panels added. While the game goes
-  on it holds
-  analysis back (`ANALYSIS_DURING_GAME`, the owner's decision of 2026-12-01;
+  away. It is saved with the workspace, and Save to Files writes it, with what the panels added. If they added
+  anything not yet saved to Files, New game asks first whether to save them, with Save to Files, Don't save and
+  Cancel. While the game goes on it holds analysis back (`ANALYSIS_DURING_GAME`, the owner's decision of 2026-12-01;
   [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 49).
 
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following

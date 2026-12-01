@@ -78,6 +78,8 @@ export interface SavedPlay {
   readonly saved: string | null;
   /** The game's session, with what the panels added. */
   readonly session?: SavedSession;
+  /** Whether the panels added to the session since the game was last saved to Files. */
+  readonly notes?: boolean;
 }
 
 let sessions = 0;
@@ -123,6 +125,10 @@ export class PlaySession extends EventTarget {
   #fresh = true;
   /** The session is being brought up to date with the game: its events are this session's own doing. */
   #following = false;
+  /** The panels added to the session (notes, variations) since the game was last saved to Files. */
+  #notes = false;
+  /** New game was pressed with notes not saved: it asks first. */
+  #confirmNew = false;
   /** The game as a game session, for the workspace's panels: each move is added to it. */
   readonly gameSession: GameSession;
 
@@ -139,7 +145,9 @@ export class PlaySession extends EventTarget {
     // What the panels change is saved with the workspace.
     for (const type of ['tree', 'current', 'edited']) {
       this.gameSession.addEventListener(type, () => {
-        if (!this.#following) this.#announce();
+        if (this.#following) return;
+        if (type === 'tree' && this.#game) this.#notes = true;
+        this.#announce();
       });
     }
     this.#render();
@@ -177,6 +185,7 @@ export class PlaySession extends EventTarget {
       const dead = Array.isArray(saved['dead']) ? saved['dead'] : [];
       this.#dead = dead.filter((p): p is Point => isObject(p) && Number.isInteger(p['x']) && Number.isInteger(p['y']));
       this.#saved = typeof saved['saved'] === 'string' ? saved['saved'] : null;
+      this.#notes = saved['notes'] === true;
     } catch (e) {
       this.#game = null;
       this.#opponent = null;
@@ -202,7 +211,7 @@ export class PlaySession extends EventTarget {
       started: this.#started.toISOString(),
       dead: this.#dead,
       saved: this.#saved,
-      ...(this.#game ? { session: this.gameSession.toJSON() } : {}),
+      ...(this.#game ? { session: this.gameSession.toJSON(), notes: this.#notes } : {}),
     };
   }
 
@@ -290,6 +299,7 @@ export class PlaySession extends EventTarget {
     this.#dead = [];
     this.#saved = null;
     this.#fresh = true;
+    this.#notes = false;
     this.#render();
     this.board.querySelector<HTMLElement>('.sm-goban-board')?.focus();
     void this.#engineMove();
@@ -409,6 +419,8 @@ export class PlaySession extends EventTarget {
       const path = `/${freeName(recordName(this.#started), (n) => taken.has(n))}`;
       await store.write(path, text);
       this.gameSession.markSaved();
+      this.#notes = false;
+      this.#confirmNew = false;
       this.#saved = path;
       this.#error = null;
     } catch (e) {
@@ -425,6 +437,7 @@ export class PlaySession extends EventTarget {
   }
 
   #newGame(): void {
+    this.#confirmNew = false;
     this.#thinking?.abort();
     this.#thinking = null;
     this.#game = null;
@@ -684,9 +697,30 @@ export class PlaySession extends EventTarget {
     if (result) box.append(el('p', { className: 'play-result' }, `${resultText(result)} (${result})`));
     const save = el('button', { type: 'button', className: 'sm-btn sm-btn--primary', textContent: 'Save to Files', disabled: this.#suggesting });
     save.addEventListener('click', () => void this.#save());
-    const again = el('button', { type: 'button', className: 'sm-btn', textContent: 'New game' });
-    again.addEventListener('click', () => this.#newGame());
-    box.append(el('div', { className: 'play-actions' }, save, again));
+    if (this.#confirmNew) {
+      // The notes and variations the panels added go with the game unless it is saved first (the owner's decision,
+      // 2026-12-01: ask before discarding them).
+      const drop = el('button', { type: 'button', className: 'sm-btn', textContent: 'Don’t save' });
+      drop.addEventListener('click', () => this.#newGame());
+      const keep = el('button', { type: 'button', className: 'sm-btn', textContent: 'Cancel' });
+      keep.addEventListener('click', () => {
+        this.#confirmNew = false;
+        this.#render();
+      });
+      box.append(
+        el('p', { className: 'play-confirm' }, 'Save this game’s notes and variations to Files before starting a new game?'),
+        el('div', { className: 'play-actions' }, save, drop, keep),
+      );
+      queueMicrotask(() => keep.focus());
+    } else {
+      const again = el('button', { type: 'button', className: 'sm-btn', textContent: 'New game' });
+      again.addEventListener('click', () => {
+        if (!this.#notes) return this.#newGame();
+        this.#confirmNew = true;
+        this.#render();
+      });
+      box.append(el('div', { className: 'play-actions' }, save, again));
+    }
     if (this.#saved) box.append(el('p', { className: 'play-note', role: 'status' }, `Saved as ${this.#saved.slice(1)}, at the top of Files.`));
     return box;
   }

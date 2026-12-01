@@ -884,7 +884,10 @@ Decided in the code, where the design ("Components") and the Milestone 5 plan le
   wipe", 2026-12-01). After each change, the root's game information and result are set from the record, and each of
   the game's moves not yet in the session is played along the game's own line, first among its siblings, so the game
   stays the main line. Comments and variations the panels add stay. The session is saved with the workspace, and Save
-  to Files writes it, so they reach the file too. A new game in the workspace starts a new session tree.
+  to Files writes it, so they reach the file too. A new game in the workspace starts a new session tree; if the panels
+  added anything not yet saved to Files, New game asks first: "Save this game's notes and variations to Files before
+  starting a new game?", with Save to Files, Don't save and Cancel (the owner's decisions, 2026-12-01). Whether there is anything is Play's own flag, set by a change to the
+  session that Play didn't make, cleared by Save, and saved with the workspace.
 - **Holding analysis back is the session's `holdAnalysis`,** so the analysis and territory panels need only the
   session. Play sets it while its game goes on, unless `ANALYSIS_DURING_GAME` (false in this first version: the
   owner's decision of 2026-12-01) says otherwise; an optional setting can later set that one place.
