@@ -336,6 +336,28 @@ for (const name of BROWSERS) {
       await b.page.getByRole('dialog').getByLabel('Name').fill('Kept');
       await b.page.keyboard.press('Enter');
       await row(b.page, 'Folder Kept').waitFor();
+      // A refresh that changes nothing in the open folder's rows keeps them and the toolbar's buttons, so a press on one
+      // isn't lost (WebKit and Firefox send no click when the pressed element leaves the page): a file arrives in another
+      // folder, announced as another tab announces it, and the sidebar is redrawn.
+      await row(b.page, 'File long.sgf').click();
+      await b.page.evaluate(async () => {
+        window.keptRow = document.querySelector('[aria-label="File final.sgf"]');
+        window.keptImport = document.querySelector('[data-key="import"]');
+        window.oldSide = document.querySelector('.files-side');
+        const kept = await (await navigator.storage.getDirectory()).getDirectoryHandle('Kept');
+        const w = await (await kept.getFileHandle('later.sgf', { create: true })).createWritable();
+        await w.write('(;GM[1]SZ[9];B[cc])');
+        await w.close();
+        new BroadcastChannel('stonemind-files').postMessage({ paths: ['/Kept/later.sgf'] });
+      });
+      await b.page.waitForFunction(() => document.querySelector('.files-side') !== window.oldSide);
+      assert.equal(await b.page.evaluate(() => document.querySelector('[aria-label="File final.sgf"]') === window.keptRow), true, 'the same row');
+      assert.equal(await b.page.locator('tr[aria-selected="true"]').getAttribute('data-path'), '/long.sgf', 'still selected');
+      // Opening a folder redraws the trail and the rows, not the buttons.
+      await row(b.page, 'Folder Kept').dblclick();
+      await row(b.page, 'File later.sgf').waitFor();
+      assert.equal(await b.page.evaluate(() => document.querySelector('[data-key="import"]') === window.keptImport), true, 'the same Import button');
+      assert.equal(await sheet(b.page).getByRole('button', { name: 'Move to…' }).isDisabled(), true, 'nothing selected here');
       assert.deepEqual([...a.errors, ...b.errors], []);
       await context.close();
     });
