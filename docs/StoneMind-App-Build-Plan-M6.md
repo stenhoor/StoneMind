@@ -69,6 +69,10 @@ ship them, and proposes one, with its licence and size, for the owner to approve
 
 **No files are copied into the repository.** The tests' problems are written by us, one for each convention found.
 
+**Built (2026-12-02):** the report, `docs/reports/problem-sources.md`. Three conventions found: `RIGHT` in a comment,
+a comment starting "Correct", and no answers at all. **Decided (2026-12-02):** a problem with no answers says so and
+lets the player play freely; the starter set is GoGameGuru's Weekly Go Problems, under CC BY-NC-SA 4.0 (step 6).
+
 ## Step 2: Reading a problem (SGF kit, no DOM)
 
 **Builds**, **Proposed:** `readProblem(root)` in the SGF kit: the player to move (`PL`, else the first move's colour);
