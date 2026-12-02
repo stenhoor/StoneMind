@@ -16,12 +16,12 @@
 //   panels are given it only while there is a game (docs/OPEN-QUESTIONS.md, 53).
 import { OpfsFileStore } from '@stonemind/files';
 import { Board, type Color, type Move, type Point } from '@stonemind/goban';
-import { GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
+import { type Candidate, GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
 import { NAMED_RULE_SETS, type RuleSetId } from '@stonemind/rules';
 import { GameSession, type SavedSession } from '@stonemind/session';
 import { writeSgf, type SgfNode } from '@stonemind/sgf';
-import { loadDefinitions } from '../engines/app.js';
 import { type EngineHostClient, hostClient } from '../engines/client.js';
+import { runningEngines } from '../engines/running.js';
 import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup, type SavedGame } from './game.js';
 import { maxHandicap } from './handicap.js';
 import { followGame, gameTree, type RecordInfo } from './record.js';
@@ -134,6 +134,8 @@ export class PlaySession extends EventTarget {
   readonly #gameSession: GameSession;
   /** A point a panel marks on the board (a note's chip), or null. */
   #marked: Point | null = null;
+  /** The moves the analysis panel suggests, drawn on the board; null with none. */
+  #candidates: readonly Candidate[] | null = null;
 
   /**
    * The game session, for the workspace's panels; null before a game has started or after New game, since starting a
@@ -147,6 +149,13 @@ export class PlaySession extends EventTarget {
   markPoint(point: Point | null): void {
     if (point?.x === this.#marked?.x && point?.y === this.#marked?.y) return;
     this.#marked = point;
+    if (this.#game) this.#draw();
+  }
+
+  /** Draws the moves the analysis panel suggests on the board, or clears them with null. */
+  showCandidates(candidates: readonly Candidate[] | null): void {
+    if (candidates === null && this.#candidates === null) return;
+    this.#candidates = candidates;
     if (this.#game) this.#draw();
   }
 
@@ -290,14 +299,7 @@ export class PlaySession extends EventTarget {
 
   /** The engines running now, by their names in Engines. */
   #opponents(): Opponent[] {
-    const names = new Map(loadDefinitions().map((d) => [d.id, d.name]));
-    let status;
-    try {
-      status = this.#client?.status;
-    } catch {
-      return [];
-    }
-    return (status?.engines ?? []).filter((e) => e.state === 'running').map((e) => ({ id: e.id, name: names.get(e.id) ?? e.id }));
+    return runningEngines(this.#client);
   }
 
   // ------------------------------------------------------------------ actions
@@ -648,6 +650,7 @@ export class PlaySession extends EventTarget {
       ...(yourTurn ? { toPlay: game.setup.player } : {}),
       ...(marking && !this.#suggesting ? { pickStones: true } : {}),
       ...(marking && !this.#suggesting ? { marks: [...deadMarks, ...this.#markedMarks()] } : this.#marked ? { marks: this.#markedMarks() } : {}),
+      ...(this.#candidates && !marking ? { candidates: this.#candidates } : {}),
       // Territory, as half-size ownership squares, so the stones stay the clearest thing on the board.
       ...(count ? { ownership: count.owner.map((o, i) => (board.at({ x: i % board.width, y: Math.floor(i / board.width) }) ? 0 : o === 'B' ? 0.5 : o === 'W' ? -0.5 : 0)) } : {}),
     });

@@ -1013,3 +1013,23 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   its own keeps clear of it.
 - **Save as preset** is on the Layouts bar, beside Reset splits, since it saves the shown workspace. The new preset is
   named "Preset 1" and so on (as the Layouts app's New preset names them), and the workspace follows it.
+
+## 55. The analysis panel: what step 6 decides (apps/web, Milestone 5 step 6)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **The live search** reports every half second, and stops at 10,000 visits unless the node shown changes or the panel
+  can't be seen first. Its win rates and score leads are for the side to move (KataGo's `SIDETOMOVE`), as a player
+  reads candidates.
+- **The candidates:** the list shows the first ten in KataGo's order. The goban shows the first five that are points,
+  each with its win rate as a whole percentage.
+- **"Can't be seen"** is when no part of the panel is on screen: closed, behind another tab of its tile, or in a
+  workspace not shown. The search starts again when it can be seen.
+- **The full review** asks for 100 visits for each position of the main line, from the start (or the last setup on
+  the way) to its end, in one query. Its scores are Black's (KataGo's `BLACK`), so the graph reads one way for the
+  whole game. It can be stopped, and what was analysed stays. The results are kept in memory for the visit, with the
+  game's session; they aren't saved, and a changed main line asks for a new review.
+- **Komi** comes from the file's `KM`. Without one, the query has none, and KataGo uses its default for the rules.
+- **Review's engine:** the one chosen on the Layouts bar, kept with the workspace; until one is chosen, the first one
+  running. A chosen engine that stops stays chosen, and the panel says it isn't running.
+- **In Play** the graph shows the game but doesn't move through it, as the game tree doesn't: Play's board follows
+  the game only.
