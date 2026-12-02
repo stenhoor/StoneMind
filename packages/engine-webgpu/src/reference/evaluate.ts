@@ -17,7 +17,7 @@ export function evaluateWithSymmetry(
   const transposes = (symmetry & 4) !== 0 && xSize === ySize;
   if ((symmetry & 4) !== 0 && !transposes) throw new Error('transposing symmetries need a square board');
   const spatial = copyWithSymmetry(input.spatial, model.numInputChannels, ySize, xSize, symmetry, false);
-  const raw = forward(model, { xSize, ySize, spatial, global: input.global });
+  const raw = forward(model, { xSize, ySize, spatial, global: input.global, ...(input.meta ? { meta: input.meta } : {}) });
   const back = (plane: Float32Array) => copyWithSymmetry(plane, 1, ySize, xSize, symmetry, true);
   const unrotated: RawOutputs = {
     ...raw,
