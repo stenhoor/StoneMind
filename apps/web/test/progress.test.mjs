@@ -59,7 +59,7 @@ test('Files\' words for a file: solved of how many, or nothing before it\'s trie
   assert.equal(fileProgressText(withTries(emptyProgress(), '/c.sgf#0', [solved]), '/c.sgf'), '1 solved');
 });
 
-test('changes are read, made and written in turn, so two at once both stay', async () => {
+test('changes are read, made and written in turn, so two at once both stay: under Web Locks, and without them', async () => {
   const files = new Map();
   const store = {
     stat: async (path) => (files.has(path) ? { kind: 'file', path } : null),
@@ -74,6 +74,18 @@ test('changes are read, made and written in turn, so two at once both stay', asy
     updateProgress(store, (p) => withTries(p, 'a', [solved])),
     updateProgress(store, (p) => withTries(p, 'b', [failed])),
   ]);
-  const p = readProgress(files.get(PROGRESS_PATH));
-  assert.deepEqual(Object.keys(p.problems).sort(), ['a', 'b']);
+  assert.deepEqual(Object.keys(readProgress(files.get(PROGRESS_PATH)).problems).sort(), ['a', 'b']);
+  // Without Web Locks (Node before 24, say): one after another in this page.
+  const saved = globalThis.navigator;
+  Object.defineProperty(globalThis, 'navigator', { value: undefined, configurable: true, writable: true });
+  try {
+    files.clear();
+    await Promise.all([
+      updateProgress(store, (p) => withTries(p, 'c', [solved])),
+      updateProgress(store, (p) => withTries(p, 'd', [failed])),
+    ]);
+    assert.deepEqual(Object.keys(readProgress(files.get(PROGRESS_PATH)).problems).sort(), ['c', 'd']);
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { value: saved, configurable: true, writable: true });
+  }
 });

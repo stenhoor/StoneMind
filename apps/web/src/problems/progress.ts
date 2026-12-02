@@ -107,7 +107,13 @@ export async function loadProgress(store: FileStore): Promise<Progress> {
   return readProgress(await (await store.read(PROGRESS_PATH)).text());
 }
 
-/** Changes the progress file: read, changed and written under one lock, so tabs don't lose each other's changes. */
+/** This page's changes, one after another, where Web Locks aren't offered. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Changes the progress file: read, changed and written one change at a time, under one Web Lock so tabs don't lose each
+ * other's changes (or, without Web Locks, one after another in this page).
+ */
 export async function updateProgress(store: FileStore, change: (p: Progress) => Progress): Promise<Progress> {
   const run = async () => {
     const next = change(await loadProgress(store));
@@ -115,5 +121,8 @@ export async function updateProgress(store: FileStore, change: (p: Progress) => 
     return next;
   };
   const locks = (globalThis.navigator as Navigator | undefined)?.locks;
-  return locks ? ((await locks.request(LOCK, run)) as Progress) : run();
+  if (locks) return (await locks.request(LOCK, run)) as Progress;
+  const done = queue.then(run, run);
+  queue = done.catch(() => undefined);
+  return done;
 }
