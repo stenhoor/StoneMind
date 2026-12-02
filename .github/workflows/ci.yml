@@ -9,8 +9,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     # A hung browser test fails the run instead of holding it for GitHub's six hours. Each browser test file also has
-    # 5 minutes (the e2e scripts' --test-timeout).
-    timeout-minutes: 30
+    # 5 minutes (the e2e scripts' --test-timeout). 45 minutes (the owner's decision, 2026-12-02): a run of everything
+    # took 25 to 30 minutes on a slow runner, and one was cut off at 30 with every step passed.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
