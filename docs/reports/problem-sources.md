@@ -97,7 +97,7 @@ download them, or under what terms. Not studied further.
    lets a file hold several game trees, which the SGF kit already reads; no file read does that. Step 2 refines
    `sgfKind`: a root whose children each set up stones is a problem set.
 4. **Problems with no answers:** the owner decided (2026-12-02) that a move the file has no answer for is wrong. In a
-   file with no answers, every move would then be wrong. **Open question 1** below.
+   file with no answers, every move would then be wrong, so the owner decided how these are handled (answer 1 below).
 
 # A starter set (step 6)
 
@@ -111,14 +111,12 @@ download them, or under what terms. Not studied further.
    the engine, under our own licence. Much more work, since none of these files has answers.
 3. **A small set we write ourselves,** under our own licence: free of any licence question, but few problems.
 
-**Proposed:** GoGameGuru's set, if StoneMind won't be sold or used commercially (Open question 2). Otherwise, a small
-set of our own, growing over time.
+**Decided (2026-12-02):** GoGameGuru's set (answer 2 below).
 
-# Questions for the owner
+# The owner's answers (2026-12-02)
 
-1. **Problems with no answers (the classical collections): Open.** Every move would be wrong under the rule decided
-   for moves the file has no answer for. **Proposed:** say plainly that the file has no answers, let the player play
-   freely and use Review's tools, with Next problem and progress as for any problem; checking moves with the engine is
-   a later choice.
-2. **The starter set: Open.** GoGameGuru's 420 problems, under CC BY-NC-SA 4.0, which StoneMind may ship only while it
-   isn't used commercially? Or a set of our own? The Charter doesn't say whether StoneMind will be sold.
+1. **Problems with no answers: Decided.** The problem panel says plainly that the file has no answers. The player plays
+   freely and can use Review's tools; Next problem and progress work as for any problem. Checking moves with the
+   engine is a later choice.
+2. **The starter set: Decided.** GoGameGuru's Weekly Go Problems, shipped with credit as a separate part under its own
+   licence, CC BY-NC-SA 4.0; the rest of StoneMind stays MIT.
