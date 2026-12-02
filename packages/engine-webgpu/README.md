@@ -45,6 +45,13 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   board, already searched when the node was encoded, isn't searched again for its children and grandchildren. The
   inputs are the same either way (`test/ladder-cache.test.mjs`). The earlier simple encoder
   (`src/features/simple.ts`), for positions with no captures, ko, ladders or one-colour regions, is still exported.
+- **Human network input** (`src/features/meta.ts`, Milestone 7): KataGo's human network (`b18c384nbt-humanv0`) also
+  reads 192 metadata inputs, made from a profile name (KataGo's `humanSLProfile`). `parseHumanProfile` ports KataGo's
+  `SGFMetadata::getProfile` (`rank_20k` to `rank_9d`, `preaz_` the same, `rank_<b>_<w>`, `proyear_1800` to
+  `proyear_2023`; unknown names refused with KataGo's message, and `""`, `_` and the two quote characters leave the
+  profile unset), and `fillMetadataRow` its `fillMetadataRow`. The reference forward pass runs the network's metadata
+  encoder when its input has `meta`, and refuses a network with an encoder given none. The WebGPU network and the
+  search don't use the human network yet (steps 3 and 4 of `docs/StoneMind-App-Build-Plan-M7.md`).
 - **Search** (`src/search/`): `Search`, an asynchronous port of the core of KataGo's search that keeps a batch of leaves
   in flight for the GPU with virtual losses, as KataGo's search threads do. It covers KataGo's PUCT (log-growing
   exploration constant, parent-utility-stdev factor), first-play urgency, win/loss and score utility (`scorevalue.ts`,
@@ -210,6 +217,14 @@ b18c384nbt (all 8 symmetries; the b18c384nbt run was checked on 2026-11-25). The
 is not downloaded in CI; otherwise it is skipped by name. The transformer tf3-b11c768 matches on all 14 positions under
 all 8 symmetries (checked 2026-11-28); its test runs when `STONEMIND_TF3_MODEL` points at the 262 MB model, and takes
 about 45 minutes.
+
+`test/human.test.mjs` checks KataGo's human network. Every profile name in `test/goldens/human-meta.json` gives
+KataGo's refusal, an unset profile, or KataGo's 192 metadata inputs float for float (for each player to move and four
+board areas). The metadata encoder is checked in CI on the b6 network with a small encoder added by hand, against the
+same network with the encoder's output folded into its initial matrix multiply. With `STONEMIND_HUMAN_MODEL` pointing
+at `b18c384nbt-humanv0.bin.gz` (99 MB, not downloaded in CI), the reference pass matches native KataGo's raw outputs
+(`test/goldens/b18c384nbt-humanv0.json`) on all 14 golden positions for eight profiles, all 8 symmetries for `rank_5k`
+(checked 2026-12-02, about 28 minutes), at the network goldens' tolerances.
 
 Goldens must come from KataGo's CPU (Eigen) build, which the reference follows. KataGo's CUDA and Eigen backends differ
 on b18c384nbt by more than the test's tolerances (up to about 2e-3 in ownership; see
@@ -453,3 +468,5 @@ npm run check      # typecheck, build, fetch the test network, node --test
   as the comments in each file say.
 - The b18c384nbt goldens are committed, but the check against them runs only on a machine that has the model
   (`STONEMIND_B18_MODEL`, or `--model` and `--golden` for the GPU check).
+- The human network's goldens are committed too; the checks against the network itself run only where
+  `STONEMIND_HUMAN_MODEL` points at it.

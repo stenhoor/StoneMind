@@ -94,6 +94,12 @@ encoder in the reference forward pass. A profile KataGo refuses is refused with 
 **Tests:** `node --test`: each profile family's 192 numbers against KataGo's; the reference pass on the human network
 against step 1's raw outputs (gated on `STONEMIND_HUMAN_MODEL`); in CI, the encoder on a small hand-made model.
 
+**Built (2026-12-02):** `parseHumanProfile` and `fillMetadataRow` in `packages/engine-webgpu/src/features/meta.ts`, and
+the encoder in the reference forward pass (`NetInput.meta`). All 41 profile names give KataGo's refusal, its unset
+profile, or its inputs float for float. The reference pass on `b18c384nbt-humanv0` matches native's raw outputs on all
+14 golden positions for eight profiles (28 minutes on this machine). KataGo trims spaces around a `proyear_` year and
+accepts a `+` sign; the port does the same.
+
 ## Step 3: The human network on WebGPU
 
 **Builds**, **Proposed:** the metadata encoder in the WebGPU network and its 8-bit path; the engine holds two networks,

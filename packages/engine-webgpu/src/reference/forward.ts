@@ -46,6 +46,11 @@ export interface NetInput {
   spatial: Float32Array;
   /** 19 global features. */
   global: Float32Array;
+  /**
+   * The 192 metadata inputs (`fillMetadataRow`), for a network with a metadata encoder (KataGo's human network); absent
+   * for any other network.
+   */
+  meta?: Float32Array;
 }
 
 const f = Math.fround;
@@ -403,19 +408,32 @@ function activateVector(values: Float32Array, activation: Activation): void {
 
 /**
  * Run the network on one position.
- * @throws Error for models this reference doesn't support (SGF metadata input).
+ * @throws Error for inputs of the wrong size, and for a network with a metadata encoder given no metadata (or one
+ * without, given some).
  */
 export function forward(model: ModelDesc, input: NetInput): RawOutputs {
   const { xSize, ySize } = input;
   const area = xSize * ySize;
   if (input.spatial.length !== model.numInputChannels * area) throw new Error('spatial input has the wrong size');
   if (input.global.length !== model.numInputGlobalChannels) throw new Error('global input has the wrong size');
-  if (model.trunk.sgfMetadataEncoder) throw new Error('models with an SGF metadata encoder are not supported yet');
+  const t = model.trunk;
+  const encoder = t.sgfMetadataEncoder;
+  if (encoder && input.meta?.length !== encoder.numInputMetaChannels) throw new Error(`${model.name} needs the ${encoder.numInputMetaChannels} metadata inputs of a human profile`);
+  if (!encoder && input.meta) throw new Error(`${model.name} has no metadata input`);
   const ctx = new Context(xSize, ySize, input.spatial.subarray(0, area));
 
-  const t = model.trunk;
   const trunk = ctx.conv(t.initialConv, input.spatial);
   ctx.addChannelBias(trunk, matMul(t.initialMatMul, input.global));
+  if (encoder && input.meta) {
+    // KataGo's SGFMetadataEncoder: two hidden layers, then a projection added to the trunk like the global inputs'.
+    const h1 = matMul(encoder.mul1, input.meta);
+    addBias(h1, encoder.bias1);
+    activateVector(h1, encoder.act1.activation);
+    const h2 = matMul(encoder.mul2, h1);
+    addBias(h2, encoder.bias2);
+    activateVector(h2, encoder.act2.activation);
+    ctx.addChannelBias(trunk, matMul(encoder.mul3, h2));
+  }
   for (const b of t.blocks) ctx.block(b, trunk);
   const tip = ctx.bnAct(t.trunkTipBN, t.trunkTipActivation.activation, trunk);
 
