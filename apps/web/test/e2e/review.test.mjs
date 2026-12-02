@@ -41,7 +41,14 @@ for (const name of BROWSERS) {
       opened.push({ context, profile });
       const page = await context.newPage();
       const errors = [];
-      page.on('pageerror', (e) => errors.push(e));
+      // Playwright counts every error WebKit logs from a script as a page error, even one the script catches. WebKit
+      // logs "Cannot load blob … due to access control checks" when a stored file is read while it is being written;
+      // the app catches that and works the file out on its next look (Files' `refresh`, Review's list of games), so it
+      // isn't one of the page's errors. Playwright splits the text at its first colon, so the whole of it is the
+      // stack's first line.
+      page.on('pageerror', (e) => {
+        if (!(name === 'webkit' && /^Cannot load blob:\S+ due to access control checks\.$/.test(e.stack?.split('\n')[0] ?? ''))) errors.push(e);
+      });
       await page.goto(url);
       await page.evaluate(async (all) => {
         const root = await navigator.storage.getDirectory();
