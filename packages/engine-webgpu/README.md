@@ -313,6 +313,24 @@ node packages/engine-webgpu/scripts/capture-goldens.mjs --katago <Eigen katago> 
 It writes `test/goldens/<net name>.json`, using `kata-raw-nn <symmetry> 0` with FP16 turned off, and records the
 KataGo version, the backend and the network's SHA-256.
 
+**Goldens for KataGo's human network** (`b18c384nbt-humanv0`, Milestone 7; the network isn't committed or downloaded in
+CI):
+
+```bash
+node packages/engine-webgpu/scripts/capture-human-goldens.mjs --katago-src <KataGo 1.18.2 source> \
+  --katago <Eigen katago> --gtp-config <gtp config> --analysis-config <analysis config> --human-model <b18c384nbt-humanv0.bin.gz>
+```
+
+It writes three files. `test/goldens/human-meta.json` holds the 192 metadata inputs for 41 profile names (each family,
+the two-rank form, the ends of each range, and the names KataGo refuses or leaves unset), from KataGo's own
+`SGFMetadata::getProfile` and `fillMetadataRow`, built from its source (`scripts/native/meta-dump.cpp`).
+`test/goldens/b18c384nbt-humanv0.json` holds the human network's raw outputs (`kata-raw-human-nn`, policy optimism 0)
+on the golden positions for eight profiles, all eight symmetries for `rank_5k`. `test/goldens/search-human.json` holds
+analyses with the human network beside the b6 test network and alone: one-visit evaluations for several profiles (the
+ontology's batch use), searches with each `humanSL*` setting changed in turn, KataGo's own 5k example, and native's
+refusals. The six `humanSL*ExploreProb*` settings choose the human policy at random for a share of visits, so these
+goldens set them only to 0 or 1, where the choice is certain.
+
 **The GPU check** (`scripts/gpu-check.mjs`, run by hand) loads `test/gpu/index.html` in a browser. It runs the
 WebGPU network on the golden positions in one batch (each variant: Winograd fused and unfused, implicit GEMM, fp32 with scale8, GEMM v2 fused and unfused, GEMM v3 fused, and fp16 fused and unfused with each GEMM where the device has `shader-f16`; `--variants <text>` or `?variants=` runs only those whose JSON contains the text), compares every output with the reference forward pass, and
 compares the post-processed results with native KataGo's (symmetry 0) at the goldens test's tolerances. It also
