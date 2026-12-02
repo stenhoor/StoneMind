@@ -27,7 +27,7 @@ export { ACT, ACTIVATION_PROBE, GEMM_DEFAULT, GEMM_V3_DEFAULT, defaultGemm, defa
 export type * from './gpu/webgpu.js';
 export { applyScale8, scale8Applies } from './model/scale8.js';
 export { toFloat16Bits, fromFloat16Bits, toFloat16Array } from './gpu/f16.js';
-export { Search, DEFAULT_SEARCH_PARAMS, situationKey, graphStateKey, type NetEvaluator, type SearchParams, type SearchAnalysis, type SearchMoveInfo, type SearchStats, type SearchRootValues, type SearchRawValues, type AnalysisOptions } from './search/search.js';
+export { Search, DEFAULT_SEARCH_PARAMS, situationKey, graphStateKey, requiresHumanProfile, type NetEvaluator, type SearchParams, type SearchAnalysis, type SearchMoveInfo, type SearchStats, type SearchRootValues, type SearchRawValues, type SearchHumanValues, type HumanNetwork, type AnalysisOptions } from './search/search.js';
 export { avoidMoveUntilByLoc, searchParamsFromConfig, ConfigValueError, UnsupportedSettingError, type AvoidMovesEntry, type ConfigSearchSettings } from './search/query-settings.js';
 export { analysisHistory, type AnalysisPosition, type QueryMove } from './rules/analysis-position.js';
 export { expectedWhiteScoreValue, getScoreStdev } from './search/scorevalue.js';
@@ -38,5 +38,5 @@ export { parseJson, dumpJson, formatDouble, JsonFloat, type JsonValue, type Json
 export { pvLenUpToPhaseEnd, roundDynamic, roundStatic } from './engine/analysis-json.js';
 export {
   KataGoAnalysisLines, AnalysisConfigError, BROWSER_ENGINE_DESCRIPTOR, KATAGO_VERSION, KATAGO_GIT_HASH,
-  type AnalysisEngineOptions,
+  type AnalysisEngineOptions, type HumanNetworkOptions,
 } from './engine/analysis-engine.js';

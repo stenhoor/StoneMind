@@ -69,7 +69,8 @@ export function pvLenUpToPhaseEnd(root: GameHistory, pv: readonly number[]): num
 
 /**
  * The search's results as KataGo's `getAnalysisJson` writes them (`moveInfos`, `rootInfo`, and the policy and ownership
- * asked for), added to `ret`. Returns false, as KataGo does, when the root has no results yet. The search reports values
+ * asked for, with the human network's `humanPrior`, `human*` root values and `humanPolicy` when it evaluated the root),
+ * added to `ret`. Returns false, as KataGo does, when the root has no results yet. The search reports values
  * for the player to move; they are turned to the other side where `perspective` asks for it.
  */
 export function addAnalysisJson(search: Search, o: ReportOptions, ret: JsonObject): boolean {
@@ -82,6 +83,10 @@ export function addAnalysisJson(search: Search, o: ReportOptions, ret: JsonObjec
   const side = (x: number): number => (flip ? -x : x);
   const winrate = (x: number): number => (flip ? 1 - x : x);
   const loc = (l: number): string => (l === PASS_LOC ? 'pass' : gtpLocation(board, l));
+
+  // The human network's evaluation of the root, when there is one (KataGo's `humanOutput`).
+  const humanPolicy = search.rootHumanPolicy();
+  const policyIndex = (l: number): number => (l === PASS_LOC ? board.xSize * board.ySize : board.y(l) * board.xSize + board.x(l));
 
   const withOwnership = o.includeMovesOwnership || o.includeMovesOwnershipStdev;
   const a = search.analysis(withOwnership ? { movesOwnership: true, movesOwnershipStdev: o.includeMovesOwnershipStdev } : {});
@@ -99,6 +104,7 @@ export function addAnalysisJson(search: Search, o: ReportOptions, ret: JsonObjec
       scoreLead: r8(side(m.scoreLead)),
       scoreStdev: r8(m.scoreStdev),
       prior: r8(m.prior),
+      ...(humanPolicy ? { humanPrior: r8(Math.max(0, humanPolicy[policyIndex(m.loc)]!)) } : {}),
       lcb: r8(winrate(m.lcb)),
       utilityLcb: r8(side(m.utilityLcb)),
       order: m.order,
@@ -137,12 +143,25 @@ export function addAnalysisJson(search: Search, o: ReportOptions, ret: JsonObjec
     rawStWrError: r8(raw.stWrError),
     rawStScoreError: r8(raw.stScoreError),
     rawVarTimeLeft: r8(raw.varTimeLeft),
+  };
+  const human = search.rootHumanValues();
+  if (human) {
+    rootInfo['humanWinrate'] = r8(winrate(human.winrate));
+    rootInfo['humanScoreMean'] = r8(side(human.scoreMean));
+    rootInfo['humanScoreStdev'] = r8(human.scoreStdev);
+    rootInfo['humanStWrError'] = r8(human.stWrError);
+    rootInfo['humanStScoreError'] = r8(human.stScoreError);
+  }
+  Object.assign(rootInfo, {
     ...search.rootHashes(),
     currentPlayer: rootPla === BLACK ? 'B' : 'W',
-  };
+  });
   ret['rootInfo'] = rootInfo;
 
-  if (o.includePolicy) ret['policy'] = search.rootPolicy().map(r8);
+  if (o.includePolicy) {
+    ret['policy'] = search.rootPolicy().map(r8);
+    if (humanPolicy) ret['humanPolicy'] = humanPolicy.map(r8);
+  }
   if (o.includeOwnership || o.includeOwnershipStdev) {
     const own = search.rootOwnership(o.includeOwnershipStdev);
     if (o.includeOwnership) ret['ownership'] = own.ownership.map((x) => r6(side(x)));

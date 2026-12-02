@@ -37,6 +37,10 @@
  *   (`getPlaySelectionValues`), with LCB selection (`useLcbForSelection`, `getSelfUtilityLCBAndRadius`) and the root's
  *   retrospective reduction of over-explored moves (`getReducedPlaySelectionWeight`).
  *
+ * - KataGo's human network (`humanSLProfile`, `-human-model`): a network with a metadata encoder gets the inputs of the
+ *   search's profile, as the main network or as a second network beside it, whose evaluation of the root is reported
+ *   with the analysis (`getHumanOutput`). The human network's search settings (`humanSL*`) are not ported yet.
+ *
  * Not ported: tree reuse (native's analysis engine starts each search afresh).
  * Search parameters that only matter for those default to values that switch them off.
  */
@@ -44,6 +48,7 @@ import type { ModelDesc } from '../model/types.js';
 import { BLACK, EMPTY, NULL_LOC, PASS_LOC, WHITE, opp, type Board, type Stone } from '../rules/board.js';
 import { GameHistory, UnsupportedPositionError } from '../rules/history.js';
 import { encodeHistoryV7, type LadderCache } from '../features/v7.js';
+import { fillMetadataRow, type HumanProfile } from '../features/meta.js';
 import { calculateArea } from '../rules/area.js';
 import { positionHashes } from '../rules/hash.js';
 import type { NetInput, RawOutputs } from '../reference/forward.js';
@@ -193,6 +198,11 @@ export interface SearchParams {
   chosenMoveTemperatureHalflife: number;
   /** KataGo `rootFpuLossProp`: `fpuLossProp` at the root. KataGo's config loader defaults it to `fpuLossProp`. */
   rootFpuLossProp: number;
+  /**
+   * KataGo `humanSLProfile`: the players a human network is to imitate (see `parseHumanProfile`), or null when unset. A
+   * network with a metadata encoder needs one; with a second, human network, the root is evaluated by it as well.
+   */
+  humanSLProfile: HumanProfile | null;
 }
 
 export const DEFAULT_SEARCH_PARAMS: SearchParams = {
@@ -252,7 +262,21 @@ export const DEFAULT_SEARCH_PARAMS: SearchParams = {
   rootPolicyTemperatureEarly: 1.0,
   chosenMoveTemperatureHalflife: 19,
   rootFpuLossProp: 0,
+  humanSLProfile: null,
 };
+
+/** A second network beside the search's main one: KataGo's human network (`-human-model`). */
+export interface HumanNetwork {
+  model: ModelDesc;
+  evaluator: NetEvaluator;
+  /** Its evaluations, kept apart from the main network's; share it as the main cache is shared. */
+  cache: Map<string, Evaluation>;
+}
+
+/** Whether a network takes the metadata inputs of a human profile (KataGo `requiresSGFMetadata`). */
+export function requiresHumanProfile(model: ModelDesc): boolean {
+  return model.trunk.sgfMetadataEncoder !== null;
+}
 
 /** KataGo `TOTALCHILDWEIGHT_PUCT_OFFSET`. */
 const TOTALCHILDWEIGHT_PUCT_OFFSET = 0.01;
@@ -311,6 +335,8 @@ class SearchEdge {
 class SearchNode {
   state = UNEVALUATED;
   eval: Evaluation | null = null;
+  /** The human network's evaluation (KataGo `humanOutput`): only the root's, when the search has a human network. */
+  humanEval: Evaluation | null = null;
   readonly children: SearchEdge[] = [];
   visits = 0;
   weightSum = 0;
@@ -434,6 +460,18 @@ export interface SearchRawValues {
   stWrError: number;
   stScoreError: number;
   varTimeLeft: number;
+}
+
+/** The human network's evaluation of the root, as KataGo's `rootInfo` reports it (`humanWinrate` and the rest). */
+export interface SearchHumanValues {
+  /** Win probability for the player to move. */
+  winrate: number;
+  /** The expected score (KataGo's `whiteScoreMean`, not the lead), for the player to move. */
+  scoreMean: number;
+  scoreStdev: number;
+  /** Half the network's short-term win/loss error, as KataGo reports it. */
+  stWrError: number;
+  stScoreError: number;
 }
 
 export interface SearchAnalysis {
@@ -610,6 +648,14 @@ export class Search {
   readonly #model: ModelDesc;
   readonly #evaluator: NetEvaluator;
   readonly #cache: Map<string, Evaluation>;
+  readonly #human: HumanNetwork | null;
+  /**
+   * The human network's random symmetries, apart from the main network's, as each of KataGo's evaluators draws its own,
+   * so that a second network leaves the main network's symmetries as they were.
+   */
+  readonly #humanRandom: () => number;
+  /** The metadata inputs of the profile, by player to move (they depend on nothing else in a search). */
+  readonly #metaRows = new Map<Stone, Float32Array>();
   /** Ladder results by board, for this search's inputs (the inputs are the same without it; see `LadderCache`). */
   readonly #ladders: LadderCache = new Map();
   readonly #random: () => number;
@@ -643,14 +689,27 @@ export class Search {
   /**
    * @param cache An evaluation cache to share with other searches (KataGo's analysis engine shares one across the turns
    *   of a query); by default each search has its own.
+   * @param human A second network, KataGo's human network, beside `model`. The human network can instead be the only
+   *   one, as `model`.
+   * @throws Error for a network that needs a human profile (`requiresHumanProfile`) when `humanSLProfile` is unset.
    */
-  constructor(model: ModelDesc, evaluator: NetEvaluator, rootHistory: GameHistory, params: Partial<SearchParams> = {}, cache: Map<string, Evaluation> = new Map()) {
+  constructor(
+    model: ModelDesc,
+    evaluator: NetEvaluator,
+    rootHistory: GameHistory,
+    params: Partial<SearchParams> = {},
+    cache: Map<string, Evaluation> = new Map(),
+    human: HumanNetwork | null = null,
+  ) {
     this.#cache = cache;
     this.params = { ...DEFAULT_SEARCH_PARAMS, ...params };
     this.params.batchSize = Math.max(1, Math.min(this.params.batchSize, evaluator.maxBatch));
+    if (requiresHumanProfile(model) && !this.params.humanSLProfile) throw new Error(`${model.name} needs a human profile (humanSLProfile)`);
     this.#model = model;
     this.#evaluator = evaluator;
+    this.#human = human;
     this.#random = mulberry32(this.params.seed);
+    this.#humanRandom = mulberry32(this.params.seed ^ 0x68756d61);
     const b = rootHistory.board;
     this.#area = b.xSize * b.ySize;
     this.#sqrtBoardArea = Math.sqrt(this.#area);
@@ -911,7 +970,7 @@ export class Search {
    * pass would end the phase (and friendly-pass suppression), whether the game is over or past a prevented phase end, and
    * whether history is hidden. Like KataGo, it leaves out the move history, so transpositions share an evaluation.
    */
-  #cacheKey(node: SearchNode): string {
+  #cacheKey(node: SearchNode, model = this.#model): string {
     const h = node.hist;
     const b = h.board;
     const pla = h.nextPla;
@@ -927,12 +986,35 @@ export class Search {
     if (h.isGameFinished || h.isPastNormalPhaseEnd) key += '|over';
     if (this.#maxHistory(node) <= 0) key += '|nohist';
     // KataGo folds the policy optimism in, discretized to 1/1024.
-    const optimism = this.#policyOptimism(node);
+    const optimism = this.#policyOptimism(node, model);
     if (optimism > 0) key += `|opt${Math.trunc(optimism * 1024)}`;
+    // KataGo hashes the metadata in for a network that uses it.
+    if (requiresHumanProfile(model)) key += `|meta:${this.params.humanSLProfile!.name}`;
     return key;
   }
 
-  #policyOptimism(node: SearchNode): number {
+  /** KataGo `needsHumanOutputAtRoot`: a human network, and a profile if it needs one. */
+  #humanAtRoot(): boolean {
+    const h = this.#human;
+    return h !== null && (this.params.humanSLProfile !== null || !requiresHumanProfile(h.model));
+  }
+
+  /** The profile's metadata inputs for `model` at `node`, or undefined for a network without a metadata encoder. */
+  #meta(model: ModelDesc, node: SearchNode): Float32Array | undefined {
+    if (!requiresHumanProfile(model)) return undefined;
+    const pla = node.nextPla;
+    let row = this.#metaRows.get(pla);
+    if (!row) {
+      const b = node.hist.board;
+      row = fillMetadataRow(this.params.humanSLProfile!, pla === WHITE ? 'W' : 'B', b.xSize * b.ySize);
+      this.#metaRows.set(pla, row);
+    }
+    return row;
+  }
+
+  /** The policy optimism for `model` at `node`: none for a network with metadata inputs, as KataGo's `NNEvaluator`. */
+  #policyOptimism(node: SearchNode, model = this.#model): number {
+    if (requiresHumanProfile(model)) return 0;
     return node === this.root ? this.params.rootPolicyOptimism : this.params.policyOptimism;
   }
 
@@ -987,11 +1069,11 @@ export class Search {
     return Math.floor(this.#random() * (b.xSize === b.ySize ? 8 : 4));
   }
 
-  #postProcess(raw: RawOutputs, symmetry: number, encoded: ReturnType<typeof encodeHistoryV7>, policyOptimism: number): Evaluation {
+  #postProcess(raw: RawOutputs, symmetry: number, encoded: ReturnType<typeof encodeHistoryV7>, policyOptimism: number, model = this.#model): Evaluation {
     const { xSize, ySize } = raw;
     const back = (plane: Float32Array) => copyWithSymmetry(plane, 1, ySize, xSize, symmetry, true);
     const unrotated: RawOutputs = { ...raw, policy: raw.policy.map(back), ownership: back(raw.ownership) };
-    return postProcess(this.#model, unrotated, {
+    return postProcess(model, unrotated, {
       nextPlayer: encoded.nextPlayer,
       legal: encoded.legal,
       koRuleSimple: encoded.koRuleSimple,
@@ -1010,7 +1092,7 @@ export class Search {
     const { xSize, ySize } = encoded.input;
     const spatial = copyWithSymmetry(encoded.input.spatial, this.#model.numInputChannels, ySize, xSize, symmetry, false);
     const t0 = performance.now();
-    const [raw] = await this.#evaluator.evaluate([{ xSize, ySize, spatial, global: encoded.input.global }]);
+    const [raw] = await this.#evaluator.evaluate([this.#input(this.#model, node, xSize, ySize, spatial, encoded.input.global)]);
     this.stats.nnMs += performance.now() - t0;
     this.stats.nnEvals += 1;
     const e = this.#postProcess(raw!, symmetry, encoded, this.#policyOptimism(node));
@@ -1018,10 +1100,49 @@ export class Search {
     return e;
   }
 
+  #input(model: ModelDesc, node: SearchNode, xSize: number, ySize: number, spatial: Float32Array, global: Float32Array): NetInput {
+    const meta = this.#meta(model, node);
+    return meta ? { xSize, ySize, spatial, global, meta } : { xSize, ySize, spatial, global };
+  }
+
+  /**
+   * The human network's evaluation of `node` (KataGo's `humanEvaluator->evaluate` in `initNodeNNOutput`): the inputs as
+   * for the main network, but with the human network's own history modes (`paramsForHumanEvaluator`) and the profile's
+   * metadata, and its own cache and symmetries.
+   */
+  async #evaluateHumanNow(node: SearchNode): Promise<Evaluation> {
+    const h = this.#human!;
+    const key = this.#cacheKey(node, h.model);
+    const cached = h.cache.get(key);
+    if (cached) return cached;
+    const encoded = encodeHistoryV7(node.hist, {
+      ladders: this.#ladders,
+      preferPassAliveUnderSuicideRules: h.model.preferPassAliveUnderSuicideRules,
+      excludeTerritoryAdjacentToAtari: h.model.preferExcludeTerritoryAdjacentToAtari,
+      maxHistory: this.#maxHistory(node),
+      conservativePassAndIsRoot: this.params.conservativePass && node === this.root,
+      enablePassingHacks: this.params.enablePassingHacks,
+      drawEquivalentWinsForWhite: this.params.drawEquivalentWinsForWhite,
+    });
+    const b = this.root.hist.board;
+    const symmetry = this.params.symmetry >= 0 ? this.params.symmetry : Math.floor(this.#humanRandom() * (b.xSize === b.ySize ? 8 : 4));
+    const { xSize, ySize } = encoded.input;
+    const spatial = copyWithSymmetry(encoded.input.spatial, h.model.numInputChannels, ySize, xSize, symmetry, false);
+    const t0 = performance.now();
+    const [raw] = await h.evaluator.evaluate([this.#input(h.model, node, xSize, ySize, spatial, encoded.input.global)]);
+    this.stats.nnMs += performance.now() - t0;
+    this.stats.nnEvals += 1;
+    const e = this.#postProcess(raw!, symmetry, encoded, this.#policyOptimism(node, h.model), h.model);
+    h.cache.set(key, e);
+    return e;
+  }
+
   /** KataGo `computeRootValues`: the dynamic score utility is centred on the root's expected score. */
   async #prepareRoot(): Promise<void> {
     if (this.#rootPrepared) return;
-    const e = await this.#evaluateNow(this.root);
+    // The two networks evaluate the root at the same time.
+    const [e, human] = await Promise.all([this.#evaluateNow(this.root), this.#humanAtRoot() ? this.#evaluateHumanNow(this.root) : null]);
+    this.root.humanEval = human;
     const expectedScore = this.root.visits > 0 ? this.root.scoreMeanAvg : e.whiteScoreMean;
     const p = this.params;
     let center = expectedScore * (1 - p.dynamicScoreCenterZeroWeight);
@@ -1554,7 +1675,7 @@ export class Search {
     const symmetry = this.#nextSymmetry();
     const { xSize, ySize } = encoded.input;
     const spatial = copyWithSymmetry(encoded.input.spatial, this.#model.numInputChannels, ySize, xSize, symmetry, false);
-    return { nodes, edges, uncountedIdx, input: { xSize, ySize, spatial, global: encoded.input.global }, symmetry, key, encoded };
+    return { nodes, edges, uncountedIdx, input: this.#input(this.#model, node, xSize, ySize, spatial, encoded.input.global), symmetry, key, encoded };
   }
 
   /**
@@ -2008,6 +2129,32 @@ export class Search {
       stScoreError: ev.shorttermScoreError,
       varTimeLeft: ev.varTimeLeft,
     };
+  }
+
+  /**
+   * The human network's evaluation of the root, as KataGo's `rootInfo` reports it (`humanWinrate` and the rest), for the
+   * player to move; null without one (no human network, or no profile for one that needs it).
+   */
+  rootHumanValues(): SearchHumanValues | null {
+    const ev = this.root.humanEval;
+    if (!ev) return null;
+    const sign = this.root.nextPla === WHITE ? 1 : -1;
+    return {
+      winrate: 0.5 + 0.5 * (ev.whiteWinProb - ev.whiteLossProb) * sign,
+      scoreMean: ev.whiteScoreMean * sign,
+      scoreStdev: Math.sqrt(Math.max(0, ev.whiteScoreMeanSq - ev.whiteScoreMean * ev.whiteScoreMean)),
+      stWrError: ev.shorttermWinlossError * 0.5,
+      stScoreError: ev.shorttermScoreError,
+    };
+  }
+
+  /**
+   * The human network's policy at the root (KataGo's `humanPolicy`; KataGo gives a network with metadata inputs no
+   * policy optimism), row-major with the pass last; -1 marks an illegal move. Null without a human evaluation of the root.
+   */
+  rootHumanPolicy(): number[] | null {
+    const ev = this.root.humanEval;
+    return ev ? Array.from(ev.policy) : null;
   }
 
   /**

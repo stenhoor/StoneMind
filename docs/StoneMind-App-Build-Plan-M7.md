@@ -129,6 +129,15 @@ model(s) don't use it", `Setup::maybeWarnHumanSLParams`), and a profile it doesn
 and no profile, native stops with a fatal error ("SGFMetadata is required … but was not initialized"); the browser
 engine refuses that query instead, with the same message, and goes on.
 
+**Built (2026-12-02):** `humanSLProfile` read as KataGo reads it; `Search` takes a second network (`HumanNetwork`) that
+evaluates the root, with its own cache and symmetries, at the same time as the main network; a network with metadata
+inputs gets the profile's inputs wherever it is used, the human network alone included; the analysis engine takes the
+human network as `human`, reports native's human outputs, both networks in `query_models`, and native's refusals and
+startup warnings (`docs/OPEN-QUESTIONS.md`, section 64). Found while comparing with native: KataGo gives a network with
+metadata inputs no policy optimism (`NNEvaluator::evaluate`); with it, policies were off by up to 9e-4. On the
+reference pass, the engine matches native's analyses for all 17 of step 1's queries without the human search settings
+(gated, about 6 minutes). CI checks the outputs, refusals, caching and shared batches with the hand-made encoder.
+
 ## Step 5: The human search settings
 
 **Builds**, **Proposed:** the six exploration settings, the two exploration constants and the three play-selection
