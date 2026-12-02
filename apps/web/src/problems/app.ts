@@ -10,6 +10,8 @@
 // - **The problem panel:** where the problem is in its set, who plays, the goal, how the file marks its answers when it
 //   can't judge them, what happened to the try with the file's comment, Try again, Hint, Solution, Previous and Next
 //   problem, and the log of tries.
+// - **Progress** (step 5; progress.ts): each problem's tries are kept in the settings folder, so a problem shows its log
+//   and status in any set and on any visit, and Next problem goes to the next one not yet solved.
 // - **Between visits:** `snapshot` gives the set's path, the problem shown, and its tries and log; a `change` event
 //   follows every change worth saving.
 import { type FileEntry, OpfsFileStore, nameOf, parentOf } from '@stonemind/files';
@@ -21,7 +23,8 @@ import { loadCatalog, walk } from '../files/catalog.js';
 import { evaluateKind } from '../files/kinds.js';
 import type { TerritoryView } from '../panels/territory.js';
 import { refusedText } from '../play/words.js';
-import { placeText, setName, stateText, toPlayText, tryText } from './words.js';
+import { type Progress, type ProblemStatus, emptyProgress, loadProgress, nextUnsolved, problemKey, statusOf, updateProgress, withCounts, withTries } from './progress.js';
+import { placeText, setName, stateText, statusText, toPlayText, tryText } from './words.js';
 
 /** A Problems workspace as JSON data, saved between visits. */
 export interface SavedProblems {
@@ -58,6 +61,7 @@ const EMPTY_BOARD = Board.empty(19, 19);
 interface Parts {
   readonly title: HTMLElement;
   readonly place: HTMLElement;
+  readonly progress: HTMLElement;
   readonly toPlay: HTMLElement;
   readonly goal: HTMLElement;
   readonly answers: HTMLElement;
@@ -84,6 +88,8 @@ export class ProblemsSession extends EventTarget {
   #items: Item[] = [];
   #at = 0;
   #problem: ProblemSession | null = null;
+  /** Every problem's tries, as last read or written. */
+  #progress: Progress = emptyProgress();
   /** The area a hint shows, until the try ends or another starts. */
   #hint: Region | null = null;
   #marked: Point | null = null;
@@ -196,11 +202,15 @@ export class ProblemsSession extends EventTarget {
         files.sort((a, b) => a.localeCompare(b));
       }
       const items: Item[] = [];
+      const counts: Record<string, number> = {};
       for (const file of files) {
         const text = decodeSgf(new Uint8Array(await (await store.read(file)).arrayBuffer())).text;
-        for (const problem of readProblems(parseSgf(text).trees)) items.push({ path: file, problem });
+        const read = readProblems(parseSgf(text).trees);
+        counts[file] = read.length;
+        for (const problem of read) items.push({ path: file, problem });
       }
       if (!items.length) throw new Error(stat.kind === 'directory' ? 'no problems are in it' : 'no problem could be read from it: it sets up no stones');
+      this.#progress = await this.#saveProgress((p) => withCounts(p, counts), await loadProgress(store).catch(() => emptyProgress()));
       if (this.#disposed) return;
       this.#items = items;
       this.#error = '';
@@ -216,14 +226,42 @@ export class ProblemsSession extends EventTarget {
     }
   }
 
-  /** Shows a problem of the set, with its saved tries if given (and readable), else afresh. */
+  /** A problem's key in the progress file. */
+  #key(at: number): string {
+    const { path, problem } = this.#items[at]!;
+    return problemKey(path, problem.tree, problem.route);
+  }
+
+  #status(at: number): ProblemStatus {
+    return statusOf(this.#progress, this.#key(at));
+  }
+
+  /**
+   * Changes the progress file, and gives what it holds after; if it can't be written (storage unavailable), the change
+   * is kept for this visit.
+   */
+  async #saveProgress(change: (p: Progress) => Progress, now: Progress = this.#progress): Promise<Progress> {
+    try {
+      return await updateProgress(await this.#openStore(), change);
+    } catch (e) {
+      console.warn('Problems’ progress couldn’t be saved', e);
+      return change(now);
+    }
+  }
+
+  /**
+   * Shows a problem of the set: with its saved tries if given (and readable), else afresh, with the log of its tries on
+   * earlier visits.
+   */
   #show(at: number, saved?: unknown): void {
     const item = this.#items[at]!;
+    const fresh = new ProblemSession(item.problem);
+    const log = this.#progress.problems[this.#key(at)]?.tries ?? [];
     let session: ProblemSession;
     try {
-      session = saved === undefined ? new ProblemSession(item.problem) : ProblemSession.restore(item.problem, saved);
+      session = ProblemSession.restore(item.problem, saved ?? { tries: fresh.tries.toJSON(), log });
     } catch {
-      session = new ProblemSession(item.problem);
+      session = fresh;
     }
     this.#at = at;
     this.#problem = session;
@@ -232,7 +270,15 @@ export class ProblemsSession extends EventTarget {
     this.#parts = null;
     session.tries.addEventListener('current', () => this.#changed());
     session.tries.addEventListener('tree', () => this.#changed());
-    session.addEventListener('log', () => this.#changed());
+    session.addEventListener('log', () => {
+      const key = this.#key(at);
+      const tries = session.log;
+      this.#changed();
+      void this.#saveProgress((p) => withTries(p, key, tries)).then((p) => {
+        this.#progress = p;
+        if (!this.#disposed) this.#draw();
+      });
+    });
     this.#view.configure({ label: `Go board, ${item.problem.size.width} by ${item.problem.size.height}, cropped to the problem`, region: session.region });
     this.#draw();
     this.dispatchEvent(new Event('change'));
@@ -277,9 +323,16 @@ export class ProblemsSession extends EventTarget {
     this.#draw();
   }
 
+  /** The problem Next problem goes to: the next one not yet solved, or with every other solved, the next in order. */
+  #nextAt(): number | undefined {
+    const statuses = this.#items.map((_, i) => this.#status(i));
+    const next = nextUnsolved(statuses, this.#at) ?? this.#at + 1;
+    return next < this.#items.length && next !== this.#at ? next : undefined;
+  }
+
   #step(by: 1 | -1): void {
-    const at = this.#at + by;
-    if (at < 0 || at >= this.#items.length) return;
+    const at = by === 1 ? this.#nextAt() : this.#at - 1;
+    if (at === undefined || at < 0 || at >= this.#items.length) return;
     this.#show(at);
   }
 
@@ -342,7 +395,9 @@ export class ProblemsSession extends EventTarget {
     const item = this.#items[this.#at]!;
     const folder = this.#items.some((i) => i.path !== item.path);
     parts.title.textContent = this.name;
-    parts.place.textContent = placeText(this.#at, this.#items.length, folder ? item.path : null);
+    parts.place.textContent = `${placeText(this.#at, this.#items.length, folder ? item.path : null)} · ${statusText(this.#status(this.#at))}`;
+    const solved = this.#items.filter((_, i) => this.#status(i) === 'solved').length;
+    parts.progress.textContent = `${solved} of ${this.#items.length} solved in this set.`;
     parts.toPlay.textContent = toPlayText(problem);
     parts.goal.textContent = problem.goal ?? '';
     parts.goal.hidden = problem.goal === undefined;
@@ -362,7 +417,7 @@ export class ProblemsSession extends EventTarget {
     parts.hintButton.disabled = !p.judged || !!this.#hint || tries.current !== tries.index.root;
     parts.solution.disabled = !p.judged || state.status === 'solved';
     parts.previous.disabled = this.#at === 0;
-    parts.next.disabled = this.#at >= this.#items.length - 1;
+    parts.next.disabled = this.#nextAt() === undefined;
     parts.log.replaceChildren(...p.log.map((entry) => el('li', {}, tryText(entry, problem.size.height))));
     parts.log.hidden = !p.log.length;
     parts.logNote.hidden = p.log.length > 0;
@@ -378,6 +433,7 @@ export class ProblemsSession extends EventTarget {
     const parts: Parts = {
       title: el('h3', { className: 'review-title' }),
       place: el('p', { className: 'review-note' }),
+      progress: el('p', { className: 'review-note' }),
       toPlay: el('p', { className: 'problems-to-play' }),
       goal: el('p', { className: 'review-comment' }),
       answers: el('p', { className: 'review-note' }),
@@ -404,7 +460,7 @@ export class ProblemsSession extends EventTarget {
     const logHeading = el('h4', { className: 'problems-log-title' }, 'Tries');
     this.panel.replaceChildren(
       el('div', { className: 'review-side' },
-        parts.title, parts.place, parts.toPlay, parts.goal, parts.answers, outcome, parts.error, actions, moves,
+        parts.title, parts.place, parts.progress, parts.toPlay, parts.goal, parts.answers, outcome, parts.error, actions, moves,
         el('section', { className: 'problems-tries' }, logHeading, parts.log, parts.logNote)),
     );
     return parts;

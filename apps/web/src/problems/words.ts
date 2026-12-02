@@ -4,6 +4,7 @@ import { nameOf } from '@stonemind/files';
 import { pointName } from '@stonemind/goban';
 import type { ProblemState, ProblemTry } from '@stonemind/session';
 import type { SgfProblem } from '@stonemind/sgf';
+import type { ProblemStatus } from './progress.js';
 
 /** The workspace's name: the set's file without `.sgf`, or its folder's name. */
 export function setName(path: string): string {
@@ -46,4 +47,9 @@ export function tryText(t: ProblemTry, height: number): string {
 /** Where the problem shown is in its set: "Problem 3 of 12", with its file when the set is a folder. */
 export function placeText(at: number, count: number, file: string | null): string {
   return `Problem ${at + 1} of ${count}${file ? ` · ${nameOf(file)}` : ''}`;
+}
+
+/** A problem's status, in words. */
+export function statusText(status: ProblemStatus): string {
+  return status === 'solved' ? 'Solved' : status === 'tried' ? 'Not solved yet' : 'Not tried';
 }

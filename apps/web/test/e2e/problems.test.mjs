@@ -1,7 +1,8 @@
-// Problems in real browsers, with Playwright (build plan, Milestone 6, step 4): a folder of problems opened from Files,
-// the board cropped to the problem, a wrong answer answered with the file's refutation, Try again, Hint, a right answer,
-// the tries in the game tree, Solution, Next problem, a file with no answers, the workspace back after a reload, and a
-// set chosen from Problems' own list. The problems are written for the test.
+// Problems in real browsers, with Playwright (build plan, Milestone 6, steps 4 and 5): a folder of problems opened from
+// Files, the board cropped to the problem, a wrong answer answered with the file's refutation, Try again, Hint, a right
+// answer, the tries in the game tree, Solution, Next problem, a file with no answers, the workspace back after a reload,
+// progress through the set kept and shown in Files, and a set chosen from Problems' own list. The problems are written
+// for the test.
 //
 //   npm run e2e -w @stonemind/web                      # Chromium
 //   BROWSERS=chromium,firefox,webkit npm run e2e -w @stonemind/web   # as CI runs it
@@ -78,7 +79,7 @@ for (const name of BROWSERS) {
     };
     const tries = (page) => panel(page).locator('.problems-log li').allTextContents();
 
-    test('a folder of problems from Files: wrong and right answers, Try again, Hint, Solution, Next problem, and back after a reload', async () => {
+    test('a folder of problems from Files: wrong and right answers, Try again, Hint, Solution, Next problem, back after a reload, and progress kept', async () => {
       const { page, errors } = await open({ 'set/one.sgf': ONE, 'set/two.sgf': TWO });
       await (await appsBar(page)).getByRole('button', { name: 'Files' }).click();
       const files = page.locator('.sheet[data-app="files"]');
@@ -129,10 +130,12 @@ for (const name of BROWSERS) {
       await panel(page).getByRole('button', { name: 'Solution' }).click();
       await state(page, 'Solved.');
       assert.equal((await tries(page)).at(-1), 'Solution shown: Black D16, White E15, Black F14');
+      await panel(page).getByText('Problem 1 of 3 · one.sgf · Solved').waitFor();
+      await panel(page).getByText('1 of 3 solved in this set.').waitFor();
 
       // The next problem: the first of two in one file, with no answers, played freely.
       await panel(page).getByRole('button', { name: 'Next problem' }).click();
-      await panel(page).getByText('Problem 2 of 3 · two.sgf').waitFor();
+      await panel(page).getByText('Problem 2 of 3 · two.sgf · Not tried').waitFor();
       await panel(page).getByText('White to play.').waitFor();
       await panel(page).getByText('The file gives no answers to this problem.').waitFor();
       assert.equal(await panel(page).getByRole('button', { name: 'Solution' }).isDisabled(), true);
@@ -145,6 +148,26 @@ for (const name of BROWSERS) {
       await page.reload();
       await panel(page).getByText('Problem 2 of 3 · two.sgf').waitFor();
       await shown(page).getByRole('listbox', { name: 'Game tree' }).getByRole('option', { name: 'Move 1, White Q3' }).waitFor();
+
+      // Progress kept: the first problem is solved, with its tries; Next problem skips it, going round.
+      await panel(page).getByRole('button', { name: 'Previous problem' }).click();
+      await panel(page).getByText('Problem 1 of 3 · one.sgf · Solved').waitFor();
+      assert.equal((await tries(page)).length, 3);
+      await panel(page).getByRole('button', { name: 'Next problem' }).click();
+      await panel(page).getByText('Problem 2 of 3').waitFor();
+      await panel(page).getByRole('button', { name: 'Next problem' }).click();
+      await panel(page).getByText('Problem 3 of 3').waitFor();
+      await panel(page).getByRole('button', { name: 'Next problem' }).click();
+      await panel(page).getByText('Problem 2 of 3').waitFor();
+
+      // Files shows a problem file's progress.
+      await (await appsBar(page)).getByRole('button', { name: 'Files' }).click();
+      const sheet = page.locator('.sheet[data-app="files"]');
+      await sheet.getByRole('button', { name: 'Folder set', exact: true }).dblclick();
+      await sheet.getByRole('button', { name: 'File one.sgf', exact: true }).click();
+      await sheet.locator('.files-details dd', { hasText: /^1 of 1 solved$/ }).waitFor();
+      await sheet.getByRole('button', { name: 'File two.sgf', exact: true }).click();
+      await sheet.locator('.files-details dd', { hasText: /^0 of 2 solved$/ }).waitFor();
 
       // Problems from the Apps bar lists Files' problems: one file chosen.
       await (await appsBar(page)).getByRole('button', { name: 'Problems' }).click();

@@ -231,6 +231,11 @@ the player's tries ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 59 a
 - **The starting preset:** the goban, with the problem panel above and the game tree and notes as tabs below, beside
   it; "Problem below" puts them under the board. The game tree shows the tries, never the answers.
 - **Between visits:** the set, the problem shown, and its tries and log come back with the workspace.
+- **Progress** (step 5; `src/problems/progress.ts`): every problem's tries are kept in
+  `/settings/problems-progress.json` (the owner's decision, 2026-12-02), so a problem shows its status (solved, not
+  solved yet, not tried) and its log in any set and on any visit. The panel says how many of the set are solved, and
+  Next problem goes to the next one not yet solved, going round. Files' details for a problem file say how many of its
+  problems are solved.
 
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
 KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
@@ -305,7 +310,7 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
   says about the move shown, and the file's text on Save) is free of the DOM.
 - `src/problems/`: Problems. `app.ts` is a workspace's session, with its two panels; `words.ts` (what the problem panel
-  says) is free of the DOM.
+  says) and `progress.ts` (progress through sets, and its file) are free of the DOM.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
