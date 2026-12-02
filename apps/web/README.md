@@ -106,7 +106,8 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
 - **The sidebar** has the filters and this browser's storage: space used of the quota, whether the
   browser keeps the files, and a **Keep my files** button that asks it to.
 - **A file's kind is worked out from its name and content** when it is imported, never from what is on screen: an SGF
-  naming players (PB, PW) or a result (RE) is a game, one that only sets up stones (AB, AW) is a problem; a `.bin.gz` or
+  naming players (PB, PW) or a result (RE) is a game, one that only sets up stones (AB, AW) is a problem, and so is
+  one whose root's children each set up stones (a set of problems, read from the whole file); a `.bin.gz` or
   `.txt.gz` that starts like a KataGo model is a network; a `.cfg` of `key = value` lines with KataGo settings is a
   config. Anything else is refused, with a message saying which kinds Files takes. The player can change a game to a
   problem and back in the inspector. Kinds are kept in `/.stonemind/catalog.json` (docs/OPEN-QUESTIONS.md, 20).

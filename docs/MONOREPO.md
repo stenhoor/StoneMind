@@ -67,7 +67,7 @@ from the root builds dependencies before dependents.
 | `@stonemind/brand` | Brand (CSS, JSON, SVG) | npm package; files copied unchanged by apps | none | engine-bench, web; goban (dev only: its tests); planned: site |
 | `@stonemind/domain` | Library (types, and the constant lists the ontology's checks use) | npm package | none | ontology, provider-sdk |
 | `@stonemind/rules` | Library (the rules kit: data + mappings) | npm package; loaded in pages without a bundler | none | sgf, goban, history, web |
-| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); history (reading a record's line); session (the game tree); goban (dev only: its golden capture script) |
+| `@stonemind/sgf` | Library (the SGF kit: reading and writing SGF, game info, problems and their answers) | npm package; loaded in pages through an import map (it imports `@stonemind/rules`) | rules | web (Files: game or problem); history (reading a record's line); session (the game tree); goban (dev only: its golden capture script) |
 | `@stonemind/storage` | Library (ports) | npm package | none | files; planned: Smaltworks adapter, engines |
 | `@stonemind/files` | Library (the file kit) | npm package; loaded in pages without a bundler | storage (types only); dev only: playwright 1.65.0 | web |
 | `@stonemind/tree` | Library (the tree kit: navigation, the lane layout, and `<sm-game-tree>`, which draws it; no Go knowledge) | npm package, with `tree.css`; loaded in pages without a bundler | none (dev: brand, playwright) | session (navigating the game tree); web (the game tree panel) |

@@ -83,6 +83,10 @@ read says so. `sgfKind`'s rule is refined if step 1 shows problems it misses.
 **Tests:** `node --test` on problems we write in each convention: right and wrong lines, the goal, the player to move,
 and files whose answers can't be read.
 
+**Built (2026-12-02):** `readProblems(trees)` and `isProblemSet(root)` in the SGF kit, as above, reading every problem
+in a file, not one root; `sgfKind` and Files take a root whose children each set up stones as a set of problems.
+Decisions in OPEN-QUESTIONS 58. 7 node tests in the SGF kit, 1 in the app.
+
 ## Step 3: A problem being solved (no DOM)
 
 **Builds**, **Proposed:** a problem session, on the game session: the player plays; a move in the answer tree is

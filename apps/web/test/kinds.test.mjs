@@ -25,6 +25,16 @@ test('an SGF with neither is a game', async () => {
   assert.equal((await evaluateKind('g.sgf', blob('(;GM[1]SZ[19];B[pd];W[dp])'))).kind, 'game');
 });
 
+test('a set of problems in the root\'s children is a problem, read from the whole file, even past 64 KB', async () => {
+  const set = (intro) => `(;GM[1]SZ[19]C[${intro}](;PL[W]AB[aa]AW[ba])(;PL[B]AB[ab]AW[bb]))`;
+  const r = await evaluateKind('classic.sgf', blob(set('Two problems')));
+  assert.equal(r.kind, 'problem');
+  assert.match(r.why, /holds 2 problems/);
+  assert.equal((await evaluateKind('long.sgf', blob(set('x'.repeat(100 * 1024))))).kind, 'problem');
+  // A file whose later part can't be read is judged from its root alone.
+  assert.equal((await evaluateKind('cut.sgf', blob('(;GM[1]SZ[19](;AB[aa])(;AB[bb'))).kind, 'game');
+});
+
 test('the root node\'s properties are read: PB inside another name, in a comment or in a later node does not count', async () => {
   for (const text of ['(;GM[1]XPB[x]AB[aa])', '(;GM[1]C[PB[someone\\]]AB[aa])', '(;GM[1]AB[aa];PB[later])']) {
     assert.equal((await evaluateKind('p.sgf', blob(text))).kind, 'problem', text);

@@ -1073,3 +1073,29 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   panel, when it comes back, doesn't have it.
 - **Which StoneMind tab** a panel's tab follows: the one that opened it, by an id kept in that tab's
   `sessionStorage`, so it survives a reload. A duplicated StoneMind tab copies that id; then both would answer.
+
+## 58. Reading problems: what step 2 decides (packages/sgf and apps/web, Milestone 6 step 2)
+
+Decided in the code, where the Milestone 6 plan and `docs/reports/problem-sources.md` leave it open:
+- **A whole file, not one root:** `readProblems(trees)` gives every problem in a file, with which game tree it's in and
+  where in it (`[]` for the root, `[i]` for the root's child), so a set in one file and several files read the same.
+- **A set of problems in one file** is a root that sets up no stones, each of whose children does (at least one). A
+  root with one child that doesn't is not a set. `sgfKind` uses the same rule, after players, results and the root's
+  own stones. Files reads only a file's first node, so when that node names no players or result and sets up no
+  stones, it reads the whole file to look at the children; if the rest can't be read, the root alone decides.
+- **The convention is worked out for each problem,** from its answers' comments: `RIGHT` (as a word, in capitals) wins
+  over a comment starting "Correct" (any case; "Incorrect" doesn't count). No moves is no answers; moves with neither
+  mark can't be read, and every move is marked unknown rather than guessed.
+- **A node solves the problem where its comment carries the mark,** even if moves follow it. A node is on a right line
+  if it solves or a node after it does; every other node is wrong, whoever moves last (24 of the 337 unmarked lines in
+  the GoGameGuru problems read end with the solver's own move).
+- **goproblems.com's other markers:** `NOTTHIS` and `FORCE` are taken out of comments with `RIGHT`, and need nothing
+  else: a `NOTTHIS` line isn't marked right, so it's wrong, and a move the file has no answer for is wrong in every
+  problem (the owner's decision, 2026-12-02), which is what `FORCE` asks.
+- **Who plays:** `PL`, else the first move in the answers, else the comment ("Black to play", "white to live", and
+  other "to …" goals); absent if none says.
+- **The position** is the setup (`AB`, `AW`, `AE`) of the problem's node and every node above it, on the root's board
+  size (19×19 if `SZ` is absent or can't be read). Setup in an answer node is part of the answers, not the position.
+- **Comments are given decoded and trimmed,** markers taken out, absent when empty.
+
+Interim: `packages/sgf/src/problem.ts`, `packages/sgf/src/kind.ts`, `apps/web/src/files/kinds.ts`.
