@@ -1170,3 +1170,11 @@ a JSON file in the settings folder):
   read the file; before that, how many are solved, or "Not tried in Problems".
 
 Interim: `apps/web/src/problems/progress.ts`, `apps/web/src/problems/app.ts`, `apps/web/src/files/view.ts`.
+
+## 62. Which Node runs the project (the owner's decision, 2026-12-02)
+
+Node 26: `.nvmrc` (which CI and the Pages deploy read) and every package's `engines` (`>=26`). Until now it was Node 22,
+a default set when the monorepo began without being asked for. CI on Node 22 and development on Node 26 had drifted
+apart: a test relying on `navigator.locks`, which Node 22 lacks, passed locally and failed in CI (#199). Code that was
+written around Node 22's gaps (`Float16Array` in `engine-webgpu/src/gpu/f16.ts`; the fallback without Web Locks in
+`apps/web/src/problems/progress.ts`) stays: it works on Node 26 too. Node 20 stays ruled out.

@@ -65,7 +65,7 @@ package.json, version, README, build and tests. All interdependencies are docume
 
 ## Getting started
 
-Requires Node.js 20+ (see `.nvmrc`).
+Requires Node.js 26 or newer (see `.nvmrc`).
 
 ```bash
 npm install
