@@ -353,10 +353,11 @@ export class AnalysisPanel {
       this.#graph.replaceChildren();
       return;
     }
-    // Drawn again for the move shown: the graph keeps the focus if it had it.
+    // Drawn again for the move shown: the graph keeps the focus if it had it. It is in the same place, so the panel
+    // isn't scrolled to it.
     const focused = this.#graph.contains(document.activeElement);
     this.#graph.replaceChildren(this.#chart(got, review.nodes, s));
-    if (focused) this.#graph.querySelector<SVGElement>('.chart-svg')?.focus();
+    if (focused) this.#graph.querySelector<SVGElement>('.chart-svg')?.focus({ preventScroll: true });
   }
 
   /**

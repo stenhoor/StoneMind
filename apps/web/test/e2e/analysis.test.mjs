@@ -115,9 +115,10 @@ for (const name of BROWSERS) {
       await page.keyboard.press('ArrowLeft');
       await moveIs(page, 'Move 2: White G3');
       assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'slider', 'the graph keeps the focus');
+      // Left of the first move's place (the divider between tiles is at the very edge). The position is taken when
+      // clicking, after any scrolling.
       const box = await graph.boundingBox();
-      // Left of the first move's place (the divider between tiles is at the very edge).
-      await page.mouse.click(box.x + 12, box.y + box.height / 2);
+      await graph.click({ position: { x: 12, y: box.height / 2 } });
       await moveIs(page, 'The start');
       assert.equal(await analysis(page).getByRole('button', { name: 'Review again' }).count(), 1);
       // Its numbers as a table.
