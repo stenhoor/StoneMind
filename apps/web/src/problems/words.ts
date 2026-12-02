@@ -53,3 +53,8 @@ export function placeText(at: number, count: number, file: string | null): strin
 export function statusText(status: ProblemStatus): string {
   return status === 'solved' ? 'Solved' : status === 'tried' ? 'Not solved yet' : 'Not tried';
 }
+
+/** Paths in order, numbers by value: ggg-easy-9 before ggg-easy-10, and ggg-easy-99 before ggg-easy-100. */
+export function byPath(a: string, b: string): number {
+  return a.localeCompare(b, 'en', { numeric: true });
+}

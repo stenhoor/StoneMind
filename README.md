@@ -55,6 +55,7 @@ package.json, version, README, build and tests. All interdependencies are docume
 | [`packages/tree`](packages/tree) | The tree kit: navigation over any tree (parent, children, variations, main line, path) and the lane layout for drawing it |
 | [`packages/goban`](packages/goban) | The goban kit: the board's logic (stones, captures, the ko point, suicide and setup, under a rule set), checked against native KataGo, and its drawing in SVG |
 | [`packages/history`](packages/history) | The history kit: a game's positions along a line of play, with superko, passes, the end of the game and the button, checked against native KataGo, a record's line read from SGF, and counting at the end |
+| [`packages/problems-gogameguru`](packages/problems-gogameguru) | The starter set of problems: Go Game Guru's Weekly Go Problems, under their own licence (CC BY-NC-SA 4.0) |
 | [`packages/storage`](packages/storage) | Storage ports (Smaltworks/OPFS adapter planned) |
 | [`packages/ontology`](packages/ontology) | Ontology seed data, style dimensions, validation |
 | [`packages/provider-sdk`](packages/provider-sdk) | Provider/plugin contracts and consent-enforcing registry |
@@ -83,4 +84,5 @@ To work on a single sub-project, `cd packages/<name>` and run the same scripts t
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). One part is not: `packages/problems-gogameguru`, the starter set of problems, is Go Game
+Guru's Weekly Go Problems under their own licence, CC BY-NC-SA 4.0 (non-commercial); see its README.

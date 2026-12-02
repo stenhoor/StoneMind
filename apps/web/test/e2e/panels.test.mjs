@@ -80,8 +80,9 @@ for (const name of BROWSERS) {
 
       // Play: each gets a tile of its own, below the one used last (never the goban's), and takes the focus (step 5b).
       await openApp(page, 'Play');
-      assert.equal(await (await appsBar(page)).getByRole('button', { name: 'Notes' }).getAttribute('aria-disabled'), null);
-      assert.equal(await page.locator('#apps-panels-note').isHidden(), true);
+      // The Apps bar's panel tiles are enabled once the workspace opens: waited for, as the bar updates after it.
+      await (await appsBar(page)).locator('[data-panel="notes"]:not([aria-disabled])').waitFor();
+      await page.locator('#apps-panels-note').waitFor({ state: 'hidden' });
       for (const p of PANELS) {
         await openApp(page, p);
         assert.equal(await page.locator('#bar-apps').isHidden(), true, 'the workspace takes the screen');

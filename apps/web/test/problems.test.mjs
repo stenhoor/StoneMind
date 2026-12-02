@@ -1,7 +1,7 @@
 // What the problem panel says (src/problems/words.ts), on the built module (Milestone 6, step 4).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeText, setName, stateText, toPlayText, tryText } from '../dist/js/problems/words.js';
+import { byPath, placeText, setName, stateText, toPlayText, tryText } from '../dist/js/problems/words.js';
 
 test('the set\'s name, who plays, and where the problem is', () => {
   assert.equal(setName('/Tsumego/corner.sgf'), 'corner');
@@ -25,4 +25,9 @@ test('a try in the log: its outcome, a hint, and its moves by name', () => {
   const moves = [{ colour: 'B', at: { x: 3, y: 3 } }, { colour: 'W', at: 'pass' }];
   assert.equal(tryText({ moves, outcome: 'failed', hint: true }, 19), 'Wrong, with a hint: Black D16, White passes');
   assert.equal(tryText({ moves: moves.slice(0, 1), outcome: 'shown', hint: false }, 9), 'Solution shown: Black D6');
+});
+
+test('a set\'s files in order of number, not of letters', () => {
+  const paths = ['/s/ggg-easy-100.sgf', '/s/ggg-easy-11.sgf', '/s/ggg-easy-02.sgf', '/s/ggg-easy-9.sgf', '/a/1.sgf'];
+  assert.deepEqual(paths.sort(byPath), ['/a/1.sgf', '/s/ggg-easy-02.sgf', '/s/ggg-easy-9.sgf', '/s/ggg-easy-11.sgf', '/s/ggg-easy-100.sgf']);
 });

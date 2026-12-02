@@ -1178,3 +1178,31 @@ a default set when the monorepo began without being asked for. CI on Node 22 and
 apart: a test relying on `navigator.locks`, which Node 22 lacks, passed locally and failed in CI (#199). Code that was
 written around Node 22's gaps (`Float16Array` in `engine-webgpu/src/gpu/f16.ts`; the fallback without Web Locks in
 `apps/web/src/problems/progress.ts`) stays: it works on Node 26 too. Node 20 stays ruled out.
+
+## 63. The starter set of problems: what step 6 decides (packages/problems-gogameguru, apps/web, Milestone 6 step 6)
+
+The owner decided (2026-12-02) that the set is Go Game Guru's Weekly Go Problems, all 420, in a package of its own
+under its own licence (CC BY-NC-SA 4.0), copied into Files when the player asks. Decided in the code:
+- **Two files changed so every problem reads,** listed in the package's README as the licence asks:
+  `ggg-intermediate-50` had a stray `)` after its game tree, which the SGF kit refuses; `ggg-intermediate-138` had an
+  SGF editor's default player names (`PW[White]PB[Black]`), which made Files call it a game. The SGF kit is unchanged:
+  ignoring default names would turn handicap games saved without names into problems. A player who imports Go Game
+  Guru's own files meets the same two.
+- **Left out:** the repository's EPS diagrams, template and scripts, and its two problems in `other/`, which aren't in
+  the graded set.
+- **The site serves the set as one file** (`starter/gogameguru.json`, 547 KB), fetched only when the player adds it, with
+  the licence beside it. The site's unlisted preview on GitHub Pages serves it too, which the licence allows with
+  credit.
+- **The copy in Files:** a folder "GoGameGuru problems" with "1 Easy", "2 Intermediate" and "3 Hard" (numbered so the
+  whole folder goes from easy to hard), and a README.txt with the credit, source, licence and changes, so they travel
+  with the copy. Adding it again writes only the files missing; the player's changes stay.
+- **Where it's offered:** Problems' chooser, with the credit and a link to the licence, while the folder isn't in Files;
+  Files' File menu ("Add the starter problems") always. After adding from Problems, the whole set opens. About names the
+  set's licence.
+- **A set's files are in order of number,** not of letters (ggg-easy-9 before ggg-easy-10), and the chooser lists every
+  folder that holds problem files at any depth, so a folder of folders can be chosen.
+- **Many files added at once** refresh Files and the chooser a few times, not once a file: a change during a refresh
+  queues one more. Files then says what an import or the starter set added only once the list shows those files, since
+  a refresh under way when they were written may draw before them.
+
+Interim: `packages/problems-gogameguru/`, `apps/web/src/problems/starter.ts`, `apps/web/src/files/coalesce.ts`.
