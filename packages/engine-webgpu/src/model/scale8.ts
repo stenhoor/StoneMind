@@ -103,13 +103,11 @@ export function scale8Applies(model: ModelDesc): boolean {
 
 /**
  * A copy of the model with KataGo's scale8 transform applied.
- * @throws Error for models KataGo would refuse it for (RMSNorm trunk, SiLU), or with an SGF metadata encoder
- * (not supported by this engine).
+ * @throws Error for models KataGo would refuse it for (RMSNorm trunk, SiLU).
  */
 export function applyScale8(model: ModelDesc): ModelDesc {
   const t = model.trunk;
   if (t.trunkNormKind !== 0) throw new Error('scale8 is not defined for a trunk without batch norm (as in KataGo)');
-  if (t.sgfMetadataEncoder) throw new Error('models with an SGF metadata encoder are not supported yet');
   const p = model.policyHead;
   const v = model.valueHead;
   return {
@@ -119,6 +117,8 @@ export function applyScale8(model: ModelDesc): ModelDesc {
       ...t,
       initialConv: convOutputs(t.initialConv),
       initialMatMul: matMulOutputs(t.initialMatMul),
+      // As KataGo's TrunkDesc::applyScale8ToReduceActivations: the metadata encoder's last layer feeds the trunk too.
+      sgfMetadataEncoder: t.sgfMetadataEncoder ? { ...t.sgfMetadataEncoder, mul3: matMulOutputs(t.sgfMetadataEncoder.mul3) } : null,
       blocks: t.blocks.map(block),
       trunkTipBN: bn(t.trunkTipBN),
       trunkTipActivation: act(t.trunkTipActivation),

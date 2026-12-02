@@ -1,9 +1,12 @@
 // The GPU check page's logic. The model comes from the file picker, or the `model` query parameter (a URL of the
 // .bin.gz), or else the test network. Goldens: the `golden` parameter, or else ../goldens/<model name>.json.
+// KataGo's human network (a metadata encoder) is checked with the profile in the `profile` parameter (default rank_5k),
+// against that profile's goldens; for any other network, the check also runs a hand-made encoder added to it.
 import {
   loadModel, encodePositionV7, gtpMove, forward, postProcess, requestEngineDevice, GpuNetwork, ACT, ACTIVATION_PROBE,
-  buildHistory, Search, PASS_LOC, reviewGame,
+  buildHistory, Search, PASS_LOC, reviewGame, parseHumanProfile, fillMetadataRow,
 } from '../../dist/index.js';
+import { withHandMadeEncoder } from './hand-made-encoder.js';
 import { runGemmBench } from './gemm-bench.js';
 import { runTransformBench } from './transform-bench.js';
 import { runDispatchBench } from './dispatch-bench.js';
@@ -13,6 +16,7 @@ import { runBudgetBench } from './budget-bench.js';
 const TOL = { prob: 2e-4, lead: 2e-3, policy: 2e-4, ownership: 2e-4 };
 
 const params = new URLSearchParams(location.search);
+const humanProfile = params.get('profile') ?? 'rank_5k';
 const modelUrl = params.get('model') ?? '../fixtures/g170-b6c96-s175395328-d26788732.bin.gz';
 // The plain-TypeScript reference is slow on big nets, so it runs by default only for the test network; ?reference=1
 // forces it. Native KataGo's goldens are the correctness check either way.
@@ -51,8 +55,9 @@ function compareGolden(got, want, size) {
   const near = (a, b, tol, what) => { if (!(Math.abs(a - b) <= tol)) fails.push(`${what} ${a} vs KataGo ${b}`); };
   near(got.whiteWinProb, want.whiteWin, TOL.prob, 'whiteWin');
   near(got.whiteLossProb, want.whiteLoss, TOL.prob, 'whiteLoss');
-  near(got.whiteLead, want.whiteLead, TOL.lead, 'whiteLead');
-  near(got.whiteScoreMean, want.whiteScoreSelfplay, TOL.lead, 'whiteScoreSelfplay');
+  // The human network's goldens (kata-raw-human-nn) give its score as whiteScore and no lead.
+  if ('whiteLead' in want) near(got.whiteLead, want.whiteLead, TOL.lead, 'whiteLead');
+  near(got.whiteScoreMean, want.whiteScoreSelfplay ?? want.whiteScore, TOL.lead, 'whiteScoreSelfplay');
   near(got.policy[size * size], want.policyPass, TOL.policy, 'policyPass');
   for (let i = 0; i < size * size; i++) {
     const p = want.policy[i];
@@ -98,12 +103,19 @@ export async function runCheck({ bench = false, batches = [1, 2, 4, 8, 16, 32, 6
   const positions = (await getJson('../goldens/positions.json')).positions;
   const goldenUrl = params.get('golden') ?? `../goldens/${model.name}.json`;
   report.goldenUrl = goldenUrl;
-  const golden = await fetch(goldenUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const fetched = await fetch(goldenUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // The human network's goldens hold one set of positions per profile.
+  const isHuman = Boolean(model.trunk.sgfMetadataEncoder);
+  const golden = fetched?.profiles ? (fetched.profiles.find((p) => p.profile === humanProfile) ?? null) : fetched;
+  if (isHuman) report.profile = humanProfile;
+  const profile = isHuman ? parseHumanProfile(humanProfile) : null;
+  if (isHuman && !profile) throw new Error(`the human network needs a profile, not ${JSON.stringify(humanProfile)}`);
 
   const cases = positions.map((position) => {
     const size = position.boardSize;
     const moves = position.moves.map(([color, loc]) => gtpMove(color, loc, size));
     const encoded = encodePositionV7({ xSize: size, ySize: size, rules: position.rules, komi: position.komi, moves }, model.preferPassAliveUnderSuicideRules);
+    if (profile) encoded.input = { ...encoded.input, meta: fillMetadataRow(profile, encoded.nextPlayer, size * size) };
     return { position, size, encoded };
   });
 
@@ -208,10 +220,57 @@ export async function runCheck({ bench = false, batches = [1, 2, 4, 8, 16, 32, 6
       step(`  FAILED: ${String(e?.message ?? e)}`);
     }
   }
+  if (!isHuman && !tune && !lost) {
+    step('checking a hand-made metadata encoder');
+    try {
+      report.metaEncoder = await checkMetaEncoder(engine, model, cases);
+    } catch (e) {
+      currentNet?.destroy();
+      currentNet = null;
+      report.metaEncoder = { ok: false, error: describeError(e) };
+    }
+    step(`metadata encoder ok: ${report.metaEncoder.ok}`);
+  }
   if (lost) report.deviceLost = lost;
   report.goldensCompared = Boolean(golden);
-  report.ok = Boolean(golden) && report.activations.ok && report.variants.every((v) => v.ok);
+  report.ok = Boolean(golden) && report.activations.ok && report.variants.every((v) => v.ok) && (report.metaEncoder?.ok ?? true);
   return report;
+}
+
+/**
+ * The metadata encoder's path on WebGPU, for a device with no human network to check: the network with a hand-made
+ * encoder added, on every case with a profile's inputs, against the reference forward pass of the same network, at
+ * the goldens' tolerances. In fp32, plain and with scale8 (which scales the encoder's last layer).
+ */
+async function checkMetaEncoder(engine, model, cases) {
+  const withEncoder = withHandMadeEncoder(model);
+  const profile = parseHumanProfile('rank_3k_1d');
+  const inputs = cases.map(({ encoded, size }) => ({ ...encoded.input, meta: fillMetadataRow(profile, encoded.nextPlayer, size * size) }));
+  const options = cases.map(({ encoded }) => ({ nextPlayer: encoded.nextPlayer, legal: encoded.legal, koRuleSimple: encoded.koRuleSimple, scoringTerritory: encoded.scoringTerritory }));
+  const want = inputs.map((input, i) => postProcess(withEncoder, forward(withEncoder, input), options[i]));
+  const plain = postProcess(model, forward(model, cases[0].encoded.input), options[0]);
+  const result = { ok: true, encoderChangesOutputs: maxAbsDiff(want[0].policy, plain.policy) > 0.01, variants: [] };
+  if (!result.encoderChangesOutputs) result.ok = false;
+  for (const variant of [{ winograd: true, fuse: true }, { winograd: true, fuse: true, scale8: true }]) {
+    const net = await GpuNetwork.create(engine, withEncoder, { ...variant, maxBatch: inputs.length });
+    currentNet = net;
+    const raw = await net.evaluate(inputs);
+    net.destroy();
+    currentNet = null;
+    const worst = { prob: 0, score: 0, policy: 0, ownership: 0 };
+    raw.forEach((r, i) => {
+      const got = postProcess(withEncoder, r, options[i]);
+      const w = want[i];
+      worst.prob = Math.max(worst.prob, Math.abs(got.whiteWinProb - w.whiteWinProb), Math.abs(got.whiteLossProb - w.whiteLossProb));
+      worst.score = Math.max(worst.score, Math.abs(got.whiteLead - w.whiteLead), Math.abs(got.whiteScoreMean - w.whiteScoreMean));
+      worst.policy = Math.max(worst.policy, maxAbsDiff(got.policy, w.policy));
+      worst.ownership = Math.max(worst.ownership, maxAbsDiff(got.whiteOwnership, w.whiteOwnership));
+    });
+    const ok = worst.prob <= TOL.prob && worst.score <= TOL.lead && worst.policy <= TOL.policy && worst.ownership <= TOL.ownership;
+    if (!ok) result.ok = false;
+    result.variants.push({ variant, ok, maxAbsDiffVsReference: worst });
+  }
+  return result;
 }
 
 /** Check one network variant (GpuNetwork options) on every case; optionally benchmark it. */
@@ -294,8 +353,8 @@ function katagoErrorStats(evaluated) {
     stats.winrateError.push(
       Math.abs(0.5 * (want.whiteWin - want.whiteLoss) - 0.5 * (got.whiteWinProb - got.whiteLossProb)) + Math.abs(baseNoResult - got.whiteNoResultProb),
     );
-    stats.leadError.push(Math.abs(want.whiteLead - got.whiteLead));
-    stats.scoreMeanError.push(Math.abs(want.whiteScoreSelfplay - got.whiteScoreMean));
+    if ('whiteLead' in want) stats.leadError.push(Math.abs(want.whiteLead - got.whiteLead));
+    stats.scoreMeanError.push(Math.abs((want.whiteScoreSelfplay ?? want.whiteScore) - got.whiteScoreMean));
     const base = [...want.policy.slice(0, area).map((p) => (p === null ? -1 : p)), want.policyPass];
     const other = Array.from(got.policy);
     let top = 0;
@@ -306,7 +365,8 @@ function katagoErrorStats(evaluated) {
     stats.policyKLDiv.push(kl);
     for (let i = 0; i < area; i++) stats.ownershipError.push(Math.abs(want.whiteOwnership[i] - got.whiteOwnership[i]));
   }
-  const sorted = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, [...v].sort((a, b) => a - b)]));
+  // A statistic the goldens can't give (the lead, for the human network's) is left out.
+  const sorted = Object.fromEntries(Object.entries(stats).filter(([, v]) => v.length > 0).map(([k, v]) => [k, [...v].sort((a, b) => a - b)]));
   const p99 = (v) => v[Math.floor(((v.length - 1) * 99) / 100)];
   const max = (v) => v[v.length - 1];
   const at = (pick) => Object.fromEntries(Object.entries(sorted).map(([k, v]) => [k, pick(v)]));
@@ -315,7 +375,7 @@ function katagoErrorStats(evaluated) {
   // KataGo's checks, as written: winrate, top-policy and ownership are compared in percent.
   const check = (q, wr, score, tpd, pkld, ownershipMult) => ({
     winrateError: 100 * q.winrateError / wr,
-    leadError: q.leadError / score,
+    ...('leadError' in q ? { leadError: q.leadError / score } : {}),
     scoreMeanError: q.scoreMeanError / score,
     topPolicyDiff: 100 * q.topPolicyDiff / tpd,
     policyKLDiv: q.policyKLDiv / pkld,

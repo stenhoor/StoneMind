@@ -50,8 +50,10 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   `SGFMetadata::getProfile` (`rank_20k` to `rank_9d`, `preaz_` the same, `rank_<b>_<w>`, `proyear_1800` to
   `proyear_2023`; unknown names refused with KataGo's message, and `""`, `_` and the two quote characters leave the
   profile unset), and `fillMetadataRow` its `fillMetadataRow`. The reference forward pass runs the network's metadata
-  encoder when its input has `meta`, and refuses a network with an encoder given none. The WebGPU network and the
-  search don't use the human network yet (steps 3 and 4 of `docs/StoneMind-App-Build-Plan-M7.md`).
+  encoder when its input has `meta`, and refuses a network with an encoder given none. The WebGPU network runs the
+  encoder too: its two hidden layers as matrix-vector products, the second written after each position's global
+  inputs, so that one matrix multiply adds both to the trunk; scale8 scales the encoder's last layer, as KataGo's does.
+  The search doesn't use the human network yet (step 4 of `docs/StoneMind-App-Build-Plan-M7.md`).
 - **Search** (`src/search/`): `Search`, an asynchronous port of the core of KataGo's search that keeps a batch of leaves
   in flight for the GPU with virtual losses, as KataGo's search threads do. It covers KataGo's PUCT (log-growing
   exploration constant, parent-utility-stdev factor), first-play urgency, win/loss and score utility (`scorevalue.ts`,
@@ -351,7 +353,11 @@ WebGPU network on the golden positions in one batch (each variant: Winograd fuse
 compares the post-processed results with native KataGo's (symmetry 0) at the goldens test's tolerances. It also
 evaluates the positions in three calls made at once (`maxInFlight` 2, so the third waits its turn) and requires
 exactly the batched call's outputs (`concurrentCallsMatchBatched`; a mismatch fails the variant). `--bench`
-adds evaluations per second by batch size.
+adds evaluations per second by batch size. For KataGo's human network, the positions get the metadata inputs of the
+`profile` page parameter (default `rank_5k`) and are compared with that profile's goldens
+(`--golden test/goldens/b18c384nbt-humanv0.json`). For any other network, the check also runs a hand-made metadata
+encoder added to it (`test/gpu/hand-made-encoder.js`) against the reference pass, plain and with scale8
+(`metaEncoder` in the report), so CI checks the encoder's path without the human network.
 
 ```bash
 npm run build -w @stonemind/engine-webgpu

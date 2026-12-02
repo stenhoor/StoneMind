@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { handMadeEncoder, withHandMadeEncoder } from './gpu/hand-made-encoder.js';
 import { HumanProfileError, encodePositionV7, evaluateWithSymmetry, fillMetadataRow, forward, gtpMove, loadModel, parseHumanProfile } from '../dist/index.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -39,26 +40,6 @@ test('profile names: KataGo\'s refusals, its unset names, and every input of the
 
 const b6 = await loadModel(new Uint8Array(readFileSync(here('./fixtures/g170-b6c96-s175395328-d26788732.bin.gz'))));
 const position = encodePositionV7({ xSize: 9, ySize: 9, rules: 'tromp-taylor', komi: 7.5, moves: [gtpMove('B', 'E5', 9), gtpMove('W', 'C3', 9)] });
-
-/** A small encoder: 192 → 5 (ReLU) → 4 (Mish) → the trunk's channels, with weights from a fixed sequence. */
-function handMadeEncoder(trunkChannels) {
-  let seed = 1;
-  const next = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 0.6;
-  const mat = (name, inChannels, outChannels) => ({ name, inChannels, outChannels, weights: Float32Array.from({ length: inChannels * outChannels }, next) });
-  const bias = (name, numChannels) => ({ name, numChannels, weights: Float32Array.from({ length: numChannels }, next) });
-  return {
-    name: 'hand-made',
-    metaEncoderVersion: 1,
-    numInputMetaChannels: 192,
-    mul1: mat('mul1', 192, 5),
-    bias1: bias('bias1', 5),
-    act1: { name: 'act1', activation: 'relu' },
-    mul2: mat('mul2', 5, 4),
-    bias2: bias('bias2', 4),
-    act2: { name: 'act2', activation: 'mish' },
-    mul3: mat('mul3', 4, trunkChannels),
-  };
-}
 
 test('the metadata encoder adds its output to the trunk as the global inputs do', () => {
   const encoder = handMadeEncoder(b6.trunk.trunkNumChannels);
@@ -95,7 +76,7 @@ test('the metadata encoder adds its output to the trunk as the global inputs do'
 });
 
 test('a network with an encoder needs the metadata inputs, and one without refuses them', () => {
-  const withEncoder = { ...b6, trunk: { ...b6.trunk, sgfMetadataEncoder: handMadeEncoder(b6.trunk.trunkNumChannels) } };
+  const withEncoder = withHandMadeEncoder(b6);
   assert.throws(() => forward(withEncoder, position.input), /needs the 192 metadata inputs/);
   assert.throws(() => forward(withEncoder, { ...position.input, meta: new Float32Array(10) }), /needs the 192 metadata inputs/);
   assert.throws(() => forward(b6, { ...position.input, meta: new Float32Array(192) }), /has no metadata input/);
