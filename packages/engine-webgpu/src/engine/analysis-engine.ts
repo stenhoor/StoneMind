@@ -355,7 +355,7 @@ export class KataGoAnalysisLines implements LineTransport {
 
   /** KataGo's `loadParams` lambda: the search parameters and reporting side a config gives. */
   #loadParams(config: Readonly<Record<string, string>>, defaultPerspective: Stone | null): LoadedParams {
-    const loaded = searchParamsFromConfig(config, { symmetry: this.#symmetry, analysisPVLen: this.#analysisPVLen });
+    const loaded = searchParamsFromConfig(config, { symmetry: this.#symmetry, analysisPVLen: this.#analysisPVLen }, { hasHumanModel: this.#human !== null });
     // KataGo requires numSearchThreads (getInt with no default).
     if (!has(config, 'numSearchThreads')) throw new ConfigValueError("Could not find key 'numSearchThreads'");
     const cfg = new Config(new Map(Object.entries(config)));

@@ -95,6 +95,11 @@ test('config values are read as KataGo reads them, with its dependent defaults',
 
 test('config values KataGo refuses, and settings for search features not ported', () => {
   assert.throws(() => searchParamsFromConfig({ cpuctExploration: '11' }), (e) => e instanceof ConfigValueError && /must be in the range 0 to 10/.test(e.message));
+  // Doubles in range messages as C++ writes them (KataGo's Global::doubleToString).
+  assert.throws(
+    () => searchParamsFromConfig({ cpuctUtilityStdevPrior: '0' }),
+    (e) => e.message === "Key 'cpuctUtilityStdevPrior' must be in the range 1e-08 to 10",
+  );
   assert.throws(() => searchParamsFromConfig({ cpuctExploration: '1.5x' }), ConfigValueError);
   assert.throws(() => searchParamsFromConfig({ useLcbForSelection: '1' }), ConfigValueError);
   assert.throws(() => searchParamsFromConfig({ graphSearchRepBound: '4.5' }), ConfigValueError);

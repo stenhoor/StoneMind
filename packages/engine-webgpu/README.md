@@ -53,8 +53,7 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   encoder when its input has `meta`, and refuses a network with an encoder given none. The WebGPU network runs the
   encoder too: its two hidden layers as matrix-vector products, the second written after each position's global
   inputs, so that one matrix multiply adds both to the trunk; scale8 scales the encoder's last layer, as KataGo's does.
-  The search and the analysis engine use it as KataGo does (below); its search settings (`humanSL*` other than the
-  profile) come in step 5 of `docs/StoneMind-App-Build-Plan-M7.md`.
+  The search and the analysis engine use it as KataGo does (below), with its search settings.
 - **Search** (`src/search/`): `Search`, an asynchronous port of the core of KataGo's search that keeps a batch of leaves
   in flight for the GPU with virtual losses, as KataGo's search threads do. It covers KataGo's PUCT (log-growing
   exploration constant, parent-utility-stdev factor), first-play urgency, win/loss and score utility (`scorevalue.ts`,
@@ -122,7 +121,14 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   evaluator does, a network with metadata inputs gets no policy optimism. As native, a
   query's profile is refused when no network uses one, and an unknown profile with KataGo's message; a query with no
   profile, when the only network needs one, is refused with native's message where native stops
-  (`docs/OPEN-QUESTIONS.md`, section 64). Native's startup warnings about the networks are in `startupWarnings`.
+  (`docs/OPEN-QUESTIONS.md`, section 64). Native's startup warnings about the networks are in `startupWarnings`. The
+  human search settings are ported, with KataGo's ranges, and refused without a second network with native's message:
+  a share of visits explores by the human policy at the root, the root player's nodes or the opponent's, weightful or
+  weightless (`humanSL{Root,Pla,Opp}ExploreProb{Weightful,Weightless}`; below the root, the human network then
+  evaluates every node), with its own exploration constant (`humanSLCpuctExploration`, `humanSLCpuctPermanent`), and
+  the play selection values move toward the human policy (`humanSLChosenMoveProp`, `humanSLChosenMoveIgnorePass`,
+  `humanSLChosenMovePiklLambda`). As in KataGo, a weightless visit counts toward `maxVisits` but adds no visit to the
+  root.
 - **WebGPU network** (`src/gpu/`), fp32, first version:
   - `requestEngineDevice` asks for `shader-f16`, `subgroups` and `timestamp-query` when the adapter has them.
   - `GpuNetwork.create(engine, model, { maxBatch })` uploads the weights and builds a plan for a 19×19 board (smaller
@@ -241,9 +247,11 @@ at `b18c384nbt-humanv0.bin.gz` (99 MB, not downloaded in CI), the reference pass
 `test/search-human.test.mjs` checks the human network in the analysis engine. In CI, the b6 network with the hand-made
 encoder stands in for it: beside the main network (the human outputs reported, cached by profile, and the main search
 unchanged), alone (a profile needed in every query), native's refusals and startup warnings, and eight profiles' queries
-arriving together sharing the human network's batches. With `STONEMIND_HUMAN_MODEL` set, the engine on the reference pass
-matches native's analyses in `test/goldens/search-human.json` (the queries without the human search settings, which come
-in step 5).
+arriving together sharing the human network's batches; the human search settings' parsing, ranges and refusals; weightless
+visits counted as KataGo counts them (all of them, and half of them, checked against the binomial spread); the human
+network evaluating the tree only when it explores there; and the play selection values following the human policy at
+`humanSLChosenMoveProp` 1. With `STONEMIND_HUMAN_MODEL` set, the engine on the reference pass matches native's analyses for
+every query in `test/goldens/search-human.json`.
 
 Goldens must come from KataGo's CPU (Eigen) build, which the reference follows. KataGo's CUDA and Eigen backends differ
 on b18c384nbt by more than the test's tolerances (up to about 2e-3 in ownership; see
