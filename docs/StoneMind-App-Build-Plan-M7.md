@@ -108,9 +108,17 @@ the main one and the human one, or the human one alone.
 **Tests:** the GPU check compares the WebGPU human network with the reference pass and with step 1's raw outputs
 (here, gated); the GPU check in CI runs the encoder on the small hand-made model.
 
+**Built (2026-12-02):** the metadata encoder in `GpuNetwork` (its two hidden layers as matrix-vector products, the last
+matrix multiply merged with the global inputs') and in scale8 (the encoder's last layer scaled, as KataGo does). On this
+machine's NVIDIA GPU, every fp32 variant of the GPU check, scale8 included, matches native's raw outputs for `rank_5k` on
+all 14 golden positions, and every fp16 variant is within KataGo's own fp16 limits (at most 4% of them). In CI, the GPU
+check runs a hand-made encoder on the b6 network against the reference pass. The engine holding two networks moves to
+step 4, where the search first uses the second.
+
 ## Step 4: The outputs, beside the main network and alone
 
-**Builds**, **Proposed:** `humanSLProfile` accepted; each node evaluated by the human network when a profile is set;
+**Builds**, **Proposed:** the engine holds two networks, the main one and the human one, or the human one alone
+(moved from step 3); `humanSLProfile` accepted; each node evaluated by the human network when a profile is set;
 `humanPolicy` (with `includePolicy`), `humanPrior` per move and the root `human*` values, as native gives them; the
 human network as the only network. Queries that arrive together are evaluated in one batch on the GPU, so many profiles
 of one position, at `maxVisits: 1`, are cheap.

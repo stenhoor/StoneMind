@@ -199,6 +199,8 @@ function maxChannels(model: ModelDesc): number {
     }
   };
   conv(model.trunk.initialConv);
+  // The metadata encoder's first hidden layer goes through a scratch vector of this size.
+  if (model.trunk.sgfMetadataEncoder) conv(model.trunk.sgfMetadataEncoder.mul1);
   model.trunk.blocks.forEach(block);
   const p = model.policyHead;
   const v = model.valueHead;
@@ -249,7 +251,13 @@ export class GpuNetwork {
   readonly #outputs: OutputRegion[] = [];
   #dyn!: GPUBuffer;
   #input!: GPUBuffer;
+  /**
+   * Per position: the global inputs, then (for a network with a metadata encoder) its second hidden layer, so that one
+   * matrix multiply adds both to the trunk.
+   */
   #global!: GPUBuffer;
+  /** The metadata inputs (KataGo's human network only). */
+  #meta?: GPUBuffer;
   /** Readback buffers not in use, one per call that may be in flight. */
   #stagings: GPUBuffer[] = [];
   /** Calls waiting for readback buffers, first come first served. */
@@ -353,10 +361,9 @@ export class GpuNetwork {
 
   /**
    * Upload a model and build its plan.
-   * @throws Error for models the GPU path doesn't support yet (SGF metadata input), or if WebGPU reports an error.
+   * @throws Error if WebGPU reports an error.
    */
   static async create(engine: EngineDevice, model: ModelDesc, options: GpuNetworkOptions = {}): Promise<GpuNetwork> {
-    if (model.trunk.sgfMetadataEncoder) throw new Error('models with an SGF metadata encoder are not supported yet');
     const maxInFlight = options.maxInFlight ?? 2;
     if (!Number.isInteger(maxInFlight) || maxInFlight < 1) throw new Error(`maxInFlight must be a whole number ≥ 1, not ${maxInFlight}`);
     const net = new GpuNetwork(engine.device, model, options.xSize ?? 19, options.ySize ?? 19, options.maxBatch ?? 1, maxInFlight);
@@ -520,7 +527,10 @@ export class GpuNetwork {
     this.#dummy = this.#buffer(4);
     this.#dyn = this.#buffer(4, BufferUsage.UNIFORM | BufferUsage.COPY_DST);
     this.#input = this.#buffer(B * model.numInputChannels * area);
-    this.#global = this.#buffer(B * model.numInputGlobalChannels);
+    const encoder = model.trunk.sgfMetadataEncoder;
+    const gStride = globalStride(model);
+    this.#global = this.#buffer(B * gStride);
+    if (encoder) this.#meta = this.#buffer(B * encoder.numInputMetaChannels);
 
     const t = model.trunk;
     const trunk = this.#tensor(B * t.trunkNumChannels * area);
@@ -541,8 +551,22 @@ export class GpuNetwork {
       this.#wino = { V: this.#tensor(36 * C * tileStride), M: this.#tensor(36 * C * tileStride), tilesX, tilesPerBoard, tileStride };
     }
 
-    // Trunk.
-    this.#matvec(t.initialMatMul, this.#global, model.numInputGlobalChannels, s.vec, t.trunkNumChannels, 0);
+    // Trunk. KataGo's metadata encoder (two hidden layers, then a matrix multiply added to the trunk as the global inputs'
+    // is): its second layer is written after each position's global inputs, and the two last matrix multiplies run as one.
+    if (encoder && this.#meta) {
+      const h1 = encoder.mul1.outChannels;
+      this.#matvec(encoder.mul1, this.#meta, encoder.numInputMetaChannels, s.vec2, h1, 0, encoder.bias1, encoder.act1.activation);
+      this.#matvec(encoder.mul2, s.vec2, h1, this.#global, gStride, model.numInputGlobalChannels, encoder.bias2, encoder.act2.activation);
+      const both: MatMulLayer = {
+        name: `${t.initialMatMul.name}+${encoder.mul3.name}`,
+        inChannels: gStride,
+        outChannels: t.trunkNumChannels,
+        weights: concatFloat32(t.initialMatMul.weights, encoder.mul3.weights),
+      };
+      this.#matvec(both, this.#global, gStride, s.vec, t.trunkNumChannels, 0);
+    } else {
+      this.#matvec(t.initialMatMul, this.#global, model.numInputGlobalChannels, s.vec, t.trunkNumChannels, 0);
+    }
     this.#conv(t.initialConv, this.#input, trunk, { nbias: s.vec });
     const block = (blk: Block, target: GPUBuffer, depth: number): void => {
       switch (blk.kind) {
@@ -1095,13 +1119,20 @@ export class GpuNetwork {
     const area = this.#area;
     const nIn = model.numInputChannels;
     const nGlobal = model.numInputGlobalChannels;
+    const gStride = globalStride(model);
+    const metaEncoder = model.trunk.sgfMetadataEncoder;
+    const nMeta = metaEncoder?.numInputMetaChannels ?? 0;
 
     const spatial = new Float32Array(n * nIn * area);
-    const global = new Float32Array(n * nGlobal);
+    const global = new Float32Array(n * gStride);
+    const meta = new Float32Array(n * nMeta);
     inputs.forEach((input, b) => {
       if (input.xSize > xSize || input.ySize > ySize) throw new Error(`a ${input.xSize}×${input.ySize} board doesn't fit the plan's ${xSize}×${ySize}`);
       if (input.spatial.length !== nIn * input.xSize * input.ySize) throw new Error('spatial input has the wrong size');
       if (input.global.length !== nGlobal) throw new Error('global input has the wrong size');
+      if (metaEncoder && input.meta?.length !== nMeta) throw new Error(`${model.name} needs the ${nMeta} metadata inputs of a human profile`);
+      if (!metaEncoder && input.meta) throw new Error(`${model.name} has no metadata input`);
+      if (input.meta) meta.set(input.meta, b * nMeta);
       const inArea = input.xSize * input.ySize;
       for (let c = 0; c < nIn; c++) {
         for (let y = 0; y < input.ySize; y++) {
@@ -1109,11 +1140,12 @@ export class GpuNetwork {
           spatial.set(input.spatial.subarray(src, src + input.xSize), (b * nIn + c) * area + y * xSize);
         }
       }
-      global.set(input.global, b * nGlobal);
+      global.set(input.global, b * gStride);
     });
     const tPacked = performance.now();
     device.queue.writeBuffer(this.#input, 0, spatial);
     device.queue.writeBuffer(this.#global, 0, global);
+    if (this.#meta) device.queue.writeBuffer(this.#meta, 0, meta);
     device.queue.writeBuffer(this.#dyn, 0, new Uint32Array([n, 0, 0, 0]));
     const tWritten = performance.now();
 
@@ -1250,4 +1282,17 @@ export class GpuNetwork {
     for (const b of this.#owned) b.destroy();
     this.#owned.length = 0;
   }
+}
+
+/** Floats per position in the global input buffer: the global inputs, then the metadata encoder's second hidden layer. */
+function globalStride(model: ModelDesc): number {
+  const encoder = model.trunk.sgfMetadataEncoder;
+  return model.numInputGlobalChannels + (encoder ? encoder.mul2.outChannels : 0);
+}
+
+function concatFloat32(a: Float32Array, b: Float32Array): Float32Array {
+  const out = new Float32Array(a.length + b.length);
+  out.set(a);
+  out.set(b, a.length);
+  return out;
 }
