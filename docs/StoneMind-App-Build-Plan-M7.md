@@ -75,6 +75,17 @@ The goldens are committed (JSON, as now). The network is not.
 
 **Tests:** the scripts' output is read back by the next steps' tests.
 
+**Built (2026-12-02):** `packages/engine-webgpu/scripts/capture-human-goldens.mjs`, with `scripts/native/meta-dump.cpp`,
+writing three goldens from native KataGo 1.18.2 (Eigen): `human-meta.json` (the metadata inputs for 41 profile names,
+from KataGo's own code, built from its source), `b18c384nbt-humanv0.json` (raw outputs for eight profiles) and
+`search-human.json` (48 analyses). The main network beside the human one is the b6 test network, which keeps the
+port's reference searches quick. Native gave identical answers on two runs. Found while capturing:
+- the six `humanSL*ExploreProb*` settings choose the human policy at random for a share of visits, so the exact goldens
+  set them to 0 or 1; values in between need a statistical check, as wide root noise has (step 5);
+- native refuses a query's profile when no network uses one, and stops with a fatal error for the human network alone
+  with no profile (step 4 now says so);
+- `kata-raw-human-nn` takes no policy optimism; the capture sets `rootPolicyOptimism=0` instead.
+
 ## Step 2: The rank input and the reference forward pass (no GPU)
 
 **Builds**, **Proposed:** the profile parser and the 192 metadata inputs, ported from `sgfmetadata.cpp`; the metadata
