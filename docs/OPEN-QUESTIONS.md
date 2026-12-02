@@ -1148,3 +1148,25 @@ Decided in the code, where the Milestone 6 plan and the design leave it open:
   be added. Using the engine on a problem is the player's choice.
 
 Interim: `apps/web/src/problems/`, `apps/web/src/workspaces/presets.ts`, `apps/web/src/files/view.ts`.
+
+## 61. Progress through problem sets: what step 5 decides (apps/web, Milestone 6 step 5)
+
+Decided in the code, where the Milestone 6 plan leaves it open (where it is kept was the owner's decision, 2026-12-02:
+a JSON file in the settings folder):
+- **The file:** `/settings/problems-progress.json`, beside the workspaces. It holds each problem's tries, and how many
+  problems each file read holds.
+- **A problem is known by its file, game tree and place** (`/set/a.sgf#0/4`), not by its set, so its progress is the
+  same in a folder's set and in its file's. Renaming or moving the file in Files leaves its progress behind, under the
+  old path.
+- **Status:** solved once a try solved it; a solution shown doesn't count. Not solved yet with tries but none solved;
+  not tried with none. A file with no answers is never judged, so its problems stay "not tried".
+- **The log a problem shows is all its tries,** from every visit and set. Moving to another problem and back shows them
+  again; the tries' game tree, though, starts afresh.
+- **Next problem** goes to the next problem not yet solved, going round to the start; with every other one solved, to
+  the next in order. Previous problem is simply the one before.
+- **Two tabs:** each change reads the file, sets one problem's tries and writes it back under one Web Lock, so changes
+  to different problems both stay. Two tabs on the same problem at once: the last try logged wins.
+- **Files** shows a problem file's progress in its details ("3 of 5 solved"), from the count kept when Problems last
+  read the file; before that, how many are solved, or "Not tried in Problems".
+
+Interim: `apps/web/src/problems/progress.ts`, `apps/web/src/problems/app.ts`, `apps/web/src/files/view.ts`.

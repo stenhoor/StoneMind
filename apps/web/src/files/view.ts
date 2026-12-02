@@ -17,6 +17,7 @@
 import { GobanView } from '@stonemind/goban/view';
 import { type FileEntry, NotFoundError, OpfsFileStore, type StorageInfo, downloadBlob, filesFromDrop, importFiles, join, nameOf, normalize, parentOf, requestPersistence, storageInfo } from '@stonemind/files';
 import type { Menu } from '../frame/menu.js';
+import { type Progress, emptyProgress, fileProgressText, loadProgress } from '../problems/progress.js';
 import { type CatalogData, emptyCatalog, isAppPath, loadCatalog, saveCatalog, walk, withEntry, withMove, without } from './catalog.js';
 import { GAME_COLUMNS, type GameField, type GamePreview, type GameSummary, readGamePreview, readGameSummary, rulesText, timeText } from './games.js';
 import { ACCEPTED, type FileKind, KINDS, KIND_NAMES, evaluateKind } from './kinds.js';
@@ -99,6 +100,8 @@ export class FilesView {
   #filters = new Set<FileKind>();
   #all: FileEntry[] = [];
   #catalog: CatalogData = emptyCatalog();
+  /** Problems' progress (Milestone 6, step 5), for a problem file's details. */
+  #progress: Progress = emptyProgress();
   #why = new Map<string, string>();
   #entries: FileEntry[] = [];
   #selected: string | null = null;
@@ -181,10 +184,11 @@ export class FilesView {
     }
     if (this.#selected && !this.#visible().some((e) => e.path === this.#selected)) this.#selected = null;
     await this.#readSummaries(store);
+    this.#progress = await loadProgress(store).catch(() => emptyProgress());
     this.#storage = await storageInfo().catch(() => null);
     // A refresh that finds nothing new (the change notice that follows the player's own action, say) leaves the page
     // alone: re-rendering would replace the controls under the player's hand, and a press in flight could be lost.
-    const shown = JSON.stringify([this.#folder, [...this.#filters], this.#selected, this.#all, this.#catalog, this.#entries, this.#storage, this.#messages, this.#error]);
+    const shown = JSON.stringify([this.#folder, [...this.#filters], this.#selected, this.#all, this.#catalog, this.#progress, this.#entries, this.#storage, this.#messages, this.#error]);
     if (shown === this.#shown) return;
     this.#shown = shown;
     this.render();
@@ -974,6 +978,7 @@ export class FilesView {
       rows.push(['Size', (e.size ?? 0) < 1024 ? formatBytes(e.size) : `${formatBytes(e.size)} (${grouped(e.size ?? 0)} bytes)`]);
       if (e.lastModified) rows.push(['Modified', dateFormat.format(e.lastModified)]);
       if (isGameKind(this.kindOf(e.path))) rows.push(...this.#gameRows(e));
+      if (this.kindOf(e.path) === 'problem') rows.push(['Progress', fileProgressText(this.#progress, e.path) ?? 'Not tried in Problems']);
       if (this.kindOf(e.path) === 'weights') {
         const w = parseWeightsName(e.name);
         if (w) {

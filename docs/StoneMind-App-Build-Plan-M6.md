@@ -127,6 +127,10 @@ The problem panel and Files show it. Next problem goes to the next one not yet s
 
 **Tests:** node tests of the saved progress, and a browser test of progress kept across a reload.
 
+**Built (2026-12-02):** `apps/web/src/problems/progress.ts`, as above, with each problem's tries in
+`/settings/problems-progress.json`; the problem panel shows a problem's status and the set's count, and Files' details
+a problem file's. Decisions in OPEN-QUESTIONS 61. 5 node tests; the Problems browser test checks progress too.
+
 ## Step 6: The starter set
 
 **Builds**, **Proposed:** the set the owner approves from step 1's report, with its licence, shipped with the app and
