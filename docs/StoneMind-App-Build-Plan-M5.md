@@ -212,6 +212,12 @@ both. Closing the tab puts the panel back.
 **Tests:** browser tests in all three browsers with two pages in one context: the node shown and an edit followed both
 ways, and the panel back after its tab closes.
 
+**Built** (2026-12-02): "Open in a new tab" in each optional panel's Move menu; the tab's page in `apps/web/src/tab/`,
+with the link between the desk and the tabs in `link.ts`, over one `BroadcastChannel`, and a copy of the session kept
+in step with the session kit's new `adopt`. In the workspace a note takes the panel's place, with a button to bring it
+back. What the panel draws on a goban is drawn on the workspace's. The goban and the game panel don't open in tabs;
+what the code decided is in `docs/OPEN-QUESTIONS.md` §57.
+
 # Not in this milestone
 
 **Proposed:**

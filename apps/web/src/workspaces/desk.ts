@@ -3,7 +3,9 @@
 // the workspace kit's tiles, side by side in a strip the player scrolls through, numbered for the keys 1 to 9. The
 // Workspaces bar lists them; the Layouts bar has the shown one's presets, Reset splits and its engine. They are saved as
 // they change, and come back on the next visit. Each keeps a layout for each device profile it is shown in (step 4):
-// when the profile changes, it goes back to its layout there, or takes that profile's preset.
+// when the profile changes, it goes back to its layout there, or takes that profile's preset. Each optional panel's Move
+// menu opens it in a tab of its own (Milestone 5, step 8; tab/link.ts): a note takes its place in the workspace until
+// the tab closes, and the panel comes back.
 import { OpfsFileStore } from '@stonemind/files';
 import { type Preset, type Profile, type Workspace, addPanel, defaultPreset, focusTile, openWorkspace, panels, presetsOf, resetSplits, savePreset, tileOf, usePreset } from '@stonemind/workspace';
 import { freshPresetName, newPresetId } from './edit.js';
@@ -14,15 +16,13 @@ import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
 import type { Point } from '@stonemind/goban';
 import type { Candidate } from '@stonemind/goban/view';
-import { hostClient } from '../engines/client.js';
 import type { RunningEngine } from '../engines/running.js';
-import { AnalysisPanel } from '../panels/analysis.js';
-import { TerritoryPanel, type TerritoryView } from '../panels/territory.js';
+import { type MadePanel, makePanel } from '../panels/make.js';
+import type { TerritoryView } from '../panels/territory.js';
 import type { GameSession } from '@stonemind/session';
-import { NotesPanel } from '../panels/notes.js';
-import { TreePanel } from '../panels/tree.js';
 import { ReviewSession } from '../review/app.js';
-import { type GobanType, PANELS, type PanelName, startingPresets } from './presets.js';
+import { CHANNEL, PanelTabs, type TabsHost, deskId } from '../tab/link.js';
+import { type GobanType, OPTIONAL_PANELS, type OptionalPanelName, PANELS, type PanelName, isOptionalPanel, startingPresets } from './presets.js';
 import { PresetStore } from './store.js';
 import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
 
@@ -79,12 +79,15 @@ interface Entry {
   readonly session: WorkspaceSession;
   readonly page: HTMLElement;
   readonly tiles: SmTiles;
-  /** Its panels that watch its game, let go when it closes. */
-  readonly panels: readonly { dispose(): void }[];
+  /** Its optional panels, which watch its game, let go when it closes; one in a tab of its own isn't here. */
+  readonly panels: Map<OptionalPanelName, MadePanel>;
 }
 
 /** How long after a change the workspaces are saved: changes closer together are saved once. */
 const SAVE_DELAY = 200;
+
+/** A workspace's goban type. */
+const typeOf = (e: { workspace: Workspace }): GobanType => (e.workspace.type === 'review' ? 'review' : 'play');
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -112,9 +115,22 @@ export class Desk {
   #loaded = false;
   /** Problems reading what was saved, to say once. */
   problems: string[] = [];
+  /** The panels in tabs of their own; none where the browser can't link tabs. */
+  #tabs: PanelTabs | null = null;
 
   constructor(options: DeskOptions) {
     this.#options = options;
+    if (typeof BroadcastChannel !== 'undefined') {
+      const host: TabsHost = {
+        workspace: (id) => {
+          const e = this.#entries.find((x) => x.workspace.id === id);
+          return e ? { session: e.session, type: typeOf(e), has: (panel) => panels(e.workspace.layout).includes(panel) } : null;
+        },
+        joined: (id, panel) => this.#toTab(id, panel),
+        left: (id, panel) => this.#backFromTab(id, panel),
+      };
+      this.#tabs = new PanelTabs(new BroadcastChannel(CHANNEL), host, deskId());
+    }
     this.presets.addEventListener('change', () => {
       if (this.#loaded) this.#options.changed();
     });
@@ -153,6 +169,18 @@ export class Desk {
     this.#layoutPages();
     if (this.#current) this.#show(this.#current, false);
     this.#options.changed();
+    // Panels in tabs of their own, open before this page was, join again.
+    this.#tabs?.hello();
+  }
+
+  /** The page is going (closed or reloaded): panels in tabs of their own wait for it. */
+  leaving(): void {
+    this.#tabs?.away();
+  }
+
+  /** The page is back from the browser's cache: panels in tabs of their own join again. */
+  back(): void {
+    this.#tabs?.hello();
   }
 
   get count(): number {
@@ -182,38 +210,27 @@ export class Desk {
     const tiles = document.createElement('sm-tiles');
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
+    const page = el('section', { className: 'desk-workspace' }, tiles);
+    const entry: Entry = { workspace: { ...workspace, name: session.name }, profile, layouts, session, page, tiles, panels: new Map() };
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
     // closes them: the game tree (step 4), the notes (step 5), the analysis (step 6) and the territory (step 7).
-    const tree = new TreePanel(session, { choosable: workspace.type === 'review' });
-    tiles.setPanel('tree', tree.element, PANELS.tree, { closable: true });
-    const notes = new NotesPanel(session, {
-      empty: workspace.type === 'review' ? 'Open a game to write notes on its moves.' : 'Start a game to write notes on its moves.',
-    });
-    tiles.setPanel('notes', notes.element, PANELS.notes, { closable: true });
-    const analysis = new AnalysisPanel(session, {
-      client: hostClient,
-      empty: workspace.type === 'review' ? 'Open a game to analyse it.' : 'Start a game: it is analysed when it ends.',
-      choosable: workspace.type === 'review',
-    });
-    tiles.setPanel('analysis', analysis.element, PANELS.analysis, { closable: true });
-    const territory = new TerritoryPanel(session, {
-      client: hostClient,
-      empty: workspace.type === 'review' ? 'Open a game to see who owns the board.' : 'Start a game: its territory is shown when it ends.',
-      counts: workspace.type === 'review',
-    });
-    tiles.setPanel('territory', territory.element, PANELS.territory, { closable: true });
+    for (const name of OPTIONAL_PANELS) this.#makePanel(entry, name);
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
-    tiles.workspace = { ...workspace, name: session.name };
-    const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes, analysis, territory] };
+    tiles.workspace = entry.workspace;
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
-      // Notes closed: what was typed is written, and the point a chip marked is cleared.
-      if (!panels(entry.workspace.layout).includes('notes')) notes.leave();
-      // Analysis closed: its search stops, and its moves leave the board.
-      if (!panels(entry.workspace.layout).includes('analysis')) analysis.leave();
-      if (!panels(entry.workspace.layout).includes('territory')) territory.leave();
+      for (const name of OPTIONAL_PANELS) {
+        if (panels(entry.workspace.layout).includes(name)) continue;
+        const panel = entry.panels.get(name);
+        // Closed: the notes typed are written, the analysis stops, and what it drew leaves the board.
+        if (panel) panel.leave?.();
+        else {
+          // Closed while in a tab of its own (its note closed): the tab is told, and the panel is back for next time.
+          this.#tabs?.gone(entry.workspace.id, name, 'closed');
+          this.#makePanel(entry, name);
+        }
+      }
       this.#changed();
     });
     session.addEventListener('change', () => {
@@ -292,12 +309,52 @@ export class Desk {
     this.#changed();
   }
 
-  /** Closes a workspace; its game, if any, is let go. */
+  // ------------------------------------------------------------- panels in tabs of their own
+
+  /** Makes one of a workspace's optional panels and puts it in its place, with its Move menu's "Open in a new tab". */
+  #makePanel(entry: Entry, name: OptionalPanelName): void {
+    const panel = makePanel(name, typeOf(entry), entry.session);
+    entry.panels.set(name, panel);
+    const actions = this.#tabs ? [{ label: 'Open in a new tab', run: () => this.#openTab(entry, name) }] : [];
+    entry.tiles.setPanel(name, panel.element, PANELS[name], { closable: true, actions });
+  }
+
+  /** Opens a panel in a tab of its own. Its note takes its place when the tab has joined. */
+  #openTab(entry: Entry, name: OptionalPanelName): void {
+    if (this.#tabs) window.open(this.#tabs.url(entry.workspace.id, name, typeOf(entry)), '_blank');
+  }
+
+  /** A panel's tab has joined: the workspace's own panel goes, and a note takes its place. */
+  #toTab(id: string, name: string): void {
+    const entry = this.#entries.find((e) => e.workspace.id === id);
+    const panel = isOptionalPanel(name) ? entry?.panels.get(name) : undefined;
+    if (!entry || !panel || !isOptionalPanel(name)) return;
+    panel.leave?.();
+    panel.dispose();
+    entry.panels.delete(name);
+    const back = el('button', { type: 'button', className: 'sm-btn', textContent: `Bring ${PANELS[name]} back here` });
+    back.addEventListener('click', () => {
+      this.#tabs?.gone(id, name, 'back');
+      this.#makePanel(entry, name);
+      entry.tiles.querySelector<HTMLElement>(`[role="tab"][data-panel="${name}"]`)?.focus();
+    });
+    const note = el('div', { className: 'desk-panel-away' }, el('p', { className: 'sm-secondary' }, `${PANELS[name]} is open in a tab of its own.`), back);
+    entry.tiles.setPanel(name, note, PANELS[name], { closable: true });
+  }
+
+  /** A panel's tab has closed: the panel is back in its workspace. */
+  #backFromTab(id: string, name: string): void {
+    const entry = this.#entries.find((e) => e.workspace.id === id);
+    if (entry && isOptionalPanel(name) && !entry.panels.has(name)) this.#makePanel(entry, name);
+  }
+
+  /** Closes a workspace; its game, if any, is let go, and its panels in tabs of their own are told. */
   close(id: string): void {
     const at = this.#entries.findIndex((e) => e.workspace.id === id);
     const entry = this.#entries[at];
     if (!entry) return;
-    for (const p of entry.panels) p.dispose();
+    this.#tabs?.gone(id, null, 'workspace');
+    for (const p of entry.panels.values()) p.dispose();
     entry.session.dispose();
     entry.page.remove();
     this.#entries.splice(at, 1);

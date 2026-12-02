@@ -20,11 +20,14 @@ export const PANELS = {
 
 export type PanelName = keyof typeof PANELS;
 
+/** The optional panels' names: every panel but the goban and the game panel. */
+export type OptionalPanelName = Exclude<PanelName, 'goban' | 'game'>;
+
 /** The optional panels, in the Apps bar's order: the player adds and closes them; a preset may name them. */
-export const OPTIONAL_PANELS: readonly PanelName[] = ['tree', 'analysis', 'notes', 'territory'];
+export const OPTIONAL_PANELS: readonly OptionalPanelName[] = ['tree', 'analysis', 'notes', 'territory'];
 
 /** Whether a name is one of the optional panels. */
-export function isOptionalPanel(name: string): name is PanelName {
+export function isOptionalPanel(name: string): name is OptionalPanelName {
   return (OPTIONAL_PANELS as readonly string[]).includes(name);
 }
 

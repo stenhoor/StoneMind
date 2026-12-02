@@ -12,6 +12,7 @@
  *   `assumedRules` says so (as Files' preview does).
  * - **Events:** `current` when a different node is shown; `tree` when the tree changes (an edit or a new tree);
  *   `edited` when whether there are unsaved edits changes; `hold` when `holdAnalysis` changes.
+ * - **A copy kept in step** with another session takes its state with `adopt` (a panel in a tab of its own).
  */
 import type { Color, Move } from '@stonemind/goban';
 import { readSgfNode, sgfStart, type History, type HistoryIllegal, type SgfNodeRead } from '@stonemind/history';
@@ -75,6 +76,8 @@ export class GameSession extends EventTarget {
   #start!: SgfNodeRead;
   #reads = new WeakMap<SgfNode, SgfNodeRead>();
   #hold = false;
+  /** The SGF text last written, and the tree it is of. */
+  #written: { root: SgfNode; sgf: string } | null = null;
 
   /** A session on a game tree (such as the SGF kit's `parseSgf(text).trees[0]`). */
   constructor(root: SgfNode, options: SessionOptions = {}) {
@@ -105,7 +108,40 @@ export class GameSession extends EventTarget {
   }
 
   toJSON(): SavedSession {
-    return { sgf: writeSgf([this.#root]), route: this.#index.route(this.#current), edited: this.#edited };
+    return { sgf: this.#sgf(), route: this.#index.route(this.#current), edited: this.#edited };
+  }
+
+  /**
+   * Becomes a copy of another session as saved (its `toJSON`): its tree, the node it shows, and whether it has unsaved
+   * edits. For a session kept in step with another, such as a panel's in a tab of its own. The tree is read again only
+   * if its SGF differs; otherwise the positions already read stay. Events follow as for an edit: `tree` if the tree
+   * changed, `current` if a different node is shown, `edited` if that changed. What can't be read is a RangeError saying
+   * why, as for `restore`, and changes nothing.
+   */
+  adopt(saved: unknown): void {
+    const copy = GameSession.restore(saved);
+    const { sgf, route } = copy.toJSON();
+    const was = this.node;
+    const changed = sgf !== this.#sgf();
+    if (changed) {
+      this.#root = copy.#root;
+      this.#index = copy.#index;
+      this.#rules = copy.#rules;
+      this.#assumedRules = copy.#assumedRules;
+      this.#start = copy.#start;
+      this.#reads = copy.#reads;
+      this.#written = { root: copy.#root, sgf };
+    }
+    this.#current = this.#index.follow(route) ?? this.#index.root;
+    if (changed) this.dispatchEvent(new Event('tree'));
+    if (this.node !== was) this.dispatchEvent(new Event('current'));
+    this.#setEdited(copy.#edited);
+  }
+
+  /** The tree as SGF text, written once for each tree. */
+  #sgf(): string {
+    if (this.#written?.root !== this.#root) this.#written = { root: this.#root, sgf: writeSgf([this.#root]) };
+    return this.#written.sgf;
   }
 
   // ------------------------------------------------------------------ the tree and the node shown

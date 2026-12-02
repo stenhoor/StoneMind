@@ -32,6 +32,9 @@ it, and says what changed with events. It has no DOM. It is step 1 of `docs/Ston
 - **Unsaved edits:** `edited`, set by every edit; `markSaved()` once the tree is written to its file.
 - **A new tree:** `replace(root)`, for a new game (Play's). The node shown keeps its route as far as the new tree has
   it; if it was the end of its line, it is the end of that line now.
+- **A copy kept in step:** `adopt(saved)` makes the session a copy of another as `toJSON` gives it: its tree (read again
+  only if its SGF differs), the node shown and `edited`, with the events an edit fires. The app keeps a panel in a tab
+  of its own in step with its workspace this way.
 - **`holdAnalysis`:** whether engine analysis of the game is held back. Play holds it while its game goes on (the
   owner's decision, 2026-12-01).
 - **Events:** `current` (a different node is shown), `tree` (the tree changed), `edited` (whether there are unsaved
@@ -41,12 +44,12 @@ it, and says what changed with events. It has no DOM. It is step 1 of `docs/Ston
 
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 14 tests, taking about 0.45 s, plus the
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 15 tests, taking about 0.45 s, plus the
 history and tree kits' builds.
 - **Positions:** every node of three of the SGF kit's sample files (with variations and setup), read in a shuffled
   order, matches the history kit's `readSgfLine` along its path, warnings included.
 - **Navigation, edits and their events,** with the SGF each edit writes.
-- **JSON** read back, and what can't be read.
+- **JSON** read back, and what can't be read; a copy kept in step with `adopt`, and its events.
 - **Speed:** a 300-move game read move by move, then a comment set on every move, well under a second.
 
 ## Depends on
@@ -61,5 +64,5 @@ No outside packages.
 
 ## Used by
 
-`apps/web`: Play's game, each move added to the session its workspace's panels will share. Planned: Review's game,
-and the game tree, notes, analysis and territory panels.
+`apps/web`: Play's and Review's games, shared by each workspace's goban and its game tree, notes, analysis and
+territory panels; and a copy of a workspace's session for a panel in a tab of its own, kept in step with `adopt`.

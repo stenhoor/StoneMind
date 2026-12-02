@@ -46,10 +46,11 @@ presets, are in the app (step 3).
 ### The drawing
 
 - **`<sm-tiles>`** (light DOM). Load the brand's `tokens.css` and `components.css`, then `workspace.css`.
-  - **`setPanel(name, element, label?, { closable? })`** registers a panel's element, and the name its tab shows. A
-    closable panel has a close button in its tile's header while it shows, and Delete on its tab closes it (the ARIA
-    tabs pattern's optional key). Closing it removes it from the layout (`removePanel`); a tile left with none goes,
-    and the focus goes to the tab shown in its place.
+  - **`setPanel(name, element, label?, { closable?, actions? })`** registers a panel's element, and the name its tab
+    shows; registering it again replaces them. A closable panel has a close button in its tile's header while it
+    shows, and Delete on its tab closes it (the ARIA tabs pattern's optional key). Closing it removes it from the layout
+    (`removePanel`); a tile left with none goes, and the focus goes to the tab shown in its place. A panel's `actions`
+    (`{ label, run }`) are items of its Move menu, after the moves: the app's own, such as "Open in a new tab".
   - **`workspace`** (property) draws a workspace, and gives back the one drawn now.
   - **The `tiles-change` event** brings the new workspace after every change the player makes, with its cause
     (`ratio`, `tab`, `maximise`, `restore`, `focus`, `close` or `move`, with the panel closed or moved), for the app to
@@ -97,7 +98,8 @@ a browser, taking about 5 s for Chromium and Firefox together.
   - closing a closable panel by its tile's button and by Delete, its tile going when left empty, the focus after it,
     and a panel not registered as closable kept;
   - arranging panels: a tab dragged to join a tile and to a tile of its own, the tile marked first, the panel keeping
-    what was typed in it; the Move menu from Shift+F10 and from the button, its moves by keyboard, Escape.
+    what was typed in it; the Move menu from Shift+F10 and from the button, its moves by keyboard, Escape, and an
+    action the app registers, after the moves.
 - **The tests can fail:** eight deliberate breaks of the built kit were each caught:
   - a dragged tab's right and below swapped;
   - removing a tile keeping the wrong part;

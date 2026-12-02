@@ -247,7 +247,7 @@ for (const name of BROWSERS) {
       assert.deepEqual(errors, []);
     });
 
-    test('panels arranged by the player: a tab dragged to join a tile or to a tile of its own; the Move menu by keyboard', async () => {
+    test('panels arranged by the player: a tab dragged to join a tile or to a tile of its own; the Move menu by keyboard, with an app’s action', async () => {
       await open();
       const arranged = () => page.evaluate(() => kit.tiles(tiles.workspace.layout).map((t) => t.panels.join('+')));
       const centre = async (locator) => {
@@ -303,6 +303,18 @@ for (const name of BROWSERS) {
       assert.deepEqual(await arranged(), ['goban', 'notes', 'analysis', 'tree']);
       assert.ok((await changes()).filter((c) => c === 'move').length === 4);
       near(await drawn(), await modelled(), 'after the menu');
+      // An action the app registers for a panel comes after the moves; choosing it closes the menu and runs it.
+      await page.evaluate(() => {
+        const el = tiles.querySelector('.test-panel[data-name="tree"]');
+        tiles.setPanel('tree', el, 'Game tree', { actions: [{ label: 'Open elsewhere', run: () => (window.ran = (window.ran ?? 0) + 1) }] });
+      });
+      await move.click();
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Join Goban', 'Join Notes', 'Join Analysis', 'Open elsewhere']);
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      assert.equal(await menu.count(), 0);
+      assert.equal(await page.evaluate(() => window.ran), 1);
+      assert.deepEqual(await arranged(), ['goban', 'notes', 'analysis', 'tree']);
       assert.deepEqual(errors, []);
     });
   });

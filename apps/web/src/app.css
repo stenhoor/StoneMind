@@ -227,6 +227,9 @@ sm-menu-bar { display: block; }
   font: 400 15px/1.5 var(--font-sans); color: var(--text);
   background: var(--glass-well); border: 1px solid var(--glass-edge); border-radius: var(--radius-md);
 }
+/* A panel in a tab of its own (step 8): the note in its place in the workspace. */
+.desk-panel-away { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.desk-panel-away p { margin: 0; }
 /* Territory (step 7): the estimate, then a finished game's count. */
 .territory-panel { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-2); }
 .territory-status, .territory-lead, .territory-result, .territory-note { margin: 0; }
@@ -478,6 +481,15 @@ sm-menu-bar { display: block; }
 }
 
 /* ----------------------------------------------------- capability page */
+/* A panel in a tab of its own (Milestone 5, step 8): its name and workspace, then the panel, filling the tab. */
+.tab-page { height: 100vh; box-sizing: border-box; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.tab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.tab-title { margin: 0; font: 800 22px/1.2 var(--font-brand); }
+.tab-where, .tab-status { margin: 0; }
+.tab-status { font-weight: 600; }
+.tab-status:empty { display: none; }
+.tab-panel { flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: var(--space-3); display: flex; flex-direction: column; }
+.tab-panel[hidden] { display: none; }
 .cap-page { min-height: 100vh; box-sizing: border-box; padding: var(--space-4) var(--space-2); display: flex; justify-content: center; }
 .cap-panel { width: min(900px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); align-self: flex-start; }
 .cap-panel p { margin: 0; }

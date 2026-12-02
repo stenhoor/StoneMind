@@ -11,7 +11,8 @@
 // - Panels are arranged by the player (design doc, decided 2026-12-01): a tab dragged onto another tile's tabs joins
 //   them; dragged onto a tile's panel, it gets a tile of its own there, to the right or below, whichever edge is
 //   nearer. Each tile's Move button (and the context-menu key, or Shift+F10, on a tab) opens a menu that does the same
-//   from the keyboard: a tile of its own to the right or below, or joining another tile.
+//   from the keyboard: a tile of its own to the right or below, or joining another tile. A panel the app registers with
+//   actions has them in the same menu, after the moves (such as the app's "Open in a new tab").
 // - Panels are elements the app registers by name with `setPanel`. The element only places them: a panel's element is
 //   kept, and moved between tiles, never rebuilt, so its own state survives any change of layout.
 // - Every change the player makes (a split, a tab, maximise or restore, the focused tile) is applied and announced in a
@@ -36,11 +37,23 @@ export interface PanelEntry {
   readonly label: string;
   /** Whether the player can close it. */
   readonly closable: boolean;
+  /** What its Move menu offers besides moves. */
+  readonly actions: readonly PanelAction[];
+}
+
+/** Something the app offers for a panel in its Move menu, after the moves. */
+export interface PanelAction {
+  /** The menu item's text. */
+  readonly label: string;
+  /** Called when the player chooses it; the menu has closed. */
+  readonly run: () => void;
 }
 
 export interface PanelOptions {
   /** The player can close it: its tile has a close button while it shows, and Delete on its tab closes it. */
   readonly closable?: boolean;
+  /** What its Move menu offers besides moves, after them. */
+  readonly actions?: readonly PanelAction[];
 }
 
 /** The gap between parts, in CSS pixels; the dividers sit in it. */
@@ -102,7 +115,7 @@ export class SmTiles extends HTMLElement {
 
   /** Registers a panel's element by name. Its tab says `label`. */
   setPanel(name: string, element: HTMLElement, label = name, options: PanelOptions = {}): void {
-    this.#panels.set(name, { element, label, closable: options.closable ?? false });
+    this.#panels.set(name, { element, label, closable: options.closable ?? false, actions: options.actions ?? [] });
     const wrapper = this.#wrappers.get(name);
     if (wrapper) wrapper.replaceChildren(element);
     if (this.#workspace) this.#render();
@@ -452,19 +465,23 @@ export class SmTiles extends HTMLElement {
   #openMenu(tileId: string, panel: string): void {
     const view = this.#tiles.get(tileId);
     if (!view) return;
-    const items = this.#moves(tileId, panel).map((m) => {
+    const item = (label: string, run: () => void) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'sm-tile-menu-item';
       b.setAttribute('role', 'menuitem');
       b.tabIndex = -1;
-      b.textContent = m.label;
+      b.textContent = label;
       b.addEventListener('click', () => {
         this.#closeMenu(tileId, false);
-        this.#arrange(panel, m.edit);
+        run();
       });
       return b;
-    });
+    };
+    const items = [
+      ...this.#moves(tileId, panel).map((m) => item(m.label, () => this.#arrange(panel, m.edit))),
+      ...(this.#panels.get(panel)?.actions ?? []).map((a) => item(a.label, a.run)),
+    ];
     if (!items.length) {
       const none = document.createElement('p');
       none.className = 'sm-tile-menu-none';

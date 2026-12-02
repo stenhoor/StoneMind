@@ -422,7 +422,14 @@ document.addEventListener('keydown', (e) => {
   if (t instanceof Node && t !== document.body && t !== document.documentElement && !desk.strip.contains(t)) return;
   if (desk.key(e)) e.preventDefault();
 });
-addEventListener('pagehide', () => void desk.flush());
+addEventListener('pagehide', () => {
+  desk.leaving();
+  void desk.flush();
+});
+// Back from the browser's cache: panels in tabs of their own join again.
+addEventListener('pageshow', (e) => {
+  if (e.persisted) desk.back();
+});
 
 // ------------------------------------------------------------- apps bar
 
