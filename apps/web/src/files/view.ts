@@ -18,6 +18,8 @@ import { GobanView } from '@stonemind/goban/view';
 import { type FileEntry, NotFoundError, OpfsFileStore, type StorageInfo, downloadBlob, filesFromDrop, importFiles, join, nameOf, normalize, parentOf, requestPersistence, storageInfo } from '@stonemind/files';
 import type { Menu } from '../frame/menu.js';
 import { type Progress, emptyProgress, fileProgressText, loadProgress } from '../problems/progress.js';
+import { STARTER_COUNT, STARTER_FOLDER, addStarterSet } from '../problems/starter.js';
+import { coalesced } from './coalesce.js';
 import { type CatalogData, emptyCatalog, isAppPath, loadCatalog, saveCatalog, walk, withEntry, withMove, without } from './catalog.js';
 import { GAME_COLUMNS, type GameField, type GamePreview, type GameSummary, readGamePreview, readGameSummary, rulesText, timeText } from './games.js';
 import { ACCEPTED, type FileKind, KINDS, KIND_NAMES, evaluateKind } from './kinds.js';
@@ -96,6 +98,8 @@ export class FilesView {
   #store: OpfsFileStore | null = null;
   #error = '';
   #messages: { text: string; ok: boolean }[] = [];
+  /** Refreshes, coalesced: many changes at once (an import, the starter set) refresh a few times, not once each. */
+  readonly #refresh = coalesced(() => this.#refreshNow());
   #folder = '/';
   #filters = new Set<FileKind>();
   #all: FileEntry[] = [];
@@ -152,7 +156,11 @@ export class FilesView {
     return this.#catalog.files[path]?.kind;
   }
 
-  async refresh(): Promise<void> {
+  refresh(): Promise<void> {
+    return this.#refresh();
+  }
+
+  async #refreshNow(): Promise<void> {
     const store = this.#store;
     if (!store) return;
     await withCatalogLock(async () => {
@@ -280,6 +288,25 @@ export class FilesView {
   }
 
   /** Imports files: each one's kind is worked out first, and files of no kind Files takes are refused. */
+  /** Copies the starter set into Files (Milestone 6, step 6): the files missing from its folder. */
+  async addStarter(): Promise<void> {
+    const store = this.#store;
+    if (!store || this.#task) return;
+    this.#error = '';
+    this.#messages = [{ text: 'Adding the starter problems…', ok: true }];
+    this.render();
+    try {
+      const written = await addStarterSet(store);
+      const where = STARTER_FOLDER.slice(1);
+      this.#messages = [{ text: written ? `Added Go Game Guru’s ${STARTER_COUNT} problems in ${where}.` : `The starter problems are already in Files, in ${where}.`, ok: true }];
+      if (this.#folder === '/') this.#selected = STARTER_FOLDER;
+    } catch (e) {
+      this.#messages = [{ text: `The starter problems couldn’t be added: ${e instanceof Error ? e.message : String(e)}`, ok: false }];
+    }
+    await this.refresh();
+    this.render();
+  }
+
   async import(files: File[]): Promise<void> {
     const store = this.#store;
     if (!store || this.#task) return;
@@ -432,6 +459,7 @@ export class FilesView {
           ...(this.#options.openReview ? [{ label: 'Open in Review', disabled: !this.#reviewable(s), run: () => this.#openReview() }] : []),
           ...(this.#options.openProblems ? [{ label: 'Open in Problems', disabled: !this.#solvable(s), run: () => this.#openProblems() }] : []),
           { label: 'Import…', run: () => this.importPicked() },
+          { label: 'Add the starter problems', run: () => void this.addStarter() },
           { label: 'New folder…', run: () => void this.newFolder() },
           { label: 'Move to…', disabled: !s, run: () => void this.move() },
           { label: 'Download', disabled: s?.kind !== 'file', run: () => void this.download() },

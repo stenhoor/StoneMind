@@ -1,8 +1,8 @@
-// Problems in real browsers, with Playwright (build plan, Milestone 6, steps 4 and 5): a folder of problems opened from
+// Problems in real browsers, with Playwright (build plan, Milestone 6, steps 4 to 6): a folder of problems opened from
 // Files, the board cropped to the problem, a wrong answer answered with the file's refutation, Try again, Hint, a right
 // answer, the tries in the game tree, Solution, Next problem, a file with no answers, the workspace back after a reload,
-// progress through the set kept and shown in Files, and a set chosen from Problems' own list. The problems are written
-// for the test.
+// progress through the set kept and shown in Files, and a set chosen from Problems' own list; and the starter set added
+// from Problems (step 6). The problems are written for the test, besides the starter set.
 //
 //   npm run e2e -w @stonemind/web                      # Chromium
 //   BROWSERS=chromium,firefox,webkit npm run e2e -w @stonemind/web   # as CI runs it
@@ -174,6 +174,46 @@ for (const name of BROWSERS) {
       await panel(page).getByText('Choose a problem file, or a folder to solve every problem in it.').waitFor();
       await panel(page).getByRole('button', { name: /^two\.sgf/ }).click();
       await panel(page).getByText('Problem 1 of 2').waitFor();
+      assert.deepEqual(errors, []);
+    });
+
+    test('the starter set: added to Files from Problems, opened from easy to hard, and not added twice', async () => {
+      const { page, errors } = await open({});
+      await (await appsBar(page)).getByRole('button', { name: 'Problems' }).click();
+      await panel(page).getByText('Files has no problems yet.', { exact: false }).waitFor();
+      await panel(page).getByText(/David Ormerod and An Younggil/).waitFor();
+      await panel(page).getByRole('button', { name: 'Add its 420 problems to Files' }).click();
+      // The whole set opens, easy first, in order of number.
+      await panel(page).getByText('Problem 1 of 420 · ggg-easy-01.sgf · Not tried').waitFor({ timeout: 60_000 });
+      await panel(page).locator('.problems-to-play', { hasText: 'Black to play.' }).waitFor();
+      await state(page, 'Your move.');
+      await panel(page).getByRole('button', { name: 'Next problem' }).click();
+      await panel(page).getByText('Problem 2 of 420 · ggg-easy-02.sgf').waitFor();
+
+      // Files has it, with its README; adding it again from Files writes nothing.
+      await (await appsBar(page)).getByRole('button', { name: 'Files' }).click();
+      const files = page.locator('.sheet[data-app="files"]');
+      await files.getByRole('button', { name: 'Folder GoGameGuru problems', exact: true }).dblclick();
+      await files.getByRole('button', { name: 'File README.txt', exact: true }).waitFor();
+      for (const level of ['1 Easy', '2 Intermediate', '3 Hard']) await files.getByRole('button', { name: `Folder ${level}`, exact: true }).waitFor();
+      await page.locator('sm-menu-bar').getByRole('button', { name: 'File', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Add the starter problems', exact: true }).click();
+      await files.getByText('The starter problems are already in Files, in GoGameGuru problems.').waitFor();
+      const count = await page.evaluate(async () => {
+        let n = 0;
+        const walk = async (dir) => {
+          for await (const [, h] of dir.entries()) if (h.kind === 'directory') await walk(h); else n++;
+        };
+        await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle('GoGameGuru problems'));
+        return n;
+      });
+      assert.equal(count, 421);
+
+      // Problems lists the set's folder, which holds only folders, and each level's.
+      await (await appsBar(page)).getByRole('button', { name: 'Problems' }).click();
+      await panel(page).getByRole('button', { name: /^GoGameGuru problems\s*420 problem files$/ }).waitFor();
+      await panel(page).getByRole('button', { name: /^3 Hard\s*140 problem files$/ }).waitFor();
+      assert.equal(await panel(page).getByRole('button', { name: /^Add its 420 problems/ }).count(), 0);
       assert.deepEqual(errors, []);
     });
   });

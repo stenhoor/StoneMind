@@ -20,11 +20,13 @@ import { type Candidate, GobanView, type Mark, type PickDetail, type PlayDetail 
 import { type GameSession, ProblemSession } from '@stonemind/session';
 import { type SgfProblem, decodeSgf, parseSgf, readProblems } from '@stonemind/sgf';
 import { loadCatalog, walk } from '../files/catalog.js';
+import { coalesced } from '../files/coalesce.js';
 import { evaluateKind } from '../files/kinds.js';
 import type { TerritoryView } from '../panels/territory.js';
 import { refusedText } from '../play/words.js';
 import { type Progress, type ProblemStatus, emptyProgress, loadProgress, nextUnsolved, problemKey, statusOf, updateProgress, withCounts, withTries } from './progress.js';
-import { placeText, setName, stateText, statusText, toPlayText, tryText } from './words.js';
+import { STARTER_COUNT, STARTER_CREDIT, STARTER_FOLDER, STARTER_LICENCE_URL, addStarterSet, hasStarterSet } from './starter.js';
+import { byPath, placeText, setName, stateText, statusText, toPlayText, tryText } from './words.js';
 
 /** A Problems workspace as JSON data, saved between visits. */
 export interface SavedProblems {
@@ -56,6 +58,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
 const EMPTY_BOARD = Board.empty(19, 19);
+
 
 /** The panel's parts that stay while a set is open, so focus stays on a button pressed again and again. */
 interface Parts {
@@ -96,7 +99,9 @@ export class ProblemsSession extends EventTarget {
   #candidates: readonly Candidate[] | null = null;
   #territory: TerritoryView | null = null;
   /** Problem files and folders in Files, to choose from; null while they are looked for. */
-  #choices: { files: string[]; folders: string[] } | null = null;
+  #choices: { files: string[]; folders: string[]; starter: boolean } | null = null;
+  /** The starter set being added: how many of its files are done. */
+  #adding: { done: number; count: number } | null = null;
   #loading = false;
   #refused = '';
   #error = '';
@@ -199,7 +204,7 @@ export class ProblemsSession extends EventTarget {
         const inside = (await walk(store)).filter((f) => path === '/' || f.path.startsWith(`${path}/`));
         files = [];
         for (const f of inside) if (await this.#isProblem(store, catalog.files, f)) files.push(f.path);
-        files.sort((a, b) => a.localeCompare(b));
+        files.sort(byPath);
       }
       const items: Item[] = [];
       const counts: Record<string, number> = {};
@@ -338,8 +343,13 @@ export class ProblemsSession extends EventTarget {
 
   // ------------------------------------------------------------------ the sets to choose from
 
-  /** Files' problem files, and the folders that hold them, listed for choosing; listed again when Files changes. */
-  async #listChoices(): Promise<void> {
+  /**
+   * Files' problem files, and the folders that hold them, listed for choosing; listed again when Files changes,
+   * coalesced, so adding many files lists them a few times, not once each.
+   */
+  readonly #listChoices = coalesced(() => this.#listNow());
+
+  async #listNow(): Promise<void> {
     try {
       const store = await this.#openStore();
       if (!this.#unwatch) {
@@ -352,10 +362,15 @@ export class ProblemsSession extends EventTarget {
       const catalog = await loadCatalog(store);
       const files: string[] = [];
       for (const f of await walk(store)) if (await this.#isProblem(store, catalog.files, f)) files.push(f.path);
-      files.sort((a, b) => a.localeCompare(b));
-      const folders = [...new Set(files.map((f) => parentOf(f)).filter((d) => d !== '/'))].sort((a, b) => a.localeCompare(b));
+      files.sort(byPath);
+      const folders = [...new Set(files.flatMap((f) => {
+        const up: string[] = [];
+        for (let d = parentOf(f); d !== '/'; d = parentOf(d)) up.push(d);
+        return up;
+      }))].sort(byPath);
+      const starter = await hasStarterSet(store);
       if (this.#disposed || this.#problem) return;
-      this.#choices = { files, folders };
+      this.#choices = { files, folders, starter };
     } catch (e) {
       this.#error = `Files’ problems couldn’t be listed: ${e instanceof Error ? e.message : String(e)}`;
     }
@@ -481,7 +496,7 @@ export class ProblemsSession extends EventTarget {
       return box;
     }
     if (!this.#choices.files.length) {
-      box.append(el('p', { className: 'review-note' }, 'Files has no problems yet. Import SGF problems in Files, then choose them here.'), files);
+      box.append(el('p', { className: 'review-note' }, 'Files has no problems yet. Import SGF problems in Files, then choose them here, or add the starter set.'), files, this.#starter());
       return box;
     }
     const list = (paths: string[], what: (path: string) => string) => {
@@ -500,6 +515,42 @@ export class ProblemsSession extends EventTarget {
       box.append(el('h4', { className: 'problems-log-title' }, 'Folders'), list(folders, (d) => `${count(d)} problem file${count(d) === 1 ? '' : 's'}`));
     }
     box.append(el('h4', { className: 'problems-log-title' }, 'Files'), list(problemFiles, (f) => (parentOf(f) === '/' ? '' : `In ${nameOf(parentOf(f))}`)), files);
+    if (!this.#choices.starter || this.#adding) box.append(this.#starter());
     return box;
+  }
+
+  /** The starter set (step 6): its credit and licence, and the button that adds it to Files, or how far adding has got. */
+  #starter(): HTMLElement {
+    const section = el('section', { className: 'problems-starter' }, el('h4', { className: 'problems-log-title' }, 'Starter set'));
+    const licence = el('a', { href: STARTER_LICENCE_URL, target: '_blank', rel: 'noopener', textContent: 'the licence' });
+    section.append(el('p', { className: 'review-note' }, STARTER_CREDIT, ' See ', licence, '.'));
+    if (this.#adding) {
+      section.append(el('p', { className: 'review-note', role: 'status' }, `Adding to Files: ${this.#adding.done} of ${this.#adding.count} files…`));
+      return section;
+    }
+    const add = el('button', { type: 'button', className: 'sm-btn sm-btn--primary', textContent: `Add its ${STARTER_COUNT} problems to Files` });
+    add.addEventListener('click', () => void this.#addStarter());
+    section.append(add);
+    return section;
+  }
+
+  /** Copies the starter set into Files, then opens it, from easy to hard. */
+  async #addStarter(): Promise<void> {
+    if (this.#adding) return;
+    this.#adding = { done: 0, count: STARTER_COUNT + 1 };
+    this.#error = '';
+    this.#draw();
+    try {
+      await addStarterSet(await this.#openStore(), undefined, (done, count) => {
+        this.#adding = { done, count };
+        if (done % 20 === 0 || done === count) this.#draw();
+      });
+      this.#adding = null;
+      await this.open(STARTER_FOLDER);
+    } catch (e) {
+      this.#adding = null;
+      this.#error = `The starter set couldn’t be added: ${e instanceof Error ? e.message : String(e)}`;
+      this.#draw();
+    }
   }
 }

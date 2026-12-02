@@ -1,6 +1,6 @@
 // Assemble the app in dist/site: the app page, the capability page, the page of a panel in a tab of its own, the
 // stylesheet, the compiled modules, the file, SGF, rules, goban, history, tree, session and workspace kits' modules,
-// and verbatim copies of the brand files. The pages load plain ES modules; there is no bundler.
+// the starter set of problems, and verbatim copies of the brand files. The pages load plain ES modules; there is no bundler.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +64,13 @@ for (const pkg of ['engine-webgpu', 'engine']) {
   if (!rewritten.includes(`import('../../vendor/${pkg}/index.js')`)) throw new Error(`assemble: the engine host worker no longer imports @stonemind/${pkg} as expected`);
 }
 writeFileSync(hostWorker, rewritten);
+
+// The starter set of problems (Milestone 6, step 6), as its package bundles it: one file the app fetches when the player
+// adds the set to Files. It keeps its own licence, CC BY-NC-SA 4.0, which goes with it as starter/LICENSE.
+mkdirSync(join(site, 'starter'), { recursive: true });
+const starter = join(repo, 'packages', 'problems-gogameguru');
+cpSync(join(starter, 'dist', 'set.json'), join(site, 'starter', 'gogameguru.json'));
+cpSync(join(starter, 'LICENSE'), join(site, 'starter', 'LICENSE'));
 
 const brand = join(repo, 'packages', 'brand');
 cpSync(join(brand, 'tokens', 'tokens.css'), join(site, 'brand', 'tokens.css'));

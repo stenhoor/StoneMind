@@ -292,6 +292,7 @@ function sheetBody(id: SingletonId): Node[] {
     case 'about':
       return [
         el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and in workspaces Play, a game against an engine; Review, a recorded game to move through and add to; and Problems, a set of problems to solve; with a game tree, notes, analysis and territory panels to add to them.'),
+        el('p', {}, 'StoneMind is under the MIT licence. Its starter set of problems, Go Game Guru’s Weekly Go Problems by David Ormerod and An Younggil, is not: it is under its own licence, CC BY-NC-SA 4.0, which lets it be shared with credit, not for commercial purposes.'),
       ];
     default:
       return [el('p', { className: 'sm-secondary' }, `${SINGLETONS[id]} is not built yet.`)];

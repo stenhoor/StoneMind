@@ -83,3 +83,4 @@ reads a set's problems with `readProblems`; a game
 against an engine is written with `writeSgf`. `@stonemind/goban`'s golden capture
 script reads the sample files with it (a dev dependency). `@stonemind/history` reads a record's line with it
 (`readSgfLine`). `@stonemind/session` holds its game tree, edits its values and saves it as SGF text.
+`@stonemind/problems-gogameguru`'s test reads every problem of the starter set with it (a dev dependency).

@@ -231,6 +231,12 @@ the player's tries ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 59 a
 - **The starting preset:** the goban, with the problem panel above and the game tree and notes as tabs below, beside
   it; "Problem below" puts them under the board. The game tree shows the tries, never the answers.
 - **Between visits:** the set, the problem shown, and its tries and log come back with the workspace.
+- **The starter set** (step 6; `src/problems/starter.ts`): Go Game Guru's Weekly Go Problems, 420 from easy to hard,
+  under their own licence, CC BY-NC-SA 4.0 (`@stonemind/problems-gogameguru`). Problems' chooser gives its credit and
+  licence and offers to add it to Files; so does Files' File menu ("Add the starter problems"). It is copied, when the
+  player asks, into a folder "GoGameGuru problems" (1 Easy, 2 Intermediate, 3 Hard, and a README with the credit and
+  licence), which the player owns like any file; adding it again writes only what is missing. A set's files are in order
+  of number (ggg-easy-9 before ggg-easy-10).
 - **Progress** (step 5; `src/problems/progress.ts`): every problem's tries are kept in
   `/settings/problems-progress.json` (the owner's decision, 2026-12-02), so a problem shows its status (solved, not
   solved yet, not tried) and its log in any set and on any visit. The panel says how many of the set are solved, and
@@ -289,7 +295,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   restoring), `store.ts` (every profile's presets, shared by the desk and the Layouts app), `editor.ts` (the Layouts
   app), and, free of the DOM, `presets.ts` (the app's panels, starting presets and imports), `saved.ts` (the saved
   workspaces file), `edit.ts` (the editor's edits) and `profiles.ts` (the profile widths).
-- `src/files/view.ts`: the Files app. `src/files/kinds.ts`: the kinds, and how a file's kind is worked out.
+- `src/files/view.ts`: the Files app. `src/files/coalesce.ts`: refreshes coalesced, so many files added at once refresh
+  a few times, not once each. `src/files/kinds.ts`: the kinds, and how a file's kind is worked out.
   `src/files/catalog.ts`: where each file's kind is kept. `src/files/weights.ts`: what a KataGo weights file's name and first bytes say,
   free of the DOM.
 - `src/engines/`: the engine host: `protocol.ts` (messages and query-id rewriting) and `host.ts` (engines and tabs),
@@ -310,7 +317,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
 - `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
   says about the move shown, and the file's text on Save) is free of the DOM.
 - `src/problems/`: Problems. `app.ts` is a workspace's session, with its two panels; `words.ts` (what the problem panel
-  says) and `progress.ts` (progress through sets, and its file) are free of the DOM.
+  says) and `progress.ts` (progress through sets, and its file) are free of the DOM; `starter.ts` copies the starter set
+  into Files.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
@@ -347,6 +355,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   panels; a panel in a tab of its own keeps its copy in step with `adopt`. Its
   compiled modules, and those of `@stonemind/tree`, which it imports, are copied into `dist/site/vendor/session/` and
   `dist/site/vendor/tree/` and named in the page's import map.
+- `@stonemind/problems-gogameguru`: the starter set's bundle and licence, copied into `dist/site/starter/` (CC BY-NC-SA
+  4.0, not MIT; the owner's decision, 2026-12-02).
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into
   `src/engines/benchmark.ts` with the owner's approval (2026-11-28). KataGo is MIT-licensed, © David J Wu
   ("lightvector") and/or other authors of KataGo.

@@ -1,0 +1,25 @@
+{
+  "name": "@stonemind/problems-gogameguru",
+  "version": "0.0.1",
+  "private": true,
+  "description": "The starter set of problems: Go Game Guru's Weekly Go Problems (420, easy to hard), under their own licence, CC BY-NC-SA 4.0, bundled for the app.",
+  "license": "CC-BY-NC-SA-4.0",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "files": [
+    "problems",
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/bundle.mjs",
+    "test": "npm run build -w @stonemind/sgf && npm run build && node --test test/*.test.mjs",
+    "check": "npm run test",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@stonemind/sgf": "0.0.1"
+  }
+}

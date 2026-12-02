@@ -140,6 +140,11 @@ How it is stored (copied into the player's Files on first use, or read from the 
 **Tests:** a browser test opening the starter set in Problems, and a node test that every problem in it reads with
 step 2's reader, with its answers marked.
 
+**Built (2026-12-02):** `packages/problems-gogameguru` (Go Game Guru's 420 problems, CC BY-NC-SA 4.0, with two files
+fixed so they read) and `apps/web/src/problems/starter.ts`: the set is copied into Files when the player asks, from
+Problems' chooser or Files' File menu. Decisions in OPEN-QUESTIONS 63. 3 node tests in the package, 5 in the app, and a
+browser test.
+
 # Not in this milestone
 
 **Proposed:**
@@ -164,3 +169,9 @@ In Chromium, Firefox and WebKit:
 2. **A move the file has no answer for: Decided,** wrong, and the panel says the file has no answer for it (step 3).
 3. **What a problem set is: Decided,** both a folder of problem files and one file of many problems (step 4).
 4. **Where progress is kept: Decided,** a JSON file in OPFS's settings folder (step 5).
+5. **Downloading the starter set: Decided,** GoGameGuru's repository, downloaded and added, pinned to its commit
+   (step 6).
+6. **How the starter set reaches the player: Decided,** copied into Files when the player asks, from Problems and
+   Files (step 6).
+7. **How much of it: Decided,** all 420 problems, in three levels (step 6).
+8. **Where it lives: Decided,** a package of its own, under its own licence (step 6).
