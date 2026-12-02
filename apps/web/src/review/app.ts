@@ -15,13 +15,14 @@
 //   event follows every change worth saving.
 import { type FileEntry, NotFoundError, OpfsFileStore, nameOf } from '@stonemind/files';
 import { Board, type Point } from '@stonemind/goban';
-import { type Candidate, GobanView, type PlayDetail } from '@stonemind/goban/view';
+import { type Candidate, GobanView, type Mark, type PickDetail, type PlayDetail } from '@stonemind/goban/view';
 import { GameSession, type SavedSession } from '@stonemind/session';
 import { decodeSgf, parseSgf } from '@stonemind/sgf';
 import { type KeyAction, type Keymap, actionOf, keyOf, keyText } from '../frame/keys.js';
 import { type EngineHostClient, hostClient } from '../engines/client.js';
 import { type RunningEngine, engineName, runningEngines } from '../engines/running.js';
 import { loadCatalog, walk } from '../files/catalog.js';
+import type { TerritoryView } from '../panels/territory.js';
 import { evaluateKind } from '../files/kinds.js';
 import { readGameSummary } from '../files/games.js';
 import { refusedText } from '../play/words.js';
@@ -96,6 +97,8 @@ export class ReviewSession extends EventTarget {
   #marked: Point | null = null;
   /** The moves the analysis panel suggests, drawn on the board; null with none. */
   #candidates: readonly Candidate[] | null = null;
+  /** What the territory panel draws on the board: ownership, and a finished game's dead stones; null with none. */
+  #territory: TerritoryView | null = null;
   #client: EngineHostClient | null = null;
   /** The engine the player chose on the Layouts bar; null until they choose one. */
   #engine: string | null = null;
@@ -121,6 +124,7 @@ export class ReviewSession extends EventTarget {
     this.#options = options;
     this.board.append(this.#view.element);
     this.#view.element.addEventListener('goban-play', (e) => this.#play((e as CustomEvent<PlayDetail>).detail.point));
+    this.#view.element.addEventListener('goban-pick', (e) => this.#territory?.pick?.((e as CustomEvent<PickDetail>).detail.point));
     void this.#connect();
     if (isObject(saved)) {
       if (typeof saved['engine'] === 'string') this.#engine = saved['engine'];
@@ -158,6 +162,16 @@ export class ReviewSession extends EventTarget {
   showCandidates(candidates: readonly Candidate[] | null): void {
     if (candidates === null && this.#candidates === null) return;
     this.#candidates = candidates;
+    if (this.#session) this.#draw();
+  }
+
+  /**
+   * Draws what the territory panel shows on the board, or clears it with null. While it marks a finished game's dead
+   * stones, choosing a stone marks or unmarks its group, rather than playing.
+   */
+  showTerritory(view: TerritoryView | null): void {
+    if (view === null && this.#territory === null) return;
+    this.#territory = view;
     if (this.#session) this.#draw();
   }
 
@@ -376,13 +390,16 @@ export class ReviewSession extends EventTarget {
     }
     const history = s.history();
     const played = s.move();
+    const t = this.#territory;
+    const marks: Mark[] = [...(t?.dead ?? []).map((point) => ({ point, kind: 'cross' as const })), ...(this.#marked ? [{ point: this.#marked, kind: 'circle' as const }] : [])];
     this.#view.configure({ label: `Go board, ${s.size.width} by ${s.size.height}` });
     this.#view.update({
       board: history.board,
       ...(played && played.move !== 'pass' ? { lastMove: played.move } : {}),
-      ...(this.#marked ? { marks: [{ point: this.#marked, kind: 'circle' as const }] } : {}),
+      ...(marks.length ? { marks } : {}),
       ...(this.#candidates ? { candidates: this.#candidates } : {}),
-      toPlay: history.toPlay,
+      ...(t?.ownership ? { ownership: t.ownership } : {}),
+      ...(t?.pick ? { pickStones: true } : { toPlay: history.toPlay }),
     });
     const p = (this.#parts ??= this.#build());
     p.title.textContent = this.name;

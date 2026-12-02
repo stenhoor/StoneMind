@@ -8,7 +8,7 @@ So far it is the frame (Milestone 1, step 1), the capability page (step 2), the 
 Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
 Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
 (Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4),
-the notes panel (step 5) and the analysis panel (step 6); the territory panel is still to come.
+the notes panel (step 5), the analysis panel (step 6) and the territory panel (step 7).
 
 The frame:
 
@@ -42,8 +42,7 @@ The frame:
     workspace is one area, as a tab. The player arranges them: a tab dragged onto another area's tabs joins it, or onto
     an area to get an area of its own there, and each area's Move button (or Shift+F10 on a tab) does the same from
     the keyboard. With no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
-    its tab, closes it; the goban and the game panel stay. A preset may name them too. Territory says it
-    isn't built yet, until its step of Milestone 5. In Play the panels wait for a game: before one starts, or
+    its tab, closes it; the goban and the game panel stay. A preset may name them too. In Play the panels wait for a game: before one starts, or
     after New game, there is nothing for them to show or add to.
   - **The game tree** (step 4; `src/panels/tree.ts`, on the tree kit's `<sm-game-tree>`): the workspace's game, the
     main line along the top and each variation in a lane below. Each move shows its number on a stone of its colour,
@@ -63,6 +62,13 @@ The frame:
     each move as a graph, with its numbers as a table. In Review a click on the graph, or its arrow keys, Home and End,
     show a move. In Play the analysis waits until the game ends, and the graph only shows the game
     ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 55).
+  - **Territory** (step 7; `src/panels/territory.ts`, with `src/panels/territory-query.ts`): the engine's ownership of
+    the move shown on the goban, and its estimated score. A finished game (the end of a line after two passes, or of
+    the main line of a game won on points) is counted by its rules, as Play counts: the stones the engine thinks dead
+    are marked with crosses, the board shows the count, and in Review choosing a stone marks or unmarks its group. In
+    Play it waits until the game ends, then gives the estimate only, as the game panel counts the game
+    ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 56). It and the analysis panel share
+    `src/panels/engine-panel.ts`: the engine host, the game, and searching only while the panel can be seen.
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, Save as preset (the
     workspace's arrangement as a new preset, which it then follows, named "Preset 1" and so on until renamed in the
     Layouts app), and its engine: in Review, chosen from the engines running (the first one running until one is

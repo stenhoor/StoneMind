@@ -7,10 +7,9 @@
 // - **A full review** analyses the main line in one query, and draws Black's score lead after each move as a graph.
 //   Clicking the graph, or the arrow keys on it, shows that move (in Review; Play's board follows the game only). The
 //   results are kept with the session for the visit.
-import type { AnalysisEngine, AnalysisResponse } from '@stonemind/engine';
+import type { AnalysisResponse } from '@stonemind/engine';
 import type { Candidate } from '@stonemind/goban/view';
 import type { GameSession } from '@stonemind/session';
-import type { EngineHostClient } from '../engines/client.js';
 import {
   BOARD_CANDIDATES,
   type CandidateRow,
@@ -23,22 +22,14 @@ import {
   visitsText,
   winrateText,
 } from './analysis-query.js';
+import { EnginePanel, type EnginePanelOptions, type EngineSource } from './engine-panel.js';
 
 /** Where the panel finds the game, the engine, and the goban it shows candidates on. */
-export interface AnalysisSource extends EventTarget {
-  readonly gameSession: GameSession | null;
-  /** The workspace's engine; null with none. */
-  readonly engineId: string | null;
-  /** The engine's name, for what the panel says; null with none. */
-  readonly engineText: string | null;
+export interface AnalysisSource extends EngineSource {
   showCandidates?(candidates: readonly Candidate[] | null): void;
 }
 
-export interface AnalysisPanelOptions {
-  /** The engine host. */
-  readonly client: () => Promise<EngineHostClient>;
-  /** What the panel says before there is a game. */
-  readonly empty: string;
+export interface AnalysisPanelOptions extends EnginePanelOptions {
   /** Whether the score graph shows moves when used: in Review; in Play the board follows the game only. */
   readonly choosable: boolean;
 }
@@ -75,19 +66,10 @@ function svg(tag: string, attrs: Record<string, string | number> = {}, className
   return e;
 }
 
-export class AnalysisPanel {
-  readonly element: HTMLElement;
-  #source: AnalysisSource;
+export class AnalysisPanel extends EnginePanel<AnalysisSource> {
   #options: AnalysisPanelOptions;
-  #client: EngineHostClient | null = null;
-  #clientError: string | null = null;
-  #session: GameSession | null | undefined = undefined;
-  #unwatch: (() => void) | null = null;
-  #visible = false;
-  #observer: IntersectionObserver | null = null;
   /** The live search running, and the position it searches (its moves and stones). */
   #live: { abort: AbortController; key: string } | null = null;
-  #engineId: string | null = null;
   #status: HTMLElement;
   #table: HTMLTableElement;
   #caption: HTMLElement;
@@ -97,10 +79,9 @@ export class AnalysisPanel {
   #graph: HTMLElement;
   /** What the full review last drew, so it is drawn again only when that changes. */
   #drawn = '';
-  #disposed = false;
 
   constructor(source: AnalysisSource, options: AnalysisPanelOptions) {
-    this.#source = source;
+    super(el('div', 'analysis-panel'), source, options);
     this.#options = options;
     this.#status = el('p', 'sm-secondary analysis-status');
     this.#status.setAttribute('role', 'status');
@@ -126,94 +107,21 @@ export class AnalysisPanel {
     const review = el('section', 'analysis-full');
     review.setAttribute('aria-label', 'Full review');
     review.append(this.#reviewButton, this.#reviewStatus, this.#graph);
-    this.element = el('div', 'analysis-panel');
     this.element.append(this.#status, this.#table, review);
-    source.addEventListener('change', this.#bind);
-    void options.client().then(
-      (client) => {
-        if (this.#disposed) return;
-        this.#client = client;
-        // An engine started or stopped.
-        client.addEventListener('status', this.#bind);
-        this.#bind();
-      },
-      (e: unknown) => {
-        this.#clientError = e instanceof Error ? e.message : String(e);
-        this.#update();
-      },
-    );
-    // Searching only while the panel can be seen.
-    this.#observer = new IntersectionObserver((entries) => {
-      const visible = entries.some((e) => e.isIntersecting);
-      if (visible === this.#visible) return;
-      this.#visible = visible;
-      this.#update();
-    });
-    this.#observer.observe(this.element);
-    this.#bind();
+    this.start();
   }
 
-  /** The panel has left the workspace (closed): the search stops, and the board's candidates go. */
-  leave(): void {
-    this.#visible = false;
-    this.#update();
-  }
-
-  dispose(): void {
-    this.#disposed = true;
-    this.#client?.removeEventListener('status', this.#bind);
-    this.leave();
-    this.#observer?.disconnect();
-    this.#unwatch?.();
-    this.#source.removeEventListener('change', this.#bind);
-  }
-
-  // ------------------------------------------------------------------ the session and the engine
-
-  #bind = (): void => {
-    const session = this.#source.gameSession;
-    if (session !== this.#session) {
-      this.#unwatch?.();
-      this.#unwatch = null;
-      this.#session = session;
-      this.#drawn = '';
-      if (session) {
-        const changed = () => this.#update();
-        for (const type of ['current', 'tree', 'hold']) session.addEventListener(type, changed);
-        this.#unwatch = () => {
-          for (const type of ['current', 'tree', 'hold']) session.removeEventListener(type, changed);
-        };
-      }
-    }
-    this.#update();
-  };
-
-  /** Why the live search can't run now, or null if it can. */
-  #blocked(): string | null {
-    const s = this.#session;
-    if (!s) return this.#options.empty;
-    if (s.holdAnalysis) return 'Analysis waits until the game ends.';
-    if (this.#clientError) return `The engine host couldn’t be reached: ${this.#clientError}`;
-    if (!this.#client) return 'Connecting to the engines…';
-    const id = this.#source.engineId;
-    if (!id) return 'No engine is running. Start one in Engines, then choose it on the Layouts bar.';
-    const status = this.#client.status.engines.find((e) => e.id === id);
-    if (status?.state !== 'running') return `${this.#source.engineText ?? id} isn’t running. Start it in Engines.`;
-    return null;
-  }
-
-  #engine(): AnalysisEngine | null {
-    const id = this.#source.engineId;
-    return this.#client && id ? this.#client.engine(id) : null;
+  protected override sessionChanged(): void {
+    this.#drawn = '';
   }
 
   /** Starts, restarts or stops the live search as things now stand, and draws the full review. */
-  #update(): void {
+  protected update(): void {
     this.#drawReview();
-    const s = this.#session;
-    const blocked = this.#blocked();
-    const engineId = this.#source.engineId;
-    if (!s || blocked || !this.#visible) {
+    const s = this.session;
+    const blocked = this.blocked();
+    const engineId = this.source.engineId;
+    if (!s || blocked || !this.visible) {
       this.#stopLive();
       this.#status.textContent = blocked ?? '';
       this.#table.hidden = true;
@@ -226,11 +134,10 @@ export class AnalysisPanel {
       return;
     }
     this.#stopLive();
-    const engine = this.#engine();
+    const engine = this.engine();
     if (!engine) return;
     const abort = new AbortController();
     this.#live = { abort, key };
-    this.#engineId = engineId;
     this.#status.textContent = 'Searching…';
     this.#body.replaceChildren();
     this.#table.hidden = true;
@@ -256,7 +163,7 @@ export class AnalysisPanel {
     if (!this.#live) return;
     this.#live.abort.abort();
     this.#live = null;
-    this.#source.showCandidates?.(null);
+    this.source.showCandidates?.(null);
   }
 
   /** A live result: the list, the board's candidates, and how far the search has gone. */
@@ -268,7 +175,7 @@ export class AnalysisPanel {
     this.#caption.textContent = `Candidates for ${toMove}, from ${toMove}’s side`;
     this.#body.replaceChildren(...rows.slice(0, LISTED).map((c) => this.#row(c)));
     this.#table.hidden = rows.length === 0;
-    this.#source.showCandidates?.(
+    this.source.showCandidates?.(
       rows
         .filter((c): c is CandidateRow & { point: NonNullable<CandidateRow['point']> } => c.point !== undefined)
         .slice(0, BOARD_CANDIDATES)
@@ -288,7 +195,7 @@ export class AnalysisPanel {
 
   /** The session's review, if it is for the main line as it is now. */
   #review(): Review | null {
-    const s = this.#session;
+    const s = this.session;
     if (!s) return null;
     const r = reviews.get(s);
     if (!r) return null;
@@ -297,14 +204,14 @@ export class AnalysisPanel {
   }
 
   #reviewClicked(): void {
-    const s = this.#session;
+    const s = this.session;
     const running = s && reviews.get(s);
     if (running?.abort) {
       running.abort.abort();
       return;
     }
-    const engine = this.#engine();
-    if (!s || !engine || this.#blocked()) return;
+    const engine = this.engine();
+    if (!s || !engine || this.blocked()) return;
     const plan = reviewPlan(s, `review-${++queries}`);
     const review: Review = { key: JSON.stringify(plan.query.moves), nodes: plan.nodes, finals: new Map(), done: false, error: null, abort: new AbortController() };
     reviews.set(s, review);
@@ -314,21 +221,21 @@ export class AnalysisPanel {
         for await (const r of engine.analyze(plan.query, { signal: review.abort!.signal })) {
           if (r.isDuringSearch) continue;
           review.finals.set(r.turnNumber, r);
-          if (this.#session === s) this.#drawReview();
+          if (this.session === s) this.#drawReview();
         }
         review.done = true;
       } catch (e) {
         if (!review.abort?.signal.aborted) review.error = e instanceof Error ? e.message : String(e);
       } finally {
         review.abort = null;
-        if (this.#session === s) this.#drawReview();
+        if (this.session === s) this.#drawReview();
       }
     })();
   }
 
   #drawReview(): void {
-    const s = this.#session;
-    const blocked = this.#blocked();
+    const s = this.session;
+    const blocked = this.blocked();
     this.#reviewButton.closest('section')!.hidden = !s || s.holdAnalysis;
     if (!s) return;
     const review = this.#review();
