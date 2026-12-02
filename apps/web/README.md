@@ -69,6 +69,13 @@ The frame:
     Play it waits until the game ends, then gives the estimate only, as the game panel counts the game
     ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 56). It and the analysis panel share
     `src/panels/engine-panel.ts`: the engine host, the game, and searching only while the panel can be seen.
+  - **A panel in a tab of its own** (step 8; `src/tab/`): each optional panel's Move menu has Open in a new tab. The
+    new browser tab shows that panel alone, on a copy of the workspace's game kept in step with it over a
+    `BroadcastChannel` (`src/tab/link.ts`): the move shown, and an edit (a move played, a note written), in either tab
+    show in both. What the panel draws on a goban (the analysis's moves, the territory, a note's point) is drawn on the
+    workspace's goban. In the workspace, a note takes the panel's place, with a button to bring it back; closing the
+    tab brings it back too, and closing the note closes the panel. The tab waits while StoneMind's tab reloads, then
+    follows it again ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 57).
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, Save as preset (the
     workspace's arrangement as a new preset, which it then follows, named "Preset 1" and so on until renamed in the
     Layouts app), and its engine: in Review, chosen from the engines running (the first one running until one is
@@ -273,7 +280,11 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   `engine.ts` (queries, the engine's move and the dead stones), `resign.ts`, `handicap.ts`, `record.ts` (the SGF) and
   `words.ts` (what the page says, and its defaults).
 - `src/panels/`: the optional panels' own code: `tree.ts`, the game tree panel (its looks are free of the DOM);
-  `notes.ts`, the notes panel, and `markdown.ts`, the notes' Markdown and the toolbar's edits (free of the DOM).
+  `notes.ts`, the notes panel, and `markdown.ts`, the notes' Markdown and the toolbar's edits (free of the DOM);
+  `analysis.ts` and `territory.ts`, with their queries free of the DOM (`analysis-query.ts`, `territory-query.ts`) and
+  what they share (`engine-panel.ts`); `make.ts`, which makes a panel for a goban type, for the desk and for a tab.
+- `src/tab/`: a panel in a tab of its own: `index.html` and `main.ts` (the tab's page), and `link.ts` (the link between
+  the desk and the tabs, free of the DOM).
 - `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
   says about the move shown, and the file's text on Save) is free of the DOM.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
@@ -308,7 +319,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   names from the goban kit, and the history kit's `History`, `count` and `handicapStones`; Play draws its board with
   `GobanView`, whose stone picking marks the dead stones. Their compiled modules are copied into
   `dist/site/vendor/goban/` and `dist/site/vendor/history/` and named in the page's import map.
-- `@stonemind/session`: the game session (`GameSession`), which Play's game feeds for its workspace's panels. Its
+- `@stonemind/session`: the game session (`GameSession`), which Play's and Review's games feed for their workspaces'
+  panels; a panel in a tab of its own keeps its copy in step with `adopt`. Its
   compiled modules, and those of `@stonemind/tree`, which it imports, are copied into `dist/site/vendor/session/` and
   `dist/site/vendor/tree/` and named in the page's import map.
 - KataGo's built-in benchmark game (one SGF record from KataGo's `cpp/tests/testcommon.cpp`), copied into

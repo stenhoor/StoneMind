@@ -1,6 +1,6 @@
-// Assemble the app in dist/site: the app page, the capability page, the stylesheet, the compiled modules, the file, SGF,
-// rules, goban, history, tree, session and workspace kits' modules, and verbatim copies of the brand files. The page
-// loads plain ES modules; there is no bundler.
+// Assemble the app in dist/site: the app page, the capability page, the page of a panel in a tab of its own, the
+// stylesheet, the compiled modules, the file, SGF, rules, goban, history, tree, session and workspace kits' modules,
+// and verbatim copies of the brand files. The pages load plain ES modules; there is no bundler.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +18,9 @@ cpSync(join(app, 'dist', 'js'), join(site, 'js'), { recursive: true });
 mkdirSync(join(site, 'capabilities'), { recursive: true });
 cpSync(join(app, 'src', 'capabilities', 'index.html'), join(site, 'capabilities', 'index.html'));
 cpSync(join(app, 'src', 'capabilities', 'worker-probe.js'), join(site, 'js', 'capabilities', 'worker-probe.js'));
+// A panel in a tab of its own (Milestone 5, step 8).
+mkdirSync(join(site, 'tab'), { recursive: true });
+cpSync(join(app, 'src', 'tab', 'index.html'), join(site, 'tab', 'index.html'));
 
 // The file kit's compiled modules, which the page's import map names (its sync writer is a worker beside them).
 const files = join(repo, 'packages', 'files', 'dist');

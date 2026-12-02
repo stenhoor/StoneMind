@@ -231,6 +231,33 @@ test('a new tree: the node shown follows its route, or the end of its line if it
   assert.equal(s.edited, false);
 });
 
+test('a copy kept in step: `adopt` takes the tree, the node shown and unsaved edits, with the events of an edit', () => {
+  const a = new GameSession(tree('(;SZ[9];B[cc];W[dd])'));
+  const b = new GameSession(tree('(;SZ[9])'));
+  // A new tree, shown at its end, with unsaved edits.
+  a.toEnd();
+  a.setComment('Mine');
+  assert.deepEqual(events(b, () => b.adopt(a.toJSON())).seen, ['tree', 'current', 'edited']);
+  assert.equal(writeSgf([b.root]), writeSgf([a.root]));
+  assert.deepEqual(b.index.route(b.current), [0, 0]);
+  assert.equal(b.comment(), 'Mine');
+  assert.equal(b.history().board.at({ x: 3, y: 3 }), 'W');
+  // The same tree at another node: only `current`, and the positions already read stay.
+  const read = b.history(b.index.root);
+  a.back();
+  assert.deepEqual(events(b, () => b.adopt(a.toJSON())).seen, ['current']);
+  assert.deepEqual(b.index.route(b.current), [0]);
+  assert.equal(b.history(b.index.root), read);
+  // Nothing changed: no events. Saved: only `edited`.
+  assert.deepEqual(events(b, () => b.adopt(a.toJSON())).seen, []);
+  a.markSaved();
+  assert.deepEqual(events(b, () => b.adopt(a.toJSON())).seen, ['edited']);
+  // What can't be read changes nothing.
+  assert.throws(() => b.adopt({ sgf: 'no game', route: [] }), /can’t be read/);
+  assert.deepEqual(b.index.route(b.current), [0]);
+  assert.equal(b.comment(b.index.lineEnd(b.current)), 'Mine');
+});
+
 test('holding analysis back: `hold` only when it changes', () => {
   const s = new GameSession(tree('(;SZ[9])'));
   assert.equal(s.holdAnalysis, false);

@@ -1051,3 +1051,25 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   result is shown beside the count.
 - **In Play** the panel gives the estimate only, and draws it only while Play isn't marking dead stones: Play counts
   the game in its game panel, with the dead stones the player marks there.
+
+## 57. A panel in a tab of its own: what step 8 decides (apps/web, Milestone 5 step 8)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **Which panels:** the optional ones (game tree, notes, analysis, territory). The goban and the game panel stay in
+  their workspace: they are the workspace's game itself (Play's game against its engine, Review's file and Save).
+  **For the owner:** whether the goban should open in a tab of its own too (a second board on another screen).
+- **Where it's offered:** "Open in a new tab" in the panel's Move menu (its tile's Move button, or Shift+F10 on its
+  tab), after the moves. The workspace kit's `setPanel` takes the app's actions for that menu.
+- **Its place in the workspace:** the panel's tab stays where the player arranged it, showing a note ("Notes is open in
+  a tab of its own") with a button to bring it back, so the layout doesn't change and survives a reload. Closing the
+  browser tab brings the panel back to that place; bringing it back from the note closes the browser tab (or, where
+  the browser won't let a page close itself, says so); closing the note closes the panel, and its tab says so.
+- **The workspace's goban** shows what the panel in the tab draws (the analysis's moves, the territory, a note's
+  point), and a stone chosen there for the territory's count goes to the tab.
+- **Kept in step** by the whole game, as the session kit's JSON (`toJSON`, `adopt`), after every change in either tab.
+  An edit made in two tabs at the same moment: the one the workspace takes last wins. Edits made in a panel's tab
+  while StoneMind's tab is closed or reloading are lost: when it is back, its saved state stands.
+- **The analysis in a tab** is the tab's own: a full review run there stays there, and the workspace's analysis
+  panel, when it comes back, doesn't have it.
+- **Which StoneMind tab** a panel's tab follows: the one that opened it, by an id kept in that tab's
+  `sessionStorage`, so it survives a reload. A duplicated StoneMind tab copies that id; then both would answer.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StoneMind</title>
+  <link rel="icon" href="../brand/logos/favicon-32.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../brand/tokens.css">
+  <link rel="stylesheet" href="../brand/components.css">
+  <link rel="stylesheet" href="../vendor/goban/goban.css">
+  <link rel="stylesheet" href="../vendor/tree/tree.css">
+  <link rel="stylesheet" href="../app.css">
+  <script>
+    try {
+      const t = localStorage.getItem('stonemind.theme'); if (t) document.documentElement.dataset.theme = t;
+      const b = localStorage.getItem('stonemind.backdrop'); if (b) document.documentElement.dataset.backdrop = b;
+    } catch {}
+  </script>
+  <script type="importmap">{ "imports": { "@stonemind/files": "../vendor/files/index.js", "@stonemind/sgf": "../vendor/sgf/index.js", "@stonemind/rules": "../vendor/rules/index.js", "@stonemind/engine": "../vendor/engine/index.js", "@stonemind/engine-webgpu": "../vendor/engine-webgpu/index.js", "@stonemind/goban": "../vendor/goban/index.js", "@stonemind/goban/view": "../vendor/goban/view.js", "@stonemind/history": "../vendor/history/index.js", "@stonemind/tree": "../vendor/tree/index.js", "@stonemind/tree/view": "../vendor/tree/view.js", "@stonemind/session": "../vendor/session/index.js", "@stonemind/workspace": "../vendor/workspace/index.js", "@stonemind/workspace/view": "../vendor/workspace/view.js" } }</script>
+  <script type="module" src="../js/tab/main.js"></script>
+</head>
+<body class="sm-root">
+  <main class="tab-page">
+    <header class="tab-head">
+      <h1 id="tab-title" class="tab-title">StoneMind</h1>
+      <p id="tab-where" class="sm-secondary tab-where"></p>
+    </header>
+    <p id="tab-status" class="tab-status" role="status"></p>
+    <section id="tab-panel" class="sm-glass tab-panel" aria-labelledby="tab-title"></section>
+  </main>
+</body>
+</html>
