@@ -11,7 +11,7 @@
 // backends differ on b18c384nbt by up to ~2e-3 in ownership and ~9e-4 in policy (both fp32; measured 2026-11-25, see
 // docs/spikes/results/2026-11-b18-goldens-backends.md), more than the goldens test's tolerances.
 //
-// Usage (Node 22.18+, no dependencies):
+// Usage (Node 26+, no dependencies):
 //   node packages/engine-webgpu/scripts/capture-goldens.mjs \
 //     --katago ~/katago/katago --config ~/katago/gtp.cfg \
 //     --model ~/katago/models/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz \
