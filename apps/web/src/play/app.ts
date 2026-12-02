@@ -24,6 +24,7 @@ import { type EngineHostClient, hostClient } from '../engines/client.js';
 import { runningEngines } from '../engines/running.js';
 import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup, type SavedGame } from './game.js';
 import { maxHandicap } from './handicap.js';
+import type { TerritoryView } from '../panels/territory.js';
 import { followGame, gameTree, type RecordInfo } from './record.js';
 import { BOARD_SIZES, countLines, defaultKomi, freeName, isoDate, recordName, refusedText, resultText, strengthText } from './words.js';
 
@@ -136,6 +137,8 @@ export class PlaySession extends EventTarget {
   #marked: Point | null = null;
   /** The moves the analysis panel suggests, drawn on the board; null with none. */
   #candidates: readonly Candidate[] | null = null;
+  /** The territory panel's ownership of the position, Black positive; null with none. */
+  #ownership: readonly number[] | null = null;
 
   /**
    * The game session, for the workspace's panels; null before a game has started or after New game, since starting a
@@ -149,6 +152,17 @@ export class PlaySession extends EventTarget {
   markPoint(point: Point | null): void {
     if (point?.x === this.#marked?.x && point?.y === this.#marked?.y) return;
     this.#marked = point;
+    if (this.#game) this.#draw();
+  }
+
+  /**
+   * Draws the territory panel's ownership on the board, or clears it with null. While Play marks a finished game's dead
+   * stones, its own count is drawn instead, and the panel's dead stones are never used: Play counts in its game panel.
+   */
+  showTerritory(view: TerritoryView | null): void {
+    const ownership = view?.ownership ?? null;
+    if (ownership === this.#ownership) return;
+    this.#ownership = ownership;
     if (this.#game) this.#draw();
   }
 
@@ -653,6 +667,7 @@ export class PlaySession extends EventTarget {
       ...(this.#candidates && !marking ? { candidates: this.#candidates } : {}),
       // Territory, as half-size ownership squares, so the stones stay the clearest thing on the board.
       ...(count ? { ownership: count.owner.map((o, i) => (board.at({ x: i % board.width, y: Math.floor(i / board.width) }) ? 0 : o === 'B' ? 0.5 : o === 'W' ? -0.5 : 0)) } : {}),
+      ...(!marking && this.#ownership ? { ownership: this.#ownership } : {}),
     });
 
     const name = (c: Color) => (c === game.setup.player ? 'You' : opponent.name);

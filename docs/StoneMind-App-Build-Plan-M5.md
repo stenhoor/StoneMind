@@ -198,6 +198,11 @@ Play workspace it waits until the game ends, as the analysis does.
 
 **Tests:** browser tests with the stand-in engine's ownership, and a finished game counted.
 
+**Built** (2026-12-02): the territory panel in `apps/web/src/panels/territory.ts`, with its queries and count in
+`territory-query.ts`; what it and the analysis panel share is in `engine-panel.ts`. In Play it gives the estimate only,
+as Play's game panel counts the game. The stand-in engine owns no empty point, so the browser tests don't see the
+estimate's ownership drawn; the node tests check its values. What the code decided is in `docs/OPEN-QUESTIONS.md` §56.
+
 ## Step 8: A panel in a tab of its own
 
 **Builds**, **Proposed:** a panel's tab gets "Open in a new tab". The new browser tab shows that panel alone, on a copy

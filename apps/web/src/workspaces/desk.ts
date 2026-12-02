@@ -17,11 +17,12 @@ import type { Candidate } from '@stonemind/goban/view';
 import { hostClient } from '../engines/client.js';
 import type { RunningEngine } from '../engines/running.js';
 import { AnalysisPanel } from '../panels/analysis.js';
+import { TerritoryPanel, type TerritoryView } from '../panels/territory.js';
 import type { GameSession } from '@stonemind/session';
 import { NotesPanel } from '../panels/notes.js';
 import { TreePanel } from '../panels/tree.js';
 import { ReviewSession } from '../review/app.js';
-import { type GobanType, OPTIONAL_PANELS, PANELS, type PanelName, startingPresets } from './presets.js';
+import { type GobanType, PANELS, type PanelName, startingPresets } from './presets.js';
 import { PresetStore } from './store.js';
 import { type SavedDesk, WORKSPACES_PATH, freshWorkspaceId, readDesk, writeDesk } from './saved.js';
 
@@ -45,6 +46,8 @@ export interface WorkspaceSession extends EventTarget {
   dispose(): void;
   /** Marks a point on its goban for a panel (a note's chip), or clears it with null. */
   markPoint?(point: Point | null): void;
+  /** Draws the territory panel's ownership and dead stones on its goban, or clears them with null. */
+  showTerritory?(view: TerritoryView | null): void;
   /** Draws the analysis panel's suggested moves on its goban, or clears them with null. */
   showCandidates?(candidates: readonly Candidate[] | null): void;
   /** The engines it can analyse with, where the player chooses one on the Layouts bar. */
@@ -180,8 +183,7 @@ export class Desk {
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
-    // closes them. The game tree (step 4), the notes (step 5) and the analysis (step 6) are built; territory comes in
-    // step 7.
+    // closes them: the game tree (step 4), the notes (step 5), the analysis (step 6) and the territory (step 7).
     const tree = new TreePanel(session, { choosable: workspace.type === 'review' });
     tiles.setPanel('tree', tree.element, PANELS.tree, { closable: true });
     const notes = new NotesPanel(session, {
@@ -194,21 +196,24 @@ export class Desk {
       choosable: workspace.type === 'review',
     });
     tiles.setPanel('analysis', analysis.element, PANELS.analysis, { closable: true });
-    for (const p of OPTIONAL_PANELS) {
-      if (p === 'tree' || p === 'notes' || p === 'analysis') continue;
-      tiles.setPanel(p, el('div', { className: 'desk-panel-soon' }, el('p', { className: 'sm-secondary' }, `${PANELS[p]} isn’t built yet.`)), PANELS[p], { closable: true });
-    }
+    const territory = new TerritoryPanel(session, {
+      client: hostClient,
+      empty: workspace.type === 'review' ? 'Open a game to see who owns the board.' : 'Start a game: its territory is shown when it ends.',
+      counts: workspace.type === 'review',
+    });
+    tiles.setPanel('territory', territory.element, PANELS.territory, { closable: true });
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
     const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes, analysis] };
+    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes, analysis, territory] };
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
       // Notes closed: what was typed is written, and the point a chip marked is cleared.
       if (!panels(entry.workspace.layout).includes('notes')) notes.leave();
       // Analysis closed: its search stops, and its moves leave the board.
       if (!panels(entry.workspace.layout).includes('analysis')) analysis.leave();
+      if (!panels(entry.workspace.layout).includes('territory')) territory.leave();
       this.#changed();
     });
     session.addEventListener('change', () => {

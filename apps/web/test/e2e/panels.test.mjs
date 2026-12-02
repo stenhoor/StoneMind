@@ -1,6 +1,6 @@
 // The optional panels in real browsers, with Playwright (build plan, Milestone 5, step 3): added to the workspace shown
 // from the Apps bar, in Play and in Review; closed by their tile's button or Delete on their tab; kept after a reload;
-// and named by a preset made in the Layouts app. What each panel shows comes in later steps. No engine is needed.
+// and named by a preset made in the Layouts app. What each panel shows is tested in its own file. No engine is needed.
 //
 //   npm run e2e -w @stonemind/web                      # Chromium
 //   BROWSERS=chromium,firefox,webkit npm run e2e -w @stonemind/web   # as CI runs it
@@ -89,7 +89,7 @@ for (const name of BROWSERS) {
         assert.equal(await page.evaluate(() => document.activeElement.textContent), p);
       }
       assert.deepEqual(await tabs(page), [['Goban'], ['Game'], ...PANELS.map((p) => [p])]);
-      await shown(page).getByText('Territory isn’t built yet.').waitFor();
+      await shown(page).getByText('Start a game: its territory is shown when it ends.').waitFor();
       // In Play the game tree follows the game only (step 4).
       await shown(page).getByRole('tab', { name: 'Game tree' }).click();
       await shown(page).getByText('It follows the game. To move through it, save it to Files and open it in Review.').waitFor();

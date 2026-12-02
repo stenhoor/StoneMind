@@ -1033,3 +1033,21 @@ Decided in the code, where the design and the Milestone 5 plan leave it open:
   running. A chosen engine that stops stays chosen, and the panel says it isn't running.
 - **In Play** the graph shows the game but doesn't move through it, as the game tree doesn't: Play's board follows
   the game only.
+
+## 56. The territory panel: what step 7 decides (apps/web, Milestone 5 step 7)
+
+Decided in the code, where the design and the Milestone 5 plan leave it open:
+- **The estimate** is one search of the move shown, at 100 visits (as Play's count asks for), with ownership. It
+  shows KataGo's score lead as words ("Black leads by 3.5 points"), and its ownership on the goban.
+- **A finished game** is the end of a line whose last two moves are passes, or the end of the main line of a game
+  whose record says it was won on points (`RE`). A game won by resignation or time isn't counted. As in Play, the
+  position is searched from before the passes.
+- **The dead stones** start as those the engine's ownership suggests, by Play's rule. In Review the player changes
+  them by choosing a stone on the goban, which marks or unmarks its whole group; the board doesn't play while it
+  counts. They aren't saved: the count is worked out again when the game's end is shown again.
+- **The board shows the count** of a finished game (who owns each point after the dead stones come off), not the
+  estimate, so it agrees with the numbers, as Play's does.
+- **Komi** comes from the file's `KM`. If it gives none, none is counted, and the panel says so. The record's own
+  result is shown beside the count.
+- **In Play** the panel gives the estimate only, and draws it only while Play isn't marking dead stones: Play counts
+  the game in its game panel, with the dead stones the player marks there.
