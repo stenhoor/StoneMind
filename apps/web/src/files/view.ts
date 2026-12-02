@@ -295,15 +295,19 @@ export class FilesView {
     this.#error = '';
     this.#messages = [{ text: 'Adding the starter problems…', ok: true }];
     this.render();
+    let said: { text: string; ok: boolean };
     try {
       const written = await addStarterSet(store);
       const where = STARTER_FOLDER.slice(1);
-      this.#messages = [{ text: written ? `Added Go Game Guru’s ${STARTER_COUNT} problems in ${where}.` : `The starter problems are already in Files, in ${where}.`, ok: true }];
+      said = { text: written ? `Added Go Game Guru’s ${STARTER_COUNT} problems in ${where}.` : `The starter problems are already in Files, in ${where}.`, ok: true };
       if (this.#folder === '/') this.#selected = STARTER_FOLDER;
     } catch (e) {
-      this.#messages = [{ text: `The starter problems couldn’t be added: ${e instanceof Error ? e.message : String(e)}`, ok: false }];
+      said = { text: `The starter problems couldn’t be added: ${e instanceof Error ? e.message : String(e)}`, ok: false };
     }
+    // Said once the list shows the files, as after an import.
+    this.#messages = [];
     await this.refresh();
+    this.#messages = [said];
     this.render();
   }
 
@@ -340,6 +344,7 @@ export class FilesView {
     } finally {
       this.#task = null;
     }
+    const imported: { text: string; ok: boolean }[] = [];
     await withCatalogLock(async () => {
       let catalog = await loadCatalog(store);
       for (const [i, path] of written.entries()) {
@@ -347,11 +352,14 @@ export class FilesView {
         if (!a) continue;
         catalog = withEntry(catalog, path, { kind: a.kind, by: 'evaluated' });
         this.#why.set(path, a.why);
-        this.#messages.push({ text: `Imported ${a.file.name} as ${KIND_NAMES[a.kind].a} into ${folderName(dir)}. ${a.why}`, ok: true });
+        imported.push({ text: `Imported ${a.file.name} as ${KIND_NAMES[a.kind].a} into ${folderName(dir)}. ${a.why}`, ok: true });
       }
       await saveCatalog(store, catalog);
     });
+    // Said once the list shows the files: a refresh already under way when they were written may draw before them.
     await this.refresh();
+    this.#messages.push(...imported);
+    this.render();
   }
 
   /** Changes the kind of the selected file (a game to a problem, or back). */

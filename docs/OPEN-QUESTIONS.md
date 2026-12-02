@@ -1202,6 +1202,7 @@ under its own licence (CC BY-NC-SA 4.0), copied into Files when the player asks.
 - **A set's files are in order of number,** not of letters (ggg-easy-9 before ggg-easy-10), and the chooser lists every
   folder that holds problem files at any depth, so a folder of folders can be chosen.
 - **Many files added at once** refresh Files and the chooser a few times, not once a file: a change during a refresh
-  queues one more.
+  queues one more. Files then says what an import or the starter set added only once the list shows those files, since
+  a refresh under way when they were written may draw before them.
 
 Interim: `packages/problems-gogameguru/`, `apps/web/src/problems/starter.ts`, `apps/web/src/files/coalesce.ts`.
