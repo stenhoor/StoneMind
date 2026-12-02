@@ -100,6 +100,9 @@ always reaches the board's edge where the problem's stones are near it.
 **Tests:** `node --test`: right, wrong and unknown moves, the replies, solved and failed, Try again, Hint, Solution, the
 log, and the region for corner, side and whole-board problems.
 
+**Built (2026-12-02):** `ProblemSession` and `problemRegion` in the session kit, as above. The player's tries are a
+game session of their own, so the goban and panels show them unchanged. Decisions in OPEN-QUESTIONS 59. 9 node tests.
+
 ## Step 4: The Problems workspace
 
 **Builds**, **Proposed:** Problems on the Apps bar, and Open in Problems from Files, for a problem file or a folder.

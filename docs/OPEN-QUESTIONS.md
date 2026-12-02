@@ -1099,3 +1099,28 @@ Decided in the code, where the Milestone 6 plan and `docs/reports/problem-source
 - **Comments are given decoded and trimmed,** markers taken out, absent when empty.
 
 Interim: `packages/sgf/src/problem.ts`, `packages/sgf/src/kind.ts`, `apps/web/src/files/kinds.ts`.
+
+## 59. A problem being solved: what step 3 decides (packages/session, Milestone 6 step 3)
+
+Decided in the code, where the Milestone 6 plan and the design leave it open:
+- **Where it lives:** in the session kit, beside the game session it builds on, not in a kit of its own.
+- **Two trees:** the file's answers stay hidden; the player's tries are a game session of their own, whose root is the
+  problem's position (its stones, who plays as `PL`, the goal as its comment). The goban and every panel show the
+  tries as they would a game, so each try is a line in the game tree, and tries that start alike share their moves.
+- **The state follows the node shown,** worked out from its moves through the answers, so going back in the game tree
+  and playing on is judged as a fresh try from there.
+- **The file's reply** is its first in the file's order. Several replies to one move are kept for Solution and the game
+  tree, not chosen between.
+- **A line's end:** solved where the mark is; failed where a line ends without one, whoever moved last. A move after a
+  line has ended is refused (`ended`), so a finished try isn't logged twice: the player goes back, or uses Try again.
+- **A file with no answers, or answers that can't be read:** played freely, never judged or logged; Hint and Solution
+  give nothing. A reply in an unreadable file isn't played, since which moves it answers can't be trusted.
+- **Hint** is the area one point each side of the first right first move in the file's order, and is noted in the
+  try's log entry; it says nothing about the second move.
+- **Solution** plays the first right move at each step, from the node shown if a right answer can still be reached,
+  else from the start, and is logged as `shown`.
+- **The log** has each try that ended: its moves, `solved`, `failed` or `shown`, and whether a hint was taken.
+- **The region:** the stones and every answer move, two points more on each side, taken to the board's edge where it
+  comes within two points of it; the whole board if there's nothing to hold.
+
+Interim: `packages/session/src/problem.ts`.

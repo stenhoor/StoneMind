@@ -2,7 +2,8 @@
 
 The game session: one per workspace, shared by its goban and its panels (`docs/StoneMind-App-Interface-Design.md`,
 Components). It holds an SGF game tree and the node shown, gives the position there, moves through the tree and edits
-it, and says what changed with events. It has no DOM. It is step 1 of `docs/StoneMind-App-Build-Plan-M5.md`.
+it, and says what changed with events. It has no DOM. It is step 1 of `docs/StoneMind-App-Build-Plan-M5.md`. It also
+has a problem being solved, on a game session (step 3 of `docs/StoneMind-App-Build-Plan-M6.md`).
 
 ## What it has
 
@@ -42,23 +43,49 @@ it, and says what changed with events. It has no DOM. It is step 1 of `docs/Ston
 - **JSON:** `toJSON()` gives the tree as SGF text, the node shown by route, and `edited`;
   `GameSession.restore(saved)` reads it back, or throws a RangeError saying why it can't.
 
+### A problem being solved
+
+**`new ProblemSession(problem)`** takes a problem the SGF kit read (`readProblems`); OPEN-QUESTIONS 59 has the
+decisions.
+- **Two trees:** the file's answers, which the player doesn't see, and `tries`, a game session whose root is the
+  problem's position (its stones, who plays, its goal as the comment). The workspace's goban and panels show the
+  tries; each try is a line in them.
+- **`state(id?)`** at a node of the tries (the node shown by default), worked out from its moves: `solving`, `solved`,
+  `failed` or `free` (a file with no answers, or answers that can't be read, is played without judging), with the
+  file's comment saying why, or `NO_ANSWER` for a move the file has no answer for.
+- **`play(point | 'pass')`:** the player's move, then the file's replies (the first in the file's order) until the
+  player is needed again or the line ends. A move the rules refuse isn't played, nor one where the line shown has ended
+  (`ended`).
+- **`tryAgain()`** shows the start; **`hint()`** gives the area a point each side of a right first move;
+  **`solution()`** plays out a right line, from the node shown if it's on one, else from the start.
+- **The log** (`log`, with a `log` event): each try that ends, with its moves, `solved`, `failed` or `shown` (a
+  solution), and whether a hint was taken.
+- **`region`** (and `problemRegion(problem)`): the area to crop the board to, holding the stones and every answer
+  move, two points more, and taken to the board's edge where it comes within two points of it.
+- **JSON:** `toJSON()` gives the tries and the log; `ProblemSession.restore(problem, saved)` reads them back.
+
 ## How it's checked
 
-`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 15 tests, taking about 0.45 s, plus the
+`npm run check`: typecheck, build, then `node --test` on `dist/`. There are 24 tests, taking about 0.5 s, plus the
 history and tree kits' builds.
 - **Positions:** every node of three of the SGF kit's sample files (with variations and setup), read in a shuffled
   order, matches the history kit's `readSgfLine` along its path, warnings included.
 - **Navigation, edits and their events,** with the SGF each edit writes.
 - **JSON** read back, and what can't be read; a copy kept in step with `adopt`, and its events.
 - **Speed:** a 300-move game read move by move, then a comment set on every move, well under a second.
+- **Problems** (`problem.test.mjs`), on problems written for the tests: right and wrong answers with the file's
+  replies, a line ending on the player's own move, a move the file has no answer for, the state following the node
+  shown, Hint, Solution, files with no answers, JSON, and the region. Eight deliberate breaks of the built code were
+  each caught (no replies, the last reply taken, moves after a line's end, a move off the file not failed, a line's end
+  not failed, the hint never cleared, the region not taken to the edge, Solution played on from a wrong line).
 
 ## Depends on
 
-- `@stonemind/sgf`: the game tree, its values, game info (the rules), and SGF text for JSON.
+- `@stonemind/sgf`: the game tree, its values, game info (the rules), SGF text for JSON, and problems' answers.
 - `@stonemind/tree`: the index the session navigates with.
 - `@stonemind/history`: the positions (`sgfStart`, `readSgfNode`).
 - `@stonemind/rules`: Japanese, for rules it doesn't know.
-- `@stonemind/goban`: the types of moves and colours.
+- `@stonemind/goban`: the types of moves, colours and regions.
 
 No outside packages.
 
