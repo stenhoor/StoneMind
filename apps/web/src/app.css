@@ -671,3 +671,17 @@ sm-menu-bar { display: block; }
 @media (max-width: 759px) {
   .lay-main { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Problems (Milestone 6, step 4): the board cropped to the problem, and the problem panel. */
+.problems { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.problems-board { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
+.problems-board > .sm-goban { position: absolute; inset: 0; }
+.problems-to-play { margin: 0; font-weight: 600; }
+.problems-state { margin: 0; font-weight: 700; }
+.problems-state[data-status="solved"] { color: var(--success); }
+.problems-state[data-status="failed"] { color: var(--danger); }
+.problems-state[data-status="solved"]::before { content: "✓ "; }
+.problems-state[data-status="failed"]::before { content: "✗ "; }
+.problems-tries { display: flex; flex-direction: column; gap: var(--space-1); }
+.problems-log-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.problems-log { margin: 0; padding-left: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); font-size: 14px; overflow-wrap: anywhere; }

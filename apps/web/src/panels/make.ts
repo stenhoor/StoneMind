@@ -20,24 +20,30 @@ export interface MadePanel {
   dispose(): void;
 }
 
-/** One of the optional panels for a goban type, on a source. */
+/**
+ * One of the optional panels for a goban type, on a source. Problems' panels are Review's, on the player's tries: the
+ * tree shows them, and a move chosen there is shown.
+ */
 export function makePanel(name: OptionalPanelName, type: GobanType, source: PanelSource): MadePanel {
-  const review = type === 'review';
+  const review = type !== 'play';
+  const empty = (what: Record<GobanType, string>) => what[type];
   switch (name) {
     case 'tree':
       return new TreePanel(source, { choosable: review });
     case 'notes':
-      return new NotesPanel(source, { empty: review ? 'Open a game to write notes on its moves.' : 'Start a game to write notes on its moves.' });
+      return new NotesPanel(source, {
+        empty: empty({ review: 'Open a game to write notes on its moves.', play: 'Start a game to write notes on its moves.', problems: 'Open a problem to write notes on your tries.' }),
+      });
     case 'analysis':
       return new AnalysisPanel(source, {
         client: hostClient,
-        empty: review ? 'Open a game to analyse it.' : 'Start a game: it is analysed when it ends.',
+        empty: empty({ review: 'Open a game to analyse it.', play: 'Start a game: it is analysed when it ends.', problems: 'Open a problem to analyse it.' }),
         choosable: review,
       });
     case 'territory':
       return new TerritoryPanel(source, {
         client: hostClient,
-        empty: review ? 'Open a game to see who owns the board.' : 'Start a game: its territory is shown when it ends.',
+        empty: empty({ review: 'Open a game to see who owns the board.', play: 'Start a game: its territory is shown when it ends.', problems: 'Open a problem to see who owns the board.' }),
         counts: review,
       });
   }

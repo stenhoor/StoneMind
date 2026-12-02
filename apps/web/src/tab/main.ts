@@ -25,7 +25,7 @@ const params = new URLSearchParams(location.search);
 const desk = params.get('desk');
 const workspace = params.get('workspace');
 const name = params.get('panel') ?? '';
-const type = params.get('type') === 'play' ? 'play' : 'review';
+const type = params.get('type') === 'play' ? 'play' : params.get('type') === 'problems' ? 'problems' : 'review';
 
 /** The theme and backdrop chosen in StoneMind's tab, as they change there. */
 function look(): void {

@@ -1124,3 +1124,27 @@ Decided in the code, where the Milestone 6 plan and the design leave it open:
   comes within two points of it; the whole board if there's nothing to hold.
 
 Interim: `packages/session/src/problem.ts`.
+
+## 60. The Problems workspace: what step 4 decides (apps/web, Milestone 6 step 4)
+
+Decided in the code, where the Milestone 6 plan and the design leave it open:
+- **A folder's set** is every problem file in it and in its folders, ordered by path, and each file's problems in the
+  file's order. Problems on the Apps bar lists Files' problem files and every folder that holds one.
+- **A file Files calls a problem but whose problems can't be read** (it sets up no stones) isn't in a folder's set;
+  opened on its own, it says so.
+- **The problem panel's tab is named "Problem";** in the Layouts app it is still the goban type's own panel, `game`.
+- **The headline says nothing of right or wrong while a line goes on** ("Your move."), since a wrong line may run on
+  before it fails; "Solved." and "Wrong." come at a line's end, with an icon and the file's comment.
+- **The file's comments only:** the panel shows the comment of the answer the try has reached; the player's own notes on
+  their tries are the notes panel's.
+- **Hint** is offered at the start of a try, marks the empty points of its area on the board with squares, and is
+  cleared when the try ends or another starts.
+- **Moving to another problem** starts it afresh: the tries kept are the problem shown's. Keeping each problem's tries
+  and progress through the set is step 5.
+- **Starting presets:** desktop and tablet put the goban beside a column with the problem panel above (about two
+  thirds) and a tile with the game tree and notes as tabs below; "Problem below" puts that column under the board;
+  mobile is one tile with the goban and the problem panel as tabs.
+- **The other panels** work as in Review, on the tries: the tree chooses a try's move, and analysis and territory can
+  be added. Using the engine on a problem is the player's choice.
+
+Interim: `apps/web/src/problems/`, `apps/web/src/workspaces/presets.ts`, `apps/web/src/files/view.ts`.

@@ -20,6 +20,7 @@ import type { RunningEngine } from '../engines/running.js';
 import { type MadePanel, makePanel } from '../panels/make.js';
 import type { TerritoryView } from '../panels/territory.js';
 import type { GameSession } from '@stonemind/session';
+import { ProblemsSession } from '../problems/app.js';
 import { ReviewSession } from '../review/app.js';
 import { CHANNEL, PanelTabs, type TabsHost, deskId } from '../tab/link.js';
 import { type GobanType, OPTIONAL_PANELS, type OptionalPanelName, PANELS, type PanelName, isOptionalPanel, startingPresets } from './presets.js';
@@ -87,7 +88,10 @@ interface Entry {
 const SAVE_DELAY = 200;
 
 /** A workspace's goban type. */
-const typeOf = (e: { workspace: Workspace }): GobanType => (e.workspace.type === 'review' ? 'review' : 'play');
+const typeOf = (e: { workspace: Workspace }): GobanType => (e.workspace.type === 'review' || e.workspace.type === 'problems' ? e.workspace.type : 'play');
+
+/** What the goban type's own panel is called: the game panel, or in Problems the problem panel. */
+const gamePanelLabel = (type: string): string => (type === 'problems' ? 'Problem' : PANELS.game);
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -206,10 +210,12 @@ export class Desk {
     const session: WorkspaceSession =
       workspace.type === 'review'
         ? new ReviewSession({ openFiles: this.#options.openFiles, keys: this.#options.keys }, data)
-        : new PlaySession({ openEngines: this.#options.openEngines }, data);
+        : workspace.type === 'problems'
+          ? new ProblemsSession({ openFiles: this.#options.openFiles }, data)
+          : new PlaySession({ openEngines: this.#options.openEngines }, data);
     const tiles = document.createElement('sm-tiles');
     tiles.setPanel('goban', session.board, PANELS.goban);
-    tiles.setPanel('game', session.panel, PANELS.game);
+    tiles.setPanel('game', session.panel, gamePanelLabel(workspace.type));
     const page = el('section', { className: 'desk-workspace' }, tiles);
     const entry: Entry = { workspace: { ...workspace, name: session.name }, profile, layouts, session, page, tiles, panels: new Map() };
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
@@ -246,21 +252,22 @@ export class Desk {
 
   /**
    * Opens a new workspace of a goban type with the profile's default preset for it, and shows it. Review opens the
-   * game at `path` if one is given, and otherwise lists Files' games to choose from.
+   * game at `path` if one is given, and otherwise lists Files' games to choose from; Problems opens the problem file or
+   * folder at `path`, or lists Files' problems.
    */
   open(type: GobanType, path?: string): void {
     const profile = this.#profile();
     const id = freshWorkspaceId(this.#entries.map((e) => e.workspace.id));
-    const fresh = openWorkspace(id, type === 'play' ? 'New game' : 'Review', this.#presetFor(profile, type));
+    const fresh = openWorkspace(id, type === 'play' ? 'New game' : type === 'review' ? 'Review' : 'Problems', this.#presetFor(profile, type));
     // The game panel's tile is the one in use, so an added panel joins it rather than covering the board.
     const game = tileOf(fresh.layout, 'game');
     const entry = this.#add(game ? focusTile(fresh, game.id) : fresh, null, profile, {});
     this.#layoutPages();
     this.#show(entry.workspace.id, true);
-    if (entry.session instanceof ReviewSession && path) void entry.session.open(path);
+    if ((entry.session instanceof ReviewSession || entry.session instanceof ProblemsSession) && path) void entry.session.open(path);
     else {
       // The first control the player can see: Review's panel has controls hidden until a game is open.
-      const controls = [...entry.page.querySelectorAll<HTMLElement>('.play select, .play input, .review button')];
+      const controls = [...entry.page.querySelectorAll<HTMLElement>('.play select, .play input, .review button, .problems button')];
       controls.find((c) => !c.closest('[hidden]'))?.focus();
     }
   }
@@ -483,7 +490,7 @@ export class Desk {
     const all = [...this.presets.problems, ...this.problems];
     const problems = all.length ? [el('p', { className: 'ws-problems' }, `Some saved workspaces or layouts couldn’t be read, and were left out: ${all.join('; ')}`)] : [];
     if (!this.#entries.length) {
-      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play or Review from the Apps bar.'), ...problems);
+      host.replaceChildren(el('p', { className: 'sm-secondary' }, 'No workspaces are open. Open Play, Review or Problems from the Apps bar.'), ...problems);
       return;
     }
     const list = el('ol', { className: 'ws-cards' });

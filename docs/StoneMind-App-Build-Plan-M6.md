@@ -115,6 +115,10 @@ game session of their own, so the goban and panels show them unchanged. Decision
 **Tests:** browser tests in all three browsers: a problem set opened from Files, a right answer, a wrong one with the
 refutation, Try again, Hint, Solution, Next problem, and the workspace back after a reload.
 
+**Built (2026-12-02):** Problems in `apps/web/src/problems/`, on the Apps bar and from Files' "Open in Problems" for a
+problem file or a folder; the problem panel, the cropped goban, and the starting presets. Decisions in OPEN-QUESTIONS
+60. 1 browser test, 4 node tests.
+
 ## Step 5: Progress through a set
 
 **Builds**, **Proposed:** which problems of a set are solved, failed or not tried, and the player's tries. **Decided

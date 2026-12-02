@@ -281,7 +281,7 @@ function sheetBody(id: SingletonId): Node[] {
     case 'files':
       files ??= new FilesView(() => {
         if (state.focused === 'files') renderMenuBar();
-      }, { openReview: (path) => openGoban('review', path) });
+      }, { openReview: (path) => openGoban('review', path), openProblems: (path) => openGoban('problems', path) });
       return [files.element];
     case 'engines':
       enginesApp ??= new EnginesApp({ workspacesUsing: (id) => desk.workspacesUsing(id) });
@@ -291,7 +291,7 @@ function sheetBody(id: SingletonId): Node[] {
       return [layoutsApp.element];
     case 'about':
       return [
-        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and in workspaces Play, a game against an engine, and Review, a recorded game to move through and add to; Problems and the panels are still to come.'),
+        el('p', {}, 'StoneMind is a Go coaching companion in early development. So far it has Files, Engines, Layouts, and in workspaces Play, a game against an engine; Review, a recorded game to move through and add to; and Problems, a set of problems to solve; with a game tree, notes, analysis and territory panels to add to them.'),
       ];
     default:
       return [el('p', { className: 'sm-secondary' }, `${SINGLETONS[id]} is not built yet.`)];
@@ -381,9 +381,9 @@ const desk = new Desk({
 });
 $<HTMLElement>('#desk').prepend(desk.strip);
 
-/** Opens a new workspace of a goban type; Review opens the game at `path`, if given. */
+/** Opens a new workspace of a goban type; Review opens the game at `path`, and Problems the set, if given. */
 function openGoban(type: string, path?: string): void {
-  if (type !== 'play' && type !== 'review') return;
+  if (type !== 'play' && type !== 'review' && type !== 'problems') return;
   if (state.sheet) closeSheet();
   desk.open(type as GobanType, path);
   // The workspace takes the screen; the bars are a press away.
