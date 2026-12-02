@@ -1,0 +1,186 @@
+# StoneMind App Build Plan: Milestone 7 (KataGo's human network)
+
+**Status:** approved by the owner (2026-12-02), from issue #163 and the owner's answers to it; no question is open.
+Each item is marked **Decided** (by the owner, with the date) or **Proposed** (by this plan, approved with it).
+
+# Purpose
+
+The ontology measures a player's ability on a rank scale, and their style against a typical player of the same rank
+(`docs/StoneMind-Ontology-Plan.md`, D12 and D30). Both use KataGo's human network, `b18c384nbt-humanv0`: how likely a
+player of a given rank is to play each move. Native KataGo, through the bridge, supports it today; the browser engine
+refuses it, so a player without native KataGo gets only a weaker fallback from score loss. Issue #163 ports it to the
+browser engine. This milestone does that, and builds the app's uses of it: playing against an opponent of a chosen
+rank, showing what a player of a rank would play, and the ontology's rank likelihood.
+
+# What is already decided
+
+The owner's answers (2026-12-02), listed at the end:
+- **All of #163:** the network, `humanSLProfile`, the outputs (`humanPolicy`, `humanPrior` and the root `human*` values),
+  and all twelve `humanSL*` search settings, each matching native KataGo 1.18.2.
+- **The human network beside the main one,** as native's `-human-model` does, **and on its own,** as native's
+  `-model b18c384nbt-humanv0.bin.gz` does (KataGo's `docs/Analysis_Engine.md`, "Human SL Analysis Guide").
+- **KataGo's protocol for batch use:** one standard query per rank profile, with `humanSLProfile` in
+  `overrideSettings` and `maxVisits: 1`. No StoneMind extension; the same queries work on native KataGo.
+- **Players import the network in Files,** as they do today's networks. The app makes no outside call for it.
+- **Parity tests run here only,** like the b18 goldens: those that need the 99 MB network run when
+  `STONEMIND_HUMAN_MODEL` points at it and are skipped in CI.
+- **The app's parts:** Files and Engines; Play against a chosen rank; a rank's human policy in the analysis panel; and
+  the ontology's rank likelihood source on the browser engine.
+
+# What exists to build on
+
+- **The model parser** (`packages/engine-webgpu/src/model/parse.ts`) already reads the human network: model version
+  15, a metadata encoder (`metaEncoderVersion` 1, 192 input channels). It was checked on the downloaded file. Every
+  compute path then refuses it: the reference forward pass, the 8-bit scaling and the WebGPU network ("models with an
+  SGF metadata encoder are not supported yet").
+- **The query settings** refuse all thirteen `humanSL*` keys (`UNPORTED_KEYS` in `src/search/query-settings.ts`).
+  `query_models` already reports `usesHumanSLProfile`.
+- **The engine contract** (`packages/engine/src/protocol.ts`) already types `humanPolicy`, `humanPrior`, the root
+  `human*` values, `playSelectionValue` and `usesHumanSLProfile`.
+- **The bridge** already passes `--human-model` to native KataGo.
+- **Native KataGo 1.18.2** is on this machine, with its source (the version the goldens name). GTP's
+  `kata-raw-human-nn` gives the human network's raw outputs, as `kata-raw-nn` does for the main network's goldens.
+- **The network** is on this machine: `b18c384nbt-humanv0.bin.gz`, 99,066,230 bytes, from KataGo's release v1.15.0,
+  SHA-256 `637746e44f0efe00ad1245a50aa9bbf0716efe364c43965ead97bd6835d84ab5` (downloaded 2026-12-02 with the owner's
+  permission; KataGo publishes no checksum).
+
+# What KataGo does with it (from its source, v1.18.2)
+
+- **The rank input** (`neuralnet/sgfmetadata.cpp`): a profile (`rank_20k` to `rank_9d`, modern openings; `preaz_20k`
+  to `preaz_9d`, 2016 openings; `proyear_1800` to `proyear_2023`, pros of a year; and `rank_{BR}_{WR}` for two ranks)
+  becomes 192 numbers: whether each player is human and ranked, their ranks as thermometers, ratedness, time control,
+  board area, the date as 32 sine and cosine pairs, and the game source. A small encoder (three matrix products) adds
+  them to the trunk's input, beside the global inputs.
+- **In the search:** each node is evaluated by the human network too, for its policy. Six settings explore the human
+  policy's moves at the root and at the player's and the opponent's nodes, with and without weight
+  (`searchexplorehelpers.cpp`). Two set the exploration constant used for them. Three blend the human policy into the
+  play-selection values (`searchresults.cpp`), which order the analysis's moves and which KataGo's GTP picks a move
+  from.
+- **The analysis output** gives each move's `playSelectionValue`, so StoneMind's Play can pick a move as KataGo's GTP
+  does (with its temperatures) from an analysis, without a `genmove`.
+
+# Steps
+
+One pull request each. Steps 1 to 5 are the engine; steps 6 to 9 are the app.
+
+## Step 1: Goldens from native KataGo (tests and data only)
+
+**Builds**, **Proposed:** capture scripts, like the existing ones, run against native KataGo 1.18.2 (Eigen, one thread):
+- the human network's raw outputs (`kata-raw-human-nn`) on the golden positions, for several profiles of each family;
+- analysis queries with the human network beside the b18 network, and alone, for several profiles: `humanPolicy`,
+  `humanPrior`, the root `human*` values, and each move's order, visits and play-selection value, with each `humanSL*`
+  setting changed in turn.
+
+The goldens are committed (JSON, as now). The network is not.
+
+**Tests:** the scripts' output is read back by the next steps' tests.
+
+## Step 2: The rank input and the reference forward pass (no GPU)
+
+**Builds**, **Proposed:** the profile parser and the 192 metadata inputs, ported from `sgfmetadata.cpp`; the metadata
+encoder in the reference forward pass. A profile KataGo refuses is refused with its message.
+
+**Tests:** `node --test`: each profile family's 192 numbers against KataGo's; the reference pass on the human network
+against step 1's raw outputs (gated on `STONEMIND_HUMAN_MODEL`); in CI, the encoder on a small hand-made model.
+
+## Step 3: The human network on WebGPU
+
+**Builds**, **Proposed:** the metadata encoder in the WebGPU network and its 8-bit path; the engine holds two networks,
+the main one and the human one, or the human one alone.
+
+**Tests:** the GPU check compares the WebGPU human network with the reference pass and with step 1's raw outputs
+(here, gated); the GPU check in CI runs the encoder on the small hand-made model.
+
+## Step 4: The outputs, beside the main network and alone
+
+**Builds**, **Proposed:** `humanSLProfile` accepted; each node evaluated by the human network when a profile is set;
+`humanPolicy` (with `includePolicy`), `humanPrior` per move and the root `human*` values, as native gives them; the
+human network as the only network. Queries that arrive together are evaluated in one batch on the GPU, so many profiles
+of one position, at `maxVisits: 1`, are cheap.
+
+**Tests:** step 1's analysis goldens, gated; node tests of the outputs' shape and of what native refuses: a query's
+profile when no network uses one ("Could not set settings: WARNING: humanSLProfile is specified as config param but
+model(s) don't use it", `Setup::maybeWarnHumanSLParams`), and a profile it doesn't know. With the human network alone
+and no profile, native stops with a fatal error ("SGFMetadata is required … but was not initialized"); the browser
+engine refuses that query instead, with the same message, and goes on.
+
+## Step 5: The human search settings
+
+**Builds**, **Proposed:** the six exploration settings, the two exploration constants and the three play-selection
+settings, as KataGo reads and uses them, with its ranges; each is refused without a second, human network, with native's
+message ("Provided parameter … but no human model was specified"). Nothing of `humanSL*` stays in `UNPORTED_KEYS`.
+
+**Tests:** step 1's goldens for each setting, gated; node tests of the settings' parsing and ranges.
+
+## Step 6: Files and Engines
+
+**Builds**, **Proposed:** Files recognises a human network from its first bytes (a metadata encoder), and says so. In
+the Engines app, a browser engine can name a human network beside its main network, or use one alone; a native engine
+reports whether its bridge was started with `--human-model`. The Engines app says when a device can't hold both
+networks.
+
+**Tests:** browser tests in all three browsers with a small hand-made human model; node tests of the recognition.
+
+## Step 7: Play against a chosen rank
+
+**Builds**, **Proposed:** a new game's opponent can be "KataGo" (as now) or "a player of rank R". With a rank, its
+queries carry the profile and the settings of KataGo's own example (`configs/gtp_human5k_example.cfg`: the human
+policy's whole weight in the move choice, passing left to KataGo, a small search), and Play picks a move from the
+moves' play-selection values with KataGo's GTP temperatures, as its `getChosenMoveLoc` does. The game record names the
+opponent's rank.
+
+**Decided (2026-12-02):** the player chooses the family, `rank_` (modern openings, the default) or `preaz_` (2016
+openings, as KataGo's example uses), with the rank.
+
+**Tests:** node tests of the move choice against KataGo's (with a fixed random seed where KataGo's code allows a
+check); a browser test of a game against a rank with the fake engine.
+
+## Step 8: A rank's human policy in the analysis panel
+
+**Builds**, **Proposed:** the analysis panel can show, for a chosen rank, the moves a player of that rank would likely
+play, with their likelihood, beside the engine's own candidates. Shown only when the engine has a human network.
+
+**Tests:** browser tests in all three browsers with the fake engine.
+
+## Step 9: The ontology's rank likelihood on the browser engine
+
+**Builds**, **Decided (2026-12-02):** the interface too. A new package, `@stonemind/evidence-engine` (planned in
+`docs/MONOREPO.md` for the ontology plan's Phase 5), starts with the `RankLikelihoodSource` interface: P(move | position,
+rank) for each move of a game and each rank profile. **Proposed:** its source on the browser engine (one query per
+profile, `maxVisits: 1`), and on native KataGo through the bridge, since the same queries work on both. The rest of
+Phase 5 (the browser score-loss fallback, evidence, episodes) and Phase 3's problem evidence, which the ontology plan
+also puts in this package, stay with the ontology plan (handed over in issue #176; no one is building them now). MONOREPO
+moves the package from planned to current.
+
+**Tests:** node tests on a few positions against the same likelihoods from native KataGo, gated.
+
+# Not in this milestone
+
+**Proposed:**
+- The human network's score and value outputs used anywhere in the app (KataGo warns they are biased by resignations
+  and timeouts).
+- Two ranks against each other (`rank_{BR}_{WR}`) in Play.
+- The ontology's other phases.
+
+# Milestone 7 is done when
+
+1. The browser engine gives the same human outputs as native KataGo 1.18.2 on the goldens, beside the main network and
+   alone, with every `humanSL*` setting.
+2. A player imports the human network in Files and uses it in a browser engine.
+3. In Chromium, Firefox and WebKit: a game against a chosen rank, and a rank's human policy in the analysis panel.
+4. The ontology's rank likelihoods come from the browser engine.
+
+# The owner's answers (2026-12-02)
+
+1. **Scope: Decided,** everything in #163, the twelve search settings included.
+2. **Two networks: Decided,** the human network beside the main one and on its own.
+3. **Batch queries: Decided,** KataGo's protocol, one query per profile.
+4. **Getting the network: Decided,** players import it in Files.
+5. **Downloading it for the goldens: Decided,** yes, to this machine, never into the repository.
+6. **Where the parity tests run: Decided,** here only, gated on `STONEMIND_HUMAN_MODEL`, like the b18 goldens.
+7. **The app's parts: Decided,** Files and Engines, Play against a rank, a rank's policy in the analysis panel, and the
+   ontology's rank likelihood source.
+8. **How to go ahead: Decided,** this plan first, for the owner's approval.
+9. **Play's rank family: Decided,** the player chooses `rank_` (the default) or `preaz_` (step 7).
+10. **The rank likelihood source: Decided,** step 9 builds the `RankLikelihoodSource` interface too, in a new
+    `evidence-engine` package (step 9).
