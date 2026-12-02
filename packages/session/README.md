@@ -92,4 +92,5 @@ No outside packages.
 ## Used by
 
 `apps/web`: Play's and Review's games, shared by each workspace's goban and its game tree, notes, analysis and
-territory panels; and a copy of a workspace's session for a panel in a tab of its own, kept in step with `adopt`.
+territory panels; Problems' problem being solved (`ProblemSession`), whose tries its panels share; and a copy of a
+workspace's session for a panel in a tab of its own, kept in step with `adopt`.

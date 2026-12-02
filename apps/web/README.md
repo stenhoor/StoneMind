@@ -216,6 +216,22 @@ share ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 50):
   Save, which writes the game back to its file in UTF-8, the file's other games kept (the owner's decision,
   2026-12-01: on Save). Until then the changes are kept between visits, and closing the workspace asks first.
 
+**Problems** (Milestone 6, step 4; `src/problems/`) solves a set of problems from Files in a workspace of its own, with
+two panels, the goban and the problem panel, on the session kit's `ProblemSession`; the workspace's other panels share
+the player's tries ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 59 and 60):
+
+- **A set** is a problem file, holding one problem or many, or a folder: every problem file in it and its folders, by
+  path (the owner's decision, 2026-12-02). "Open in Problems" in Files' inspector (and its File menu) opens one; so
+  does Problems on the Apps bar, whose panel lists Files' problem files and the folders that hold them.
+- **The goban** is cropped to the problem. A click, or Enter on the board's cursor, plays there, and the file's reply
+  follows.
+- **The problem panel:** where the problem is in its set, who plays, the goal, how the file marks its answers when it
+  gives none that can be read, what happened ("Your move.", "Solved.", "Wrong.", with the file's comment), Try again,
+  Hint (a right first move's area, marked on the board), Solution, Previous and Next problem, and the log of tries.
+- **The starting preset:** the goban, with the problem panel above and the game tree and notes as tabs below, beside
+  it; "Problem below" puts them under the board. The game tree shows the tries, never the answers.
+- **Between visits:** the set, the problem shown, and its tries and log come back with the workspace.
+
 Its rules are in **the play logic** (Milestone 3, step 1; `src/play/`): plain TypeScript with no DOM, following
 KataGo's GTP where it chooses, as a reference ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 32):
 
@@ -288,6 +304,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   the desk and the tabs, free of the DOM).
 - `src/review/`: Review. `app.ts` is a workspace's session, with its two panels; `record.ts` (its name, what the panel
   says about the move shown, and the file's text on Save) is free of the DOM.
+- `src/problems/`: Problems. `app.ts` is a workspace's session, with its two panels; `words.ts` (what the problem panel
+  says) is free of the DOM.
 - `src/capabilities/`: the capability page: `index.html`, `main.ts` (the probes), `report.ts` (the report and its
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.

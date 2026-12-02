@@ -31,11 +31,11 @@ import type { PresetStore } from './store.js';
 const PROFILE_LABELS: Readonly<Record<Profile, string>> = { mobile: 'Mobile', tablet: 'Tablet', desktop: 'Desktop' };
 
 /** The goban types with presets, and what the editor calls them. */
-const TYPES = [{ id: 'play', name: 'Play' }, { id: 'review', name: 'Review' }] as const;
+const TYPES = [{ id: 'play', name: 'Play' }, { id: 'review', name: 'Review' }, { id: 'problems', name: 'Problems' }] as const;
 
 const PANEL_NOTES: Readonly<Record<PanelName, string>> = {
   goban: 'The board.',
-  game: 'The players, whose turn it is, and the game’s buttons.',
+  game: 'The players, whose turn it is, and the game’s buttons; in Problems, the problem and its buttons.',
   tree: 'The game’s moves and variations. Not built yet.',
   analysis: 'The engine’s analysis of the move shown. Not built yet.',
   notes: 'Notes on the move shown. Not built yet.',

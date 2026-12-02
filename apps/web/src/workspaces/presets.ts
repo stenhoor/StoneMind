@@ -3,7 +3,7 @@
 import { type Preset, type PresetSet, type Profile, defaultPreset, readExport, readPresets, split, tile, writePresets } from '@stonemind/workspace';
 
 /** The goban types with a workspace so far. */
-export type GobanType = 'play' | 'review';
+export type GobanType = 'play' | 'review' | 'problems';
 
 /**
  * The panels, by name, with what their tabs say: the goban and the game panel, which each goban type has, and the
@@ -58,9 +58,29 @@ function reviewPresets(profile: Profile): Preset[] {
   ];
 }
 
+/**
+ * Problems' starting presets (Milestone 6, step 4). The design's: the goban, cropped to the problem, with the problem
+ * panel above and the game tree and notes as tabs below, beside it; "Problem below" puts the panels under the board, for
+ * tall windows. Mobile shows one panel at a time.
+ */
+function problemsPresets(profile: Profile): Preset[] {
+  if (profile === 'mobile') return [{ id: 'problems', name: 'Problems', type: 'problems', layout: tile('t1', ['goban', 'game']) }];
+  const beside = profile === 'desktop' ? 0.62 : 0.56;
+  const panels = (dir: 'below' | 'right') => split('s2', dir, 0.68, tile('t2', ['game']), tile('t3', ['tree', 'notes']));
+  return [
+    { id: 'problems', name: 'Problems', type: 'problems', layout: split('s1', 'right', beside, tile('t1', ['goban']), panels('below')) },
+    { id: 'problems-below', name: 'Problem below', type: 'problems', layout: split('s1', 'below', 0.62, tile('t1', ['goban']), panels('right')) },
+  ];
+}
+
 /** A profile's starting presets. */
 export function startingPresets(profile: Profile): PresetSet {
-  return { version: 1, profile, presets: [...playPresets(profile), ...reviewPresets(profile)], defaults: { play: 'play', review: 'review' } };
+  return {
+    version: 1,
+    profile,
+    presets: [...playPresets(profile), ...reviewPresets(profile), ...problemsPresets(profile)],
+    defaults: { play: 'play', review: 'review', problems: 'problems' },
+  };
 }
 
 /**

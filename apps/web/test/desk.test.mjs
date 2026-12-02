@@ -26,6 +26,22 @@ test('the starting presets: Play and Review are the goban with the game panel be
   }
 });
 
+test('Problems\' starting presets: the goban, with the problem panel above the game tree and notes beside it; one tile of tabs on mobile', () => {
+  for (const profile of PROFILES) {
+    const set = startingPresets(profile);
+    const preset = defaultPreset(set, 'problems');
+    assert.equal(preset.id, 'problems');
+    assert.equal(presetsOf(set, 'problems').length, profile === 'mobile' ? 1 : 2);
+    if (profile === 'mobile') assert.deepEqual(preset.layout, tile('t1', ['goban', 'game']));
+    else {
+      assert.equal(preset.layout.side, 'right');
+      assert.deepEqual(panels(preset.layout), ['goban', 'game', 'tree', 'notes'], 'the board first, then the problem panel');
+      assert.equal(preset.layout.second.side, 'below', 'the problem panel above the tree and notes');
+      assert.deepEqual(preset.layout.second.second.panels, ['tree', 'notes'], 'as tabs of one tile');
+    }
+  }
+});
+
 test('a profile’s presets: the saved file’s, with the starting ones for a type it lacks; a file that can’t be used gives the starting ones', () => {
   const start = startingPresets('desktop');
   assert.deepEqual(profilePresets('desktop', null), { set: start, problems: [] });
@@ -49,15 +65,17 @@ test('the saved workspaces read back; damaged ones, unknown types and repeated i
 
   const read = readDesk(JSON.stringify({
     version: 1,
-    workspaces: [{ workspace: w1, data: 1 }, { workspace: { ...w2, type: 'problems' } }, { workspace: { ...w1, layout: 'x' } }, { workspace: w1 }],
+    workspaces: [{ workspace: w1, data: 1 }, { workspace: { ...w2, type: 'puzzles' } }, { workspace: { ...w1, layout: 'x' } }, { workspace: w1 }],
     current: 'gone',
   }));
   assert.deepEqual(read.desk.workspaces.map((w) => w.workspace.id), ['w1']);
   assert.equal(read.desk.current, 'w1', 'a current workspace that is gone gives way to the first');
   assert.equal(read.problems.length, 3);
-  assert.match(read.problems.join('\n'), /no goban type "problems"/);
+  assert.match(read.problems.join('\n'), /no goban type "puzzles"/);
   const review = openWorkspace('w3', 'Lee vs Cho', defaultPreset(startingPresets('desktop'), 'review'));
   assert.deepEqual(readDesk(JSON.stringify({ version: 1, workspaces: [{ workspace: review, data: null }], current: 'w3' })).problems, [], 'Review is a goban type');
+  const problems = openWorkspace('w4', 'Problems', defaultPreset(startingPresets('desktop'), 'problems'));
+  assert.deepEqual(readDesk(JSON.stringify({ version: 1, workspaces: [{ workspace: problems, data: null }], current: 'w4' })).problems, [], 'Problems is a goban type');
   assert.match(read.problems.join('\n'), /"w1" is used twice/);
 
   assert.deepEqual(readDesk('nope').desk, EMPTY_DESK);
@@ -114,8 +132,8 @@ test('an imported layouts file: each profile in it, with the starting presets fo
   const other = { version: 1, profile: 'desktop', presets: [], defaults: {} };
   const read = importedPresets(writeExport([mine, other]));
   assert.deepEqual(read.sets.map((s) => s.profile), ['tablet', 'desktop']);
-  const review = presetsOf(startingPresets('tablet'), 'review');
-  assert.deepEqual(read.sets[0], { ...mine, presets: [...mine.presets, ...review], defaults: { play: 'mine', review: 'review' } }, 'with the starting presets of Review, which it lacks');
+  const lacking = [...presetsOf(startingPresets('tablet'), 'review'), ...presetsOf(startingPresets('tablet'), 'problems')];
+  assert.deepEqual(read.sets[0], { ...mine, presets: [...mine.presets, ...lacking], defaults: { play: 'mine', review: 'review', problems: 'problems' } }, 'with the starting presets of Review and Problems, which it lacks');
   assert.deepEqual(read.sets[1].presets, startingPresets('desktop').presets, 'a profile with no Play preset gets the starting ones');
   assert.deepEqual(importedPresets('{"stonemind":"layouts","version":1,"profiles":[{"profile":"phone"}]}').problems, ['profiles[0]: no known profile']);
   assert.deepEqual(importedPresets('nope').sets, []);

@@ -86,6 +86,8 @@ export const folderName = (path: string): string => (path === '/' ? 'This browse
 export interface FilesOptions {
   /** Opens a game in a new Review workspace (Milestone 5, step 2). */
   readonly openReview?: (path: string) => void;
+  /** Opens a problem file, or a folder of them, in a new Problems workspace (Milestone 6, step 4). */
+  readonly openProblems?: (path: string) => void;
 }
 
 export class FilesView {
@@ -424,6 +426,7 @@ export class FilesView {
         label: 'File',
         items: [
           ...(this.#options.openReview ? [{ label: 'Open in Review', disabled: !this.#reviewable(s), run: () => this.#openReview() }] : []),
+          ...(this.#options.openProblems ? [{ label: 'Open in Problems', disabled: !this.#solvable(s), run: () => this.#openProblems() }] : []),
           { label: 'Import…', run: () => this.importPicked() },
           { label: 'New folder…', run: () => void this.newFolder() },
           { label: 'Move to…', disabled: !s, run: () => void this.move() },
@@ -926,6 +929,18 @@ export class FilesView {
     if (this.#reviewable(s)) this.#options.openReview?.(s.path);
   }
 
+  /** Whether an entry opens in Problems: a problem file, or a folder with a problem file in it or its folders. */
+  #solvable(e: FileEntry | null): e is FileEntry {
+    if (!e) return false;
+    if (e.kind === 'file') return this.kindOf(e.path) === 'problem';
+    return Object.entries(this.#catalog.files).some(([path, entry]) => entry.kind === 'problem' && path.startsWith(`${e.path}/`));
+  }
+
+  #openProblems(): void {
+    const s = this.selected;
+    if (this.#solvable(s)) this.#options.openProblems?.(s.path);
+  }
+
   #kindControl(e: FileEntry): Node {
     const kind = this.kindOf(e.path);
     if (!kind) return document.createTextNode('Not recognised');
@@ -980,7 +995,9 @@ export class FilesView {
     for (const [k, v] of rows) dl.append(el('dt', {}, k), el('dd', {}, v));
     const review = this.#options.openReview && this.#reviewable(e)
       ? el('div', { className: 'files-inspector-actions' }, button('Open in Review', () => this.#openReview(), { className: 'sm-btn sm-btn--primary files-btn', dataset: { key: 'review' } }))
-      : '';
+      : this.#options.openProblems && this.#solvable(e)
+        ? el('div', { className: 'files-inspector-actions' }, button('Open in Problems', () => this.#openProblems(), { className: 'sm-btn sm-btn--primary files-btn', dataset: { key: 'problems' } }))
+        : '';
     aside.append(el('h3', { className: 'files-inspector-title' }, nameOf(e.path)), review, this.#preview(e) ?? '', dl);
     return aside;
   }

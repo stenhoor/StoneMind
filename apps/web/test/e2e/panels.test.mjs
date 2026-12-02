@@ -74,7 +74,7 @@ for (const name of BROWSERS) {
       const tree = bar.getByRole('button', { name: 'Game tree' });
       assert.equal(await tree.getAttribute('aria-disabled'), 'true');
       assert.equal(await page.evaluate(() => document.getElementById(document.querySelector('[data-panel="tree"]').getAttribute('aria-describedby')).textContent),
-        'Panels join the workspace shown, and none is open: open Play or Review first.');
+        'Panels join the workspace shown, and none is open: open Play, Review or Problems first.');
       await tree.click({ force: true });
       assert.equal(await page.locator('.desk-workspace').count(), 0);
 
