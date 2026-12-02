@@ -185,6 +185,11 @@ Save as preset.
 **Tests:** node tests with a scripted engine; browser tests with the stand-in engine, and the real browser engine in
 the Engines test that already starts it.
 
+**Built** (2026-12-01): the analysis panel in `apps/web/src/panels/analysis.ts`, with its queries in
+`analysis-query.ts`. Review's engine is chosen on the Layouts bar; Play's is its game's, named there. The browser tests
+use the stand-in engine; the real browser engine isn't run against the panel. What the code decided is in
+`docs/OPEN-QUESTIONS.md` §55.
+
 ## Step 7: Territory
 
 **Builds**, **Proposed:** the territory panel: the engine's ownership of the node shown on the goban, and the estimated

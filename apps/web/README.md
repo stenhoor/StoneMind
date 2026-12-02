@@ -7,8 +7,8 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
 Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
 Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
-(Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4)
-and the notes panel (step 5); what the other panels show is still to come.
+(Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4),
+the notes panel (step 5) and the analysis panel (step 6); the territory panel is still to come.
 
 The frame:
 
@@ -42,8 +42,8 @@ The frame:
     workspace is one area, as a tab. The player arranges them: a tab dragged onto another area's tabs joins it, or onto
     an area to get an area of its own there, and each area's Move button (or Shift+F10 on a tab) does the same from
     the keyboard. With no workspace, their tiles say why they can't be used. A panel's close button in its tile, or Delete on
-    its tab, closes it; the goban and the game panel stay. A preset may name them too. Analysis and Territory say
-    they aren't built yet, until their steps of Milestone 5. In Play the panels wait for a game: before one starts, or
+    its tab, closes it; the goban and the game panel stay. A preset may name them too. Territory says it
+    isn't built yet, until its step of Milestone 5. In Play the panels wait for a game: before one starts, or
     after New game, there is nothing for them to show or add to.
   - **The game tree** (step 4; `src/panels/tree.ts`, on the tree kit's `<sm-game-tree>`): the workspace's game, the
     main line along the top and each variation in a lane below. Each move shows its number on a stone of its colour,
@@ -56,9 +56,17 @@ The frame:
     such as Q11 as chips: pressing one marks the point on the goban. Edit is a text area with a toolbar for heading,
     bold, italic and list items, and for inserting the point of the move shown. Read and Edit are a toggle
     ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 53).
+  - **Analysis** (step 6; `src/panels/analysis.ts`, with `src/panels/analysis-query.ts`): the workspace's engine on
+    the move shown. Its candidates are listed with win rate, score lead (both for the side to move) and visits, and
+    the best five are drawn on the goban with their win rates. The search follows the move shown, and stops while
+    the panel can't be seen. Review the game analyses the main line in one query and draws Black's score lead after
+    each move as a graph, with its numbers as a table. In Review a click on the graph, or its arrow keys, Home and End,
+    show a move. In Play the analysis waits until the game ends, and the graph only shows the game
+    ([docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 55).
   - **The Layouts bar** has the device profile, the current workspace's presets, Reset splits, Save as preset (the
     workspace's arrangement as a new preset, which it then follows, named "Preset 1" and so on until renamed in the
-    Layouts app), and its engine.
+    Layouts app), and its engine: in Review, chosen from the engines running (the first one running until one is
+    chosen); in Play, the one its game is against, named.
   - **They come back after a reload:** the workspaces, their splits, tabs and maximised tile, and a game in progress
     are saved as they change, in `/settings/workspaces.json`.
   - **Device profiles** (Milestone 4, step 4; [docs/OPEN-QUESTIONS.md](../../docs/OPEN-QUESTIONS.md), 48): Mobile,

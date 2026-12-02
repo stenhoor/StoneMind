@@ -13,6 +13,10 @@ import type { SmTiles, TilesChangeDetail } from '@stonemind/workspace/view';
 import type { Keymap } from '../frame/keys.js';
 import { PlaySession } from '../play/app.js';
 import type { Point } from '@stonemind/goban';
+import type { Candidate } from '@stonemind/goban/view';
+import { hostClient } from '../engines/client.js';
+import type { RunningEngine } from '../engines/running.js';
+import { AnalysisPanel } from '../panels/analysis.js';
 import type { GameSession } from '@stonemind/session';
 import { NotesPanel } from '../panels/notes.js';
 import { TreePanel } from '../panels/tree.js';
@@ -41,6 +45,11 @@ export interface WorkspaceSession extends EventTarget {
   dispose(): void;
   /** Marks a point on its goban for a panel (a note's chip), or clears it with null. */
   markPoint?(point: Point | null): void;
+  /** Draws the analysis panel's suggested moves on its goban, or clears them with null. */
+  showCandidates?(candidates: readonly Candidate[] | null): void;
+  /** The engines it can analyse with, where the player chooses one on the Layouts bar. */
+  engines?(): readonly RunningEngine[];
+  chooseEngine?(id: string): void;
   /** Does what the player's key does, if it is one of its keys; true if it was. */
   key?(e: KeyboardEvent): boolean;
   /** The player's keys have changed (buttons name them). */
@@ -171,26 +180,35 @@ export class Desk {
     tiles.setPanel('goban', session.board, PANELS.goban);
     tiles.setPanel('game', session.panel, PANELS.game);
     // The optional panels (Milestone 5, step 3): the player adds them from the Apps bar, or a preset names them, and
-    // closes them. The game tree (step 4) and the notes (step 5) are built; what the others show comes in later steps.
+    // closes them. The game tree (step 4), the notes (step 5) and the analysis (step 6) are built; territory comes in
+    // step 7.
     const tree = new TreePanel(session, { choosable: workspace.type === 'review' });
     tiles.setPanel('tree', tree.element, PANELS.tree, { closable: true });
     const notes = new NotesPanel(session, {
       empty: workspace.type === 'review' ? 'Open a game to write notes on its moves.' : 'Start a game to write notes on its moves.',
     });
     tiles.setPanel('notes', notes.element, PANELS.notes, { closable: true });
+    const analysis = new AnalysisPanel(session, {
+      client: hostClient,
+      empty: workspace.type === 'review' ? 'Open a game to analyse it.' : 'Start a game: it is analysed when it ends.',
+      choosable: workspace.type === 'review',
+    });
+    tiles.setPanel('analysis', analysis.element, PANELS.analysis, { closable: true });
     for (const p of OPTIONAL_PANELS) {
-      if (p === 'tree' || p === 'notes') continue;
+      if (p === 'tree' || p === 'notes' || p === 'analysis') continue;
       tiles.setPanel(p, el('div', { className: 'desk-panel-soon' }, el('p', { className: 'sm-secondary' }, `${PANELS[p]} isn’t built yet.`)), PANELS[p], { closable: true });
     }
     // A saved layout naming a panel the app no longer has keeps working: the panel's tab says so.
     for (const p of panels(workspace.layout)) if (!(p in PANELS)) tiles.setPanel(p, el('p', { className: 'sm-secondary' }, `“${p}” isn’t a panel of this version.`), p);
     tiles.workspace = { ...workspace, name: session.name };
     const page = el('section', { className: 'desk-workspace' }, tiles);
-    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes] };
+    const entry: Entry = { workspace: tiles.workspace!, profile, layouts, session, page, tiles, panels: [tree, notes, analysis] };
     tiles.addEventListener('tiles-change', (e) => {
       entry.workspace = (e as CustomEvent<TilesChangeDetail>).detail.workspace;
       // Notes closed: what was typed is written, and the point a chip marked is cleared.
       if (!panels(entry.workspace.layout).includes('notes')) notes.leave();
+      // Analysis closed: its search stops, and its moves leave the board.
+      if (!panels(entry.workspace.layout).includes('analysis')) analysis.leave();
       this.#changed();
     });
     session.addEventListener('change', () => {
@@ -474,8 +492,30 @@ export class Desk {
       reset,
       save,
       note,
-      ...(entry.session.engineText === null ? [] : [el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', entry.session.engineText)]),
+      ...this.#engineControl(entry.session),
     );
+  }
+
+  /**
+   * The workspace's engine on the Layouts bar: Review's is chosen from the engines running (step 6); Play's is the one
+   * its game is against, chosen in its new-game form, and is named only.
+   */
+  #engineControl(session: WorkspaceSession): HTMLElement[] {
+    if (session.engines && session.chooseEngine) {
+      const choose = session.chooseEngine.bind(session);
+      const running = session.engines();
+      const id = session.engineId;
+      const select = el('select', { id: 'layouts-engine' });
+      for (const e of running) select.append(el('option', { value: e.id, textContent: e.name, selected: e.id === id }));
+      // A chosen engine that isn't running stays chosen, and says so.
+      if (id && !running.some((e) => e.id === id)) select.append(el('option', { value: id, textContent: `${session.engineText} (not running)`, selected: true }));
+      if (!select.options.length) select.append(el('option', { value: '', textContent: 'No engine running' }));
+      select.disabled = !running.length;
+      select.addEventListener('change', () => choose(select.value));
+      const label = el('label', { className: 'sm-label', htmlFor: 'layouts-engine', textContent: 'Engine' });
+      return [el('span', { className: 'layouts-engine' }, label, ' ', select)];
+    }
+    return session.engineText === null ? [] : [el('span', { className: 'layouts-engine' }, el('span', { className: 'sm-label' }, 'Engine'), ' ', session.engineText)];
   }
 
   /** Waits for any save in progress (for a page about to go). */

@@ -15,10 +15,12 @@
 //   event follows every change worth saving.
 import { type FileEntry, NotFoundError, OpfsFileStore, nameOf } from '@stonemind/files';
 import { Board, type Point } from '@stonemind/goban';
-import { GobanView, type PlayDetail } from '@stonemind/goban/view';
+import { type Candidate, GobanView, type PlayDetail } from '@stonemind/goban/view';
 import { GameSession, type SavedSession } from '@stonemind/session';
 import { decodeSgf, parseSgf } from '@stonemind/sgf';
 import { type KeyAction, type Keymap, actionOf, keyOf, keyText } from '../frame/keys.js';
+import { type EngineHostClient, hostClient } from '../engines/client.js';
+import { type RunningEngine, engineName, runningEngines } from '../engines/running.js';
 import { loadCatalog, walk } from '../files/catalog.js';
 import { evaluateKind } from '../files/kinds.js';
 import { readGameSummary } from '../files/games.js';
@@ -37,6 +39,8 @@ export interface SavedReview {
   /** The file the game came from, and is saved to. */
   readonly path: string;
   readonly session: SavedSession;
+  /** The engine the player chose to analyse with, if they chose one. */
+  readonly engine?: string;
 }
 
 /** A game in Files, as the list to choose from shows it. */
@@ -90,6 +94,13 @@ export class ReviewSession extends EventTarget {
   #view = new GobanView(document, { label: 'Go board' });
   /** A point a panel marks on the board (a note's chip), or null. */
   #marked: Point | null = null;
+  /** The moves the analysis panel suggests, drawn on the board; null with none. */
+  #candidates: readonly Candidate[] | null = null;
+  #client: EngineHostClient | null = null;
+  /** The engine the player chose on the Layouts bar; null until they choose one. */
+  #engine: string | null = null;
+  /** The running engines' ids, to tell when they change. */
+  #running = '';
   #path: string | null = null;
   #session: GameSession | null = null;
   #store: OpfsFileStore | null = null;
@@ -110,7 +121,9 @@ export class ReviewSession extends EventTarget {
     this.#options = options;
     this.board.append(this.#view.element);
     this.#view.element.addEventListener('goban-play', (e) => this.#play((e as CustomEvent<PlayDetail>).detail.point));
+    void this.#connect();
     if (isObject(saved)) {
+      if (typeof saved['engine'] === 'string') this.#engine = saved['engine'];
       try {
         if (typeof saved['path'] !== 'string') throw new RangeError('it names no file');
         this.#attach(saved['path'], GameSession.restore(saved['session']));
@@ -141,14 +154,53 @@ export class ReviewSession extends EventTarget {
     return this.#session && this.#path ? reviewName(this.#session.root, this.#path) : 'Review';
   }
 
-  /** Review has no engine yet (the analysis panel, step 6, brings one). */
+  /** Draws the moves the analysis panel suggests on the board, or clears them with null. */
+  showCandidates(candidates: readonly Candidate[] | null): void {
+    if (candidates === null && this.#candidates === null) return;
+    this.#candidates = candidates;
+    if (this.#session) this.#draw();
+  }
+
+  /** The engine the analysis panel uses: the one the player chose, or else the first one running; null with none. */
   get engineId(): string | null {
-    return null;
+    return this.#engine ?? this.engines()[0]?.id ?? null;
   }
 
   get engineText(): string | null {
-    return null;
+    const id = this.engineId;
+    return id ? engineName(id) : 'No engine running';
   }
+
+  /** The engines running now, to choose from. */
+  engines(): RunningEngine[] {
+    return runningEngines(this.#client);
+  }
+
+  /** The player's choice of engine, kept with the workspace. */
+  chooseEngine(id: string): void {
+    if (id === this.#engine) return;
+    this.#engine = id;
+    this.dispatchEvent(new Event('change'));
+  }
+
+  async #connect(): Promise<void> {
+    try {
+      this.#client = await hostClient();
+    } catch {
+      return;
+    }
+    if (this.#disposed) return;
+    this.#client.addEventListener('status', this.#statusChanged);
+    this.#statusChanged();
+  }
+
+  /** The engines running have changed: the Layouts bar and the analysis panel follow. */
+  #statusChanged = (): void => {
+    const running = this.engines().map((e) => e.id).join(' ');
+    if (running === this.#running) return;
+    this.#running = running;
+    this.dispatchEvent(new Event('change'));
+  };
 
   /** Why closing the workspace asks first, if it does: edits not saved to the file. */
   get closeWarning(): string | null {
@@ -156,12 +208,13 @@ export class ReviewSession extends EventTarget {
   }
 
   snapshot(): SavedReview | null {
-    return this.#session && this.#path ? { path: this.#path, session: this.#session.toJSON() } : null;
+    return this.#session && this.#path ? { path: this.#path, session: this.#session.toJSON(), ...(this.#engine ? { engine: this.#engine } : {}) } : null;
   }
 
   dispose(): void {
     this.#disposed = true;
     this.#unwatch?.();
+    this.#client?.removeEventListener('status', this.#statusChanged);
   }
 
   /** Opens a game from Files: its file's first game tree. */
@@ -328,6 +381,7 @@ export class ReviewSession extends EventTarget {
       board: history.board,
       ...(played && played.move !== 'pass' ? { lastMove: played.move } : {}),
       ...(this.#marked ? { marks: [{ point: this.#marked, kind: 'circle' as const }] } : {}),
+      ...(this.#candidates ? { candidates: this.#candidates } : {}),
       toPlay: history.toPlay,
     });
     const p = (this.#parts ??= this.#build());

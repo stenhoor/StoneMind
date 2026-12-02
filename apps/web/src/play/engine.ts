@@ -49,9 +49,10 @@ export function moveOf(location: Location, width: number, height: number): Move 
 
 export interface QueryOptions {
   readonly id: string;
-  /** The rule set, by name, so the query can give KataGo its own name for it. */
-  readonly rules: RuleSetId;
-  readonly komi: number;
+  /** The rule set, by name, so the query can give KataGo its own name for it (without one, the rules in full). */
+  readonly rules?: RuleSetId;
+  /** Komi; without it, KataGo uses its default for the rules (a game file may give none). */
+  readonly komi?: number;
   readonly maxVisits: number;
   readonly includeOwnership?: boolean;
   readonly includePolicy?: boolean;
@@ -85,12 +86,12 @@ export function positionQuery(history: History, options: QueryOptions): Analysis
     initialStones,
     initialPlayer: origin.toPlay,
     rules: toKataGoRules(history.rules, options.rules),
-    komi: options.komi,
     boardXSize: board.width,
     boardYSize: height,
     maxVisits: options.maxVisits,
     overrideSettings: { ...GAME_SETTINGS },
   };
+  if (options.komi !== undefined) query.komi = options.komi;
   if (options.includeOwnership) query.includeOwnership = true;
   if (options.includePolicy) query.includePolicy = true;
   return query;
