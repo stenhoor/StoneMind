@@ -33,6 +33,8 @@ const fox = samples('fox-1.sgf');
 const moon = file('moon.sgf', '(;GM[1]SZ[9]PB[Ann]PW[Bo]RU[Moon rules]KM[abc];B[ee];W[cc])');
 const config = file('gtp.cfg', '# KataGo\nlogDir = gtp_logs\nmaxVisits = 500\nnumSearchThreads = 6\n');
 const notes = file('notes.txt', 'hello');
+// The tiny stand-in for KataGo's human network (test/fixtures/make-tiny-human.mjs).
+const tinyHuman = new URL('../fixtures/tiny-humanv0.txt.gz', import.meta.url).pathname;
 
 let server;
 let url;
@@ -173,6 +175,23 @@ for (const name of BROWSERS) {
       assert.match(await sheet(page).locator('tbody').textContent(), /b18c384nbt/);
       await details.getByRole('button', { name: 'Compute' }).click();
       await details.getByText(createHash('sha256').update(readFileSync(weights)).digest('hex')).waitFor();
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
+    test('KataGo’s human network is recognised from its first bytes, and the details say so', async () => {
+      const context = await newContext();
+      const { page, errors } = await openFiles(context);
+      await importFiles(page, [tinyHuman]);
+      await row(page, 'File tiny-humanv0.txt.gz').click();
+      const details = sheet(page).getByRole('complementary', { name: 'Details' });
+      await details.getByText('Yes: it plays like a player of a chosen rank. In Engines, run it beside a main network, or alone.').waitFor();
+      assert.match((await details.textContent()).replace(/ | /g, ' '), /KindKataGo network.*Model version15/s);
+      // An ordinary network's details don't have the row.
+      await importFiles(page, [weights]);
+      await row(page, `File ${NET}.bin.gz`).click();
+      await page.waitForFunction(() => /Model version15/.test(document.querySelector('.files-inspector')?.textContent ?? ''));
+      assert.equal(await details.getByText('Human network').count(), 0);
       assert.deepEqual(errors, []);
       await context.close();
     });

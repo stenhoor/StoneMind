@@ -17,7 +17,7 @@ export interface EngineLines {
 export interface StartedEngine {
   readonly lines: EngineLines;
   /** What the status shows about it: the model, the GPU. */
-  readonly info?: Pick<EngineStatus, 'model' | 'adapter'>;
+  readonly info?: Pick<EngineStatus, 'model' | 'humanModel' | 'adapter'>;
   /** The network's counters since it started (rows, batches, busy time, the latest call), if it keeps them. */
   readonly counters?: () => NetCounters;
 }
@@ -135,6 +135,7 @@ export class EngineHost {
       id: request.engineId,
       kind: request.kind,
       weightsPath: request.weightsPath,
+      ...(request.humanWeightsPath ? { humanWeightsPath: request.humanWeightsPath } : {}),
       ...(request.kind === 'bridge' ? {} : { config }),
       ...(request.bridge ? { bridgeUrl: request.bridge.url } : {}),
       ...(request.token ? { token: request.token } : {}),

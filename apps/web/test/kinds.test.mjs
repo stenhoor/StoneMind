@@ -1,6 +1,7 @@
 // How Files works out a file's kind (src/files/kinds.ts) and keeps it (src/files/catalog.ts), on the built modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { evaluateKind, looksLikeKataGoConfig } from '../dist/js/files/kinds.js';
 import { emptyCatalog, isAppPath, withEntry, withMove, without } from '../dist/js/files/catalog.js';
@@ -57,6 +58,15 @@ test('a KataGo network is recognised from its name and its first bytes', async (
   const r = await evaluateKind(`${NET}.bin.gz`, blob(gzipSync(`${NET}\n14\n${'x '.repeat(100)}`)));
   assert.equal(r.kind, 'weights');
   assert.match(r.why, /model version 14/);
+  assert.doesNotMatch(r.why, /human/);
+});
+
+test('KataGo’s human network is recognised from its first bytes, and Files says so', async () => {
+  // The tiny stand-in (test/fixtures/make-tiny-human.mjs): model version 15 with a metadata encoder.
+  const tiny = readFileSync(new URL('./fixtures/tiny-humanv0.txt.gz', import.meta.url));
+  const r = await evaluateKind('tiny-humanv0.txt.gz', blob(tiny));
+  assert.equal(r.kind, 'weights');
+  assert.equal(r.why, 'It starts like KataGo’s human network (tiny-humanv0, model version 15), which plays like a player of a chosen rank.');
 });
 
 test('a KataGo config is recognised from key = value lines with KataGo keys', async () => {

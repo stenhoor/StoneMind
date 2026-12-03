@@ -184,7 +184,10 @@ Per evaluation, the human network costs what b18 does, in the browser and native
 position take 3.6–4.2 times native's time, a move of Play's human 5k settings 3.9–4.0 times, and the human network adds
 22.9% to native's review and 2.6–9.6% to the browser's. The browser engine refuses `rootNumSymmetriesToSample`, which
 KataGo's human 5k example sets to 2 (step 8). The benchmark code: `test/gpu/analysis-bench.js`, the page's
-`runAnalysisBench`, and `scripts/native-analysis-bench.mjs`. Tuning: the owner's decision, open.
+`runAnalysisBench`, and `scripts/native-analysis-bench.mjs`.
+
+**Decided (2026-12-03, the owner):** step 7 next; tuning for small batches waits until after this milestone, as a plan
+of its own, measured before and after each change with the GPU at its normal power limit.
 
 ## Step 7: Files and Engines
 
@@ -194,6 +197,18 @@ reports whether its bridge was started with `--human-model`. The Engines app say
 networks.
 
 **Tests:** browser tests in all three browsers with a small hand-made human model; node tests of the recognition.
+
+**Built:** Files reads a weights file's header to the metadata encoder's version (`readWeightsHeader`'s
+`humanNetwork`), and a human network's kind and details say so. An engine definition has a human network beside its
+weights; Engines offers only the human networks in Files for it, and a note says what the choice does. The host worker
+builds the human network on the same GPU with the main network's batch size and gives it to the engine
+(`KataGoAnalysisLines`'s `human`); where the build fails, it frees the main network and fails the start with "This GPU
+can't hold both networks (…)" and the GPU's error. The engine's state says whether a human network runs beside it, alone
+or not at all; for native KataGo, from `query_models` (the human network is the second model listed). The small human
+model is `apps/web/test/fixtures/tiny-humanv0.txt.gz`, written by `make-tiny-human.mjs` beside it, and the browser test
+runs it beside b6 in Chromium's WebGPU and checks a query with a rank gets `humanPolicy`. Not tested: the message when
+the GPU can't hold both networks, as no test browser here runs out of GPU memory on demand. Decisions:
+`docs/OPEN-QUESTIONS.md`, 65.
 
 ## Step 8: Play against a chosen rank
 
