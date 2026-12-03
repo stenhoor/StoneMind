@@ -188,6 +188,10 @@ for (const name of BROWSERS) {
         });
         test('a large file streams in, with progress, and reads back the same', { timeout: 60_000 }, async (t) => {
           if (!supported) return t.skip(`${name} has no ${method} write`);
+          // Taken out of WebKit for now (the owner's decision, 2026-12-03; issue #213): it hangs there now and then, and
+          // the app writes with createWritable in this WebKit, not the worker. If CI's failures go on without it, it
+          // wasn't their cause.
+          if (name === 'webkit' && method === 'worker') return t.skip('the large worker write hangs now and then in WebKit: issue #213');
           const { page } = await open();
           largePage = page;
           const result = await page.evaluate(async (m) => {
