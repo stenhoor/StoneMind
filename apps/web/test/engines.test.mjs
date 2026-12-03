@@ -2,7 +2,7 @@
 // fake engine. The worker and the tabs are tested in browsers (test/e2e/engines.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KATAGO_DEFAULTS, engineConfig, fromEngine, toEngine } from '../dist/js/engines/protocol.js';
+import { KATAGO_DEFAULTS, engineConfig, fromEngine, humanLine, toEngine } from '../dist/js/engines/protocol.js';
 import { EngineHost } from '../dist/js/engines/host.js';
 import { ENDLESS_VISITS, fakeEngine } from '../dist/js/engines/fake.js';
 
@@ -132,6 +132,26 @@ test('a start that fails says why, and echoes the asking tab’s token', async (
   assert.equal(s.state, 'failed');
   assert.equal(s.token, 'abc');
   assert.match(s.error, /no weights file at \/x/);
+});
+
+test('a human network beside the weights goes to the engine, and its status names both networks', async () => {
+  const requests = [];
+  const host = new EngineHost(true, false, {
+    fake: async (request) => (requests.push(request), { lines: fakeEngine(), info: { model: { name: 'main', version: 14 }, humanModel: { name: 'tiny-humanv0', version: 15, human: true } } }),
+  });
+  const a = tab(host);
+  a.send({ type: 'start', request: { ...START, humanWeightsPath: '/tiny-humanv0.txt.gz' } });
+  await tick();
+  await tick();
+  assert.equal(requests[0].humanWeightsPath, '/tiny-humanv0.txt.gz');
+  const s = a.status().engines[0];
+  assert.equal(s.humanWeightsPath, '/tiny-humanv0.txt.gz');
+  assert.deepEqual(s.humanModel, { name: 'tiny-humanv0', version: 15, human: true });
+  assert.equal(humanLine(s), 'Human network beside it: tiny-humanv0 (model version 15).');
+  // Alone, or none: what the state says.
+  assert.equal(humanLine({ ...s, humanModel: undefined, model: { name: 'tiny-humanv0', version: 15, human: true } }), 'Its network is a human network: every query must name a rank (humanSLProfile).');
+  assert.equal(humanLine({ ...s, humanModel: undefined }), 'No human network beside it.');
+  assert.equal(humanLine({ ...s, kind: 'bridge', humanModel: undefined }), 'No human network: the bridge started KataGo without --human-model.');
 });
 
 test('a bridge engine records where the bridge is, and has no browser-side config', async () => {

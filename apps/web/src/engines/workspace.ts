@@ -8,7 +8,7 @@
 import type { EngineHostClient } from './client.js';
 import { DEFAULT_POSITIONS, DEFAULT_THREADS, DEFAULT_VISITS, type BenchmarkHost, type BenchmarkResult, formatResult, parseThreads, runBenchmark } from './benchmark.js';
 import { LineChart, type Point, formatValue } from './chart.js';
-import { type BridgePairing, KATAGO_DEFAULTS, type EngineStats, type EngineStatus, type TabWork } from './protocol.js';
+import { type BridgePairing, KATAGO_DEFAULTS, type EngineStats, type EngineStatus, type TabWork, humanLine } from './protocol.js';
 
 export type DefinitionKind = 'webgpu' | 'bridge';
 
@@ -19,6 +19,8 @@ export interface EngineDefinition {
   readonly kind: DefinitionKind;
   /** The browser engine's weights, and KataGo's settings as the player wrote them (`key = value`). */
   readonly weightsPath: string;
+  /** A human network the browser engine runs beside its weights (KataGo's `-human-model`), or '' for none. */
+  readonly humanWeightsPath: string;
   readonly settings: string;
   /** Where the bridge listens. Its token is not kept: it changes each time the bridge starts. */
   readonly bridgeUrl: string;
@@ -39,8 +41,8 @@ export function parsePairingLink(link: string): BridgePairing | null {
 /** What a workspace needs from the Engines app around it. */
 export interface WorkspaceContext {
   readonly client: EngineHostClient;
-  /** The weights files in Files, with their sizes as text. */
-  weights(): readonly { readonly path: string; readonly label: string }[];
+  /** The weights files in Files, with their sizes as text, and whether each is a human network. */
+  weights(): readonly { readonly path: string; readonly label: string; readonly human: boolean }[];
   changed(definition: EngineDefinition): void;
   remove(id: string): void;
   canRemove(): boolean;
@@ -205,6 +207,8 @@ export class EngineWorkspace {
   #webgpuFields = el('div', { className: 'eng-kind-fields' });
   #bridgeFields = el('div', { className: 'eng-kind-fields' });
   #weights = el('select', { className: 'eng-input' });
+  #humanWeights = el('select', { className: 'eng-input' });
+  #weightsNote = el('p', { className: 'eng-muted' });
   /** The form's controls, by KataGo key. */
   #settingControls = new Map<string, HTMLInputElement | HTMLSelectElement>();
   #otherSettings = el('textarea', { className: 'eng-input eng-mono', rows: 3, spellcheck: false, placeholder: 'e.g. wideRootNoise = 0.04' });
@@ -250,6 +254,7 @@ export class EngineWorkspace {
       name: this.#name.value.trim() || 'Engine',
       kind: this.#kind.value as DefinitionKind,
       weightsPath: this.#weights.value,
+      humanWeightsPath: this.#humanWeights.value,
       settings: joinSettings(this.#settingValues(), this.#otherSettings.value),
       bridgeUrl: pairing?.url ?? this.#def.bridgeUrl,
     };
@@ -274,9 +279,26 @@ export class EngineWorkspace {
 
   refreshWeights(): void {
     const files = this.#ctx.weights();
-    this.#weights.replaceChildren(...(files.length ? files.map((f) => el('option', { value: f.path }, f.label)) : [el('option', { value: '' }, 'No weights in Files yet')]));
+    const label = (f: { label: string; human: boolean }) => (f.human ? `${f.label} · human network` : f.label);
+    this.#weights.replaceChildren(...(files.length ? files.map((f) => el('option', { value: f.path }, label(f))) : [el('option', { value: '' }, 'No weights in Files yet')]));
     const want = this.status?.weightsPath ?? this.#def.weightsPath;
     if (files.some((f) => f.path === want)) this.#weights.value = want;
+    // The human network beside the weights: only human networks, and none.
+    const humans = files.filter((f) => f.human);
+    this.#humanWeights.replaceChildren(el('option', { value: '' }, humans.length ? 'None' : 'None (no human network in Files)'), ...humans.map((f) => el('option', { value: f.path }, f.label)));
+    const wantHuman = this.status?.humanWeightsPath ?? this.#def.humanWeightsPath;
+    this.#humanWeights.value = humans.some((f) => f.path === wantHuman) ? wantHuman : '';
+    this.#showWeightsNote();
+  }
+
+  /** Says what the chosen networks do: a human network as the weights runs alone; one beside them adds a rank's moves. */
+  #showWeightsNote(): void {
+    const main = this.#ctx.weights().find((f) => f.path === this.#weights.value);
+    this.#weightsNote.textContent = main?.human
+      ? 'These weights are a human network: it runs alone, and every query must name a rank (humanSLProfile).'
+      : this.#humanWeights.value
+        ? 'The human network runs beside the weights: a query that names a rank (humanSLProfile) also gets the moves a player of that rank would likely play.'
+        : 'A human network (KataGo’s b18c384nbt-humanv0, imported in Files) can run beside the weights, to give the moves a player of a chosen rank would likely play.';
   }
 
   async start(): Promise<void> {
@@ -306,8 +328,9 @@ export class EngineWorkspace {
     }
     this.#error = '';
     this.#save();
-    this.#note(`starting with ${this.#weights.value}`);
-    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, config });
+    const human = this.#humanWeights.value;
+    this.#note(`starting with ${this.#weights.value}${human ? ` and the human network ${human}` : ''}`);
+    const s = await this.#ctx.client.start({ engineId: this.#def.id, kind: 'webgpu', weightsPath: this.#weights.value, ...(human ? { humanWeightsPath: human } : {}), config });
     this.#note(s.state === 'running' ? `running: ${s.model?.name ?? ''}` : `did not start: ${s.error ?? ''}`);
   }
 
@@ -567,7 +590,8 @@ export class EngineWorkspace {
       ? `Native KataGo through the bridge at ${s.bridgeUrl ?? ''}, with the settings the bridge was started with · ${sharing}`
       : `GPU: ${gpu || (s?.state === 'running' ? 'the browser does not name it' : '—')} · ${sharing}${host.webgpu ? '' : ' · no WebGPU in the engine host'}`;
     parts.push(
-      el('p', { className: 'eng-state-line' }, el('strong', {}, state), s?.model ? ` · ${s.model.name} (model version ${s.model.version})` : ''),
+      el('p', { className: 'eng-state-line' }, el('strong', {}, state), s?.model ? ` · ${s.model.name} (model version ${s.model.version})${s.model.human ? ', a human network, alone' : ''}` : ''),
+      ...(s?.state === 'running' ? [el('p', { className: 'eng-muted eng-human-line' }, humanLine(s))] : []),
       el('p', { className: 'eng-muted' }, where),
     );
     if (s?.state === 'failed' && s.error) parts.push(el('p', { className: 'eng-error' }, s.error));
@@ -695,9 +719,12 @@ export class EngineWorkspace {
   #build(): void {
     this.#name.value = this.#def.name;
     this.#kind.value = this.#def.kind;
-    for (const c of [this.#name, this.#kind, this.#weights, this.#otherSettings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
+    for (const c of [this.#name, this.#kind, this.#weights, this.#humanWeights, this.#otherSettings, this.#pairingInput]) c.addEventListener('change', () => this.#save());
+    for (const c of [this.#weights, this.#humanWeights]) c.addEventListener('change', () => this.#showWeightsNote());
     this.#webgpuFields.append(
       this.#field('Weights', this.#weights),
+      this.#field('Human network beside them', this.#humanWeights),
+      this.#weightsNote,
       el('p', { className: 'eng-muted' }, 'The browser engine runs on the GPU the browser gives it, which the page can’t choose: Chrome’s documentation says it always uses the GPU the browser already uses, and Edge does the same. The state below names that GPU. To use a particular GPU, run native KataGo through the bridge: its config chooses the device.'),
       el('h4', { className: 'eng-subheading' }, 'KataGo settings'),
       el('div', { className: 'eng-settings' }, ...SETTING_FIELDS.map((f) => this.#settingField(f))),

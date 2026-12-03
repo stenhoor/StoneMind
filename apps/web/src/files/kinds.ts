@@ -75,6 +75,9 @@ export async function evaluateKind(name: string, file: Blob): Promise<Evaluation
   if (WEIGHTS.test(name)) {
     try {
       const h = await readWeightsHeader(file);
+      if (h.humanNetwork) {
+        return { kind: 'weights', why: `It starts like KataGo’s human network (${h.name}, model version ${h.modelVersion}), which plays like a player of a chosen rank.` };
+      }
       return { kind: 'weights', why: `It starts like a KataGo network (${h.name}, model version ${h.modelVersion}).` };
     } catch {
       return { refused: `${name} is named like a KataGo network but does not start like one.` };

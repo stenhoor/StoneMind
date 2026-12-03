@@ -1222,3 +1222,17 @@ code:
   does, so adding it leaves the main network's searches exactly as they were.
 
 Interim: `packages/engine-webgpu/src/engine/analysis-engine.ts`, `packages/engine-webgpu/src/search/search.ts`.
+
+## 65. The human network in Files and Engines: what step 7 decides (apps/web, Milestone 7 step 7)
+
+Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 7) leaves it open:
+- **A human network is told by its header:** model version 15 or later, and the metadata encoder's version (the
+  header's twelfth token) above 0, as KataGo's `requiresSGFMetadata`. The file's name isn't used.
+- **The human network beside the main one runs on the same GPU, with the same batch size** (as large as the search
+  threads, at most `nnMaxBatchSize`), as native KataGo builds both from one config.
+- **The Performance section's network counters are the main network's**, as before; the human network's calls aren't
+  counted in them.
+- **Engines offers only human networks** for the place beside the weights, and the engine refuses a file there that
+  takes no rank profile, before building anything on the GPU.
+
+Interim: `apps/web/src/files/weights.ts`, `apps/web/src/engines/host-worker.ts`, `apps/web/src/engines/workspace.ts`.

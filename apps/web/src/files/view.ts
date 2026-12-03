@@ -1025,7 +1025,10 @@ export class FilesView {
           rows.push(['Format', w.format === 'binary' ? 'Binary, gzip' : 'Text, gzip']);
         }
         const h = this.#header.get(e.path);
-        if (typeof h === 'object') rows.push(['Model version', String(h.modelVersion)]);
+        if (typeof h === 'object') {
+          rows.push(['Model version', String(h.modelVersion)]);
+          if (h.humanNetwork) rows.push(['Human network', 'Yes: it plays like a player of a chosen rank. In Engines, run it beside a main network, or alone.']);
+        }
         else if (typeof h === 'string') rows.push(['Model version', `Not read: ${h}`]);
       }
       const sum = this.#checksums.get(e.path);

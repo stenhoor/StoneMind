@@ -225,6 +225,61 @@ for (const name of BROWSERS) {
       await context.close();
     });
 
+    test('a human network runs beside the weights: Engines offers only human networks for it, and the browser engine runs both where WebGPU works', async () => {
+      const fixtures = join(import.meta.dirname, '..', '..', '..', '..', 'packages', 'engine-webgpu', 'test', 'fixtures');
+      const files = {
+        'b6c96.bin.gz': readFileSync(join(fixtures, 'g170-b6c96-s175395328-d26788732.bin.gz')).toString('base64'),
+        'tiny-humanv0.txt.gz': readFileSync(join(import.meta.dirname, '..', 'fixtures', 'tiny-humanv0.txt.gz')).toString('base64'),
+      };
+      const context = await newContext();
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e));
+      await page.goto(url);
+      await page.evaluate(async (files) => {
+        for (const [name, b64] of Object.entries(files)) {
+          const w = await (await (await navigator.storage.getDirectory()).getFileHandle(name, { create: true })).createWritable();
+          await w.write(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+          await w.close();
+        }
+      }, files);
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      const human = field(page, 'Human network beside them');
+      await human.locator('option[value="/tiny-humanv0.txt.gz"]').waitFor({ state: 'attached' });
+      assert.deepEqual(await human.locator('option').evaluateAll((os) => os.map((o) => o.value)), ['', '/tiny-humanv0.txt.gz'], 'only human networks, and none');
+      assert.match(await field(page, 'Weights').locator('option[value="/tiny-humanv0.txt.gz"]').textContent(), /· human network$/);
+      // The human network as the weights runs alone; beside them, it adds a rank's moves.
+      await field(page, 'Weights').selectOption('/tiny-humanv0.txt.gz');
+      await page.getByText('These weights are a human network: it runs alone, and every query must name a rank (humanSLProfile).').waitFor();
+      await field(page, 'Weights').selectOption('/b6c96.bin.gz');
+      await human.selectOption('/tiny-humanv0.txt.gz');
+      await page.getByText(/^The human network runs beside the weights/).waitFor();
+      await page.getByLabel(/^Search threads for each position/).fill('2');
+      await page.getByLabel(/^Positions searched at once/).fill('1');
+      await page.getByRole('button', { name: 'Start' }).click();
+      await page.waitForFunction(() => /Running|Did not start/.test(document.querySelector('.eng-state-line strong')?.textContent ?? ''), null, { timeout: 120_000 });
+      if ((await page.locator('.eng-state-line strong').textContent()) === 'Running') {
+        await page.locator('.eng-human-line', { hasText: 'Human network beside it: tiny-humanv0 (model version 15).' }).waitFor();
+        // A query that names a rank gets the human network's policy as well.
+        const humanPolicy = await page.evaluate(async () => {
+          const { EngineHostClient } = await import('./js/engines/client.js');
+          const host = await EngineHostClient.connect('auto');
+          for await (const r of host.engine('browser').analyze({ id: 'h', moves: [['B', 'E5']], rules: 'chinese', komi: 7, boardXSize: 9, boardYSize: 9, maxVisits: 4, includePolicy: true, overrideSettings: { humanSLProfile: 'rank_5k' } })) return r.humanPolicy?.length;
+        });
+        assert.equal(humanPolicy, 82);
+      } else {
+        assert.notEqual(name, 'chromium', 'Chromium with WebGPU runs the engine');
+        await page.locator('.eng-state').getByText(/WebGPU|adapter/i).first().waitFor();
+      }
+      // The choice lasts.
+      await page.reload();
+      await page.locator('#bar-apps').getByRole('button', { name: 'Engines' }).click();
+      await field(page, 'Human network beside them').locator('option[value="/tiny-humanv0.txt.gz"]').waitFor({ state: 'attached' });
+      assert.equal(await field(page, 'Human network beside them').inputValue(), '/tiny-humanv0.txt.gz');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+
     test('the Engines monitor counts the running engine’s work, and the console logs only its own queries', async () => {
       const context = await newContext();
       const { page, errors } = await openTab(context, 'auto');
@@ -410,6 +465,7 @@ for (const name of BROWSERS) {
         await page.getByRole('button', { name: 'Start' }).click();
         await page.locator('.eng-state-line', { hasText: 'Running · fake.bin.gz (model version 14)' }).waitFor({ timeout: 10_000 });
         await page.locator('.eng-state').getByText(`Native KataGo through the bridge at ws://127.0.0.1:${bridge.port}`).waitFor();
+        await page.locator('.eng-human-line', { hasText: 'No human network: the bridge started KataGo without --human-model.' }).waitFor();
         // A browser engine runs beside it (the stand-in, started by another user in this tab): both tabs say running.
         await page.evaluate(async () => {
           const w = await (await (await navigator.storage.getDirectory()).getFileHandle('n.bin.gz', { create: true })).createWritable();
@@ -447,6 +503,25 @@ for (const name of BROWSERS) {
         await bridge.close();
         await page.getByRole('button', { name: 'Start' }).click();
         await page.locator('.eng-state').getByText(/refused the connection or is not running/).waitFor({ timeout: 10_000 });
+        assert.deepEqual(errors, []);
+        await context.close();
+      } finally {
+        await bridge.close().catch(() => {});
+      }
+    });
+
+    test('native KataGo started with a human network says so', async () => {
+      const origin = new URL(url).origin;
+      const bridge = await startBridge({ command: process.execPath, args: [FAKE_KATAGO, '-human-model', 'b18c384nbt-humanv0.bin.gz'], port: 0, allowedOrigins: [origin], pageUrl: url, log: () => {} });
+      try {
+        const context = await newContext();
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e));
+        await page.goto(bridge.pairingLink);
+        await page.getByRole('tablist', { name: 'Engines' }).getByRole('tab', { name: 'KataGo on this computer', selected: true }).waitFor();
+        await page.getByRole('button', { name: 'Start' }).click();
+        await page.locator('.eng-human-line', { hasText: 'Human network beside it: b18c384nbt-humanv0.bin.gz (model version 15).' }).waitFor({ timeout: 10_000 });
         assert.deepEqual(errors, []);
         await context.close();
       } finally {

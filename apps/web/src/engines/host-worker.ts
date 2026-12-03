@@ -84,21 +84,45 @@ async function readWeights(path: string): Promise<File> {
 
 const webgpu: EngineFactory = async (request, config) => {
   const file = await readWeights(request.weightsPath);
-  const { GpuNetwork, KataGoAnalysisLines, loadModel, loadPositionHashes, requestEngineDevice } = await import('@stonemind/engine-webgpu');
+  const humanFile = request.humanWeightsPath ? await readWeights(request.humanWeightsPath) : null;
+  const { GpuNetwork, KataGoAnalysisLines, loadModel, loadPositionHashes, requestEngineDevice, requiresHumanProfile } = await import('@stonemind/engine-webgpu');
   const model = await loadModel(new Uint8Array(await file.arrayBuffer()));
+  const humanModel = humanFile ? await loadModel(new Uint8Array(await humanFile.arrayBuffer())) : null;
+  if (humanFile && humanModel && !requiresHumanProfile(humanModel)) {
+    throw new Error(`${humanFile.name} is not a human network: it takes no rank profile. Choose one that Files lists as a human network.`);
+  }
   await loadPositionHashes();
   const device = await requestEngineDevice();
   // As the protocol check page does: a batch as large as the search threads, at most KataGo's nnMaxBatchSize.
   const threads = Number(config['numAnalysisThreads'] ?? 1) * Number(config['numSearchThreadsPerAnalysisThread'] ?? config['numSearchThreads'] ?? 1);
   const maxBatch = Math.max(1, Math.min(Number(config['nnMaxBatchSize'] ?? 64), threads));
   const gpu = await GpuNetwork.create(device, model, { maxBatch });
+  // The human network on the same GPU, beside the main one. Where the GPU can't hold both, the start fails and says so.
+  let humanGpu: Awaited<ReturnType<typeof GpuNetwork.create>> | null = null;
+  if (humanModel) {
+    try {
+      humanGpu = await GpuNetwork.create(device, humanModel, { maxBatch });
+    } catch (e) {
+      gpu.destroy();
+      throw new Error(`This GPU can’t hold both networks (${model.name} and ${humanModel.name}): ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  // The counters are the main network's, as KataGo's benchmark counts them.
   const { net, counters } = counting(gpu);
   const info = device.adapterInfo;
+  const lines = new KataGoAnalysisLines({
+    model,
+    modelName: file.name,
+    net: net as unknown as typeof gpu,
+    config,
+    ...(humanModel && humanGpu && humanFile ? { human: { model: humanModel, modelName: humanFile.name, net: humanGpu } } : {}),
+  });
   return {
     counters,
-    lines: new KataGoAnalysisLines({ model, modelName: file.name, net: net as unknown as typeof gpu, config }),
+    lines,
     info: {
-      model: { name: model.name, version: model.modelVersion },
+      model: { name: model.name, version: model.modelVersion, ...(requiresHumanProfile(model) ? { human: true } : {}) },
+      ...(humanModel ? { humanModel: { name: humanModel.name, version: humanModel.modelVersion, human: true } } : {}),
       adapter: {
         ...(info.vendor ? { vendor: info.vendor } : {}),
         ...(info.architecture ? { architecture: info.architecture } : {}),
@@ -132,23 +156,28 @@ const bridge: EngineFactory = async (request) => {
   socket.addEventListener('message', (e) => {
     for (const r of receivers) r(String(e.data));
   });
-  // The native model, from query_models (answered before the host takes over the lines).
-  const model = await new Promise<{ name: string; version: number } | undefined>((resolve) => {
-    const timer = setTimeout(() => resolve(undefined), 5000);
+  // The native models, from query_models (answered before the host takes over the lines): the main network, then the
+  // human network when the bridge started KataGo with -human-model. A main network that takes a rank profile is a
+  // human network running alone.
+  type Listed = { name?: string; version?: number; usesHumanSLProfile?: boolean };
+  const models = await new Promise<Listed[]>((resolve) => {
+    const timer = setTimeout(() => resolve([]), 5000);
     receivers.push(function first(line) {
       try {
-        const m = JSON.parse(line) as { id?: string; models?: { name?: string; version?: number }[] };
+        const m = JSON.parse(line) as { id?: string; models?: Listed[] };
         if (m.id !== 'host-query-models') return;
         clearTimeout(timer);
         receivers.splice(receivers.indexOf(first), 1);
-        const found = m.models?.[0];
-        resolve(found?.name ? { name: found.name, version: Number(found.version ?? 0) } : undefined);
+        resolve(m.models ?? []);
       } catch {
         // Not for us.
       }
     });
     socket.send(JSON.stringify({ id: 'host-query-models', action: 'query_models' }));
   });
+  const asModel = (m: Listed | undefined) => (m?.name ? { name: m.name, version: Number(m.version ?? 0), ...(m.usesHumanSLProfile ? { human: true } : {}) } : undefined);
+  const model = asModel(models[0]);
+  const humanModel = asModel(models[1]);
   return {
     lines: {
       send: (line) => socket.send(line),
@@ -156,12 +185,13 @@ const bridge: EngineFactory = async (request) => {
       onClose: (r) => socket.addEventListener('close', (e) => r(e.reason || `the bridge closed the connection (code ${e.code})`)),
       close: () => socket.close(1000, 'stopped'),
     },
-    ...(model ? { info: { model } } : {}),
+    ...(model ? { info: { model, ...(humanModel ? { humanModel } : {}) } } : {}),
   };
 };
 
 const fake: EngineFactory = async (request) => {
   await readWeights(request.weightsPath);
+  const human = request.humanWeightsPath ? await readWeights(request.humanWeightsPath) : null;
   // The fake counts one batch of one row per final result it sends, so the monitor's plumbing can be tested.
   const lines = fakeEngine();
   let rows = 0;
@@ -170,7 +200,7 @@ const fake: EngineFactory = async (request) => {
     if (line.includes('"isDuringSearch":false')) rows += 1;
     r(line);
   });
-  return { lines, counters: () => ({ nnEvals: rows, nnBatches: rows, nnBusyMs: rows, maxBatch: 1 }), info: { model: { name: 'fake', version: 0 } } };
+  return { lines, counters: () => ({ nnEvals: rows, nnBatches: rows, nnBusyMs: rows, maxBatch: 1 }), info: { model: { name: 'fake', version: 0 }, ...(human ? { humanModel: { name: `fake human (${human.name})`, version: 15, human: true } } : {}) } };
 };
 
 async function hasWebGpu(): Promise<boolean> {

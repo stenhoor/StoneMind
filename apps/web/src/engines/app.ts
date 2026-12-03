@@ -7,14 +7,14 @@
 // (docs/OPEN-QUESTIONS.md, 22).
 import { OpfsFileStore } from '@stonemind/files';
 import { loadCatalog, walk } from '../files/catalog.js';
-import { formatBytes } from '../files/weights.js';
+import { formatBytes, readWeightsHeader } from '../files/weights.js';
 import { type EngineHostClient, hostClient } from './client.js';
 import type { EngineStats } from './protocol.js';
 import { DEFAULT_SETTINGS, type EngineDefinition, EngineWorkspace, parsePairingLink } from './workspace.js';
 
 const STORAGE_KEY = 'stonemind.engines';
-export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', kind: 'webgpu', weightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
-const BRIDGE_ENGINE: Omit<EngineDefinition, 'id'> = { name: 'KataGo on this computer', kind: 'bridge', weightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
+export const FIRST_ENGINE: EngineDefinition = { id: 'browser', name: 'Browser engine', kind: 'webgpu', weightsPath: '', humanWeightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
+const BRIDGE_ENGINE: Omit<EngineDefinition, 'id'> = { name: 'KataGo on this computer', kind: 'bridge', weightsPath: '', humanWeightsPath: '', settings: DEFAULT_SETTINGS, bridgeUrl: '' };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = Object.assign(document.createElement(tag), props);
@@ -31,6 +31,7 @@ export function loadDefinitions(): EngineDefinition[] {
         name: d.name,
         kind: d.kind === 'bridge' ? 'bridge' : 'webgpu',
         weightsPath: String(d.weightsPath ?? ''),
+        humanWeightsPath: String(d.humanWeightsPath ?? ''),
         settings: String(d.settings ?? DEFAULT_SETTINGS),
         bridgeUrl: String(d.bridgeUrl ?? ''),
       }));
@@ -55,7 +56,7 @@ export class EnginesApp {
   #defs = loadDefinitions();
   #workspaces = new Map<string, EngineWorkspace>();
   #selected = this.#defs[0]?.id ?? FIRST_ENGINE.id;
-  #weights: { path: string; label: string }[] = [];
+  #weights: { path: string; label: string; human: boolean }[] = [];
   #tabs = el('div', { className: 'eng-tabs' });
   #panel = el('div', { className: 'eng-panel' });
 
@@ -78,10 +79,15 @@ export class EnginesApp {
       this.#client = client;
       const catalog = await loadCatalog(store);
       const files = (await walk(store)).filter((e) => e.kind === 'file');
-      this.#weights = files
+      const weights = files
         .filter((e) => catalog.files[e.path]?.kind === 'weights' || (!catalog.files[e.path] && /\.(bin|txt)\.gz$/i.test(e.name)))
-        .sort((a, b) => a.path.localeCompare(b.path))
-        .map((e) => ({ path: e.path, label: `${e.path}${e.size ? ` (${formatBytes(e.size)})` : ''}` }));
+        .sort((a, b) => a.path.localeCompare(b.path));
+      // Whether each is a human network, from the start of the file (a few kilobytes each).
+      this.#weights = await Promise.all(weights.map(async (e) => ({
+        path: e.path,
+        label: `${e.path}${e.size ? ` (${formatBytes(e.size)})` : ''}`,
+        human: await store.read(e.path).then((f) => readWeightsHeader(f)).then((h) => h.humanNetwork, () => false),
+      })));
       client.addEventListener('status', () => {
         for (const w of this.#workspaces.values()) w.renderStatus();
         this.#renderTabs();

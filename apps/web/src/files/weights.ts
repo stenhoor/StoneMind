@@ -5,7 +5,9 @@
 //   "kata1-b18c384nbt-s9996604416-d4316597426.bin.gz" is run kata1, 18 blocks, 384 channels, "nbt" (nested bottleneck),
 //   trained on 9,996,604,416 samples with 4,316,597,426 rows of training data.
 // - File contents: after gunzip, a model file starts with its name and then its model version
-//   (packages/engine-webgpu/src/model/parse.ts reads them the same way).
+//   (packages/engine-webgpu/src/model/parse.ts reads them the same way). From model version 15, the header's twelfth
+//   token is the metadata encoder's version: above 0 for a network that takes a rank profile, as KataGo's human
+//   network (b18c384nbt-humanv0) does.
 
 export interface WeightsName {
   readonly run: string;
@@ -53,11 +55,16 @@ export function grouped(n: bigint | number, locale?: string): string {
 export interface WeightsHeader {
   readonly name: string;
   readonly modelVersion: number;
+  /** Whether it has a metadata encoder (KataGo's `requiresSGFMetadata`): a human network, which takes a rank profile. */
+  readonly humanNetwork: boolean;
 }
 
+/** The header's tokens up to the metadata encoder's version: name, version, two input sizes, seven floats, then it. */
+const META_ENCODER_TOKEN = 11;
+
 /**
- * Reads the model name and version from the start of a weights file (gzipped or not), decompressing only the first
- * few kilobytes. Rejects if the file doesn't start like a KataGo model.
+ * Reads the model name and version, and whether it is a human network, from the start of a weights file (gzipped or
+ * not), decompressing only the first few kilobytes. Rejects if the file doesn't start like a KataGo model.
  */
 export async function readWeightsHeader(file: Blob): Promise<WeightsHeader> {
   const start = new Uint8Array(await file.slice(0, 2).arrayBuffer());
@@ -73,15 +80,18 @@ export async function readWeightsHeader(file: Blob): Promise<WeightsHeader> {
       if (done) break;
       text += decoder.decode(value, { stream: true });
       const tokens = text.trimStart().split(/\s+/);
-      if (tokens.length >= 3) break;
+      if (tokens.length > META_ENCODER_TOKEN + 1) break;
     }
   } finally {
     await reader.cancel().catch(() => {});
   }
-  const [name, version] = text.trimStart().split(/\s+/);
+  const tokens = text.trimStart().split(/\s+/);
+  const [name, version] = tokens;
   const modelVersion = Number(version);
   if (!name || !Number.isInteger(modelVersion)) throw new Error('This file does not start like a KataGo model');
-  return { name, modelVersion };
+  const meta = tokens[META_ENCODER_TOKEN];
+  const humanNetwork = modelVersion >= 15 && meta !== undefined && /^\d+$/.test(meta) && Number(meta) > 0;
+  return { name, modelVersion, humanNetwork };
 }
 
 /** The SHA-256 of a file, as hex. Reads the whole file into memory. */

@@ -30,8 +30,15 @@ export interface EngineStatus {
   readonly error?: string;
   /** The weights file it runs, as a path in this browser's storage. */
   readonly weightsPath?: string;
-  /** The model's name and version, from the file. */
-  readonly model?: { readonly name: string; readonly version: number };
+  /**
+   * The model's name and version, from the file; `human` when it is a human network, which then runs alone and needs a
+   * rank profile in every query.
+   */
+  readonly model?: EngineModel;
+  /** A human network beside the main one (KataGo's `-human-model`): the browser engine's, or native KataGo's. */
+  readonly humanModel?: EngineModel;
+  /** The browser engine's human network, as a path in this browser's storage. */
+  readonly humanWeightsPath?: string;
   /** The GPU it runs on, as the browser names it (Firefox names none). */
   readonly adapter?: { readonly vendor?: string; readonly architecture?: string; readonly description?: string };
   /** KataGo's config it runs with (the browser engine; native KataGo uses the config the bridge was started with). */
@@ -40,6 +47,12 @@ export interface EngineStatus {
   readonly bridgeUrl?: string;
   /** The token of the start request this status answers, so the tab that asked can tell it apart. */
   readonly token?: string;
+}
+
+export interface EngineModel {
+  readonly name: string;
+  readonly version: number;
+  readonly human?: boolean;
 }
 
 /** One network call's wall-clock times by stage, in ms (the browser engine's `GpuNetwork.lastCallTiming`). */
@@ -104,6 +117,8 @@ export interface StartRequest {
   readonly kind: EngineKind;
   /** The weights file, as a path in this browser's storage (the Files app's store); the browser engine only. */
   readonly weightsPath: string;
+  /** A human network to run beside it (KataGo's `-human-model`), as a path in this browser's storage; the browser engine only. */
+  readonly humanWeightsPath?: string;
   /** The bridge to connect to; native KataGo only. */
   readonly bridge?: BridgePairing;
   /** KataGo config keys to set over the defaults (KATAGO_DEFAULTS). */
@@ -191,6 +206,15 @@ export function fromEngine(line: string): { prefix: string | null; line: string 
   const t = out['terminateId'];
   if (typeof t === 'string' && t.startsWith(prefix + SEPARATOR)) out['terminateId'] = t.slice(prefix.length + 1);
   return { prefix, line: JSON.stringify(out) };
+}
+
+/** What a running engine's state says about the human network: beside the main one, alone, or none. */
+export function humanLine(s: EngineStatus): string {
+  if (s.humanModel) return `Human network beside it: ${s.humanModel.name} (model version ${s.humanModel.version}).`;
+  if (s.model?.human) return 'Its network is a human network: every query must name a rank (humanSLProfile).';
+  return s.kind === 'bridge'
+    ? 'No human network: the bridge started KataGo without --human-model.'
+    : 'No human network beside it.';
 }
 
 /** The config an engine starts with: KataGo's defaults, then the player's keys over them. */

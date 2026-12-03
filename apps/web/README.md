@@ -126,7 +126,8 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
     several games shows the first.
 - An inspector for the selected file. For KataGo weights: the training run, the network (blocks, channels, kind), the
   training samples (`s`) and rows of training data (`d`) from the name, the format, and the model version read from
-  the start of the file; a SHA-256 on request.
+  the start of the file; a SHA-256 on request. A human network (KataGo's `b18c384nbt-humanv0`, which plays like a
+  player of a chosen rank) is told by its first bytes, which name a metadata encoder, and its kind and details say so.
 - Import from the file picker or by dropping files, streamed (a large network never sits whole in memory) with progress
   and Cancel, into the open folder; new folder, move to a folder, rename,
   download, and delete after a confirmation.
@@ -158,9 +159,11 @@ file kit (`@stonemind/files`), on this browser's origin private file system:
 - **The Engines app** (first part of step 6) has a tab for each engine definition, and "+ New engine" adds one. Any
   number run at once. A bridge's pairing link goes to the native KataGo engine for that bridge's address. Each tab is a full-width column of sections, each expandable and collapsible:
   1. **Definition:** the name and kind (the browser engine, or native KataGo through the bridge). For the browser
-     engine: the weights (from Files) and KataGo's settings, each in plain words with its KataGo key underneath
+     engine: the weights (from Files), a human network to run beside them (only human networks are offered; a human
+     network as the weights runs alone, and every query must name a rank), and KataGo's settings, each in plain words with its KataGo key underneath
      (`SETTING_FIELDS`, worded from KataGo's `analysis_example.cfg`), plus a box for any other `key = value` settings (`key = value`, starting at KataGo's defaults). For native KataGo: the pairing link. Start, stop, remove;
-     its state, model and GPU. Definitions are kept in this
+     its state, model and GPU, and its human network: beside the main one, alone, or none (for native KataGo, whether
+     the bridge started it with `--human-model`). Where the GPU can't hold both networks, the start fails and says so. Definitions are kept in this
      browser (docs/OPEN-QUESTIONS.md, 22).
   2. **Performance:** the numbers now, as `katago benchmark` counts them (nnEvals/s, visits/s as searches finish,
      nnBatches/s, the average batch size of the maximum, how busy the network is, the queries), which tabs sent it work (this tab first: queries sent, open, results and visits), the latest network
@@ -323,7 +326,8 @@ The browser tests need Playwright's browsers (`npx -w @stonemind/web playwright 
   summary, free of the DOM) and `worker-probe.js` (a classic script, run as a dedicated and as a shared worker).
 - `scripts/assemble.mjs`: builds `dist/site`, with the file kit's modules in `vendor/files/` for the page's import map. `scripts/server.mjs`, `scripts/serve.mjs`: the local server.
 - `test/*.test.mjs`: logic tests. `test/e2e/*.test.mjs`: browser tests. `test/fixtures/katago-handicap.json`: native
-  KataGo's handicap placements, for the play tests.
+  KataGo's handicap placements, for the play tests. `test/fixtures/tiny-humanv0.txt.gz`: a tiny network shaped like
+  KataGo's human network (made-up weights, 16 KB), written by `test/fixtures/make-tiny-human.mjs`.
 
 ## Depends on
 

@@ -7,6 +7,9 @@ const pendingTurns = new Map(); // id -> timers
 // (cpp/command/analysis.cpp). A thread count of 999 in -override-config makes it fail to start, for the bridge's tests.
 process.stderr.write(`args ${JSON.stringify(process.argv.slice(2))}\n`);
 const override = process.argv[process.argv.indexOf('-override-config') + 1] ?? '';
+// With -human-model, query_models lists the human network second, as KataGo does.
+const humanArg = process.argv.includes('-human-model') ? process.argv[process.argv.indexOf('-human-model') + 1] : undefined;
+const humanModels = humanArg ? [{ name: humanArg, internalName: 'fake-human', maxBatchSize: 8, usesHumanSLProfile: true, version: 15, usingFP16: 'false' }] : [];
 if (process.argv.includes('-override-config') && /numSearchThreads=999\b/.test(override)) {
   process.stderr.write('fake: refusing to start\n');
   process.exit(1);
@@ -45,7 +48,7 @@ process.stdin.on('data', (chunk) => {
     }
     if (q.action === 'query_version') send({ ...q, version: '1.18.2', git_hash: 'fake' });
     else if (q.action === 'clear_cache' || q.action === 'set_focus') send(q);
-    else if (q.action === 'query_models') send({ ...q, models: [{ name: 'fake.bin.gz', internalName: 'fake', maxBatchSize: 8, usesHumanSLProfile: false, version: 14, usingFP16: 'false' }] });
+    else if (q.action === 'query_models') send({ ...q, models: [{ name: 'fake.bin.gz', internalName: 'fake', maxBatchSize: 8, usesHumanSLProfile: false, version: 14, usingFP16: 'false' }, ...humanModels] });
     else if (q.action === 'terminate') {
       send(q);
       for (const [key, timer] of pendingTurns) {
