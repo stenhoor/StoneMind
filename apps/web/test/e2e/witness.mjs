@@ -1,7 +1,8 @@
 // What a failing browser test saw, printed with its failure, so a failure that happens only now and then (most of them
 // in CI's WebKit, which doesn't run here) can be diagnosed from the run's log instead of guessed at.
 //
-// A witness watches every page of the browsers a test opens: console messages, uncaught errors, failed requests,
+// A witness watches every page of the browsers a test opens: console messages, uncaught errors, failed requests and
+// those still unanswered,
 // workers started and ended and their console (dedicated workers: Playwright doesn't show shared ones), crashes and closes, each with the seconds since the test started. When the test fails,
 // it prints that log and each open page's address and text, before the browsers are closed. A test that passes prints
 // nothing.
@@ -22,6 +23,8 @@ const TEXT_WAIT_MS = 3000;
 export class Witness {
   #contexts = new Set();
   #log = [];
+  /** Requests sent and not yet answered, with when they were sent. */
+  #pending = new Map();
   #start = Date.now();
 
   /** Watches a browser context's pages, those open now and those to come, and keeps it local. Returns the context. */
@@ -49,12 +52,15 @@ export class Witness {
   async report(t) {
     const contexts = [...this.#contexts];
     const log = this.#log;
+    const pending = [...this.#pending.values()];
     this.#contexts = new Set();
     this.#log = [];
+    this.#pending = new Map();
     const started = this.#start;
     this.#start = Date.now();
     if (t.passed) return;
     const out = [`\n----- what the browser saw: ${t.name} -----`, ...log];
+    for (const p of pending) out.push(`still waiting for an answer: ${p}`);
     for (const context of contexts) {
       for (const page of context.pages()) {
         out.push(`page ${page.url()} at ${seconds(started)}:`);
@@ -70,7 +76,12 @@ export class Witness {
     this.#note(`page opened ${where()}`);
     page.on('console', (m) => !m.worker?.() && this.#note(`console.${m.type()} ${m.text()} (${where()})`));
     page.on('pageerror', (e) => this.#note(`page error ${e.stack ?? e} (${where()})`));
-    page.on('requestfailed', (r) => this.#note(`request failed ${shortUrl(r.url())}: ${r.failure()?.errorText ?? ''}`));
+    page.on('request', (r) => this.#pending.set(r, `${shortUrl(r.url())} (sent at ${seconds(this.#start).trim()})`));
+    page.on('requestfinished', (r) => this.#pending.delete(r));
+    page.on('requestfailed', (r) => {
+      this.#pending.delete(r);
+      this.#note(`request failed ${shortUrl(r.url())}: ${r.failure()?.errorText ?? ''}`);
+    });
     page.on('framenavigated', (f) => f === page.mainFrame() && this.#note(`navigated to ${where()}`));
     page.on('worker', (w) => {
       this.#note(`worker started ${shortUrl(w.url())}`);

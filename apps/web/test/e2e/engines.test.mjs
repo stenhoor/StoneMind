@@ -119,21 +119,19 @@ for (const name of BROWSERS) {
       const context = await newContext();
       const page = await context.newPage();
       await page.goto(url);
-      const results = await page.evaluate(async () => {
-        const { EngineHostClient } = await import('./js/engines/client.js');
+      // Each step on its own, so a step that doesn't end is the one the failure names.
+      await page.evaluate(async () => {
+        window.hostClientModule = await import('./js/engines/client.js');
         const lost = new URL('/no-such-host-worker.js', location.href);
-        const Real = { SharedWorker: globalThis.SharedWorker, Worker: globalThis.Worker };
-        globalThis.SharedWorker = class extends Real.SharedWorker { constructor(_u, o) { super(lost, o); } };
-        globalThis.Worker = class extends Real.Worker { constructor(_u, o) { super(lost, o); } };
-        const out = [];
-        for (const mode of ['shared', 'dedicated']) {
-          if (mode === 'shared' && typeof Real.SharedWorker !== 'function') continue;
-          out.push(await EngineHostClient.connect(mode).then(() => `${mode}: connected`, (e) => `${mode}: ${e.message}`));
-        }
-        Object.assign(globalThis, Real);
-        return out;
+        window.realWorkers = { SharedWorker: globalThis.SharedWorker, Worker: globalThis.Worker };
+        if (globalThis.SharedWorker) globalThis.SharedWorker = class extends window.realWorkers.SharedWorker { constructor(_u, o) { super(lost, o); } };
+        globalThis.Worker = class extends window.realWorkers.Worker { constructor(_u, o) { super(lost, o); } };
       });
-      assert.ok(results.length > 0);
+      const connect = (mode) => page.evaluate((mode) => window.hostClientModule.EngineHostClient.connect(mode).then(() => `${mode}: connected`, (e) => `${mode}: ${e.message}`), mode);
+      const results = [];
+      if (await page.evaluate(() => typeof window.realWorkers.SharedWorker === 'function')) results.push(await connect('shared'));
+      results.push(await connect('dedicated'));
+      await page.evaluate(() => Object.assign(globalThis, window.realWorkers));
       for (const r of results) assert.match(r, /^(shared|dedicated): The engine host failed to start: /);
       await context.close();
     });
