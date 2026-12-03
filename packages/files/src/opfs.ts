@@ -242,6 +242,18 @@ export class OpfsFileStore extends EventTarget implements FileStore {
     // A worker that failed (it didn't load, or threw outside its handler) answers nothing more: nothing is asked of it
     // after that, so no write waits for a reply that can't come.
     let failed = false;
+    // Nothing is sent until the worker says it is ready: a message sent before its script has run was relied on to
+    // wait for it, and in CI's WebKit a write now and then got no answer at all.
+    const ready = new Promise<void>((resolve, reject) => {
+      worker.onmessage = (e) => {
+        if ((e.data as { ready?: boolean }).ready) resolve();
+      };
+      worker.onerror = (e) => {
+        failed = true;
+        e.preventDefault();
+        reject(new Error(e.message || 'The file writer worker failed'));
+      };
+    });
     const ask = (message: unknown, transfer: Transferable[] = []) =>
       new Promise<Record<string, unknown>>((resolve, reject) => {
         if (failed) return reject(new Error('The file writer worker failed'));
@@ -255,6 +267,7 @@ export class OpfsFileStore extends EventTarget implements FileStore {
         worker.postMessage(message, transfer);
       });
     try {
+      await ready;
       await ask({ open: segments(path) });
       for await (const chunk of chunks(stream, options.signal)) {
         const copy = chunk.slice().buffer;
