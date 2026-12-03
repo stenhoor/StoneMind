@@ -339,6 +339,17 @@ mode recommends native's move. It clears KataGo's evaluation cache before
 each timed query, as the browser starts each search with an empty one. `--count-review` runs only the review and reports the network evaluations it made,
 from the "NN rows" KataGo writes to its log as it exits (`docs/spikes/results/2026-11-b18-eval-count.md`).
 
+**Analysis benchmark** (the human network's speed, Milestone 7, step 6). `test/gpu/analysis-bench.js` holds plans of
+KataGo analysis queries, and the page's `runAnalysisBench({ plan, profile, humanAlone })` runs one on the browser
+engine as the app does (`KataGoAnalysisLines`, the network at the engine's defaults), with the human network served by
+`scripts/gpu-check.mjs --serve --human-model <file>` beside the main one, or alone. `scripts/native-analysis-bench.mjs`
+sends the same queries to native KataGo's analysis engine, with the same settings. The plans:
+- **ontology:** each golden position's 29 `rank_` profiles at `maxVisits: 1`, sent together, with the policies;
+  **ontology-wide** the same with an analysis thread for each profile.
+- **play:** the agreement game's 250 turns one after another with KataGo's `gtp_human5k_example.cfg` search settings,
+  but for `rootNumSymmetriesToSample`, which this engine doesn't support (both engines run with the default, 1).
+- **search:** the live position and the review of the search benchmark, as queries, with a profile (`profile`) or none.
+
 **Top-move agreement.** The page's **Agreement positions** button (or `scripts/gpu-check.mjs --agreement`) records the
 search's recommended move on every 5th position of `test/goldens/agreement-game.json` (the game from the owner's
 search benchmark), at 100 and 500 visits, batches 16 and 64. `scripts/native-agreement.mjs` runs native KataGo on the

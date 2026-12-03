@@ -178,6 +178,14 @@ after this milestone, the owner decides from the results.
 
 **Tests:** none new; the GPU check and the parity tests still pass after any tuning.
 
+**Measured (2026-12-03):** `docs/spikes/results/2026-12-human-speed.md`, with the GPU's power limit at 40 W (the owner
+chose to measure as it was), so its ratios to native compare like with like and its deltas from earlier reports don't.
+Per evaluation, the human network costs what b18 does, in the browser and native. The ontology's 29 profiles of a
+position take 3.6–4.2 times native's time, a move of Play's human 5k settings 3.9–4.0 times, and the human network adds
+22.9% to native's review and 2.6–9.6% to the browser's. The browser engine refuses `rootNumSymmetriesToSample`, which
+KataGo's human 5k example sets to 2 (step 8). The benchmark code: `test/gpu/analysis-bench.js`, the page's
+`runAnalysisBench`, and `scripts/native-analysis-bench.mjs`. Tuning: the owner's decision, open.
+
 ## Step 7: Files and Engines
 
 **Builds**, **Proposed:** Files recognises a human network from its first bytes (a metadata encoder), and says so. In
