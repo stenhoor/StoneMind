@@ -4,7 +4,8 @@
 //   { chunk: ArrayBuffer }             appended; answered with { written } once it is on disk
 //   { close: true }                    flushed and closed; answered with { closed: true }
 //   { abort: true }                    closed and the file removed; answered with { aborted: true }
-// Any failure is answered with { error }.
+// Any failure is answered with { error }, and so is a message it can't use (a chunk with no file open, say): every
+// message gets an answer, so the page never waits for one that won't come.
 export {};
 
 interface SyncHandle {
@@ -48,6 +49,8 @@ self.onmessage = async (event: MessageEvent) => {
       handle = null;
       if (dir && name) await dir.removeEntry(name).catch(() => {});
       reply({ aborted: true });
+    } else {
+      reply({ error: `The file writer was sent ${m.chunk ? 'a chunk' : m.close ? 'a close' : 'a message'} with no file open` });
     }
   } catch (e) {
     reply({ error: e instanceof Error ? `${e.name}: ${e.message}` : String(e) });
