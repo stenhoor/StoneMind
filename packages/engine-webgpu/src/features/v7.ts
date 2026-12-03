@@ -52,6 +52,12 @@ export interface InputOptions {
    * (`alwaysComputePassAliveUnderSuicideRules`), as in KataGo.
    */
   preferPassAliveUnderSuicideRules?: boolean;
+  /**
+   * Leave out of territory the empty points next to an owner's chain in atari (KataGo
+   * `excludeTerritoryAdjAtariOverride`; the model's `preferExcludeTerritoryAdjacentToAtari` flag). By default, the
+   * history's mode, as in KataGo. A search sets it for a second network whose flag differs from the main one's.
+   */
+  excludeTerritoryAdjacentToAtari?: boolean;
   /** KataGo `conservativePassAndIsRoot`: at the root, behave as if a pass would not end the game. Default false. */
   conservativePassAndIsRoot?: boolean;
   /** KataGo `enablePassingHacks`. Default false. */
@@ -147,7 +153,7 @@ export function encodePositionV7(spec: PositionSpec, preferPassAliveUnderSuicide
 export function encodeHistoryV7(hist: GameHistory, options: InputOptions = {}): EncodedPositionV7 {
   const suicideLegalForPassAlive =
     hist.rules.multiStoneSuicideLegal || (options.preferPassAliveUnderSuicideRules ?? hist.modes.alwaysComputePassAliveUnderSuicideRules);
-  const excludeTerritoryAdjacentToAtari = hist.modes.excludeTerritoryAdjacentToAtari;
+  const excludeTerritoryAdjacentToAtari = options.excludeTerritoryAdjacentToAtari ?? hist.modes.excludeTerritoryAdjacentToAtari;
   const board = hist.board;
   const { xSize, ySize } = board;
   const area = xSize * ySize;

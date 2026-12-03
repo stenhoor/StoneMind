@@ -1206,3 +1206,19 @@ under its own licence (CC BY-NC-SA 4.0), copied into Files when the player asks.
   a refresh under way when they were written may draw before them.
 
 Interim: `packages/problems-gogameguru/`, `apps/web/src/problems/starter.ts`, `apps/web/src/files/coalesce.ts`.
+
+## 64. KataGo's human network in the browser engine: what step 4 decides (packages/engine-webgpu, Milestone 7 step 4)
+
+The owner decided (2026-12-02) that the browser engine runs the human network beside the main one and on its own, as
+native KataGo does (`docs/StoneMind-App-Build-Plan-M7.md`). Where native's behaviour doesn't carry over, decided in the
+code:
+- **A query without a profile, when the only network needs one,** is refused with native's message ("SGFMetadata is
+  required for … but was not initialized"), in an error for the query's `overrideSettings` field, where the profile
+  belongs. Native stops with a fatal error instead, which would end every other query in a page.
+- **Native's startup warnings** (a profile no network uses; a human network with no profile in the config; a second
+  network that takes no profile) are in the engine's `startupWarnings`, with native's text, since there's no error
+  output to print them to.
+- **The human network keeps its own evaluation cache and its own random symmetries,** as each of native's evaluators
+  does, so adding it leaves the main network's searches exactly as they were.
+
+Interim: `packages/engine-webgpu/src/engine/analysis-engine.ts`, `packages/engine-webgpu/src/search/search.ts`.

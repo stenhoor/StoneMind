@@ -6,6 +6,7 @@
  */
 import { BLACK, WHITE, type Stone } from '../rules/board.js';
 import { DEFAULT_SEARCH_PARAMS, type SearchParams } from './search.js';
+import { HumanProfileError, parseHumanProfile } from '../features/meta.js';
 
 /** One entry of `avoidMoves` or `allowMoves`: a player, board locations (`PASS_LOC` allowed), and a depth. */
 export interface AvoidMovesEntry {
@@ -74,7 +75,7 @@ const UNPORTED_KEYS = new Set([
   'avoidRepeatedPatternUtility', 'nnPolicyTemperature', 'antiMirror', 'ignoreAllHistory', 'subtreeValueBiasFreeProp',
   'useEvalCache', 'evalCacheMinVisits', 'nodeTableShardsPowerOfTwo', 'treeReuseCarryOverTimeFactor',
   'overallocateTimeFactor', 'midgameTimeFactor', 'midgameTurnPeakTime', 'endgameTurnTimeDecay', 'obviousMovesTimeFactor',
-  'obviousMovesPolicyEntropyTolerance', 'obviousMovesPolicySurpriseTolerance', 'futileVisitsThreshold', 'humanSLProfile',
+  'obviousMovesPolicyEntropyTolerance', 'obviousMovesPolicySurpriseTolerance', 'futileVisitsThreshold',
   'humanSLCpuctExploration', 'humanSLCpuctPermanent', 'humanSLRootExploreProbWeightless',
   'humanSLRootExploreProbWeightful', 'humanSLPlaExploreProbWeightless', 'humanSLPlaExploreProbWeightful',
   'humanSLOppExploreProbWeightless', 'humanSLOppExploreProbWeightful', 'humanSLChosenMoveProp',
@@ -225,6 +226,13 @@ export function searchParamsFromConfig(config: Readonly<Record<string, string>>,
   p.subtreeValueBiasFactor = dbl('subtreeValueBiasFactor', 0.0, 1.0, 0.45);
   p.subtreeValueBiasWeightExponent = dbl('subtreeValueBiasWeightExponent', 0.0, 1.0, 0.85);
   p.numVirtualLossesPerThread = dbl('numVirtualLossesPerThread', 0.01, 1000.0, 1.0);
+  // KataGo reads the profile whatever the networks, as the human network may be the main one.
+  try {
+    p.humanSLProfile = parseHumanProfile(cfg.contains('humanSLProfile') ? cfg.getString('humanSLProfile') : '');
+  } catch (e) {
+    if (e instanceof HumanProfileError) throw new ConfigValueError(e.message);
+    throw e;
+  }
 
   out.unusedKeys = Object.keys(config).filter((k) => !cfg.used.has(k));
   return out;

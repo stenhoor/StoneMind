@@ -61,7 +61,7 @@ The owner's answers (2026-12-02), listed at the end:
 
 # Steps
 
-One pull request each. Steps 1 to 5 are the engine; steps 6 to 9 are the app.
+One pull request each. Steps 1 to 5 are the engine; step 6 measures its speed; steps 7 to 10 are the app.
 
 ## Step 1: Goldens from native KataGo (tests and data only)
 
@@ -129,6 +129,15 @@ model(s) don't use it", `Setup::maybeWarnHumanSLParams`), and a profile it doesn
 and no profile, native stops with a fatal error ("SGFMetadata is required … but was not initialized"); the browser
 engine refuses that query instead, with the same message, and goes on.
 
+**Built (2026-12-02):** `humanSLProfile` read as KataGo reads it; `Search` takes a second network (`HumanNetwork`) that
+evaluates the root, with its own cache and symmetries, at the same time as the main network; a network with metadata
+inputs gets the profile's inputs wherever it is used, the human network alone included; the analysis engine takes the
+human network as `human`, reports native's human outputs, both networks in `query_models`, and native's refusals and
+startup warnings (`docs/OPEN-QUESTIONS.md`, section 64). Found while comparing with native: KataGo gives a network with
+metadata inputs no policy optimism (`NNEvaluator::evaluate`); with it, policies were off by up to 9e-4. On the
+reference pass, the engine matches native's analyses for all 17 of step 1's queries without the human search settings
+(gated, about 6 minutes). CI checks the outputs, refusals, caching and shared batches with the hand-made encoder.
+
 ## Step 5: The human search settings
 
 **Builds**, **Proposed:** the six exploration settings, the two exploration constants and the three play-selection
@@ -137,7 +146,29 @@ message ("Provided parameter … but no human model was specified"). Nothing of 
 
 **Tests:** step 1's goldens for each setting, gated; node tests of the settings' parsing and ranges.
 
-## Step 6: Files and Engines
+## Step 6: The human network's speed, against native
+
+**Builds**, **Decided (2026-12-02):** measured after step 5, before the app's steps, so that Play's and the ontology's
+designs start from real numbers. **Proposed:** on this machine (the NVIDIA GPU, the separate test Edge with and without
+the WebGPU flag, as spike 0001's runs), against native KataGo 1.18.2 (CUDA) on the same work, each result with its
+difference from the previous measurement and from native:
+- **Evaluations per second by batch**, the human network alone (the GPU check page already reports them), against the
+  b18 network on the same page, and against native. Whether native's `benchmarknn` runs a network with metadata inputs
+  is not yet checked; if it doesn't, native's figure comes from its analysis engine at `maxVisits: 1`.
+- **The ontology's use:** every `rank_` profile (`rank_20k` to `rank_9d`, 29 queries) of one position at `maxVisits: 1`,
+  arriving together; time per position, on each of the 14 golden positions.
+- **Play's use:** KataGo's `gtp_human5k_example.cfg` settings with the human network beside b18; time per move over a
+  fixed game, and visits per second.
+- **What the human network adds to a search:** the live search and the review (spike 0001's benchmarks) with a profile
+  set and the human network beside b18, against the same without it.
+
+The results go in `docs/spikes/results/`, like spike 0001's. **Proposed:** tuning follows where the numbers point, each
+change in its own pull request with the same measurements before and after; which changes, and whether any wait until
+after this milestone, the owner decides from the results.
+
+**Tests:** none new; the GPU check and the parity tests still pass after any tuning.
+
+## Step 7: Files and Engines
 
 **Builds**, **Proposed:** Files recognises a human network from its first bytes (a metadata encoder), and says so. In
 the Engines app, a browser engine can name a human network beside its main network, or use one alone; a native engine
@@ -146,7 +177,7 @@ networks.
 
 **Tests:** browser tests in all three browsers with a small hand-made human model; node tests of the recognition.
 
-## Step 7: Play against a chosen rank
+## Step 8: Play against a chosen rank
 
 **Builds**, **Proposed:** a new game's opponent can be "KataGo" (as now) or "a player of rank R". With a rank, its
 queries carry the profile and the settings of KataGo's own example (`configs/gtp_human5k_example.cfg`: the human
@@ -160,14 +191,14 @@ openings, as KataGo's example uses), with the rank.
 **Tests:** node tests of the move choice against KataGo's (with a fixed random seed where KataGo's code allows a
 check); a browser test of a game against a rank with the fake engine.
 
-## Step 8: A rank's human policy in the analysis panel
+## Step 9: A rank's human policy in the analysis panel
 
 **Builds**, **Proposed:** the analysis panel can show, for a chosen rank, the moves a player of that rank would likely
 play, with their likelihood, beside the engine's own candidates. Shown only when the engine has a human network.
 
 **Tests:** browser tests in all three browsers with the fake engine.
 
-## Step 9: The ontology's rank likelihood on the browser engine
+## Step 10: The ontology's rank likelihood on the browser engine
 
 **Builds**, **Decided (2026-12-02):** the interface too. A new package, `@stonemind/evidence-engine` (planned in
 `docs/MONOREPO.md` for the ontology plan's Phase 5), starts with the `RankLikelihoodSource` interface: P(move | position,
@@ -194,6 +225,7 @@ moves the package from planned to current.
 2. A player imports the human network in Files and uses it in a browser engine.
 3. In Chromium, Firefox and WebKit: a game against a chosen rank, and a rank's human policy in the analysis panel.
 4. The ontology's rank likelihoods come from the browser engine.
+5. The human network's speed is measured against native (step 6), and the owner has decided the tuning from it.
 
 # The owner's answers (2026-12-02)
 
@@ -206,6 +238,8 @@ moves the package from planned to current.
 7. **The app's parts: Decided,** Files and Engines, Play against a rank, a rank's policy in the analysis panel, and the
    ontology's rank likelihood source.
 8. **How to go ahead: Decided,** this plan first, for the owner's approval.
-9. **Play's rank family: Decided,** the player chooses `rank_` (the default) or `preaz_` (step 7).
-10. **The rank likelihood source: Decided,** step 9 builds the `RankLikelihoodSource` interface too, in a new
-    `evidence-engine` package (step 9).
+9. **Play's rank family: Decided,** the player chooses `rank_` (the default) or `preaz_` (step 8).
+10. **The rank likelihood source: Decided,** step 10 builds the `RankLikelihoodSource` interface too, in a new
+    `evidence-engine` package (step 10).
+11. **Speed: Decided,** measured after step 5, before the app's steps (step 6). The first version of this plan had no
+    speed measurement; the owner added it.

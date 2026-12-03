@@ -24,7 +24,7 @@ import {
 import { analysisHistories, type QueryMove } from '../rules/analysis-position.js';
 import type { ModelDesc } from '../model/types.js';
 import type { Evaluation } from '../reference/postprocess.js';
-import { Search, type NetEvaluator, type SearchParams } from '../search/search.js';
+import { Search, requiresHumanProfile, type NetEvaluator, type SearchParams } from '../search/search.js';
 import { SharedEvaluator } from '../search/review.js';
 import { Config, ConfigValueError, UnsupportedSettingError, avoidMoveUntilByLoc, searchParamsFromConfig, type AvoidMovesEntry } from '../search/query-settings.js';
 import { addAnalysisJson, type ReportOptions } from './analysis-json.js';
@@ -58,10 +58,24 @@ export interface AnalysisEngineOptions {
   /** Whether the network computes in 16-bit floats, which `query_models` reports. */
   usingFP16?: boolean;
   /**
+   * A second network, KataGo's human network (native's `-human-model`): with a profile (`humanSLProfile`), it evaluates
+   * each search's root as well, and the analysis reports its policy and values. The human network can instead be the
+   * only one, as `model` (native's `-model`), when every query must have a profile.
+   */
+  human?: HumanNetworkOptions;
+  /**
    * KataGo's analysis config, key to value as text, as in KataGo's `analysis_example.cfg`. As in KataGo,
    * `numAnalysisThreads` and `numSearchThreadsPerAnalysisThread` (or `numSearchThreads`) are required.
    */
   config: Readonly<Record<string, string>>;
+}
+
+/** The second network of {@link AnalysisEngineOptions}: its model, the name `query_models` reports, and the network. */
+export interface HumanNetworkOptions {
+  model: ModelDesc;
+  modelName: string;
+  net: NetEvaluator;
+  usingFP16?: boolean;
 }
 
 /**
@@ -234,6 +248,8 @@ export class KataGoAnalysisLines implements LineTransport {
   readonly #usingFP16: boolean;
   readonly #evaluator: SharedEvaluator;
   readonly #cache = new Map<string, Evaluation>();
+  /** The human network, its own evaluator (queries that arrive together share its batches) and its own cache. */
+  readonly #human: { options: HumanNetworkOptions; evaluator: SharedEvaluator; cache: Map<string, Evaluation> } | null;
   readonly #config: Readonly<Record<string, string>>;
   readonly #defaults: LoadedParams;
   readonly #analysisPVLen: number;
@@ -262,6 +278,12 @@ export class KataGoAnalysisLines implements LineTransport {
   readonly unusedConfigKeys: readonly string[];
 
   /**
+   * The warnings native KataGo prints when it starts with these networks and config: a profile no network uses, a
+   * human network without a profile in the config, or a second network that takes no profile.
+   */
+  readonly startupWarnings: readonly string[];
+
+  /**
    * @throws AnalysisConfigError for a config KataGo would refuse to start with, or one that sets search features not
    *   ported.
    */
@@ -271,6 +293,7 @@ export class KataGoAnalysisLines implements LineTransport {
     this.#maxBatch = options.net.maxBatch;
     this.#usingFP16 = options.usingFP16 ?? false;
     this.#evaluator = new SharedEvaluator(options.net);
+    this.#human = options.human ? { options: options.human, evaluator: new SharedEvaluator(options.human.net), cache: new Map() } : null;
     const config: Record<string, string> = { ...options.config };
     // KataGo cfg.applyAlias.
     if (has(config, 'numSearchThreadsPerAnalysisThread')) {
@@ -302,6 +325,32 @@ export class KataGoAnalysisLines implements LineTransport {
       throw e;
     }
     this.unusedConfigKeys = this.#defaults.unusedKeys.filter((k) => !ENGINE_KEYS.has(k) && !NATIVE_ONLY_KEYS.has(k));
+    const warnings: string[] = [];
+    const human = this.#human?.options;
+    // KataGo's analysis engine at startup, in its order.
+    if (human && !requiresHumanProfile(human.model)) {
+      warnings.push('WARNING: Human model was not trained from SGF metadata to vary by rank! Did you pass the wrong model for -human-model?');
+    }
+    const unusedProfile = this.#unusedProfileWarning(this.#defaults.params);
+    if (unusedProfile) warnings.push(unusedProfile);
+    if (human && !has(config, 'humanSLProfile') && requiresHumanProfile(human.model)) {
+      warnings.push(
+        'Warning: Provided -human-model but humanSLProfile is not yet set. The human SL model will only be used on queries that provide humanSLProfile in overrideSettings.',
+      );
+    }
+    this.startupWarnings = warnings;
+  }
+
+  /**
+   * KataGo `Setup::maybeWarnHumanSLParams`: the warning for a profile when neither network takes one, or null. A query
+   * whose overrides give such a profile is refused with it.
+   */
+  #unusedProfileWarning(params: SearchParams): string | null {
+    if (!params.humanSLProfile) return null;
+    const human = this.#human?.options;
+    if (requiresHumanProfile(this.#model) || (human && requiresHumanProfile(human.model))) return null;
+    const names = human ? `${this.#modelName} and ${human.modelName}` : this.#modelName;
+    return `WARNING: humanSLProfile is specified as config param but model(s) don't use it: ${names}`;
   }
 
   /** KataGo's `loadParams` lambda: the search parameters and reporting side a config gives. */
@@ -427,7 +476,9 @@ export class KataGoAnalysisLines implements LineTransport {
     r.status = RUNNING;
     const controller = new AbortController();
     r.stop = () => controller.abort();
-    const search = new Search(this.#model, this.#evaluator, r.hist, { ...r.params, seed: this.#seeds[thread]!() }, this.#cache);
+    const h = this.#human;
+    const human = h ? { model: h.options.model, evaluator: h.evaluator, cache: h.cache } : null;
+    const search = new Search(this.#model, this.#evaluator, r.hist, { ...r.params, seed: this.#seeds[thread]!() }, this.#cache, human);
     if (r.avoid.black || r.avoid.white) search.setAvoidMoveUntilByLoc(r.avoid.black, r.avoid.white);
 
     // KataGo AsyncBot's report loop: the first report after firstReportDuringSearchAfter seconds, then one every
@@ -506,13 +557,26 @@ export class KataGoAnalysisLines implements LineTransport {
         name: this.#modelName,
         internalName: this.#model.name,
         maxBatchSize: this.#maxBatch,
-        usesHumanSLProfile: this.#model.metaEncoderVersion > 0,
+        usesHumanSLProfile: requiresHumanProfile(this.#model),
         version: this.#model.modelVersion,
         usingFP16: this.#usingFP16 ? 'true' : 'false',
       };
-      this.#write({ ...input, models: [model] });
+      const models = [model];
+      const human = this.#human?.options;
+      if (human) {
+        models.push({
+          name: human.modelName,
+          internalName: human.model.name,
+          maxBatchSize: human.net.maxBatch,
+          usesHumanSLProfile: requiresHumanProfile(human.model),
+          version: human.model.modelVersion,
+          usingFP16: human.usingFP16 ? 'true' : 'false',
+        });
+      }
+      this.#write({ ...input, models });
     } else if (action === 'clear_cache') {
       this.#cache.clear();
+      this.#human?.cache.clear();
       this.#write(input);
     } else if (action === 'terminate') {
       const terminateId = input['terminateId'];
@@ -721,7 +785,18 @@ export class KataGoAnalysisLines implements LineTransport {
         // Keys of the startup config count as used.
         const unused = loaded.unusedKeys.filter((k) => !has(this.#config, k)).sort();
         if (unused.length > 0) this.#reportWarningForId(id, 'overrideSettings', `Unknown config params: ${unused.join(',')}`);
+        // Native's message ends with the newline it writes after the warning.
+        const unusedProfile = this.#unusedProfileWarning(params);
+        if (unusedProfile) return void err('overrideSettings', `Could not set settings: ${unusedProfile}\n`);
       }
+    }
+    // Native KataGo stops with a fatal error when it evaluates a network that needs a profile without one; this engine
+    // refuses the query, with native's message, and goes on.
+    if (requiresHumanProfile(this.#model) && !params.humanSLProfile) {
+      return void err(
+        'overrideSettings',
+        `SGFMetadata is required for ${this.#modelName} but was not initialized. Did you specify humanSLProfile=... in katago's config or via overrides?`,
+      );
     }
     let analysisPVLen = this.#analysisPVLen;
     if (has(input, 'maxVisits')) {
