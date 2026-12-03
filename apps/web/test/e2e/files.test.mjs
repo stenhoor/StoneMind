@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import * as playwright from 'playwright';
 import { serve } from '../../scripts/server.mjs';
+import { Witness } from './witness.mjs';
 
 const BROWSERS = (process.env.BROWSERS ?? 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -51,6 +52,9 @@ for (const name of BROWSERS) {
     // Every browser a test opens is closed afterwards, even if the test fails before its own close, so a failure can't
     // leave a browser running and hold the test file open.
     const opened = [];
+    // What a failing test's browsers saw, printed before they close (witness.mjs).
+    const witness = new Witness();
+    afterEach((t) => witness.report(t));
     afterEach(() => Promise.all(opened.splice(0).map(async ({ context, profile }) => {
       await context.close().catch(() => {});
       rmSync(profile, { recursive: true, force: true });
@@ -60,8 +64,8 @@ for (const name of BROWSERS) {
       // A short window: the list must still reach every row (it once clipped them below about 560px, and CI's fonts,
       // taller than the fallback ones, showed it first).
       const profile = mkdtempSync(join(tmpdir(), 'stonemind-web-'));
-      return playwright[name].launchPersistentContext(profile, { viewport: { width: 1280, height: 560 }, ...options, ...(executablePath ? { executablePath } : {}) }).then((context) => {
-        opened.push({ context, profile });
+      return playwright[name].launchPersistentContext(profile, { viewport: { width: 1280, height: 560 }, ...options, ...(executablePath ? { executablePath } : {}) }).then(async (context) => {
+        opened.push({ context: await witness.watch(context), profile });
         return context;
       });
     };

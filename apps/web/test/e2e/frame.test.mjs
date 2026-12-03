@@ -5,10 +5,11 @@
 //
 // Each browser named in BROWSERS must be installed for Playwright (`npx -w @stonemind/web playwright install`).
 // STONEMIND_CHROMIUM points at another Chromium, as for the engine's GPU check.
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as playwright from 'playwright';
 import { serve } from '../../scripts/server.mjs';
+import { Witness } from './witness.mjs';
 
 const BROWSERS = (process.env.BROWSERS ?? 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
 const WIDTHS = { phone: 390, tablet: 820, desktop: 1440 };
@@ -26,9 +27,12 @@ for (const name of BROWSERS) {
       browser = await playwright[name].launch(executablePath ? { executablePath } : {});
     });
     after(() => browser?.close());
+    // What a failing test's pages saw (witness.mjs).
+    const witness = new Witness();
+    afterEach((t) => witness.report(t));
 
     const open = async (width = WIDTHS.desktop) => {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await witness.watchPage(await browser.newPage({ viewport: { width, height: 900 } }));
       const errors = [];
       page.on('pageerror', (e) => errors.push(e));
       await page.goto(url);

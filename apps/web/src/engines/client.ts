@@ -12,8 +12,12 @@ export type HostMode = 'auto' | 'shared' | 'dedicated';
 interface Channel {
   post(message: ToHost): void;
   onMessage(receiver: (message: FromHost) => void): void;
+  /** The worker failed: its script didn't load, or it threw while starting. */
+  onError(receiver: (message: string) => void): void;
   close(): void;
 }
+
+const errorText = (e: Event): string => (e instanceof ErrorEvent && e.message ? e.message : 'its script didn’t load');
 
 const WORKER_URL = new URL('./host-worker.js', import.meta.url);
 const NAME = 'stonemind-engines';
@@ -25,6 +29,7 @@ function sharedChannel(): Channel {
   return {
     post: (m) => port.postMessage(m),
     onMessage: (r) => port.addEventListener('message', (e) => r(e.data as FromHost)),
+    onError: (r) => worker.addEventListener('error', (e) => r(errorText(e))),
     close: () => port.close(),
   };
 }
@@ -34,6 +39,7 @@ function dedicatedChannel(): Channel {
   return {
     post: (m) => worker.postMessage(m),
     onMessage: (r) => worker.addEventListener('message', (e) => r(e.data as FromHost)),
+    onError: (r) => worker.addEventListener('error', (e) => r(errorText(e))),
     close: () => worker.terminate(),
   };
 }
@@ -76,6 +82,7 @@ export class EngineHostClient extends EventTarget {
   #closers = new Map<string, Set<(reason: string) => void>>();
   #sessions = new Map<string, JsonLineSession>();
   #stats = new Map<string, EngineStats>();
+  #statsAnswers = new Map<string, Set<(stats: EngineStats | null) => void>>();
 
   private constructor(channel: Channel) {
     super();
@@ -106,6 +113,11 @@ export class EngineHostClient extends EventTarget {
         clearTimeout(timer);
         resolve();
       }, { once: true });
+      // A host that failed to start answers nothing: said at once, with why, instead of after the wait.
+      channel.onError((why) => {
+        clearTimeout(timer);
+        reject(new Error(`The engine host failed to start: ${why}.`));
+      });
     });
     channel.post({ type: 'hello' });
     await first;
@@ -124,6 +136,9 @@ export class EngineHostClient extends EventTarget {
       } else if (m.type === 'stats') {
         this.#stats.set(m.engineId, m.stats);
         this.dispatchEvent(new CustomEvent('stats', { detail: { engineId: m.engineId, stats: m.stats } }));
+      } else if (m.type === 'stats-answer') {
+        if (m.stats) this.#stats.set(m.engineId, m.stats);
+        for (const settle of [...(this.#statsAnswers.get(m.engineId) ?? [])]) settle(m.stats);
       } else if (m.type === 'closed') {
         for (const r of this.#closers.get(m.engineId) ?? []) r(m.reason);
         this.#sessions.delete(m.engineId);
@@ -186,18 +201,17 @@ export class EngineHostClient extends EventTarget {
   /** Asks the host for an engine's stats now. Resolves undefined if it isn't running. */
   requestStats(engineId: string): Promise<EngineStats | undefined> {
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        this.removeEventListener('stats', on);
-        resolve(undefined);
-      }, 2000);
-      const on = (e: Event) => {
-        const d = (e as CustomEvent<{ engineId: string; stats: EngineStats }>).detail;
-        if (d.engineId !== engineId) return;
+      // The host always answers (null when the engine isn't running). The limit is for a host that has gone, so the
+      // caller isn't held for ever; it isn't reached otherwise.
+      const timer = setTimeout(() => settle(null), 2000);
+      const settle = (stats: EngineStats | null) => {
         clearTimeout(timer);
-        this.removeEventListener('stats', on);
-        resolve(d.stats);
+        this.#statsAnswers.get(engineId)?.delete(settle);
+        resolve(stats ?? undefined);
       };
-      this.addEventListener('stats', on);
+      let waiting = this.#statsAnswers.get(engineId);
+      if (!waiting) this.#statsAnswers.set(engineId, (waiting = new Set()));
+      waiting.add(settle);
       this.#channel.post({ type: 'stats', engineId });
     });
   }

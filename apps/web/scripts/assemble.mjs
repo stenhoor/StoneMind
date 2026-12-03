@@ -76,4 +76,5 @@ const brand = join(repo, 'packages', 'brand');
 cpSync(join(brand, 'tokens', 'tokens.css'), join(site, 'brand', 'tokens.css'));
 cpSync(join(brand, 'styles', 'components.css'), join(site, 'brand', 'components.css'));
 cpSync(join(brand, 'logos'), join(site, 'brand', 'logos'), { recursive: true });
+cpSync(join(brand, 'fonts'), join(site, 'brand', 'fonts'), { recursive: true });
 console.log(`assembled ${site}`);

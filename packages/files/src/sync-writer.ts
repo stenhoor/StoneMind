@@ -1,10 +1,12 @@
 // A dedicated worker that writes one file with `createSyncAccessHandle`, for browsers whose pages can't use
-// `createWritable` (build plan, Milestone 1, step 3). The page sends:
+// `createWritable` (build plan, Milestone 1, step 3). Once its script has run, it says { ready: true }, and the page
+// sends nothing before that. Then the page sends:
 //   { open: string[] }                 the path's segments; the file is created (or emptied)
 //   { chunk: ArrayBuffer }             appended; answered with { written } once it is on disk
 //   { close: true }                    flushed and closed; answered with { closed: true }
 //   { abort: true }                    closed and the file removed; answered with { aborted: true }
-// Any failure is answered with { error }.
+// Any failure is answered with { error }, and so is a message it can't use (a chunk with no file open, say): every
+// message gets an answer, so the page never waits for one that won't come.
 export {};
 
 interface SyncHandle {
@@ -48,8 +50,14 @@ self.onmessage = async (event: MessageEvent) => {
       handle = null;
       if (dir && name) await dir.removeEntry(name).catch(() => {});
       reply({ aborted: true });
+    } else {
+      reply({ error: `The file writer was sent ${m.chunk ? 'a chunk' : m.close ? 'a close' : 'a message'} with no file open` });
     }
   } catch (e) {
     reply({ error: e instanceof Error ? `${e.name}: ${e.message}` : String(e) });
   }
 };
+
+// Said once the handler above is in place: the page asks nothing before this, so no message of its own is ever sent to
+// a worker that couldn't yet receive it.
+reply({ ready: true });

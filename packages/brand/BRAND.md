@@ -85,13 +85,17 @@ Roles: `primary` for the one main action per view; `link` for links; `accent` fo
 - **Manrope** (`--font-brand`): the wordmark and headings (`.display`, `.h1`, `.h2`, `.h3`). Weights 700–800, tight tracking.
 - **Inter** (`--font-sans`): body and interface (`.body`, `.small`, `.label`). Body is 16px / 1.55, at most 70 characters a line.
 
-Both are Google Fonts (OFL):
+Both are kept in this package (`fonts/`), so a page needs nothing from outside to show its text: the files as Google
+Fonts serves them, under the SIL Open Font License 1.1 (`fonts/OFL-Inter.txt`, `fonts/OFL-Manrope.txt`). A page links
+the fonts' stylesheet before the tokens, and its build copies `fonts/` beside them:
 
 ```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700;800&display=swap">
+<link rel="stylesheet" href="brand/fonts/fonts.css">
+<link rel="stylesheet" href="brand/tokens.css">
 ```
+
+Never link a font, or anything else a page needs to show, from another site: a page waits for it, and shows nothing
+while that site is slow.
 
 ## Material: glass
 

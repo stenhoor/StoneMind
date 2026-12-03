@@ -101,7 +101,7 @@ export class EngineHost {
         return this.#disconnect(prefix);
       case 'stats': {
         const stats = this.stats(message.engineId);
-        if (stats) this.#tabs.get(prefix)?.post({ type: 'stats', engineId: message.engineId, stats });
+        this.#tabs.get(prefix)?.post({ type: 'stats-answer', engineId: message.engineId, stats: stats ?? null });
         return;
       }
       case 'line': {

@@ -158,7 +158,10 @@ test('the host counts visits and finished results, keeps queries open until thei
   assert.equal(published.length, 2, 'sent each time, so graphs keep moving while the engine is idle');
   assert.equal(published[0].stats.nnEvals, 10);
   assert.equal(published[0].stats.maxBatch, 8);
-  // A tab can ask for them now.
+  // A tab can ask for them now, and is always answered: null for an engine that isn't running, so it never waits.
   tab.receive({ type: 'stats', engineId: 'e' });
-  assert.equal(got.filter((m) => m.type === 'stats').length, 3);
+  assert.equal(got.at(-1).type, 'stats-answer');
+  assert.equal(got.at(-1).stats.nnEvals, 10);
+  tab.receive({ type: 'stats', engineId: 'none' });
+  assert.deepEqual(got.at(-1), { type: 'stats-answer', engineId: 'none', stats: null });
 });

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import * as playwright from 'playwright';
 import { startBridge } from '@stonemind/katago-bridge';
 import { serve } from '../../scripts/server.mjs';
+import { Witness } from './witness.mjs';
 
 const FAKE_KATAGO = join(import.meta.dirname, '..', '..', '..', '..', 'packages', 'katago-bridge', 'test', 'fake-katago.mjs');
 
@@ -35,6 +36,9 @@ for (const name of BROWSERS) {
     // Every browser a test opens is closed afterwards, even if the test fails before its own close, so a failure can't
     // leave a browser running and hold the test file open.
     const opened = [];
+    // What a failing test's browsers saw, printed before they close (witness.mjs).
+    const witness = new Witness();
+    afterEach((t) => witness.report(t));
     afterEach(() => Promise.all(opened.splice(0).map(async ({ context, profile }) => {
       await context.close().catch(() => {});
       rmSync(profile, { recursive: true, force: true });
@@ -44,7 +48,7 @@ for (const name of BROWSERS) {
       const args = name === 'chromium' ? ['--enable-unsafe-webgpu'] : [];
       const profile = mkdtempSync(join(tmpdir(), 'stonemind-engines-'));
       const context = await playwright[name].launchPersistentContext(profile, { args, ...(executablePath ? { executablePath } : {}) });
-      opened.push({ context, profile });
+      opened.push({ context: await witness.watch(context), profile });
       return context;
     };
 
@@ -106,6 +110,29 @@ for (const name of BROWSERS) {
       const c = await openTab(context);
       assert.equal((await status(c.page)).engines[0].state, 'running');
       assert.deepEqual(b.errors, []);
+      await context.close();
+    });
+
+    // A host worker that can't start answers nothing: the tab says so at once, not after its 20 s wait for an answer.
+    // The test's own limit is shorter than that wait, so a tab that waits fails it.
+    test('a host worker that fails to start is said at once, shared or dedicated', { timeout: 15_000 }, async () => {
+      const context = await newContext();
+      const page = await context.newPage();
+      await page.goto(url);
+      // Each step on its own, so a step that doesn't end is the one the failure names.
+      await page.evaluate(async () => {
+        window.hostClientModule = await import('./js/engines/client.js');
+        const lost = new URL('/no-such-host-worker.js', location.href);
+        window.realWorkers = { SharedWorker: globalThis.SharedWorker, Worker: globalThis.Worker };
+        if (globalThis.SharedWorker) globalThis.SharedWorker = class extends window.realWorkers.SharedWorker { constructor(_u, o) { super(lost, o); } };
+        globalThis.Worker = class extends window.realWorkers.Worker { constructor(_u, o) { super(lost, o); } };
+      });
+      const connect = (mode) => page.evaluate((mode) => window.hostClientModule.EngineHostClient.connect(mode).then(() => `${mode}: connected`, (e) => `${mode}: ${e.message}`), mode);
+      const results = [];
+      if (await page.evaluate(() => typeof window.realWorkers.SharedWorker === 'function')) results.push(await connect('shared'));
+      results.push(await connect('dedicated'));
+      await page.evaluate(() => Object.assign(globalThis, window.realWorkers));
+      for (const r of results) assert.match(r, /^(shared|dedicated): The engine host failed to start: /);
       await context.close();
     });
 

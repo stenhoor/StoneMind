@@ -5,7 +5,7 @@
 //
 // STONEMIND_CHROMIUM points at another Chromium. Both write methods are tested where the browser has them:
 // 'writable' (createWritable from the page) and 'worker' (createSyncAccessHandle in a dedicated worker).
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -168,10 +168,55 @@ for (const name of BROWSERS) {
           await page.close();
         });
 
-        test('a large file streams in, with progress, and reads back the same', async (t) => {
+        // It hung now and then in WebKit with the worker, until the file's five minutes ran out. Normally under 3 s, it has a
+        // minute; if it fails, the record of its steps and of every message to and from the writer worker is printed.
+        //
+        // What is known (WebKit's source, 2026-12-03): a sync access handle starts with 1 MB of capacity, doubled each time
+        // a write passes it (FileSystemStorageHandle.cpp), and for each grant the worker blocks, with no time limit, until
+        // the page's main thread and the storage process answer (WorkerFileSystemStorageConnection.cpp,
+        // requestNewCapacityForSyncAccessHandle). In this write that is at chunks 2, 3, 5, 9, 17 and 33 (written= 1, 2,
+        // 4, 8, 16 or 32 MB in the answer before). So if a grant stalls, the record ends with one of those chunks sent
+        // and not answered; if it ends anywhere else, the cause is something else. The same write alone, 30 times in
+        // fresh WebKit browsers in CI, never hung (#212), so what stalls it comes from around it.
+        let largePage = null;
+        afterEach(async (t) => {
+          const page = largePage;
+          largePage = null;
+          if (!page || t.passed) return;
+          const trace = await page.evaluate(() => globalThis.largeFileTrace ?? []).catch((e) => [`(couldn't read the page: ${e.message})`]);
+          process.stderr.write(`\n----- ${name}, ${method}: the large file's steps, last first -----\n${trace.slice(-40).reverse().join('\n')}\n-----\n`);
+        });
+        test('a large file streams in, with progress, and reads back the same', { timeout: 60_000 }, async (t) => {
           if (!supported) return t.skip(`${name} has no ${method} write`);
+          // Taken out of WebKit for now (the owner's decision, 2026-12-03; issue #213): it hangs there now and then, and
+          // the app writes with createWritable in this WebKit, not the worker. If CI's failures go on without it, it
+          // wasn't their cause.
+          if (name === 'webkit' && method === 'worker') return t.skip('the large worker write hangs now and then in WebKit: issue #213');
           const { page } = await open();
+          largePage = page;
           const result = await page.evaluate(async (m) => {
+            const trace = (globalThis.largeFileTrace = []);
+            const at = () => `${(performance.now() / 1000).toFixed(2)}s`;
+            const note = (text) => trace.push(`${at()} ${text}`);
+            const describe = (d) => Object.entries(d ?? {}).map(([k, v]) => `${k}=${v instanceof ArrayBuffer ? `${v.byteLength} bytes` : Array.isArray(v) ? v.join('/') : v}`).join(' ');
+            const RealWorker = Worker;
+            globalThis.Worker = class extends RealWorker {
+              constructor(url, options) {
+                super(url, options);
+                note('worker made');
+                this.addEventListener('message', (e) => note(`worker answered ${describe(e.data)}`));
+                this.addEventListener('error', (e) => note(`worker error ${e.message ?? ''}`));
+                this.addEventListener('messageerror', () => note('worker message error'));
+              }
+              postMessage(message, transfer) {
+                note(`page sent ${describe(message)}`);
+                return super.postMessage(message, transfer);
+              }
+              terminate() {
+                note('worker ended by the page');
+                return super.terminate();
+              }
+            };
             const s = await files.OpfsFileStore.open({ writeMethod: m });
             const SIZE = 48 * 1024 * 1024;
             const piece = 3 * 1024 * 1024 + 7; // not a multiple of the store's 1 MB chunks
@@ -187,9 +232,16 @@ for (const name of BROWSERS) {
               },
             });
             const progress = [];
-            await s.write('/weights/big.bin', stream, { onProgress: (w) => progress.push(w) });
+            try {
+              await s.write('/weights/big.bin', stream, { onProgress: (w) => progress.push(w) });
+            } finally {
+              globalThis.Worker = RealWorker;
+            }
+            note('written');
             const blob = await s.read('/weights/big.bin');
+            note(`read, ${blob.size} bytes`);
             const sample = new Uint8Array(await blob.slice(40 * 1024 * 1024, 40 * 1024 * 1024 + 8192).arrayBuffer());
+            note('sampled');
             return { size: blob.size, last: progress.at(-1), steps: progress.length, rising: progress.every((v, i) => i === 0 || v > progress[i - 1]), sample: [sample[0], sample[4096]] };
           }, method);
           assert.equal(result.size, 48 * 1024 * 1024);
@@ -217,6 +269,37 @@ for (const name of BROWSERS) {
           assert.equal(result.stat, null);
           await page.close();
         });
+
+        // A writer worker that can't load answers nothing: the write must end with its error, not wait for a reply.
+        // (It once waited for ever, asking the failed worker to clean up.) The test's own limit is short, so a wait
+        // shows as this test failing, not as the file's five minutes running out.
+        if (method === 'worker') {
+          test('a writer worker that fails ends the write with an error, and nothing waits for it', { timeout: 30_000 }, async (t) => {
+            if (!supported) return t.skip(`${name} has no ${method} write`);
+            const { page } = await open();
+            const result = await page.evaluate(async () => {
+              const s = await files.OpfsFileStore.open({ writeMethod: 'worker' });
+              const RealWorker = Worker;
+              globalThis.Worker = class extends RealWorker {
+                constructor(_url, options) {
+                  super(new URL('/no-such-writer.js', location.href), options);
+                }
+              };
+              let error = '';
+              try {
+                await s.write('/weights/lost.bin', new Blob([new Uint8Array(1024)]).stream());
+              } catch (e) {
+                error = e.message;
+              } finally {
+                globalThis.Worker = RealWorker;
+              }
+              return { error, stat: await s.stat('/weights/lost.bin') };
+            });
+            assert.notEqual(result.error, '');
+            assert.equal(result.stat, null);
+            await page.close();
+          });
+        }
       });
     }
 
