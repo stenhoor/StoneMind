@@ -4,13 +4,14 @@
 // against that profile's goldens; for any other network, the check also runs a hand-made encoder added to it.
 import {
   loadModel, encodePositionV7, gtpMove, forward, postProcess, requestEngineDevice, GpuNetwork, ACT, ACTIVATION_PROBE,
-  buildHistory, Search, PASS_LOC, reviewGame, parseHumanProfile, fillMetadataRow,
+  buildHistory, Search, PASS_LOC, reviewGame, parseHumanProfile, fillMetadataRow, KataGoAnalysisLines, loadPositionHashes,
 } from '../../dist/index.js';
 import { withHandMadeEncoder } from './hand-made-encoder.js';
 import { runGemmBench } from './gemm-bench.js';
 import { runTransformBench } from './transform-bench.js';
 import { runDispatchBench } from './dispatch-bench.js';
 import { runBudgetBench } from './budget-bench.js';
+import { analysisPlan, runAnalysisPlan, summarisePlan } from './analysis-bench.js';
 
 // The same tolerances as test/goldens.test.mjs.
 const TOL = { prob: 2e-4, lead: 2e-3, policy: 2e-4, ownership: 2e-4 };
@@ -554,6 +555,65 @@ let lastReport = null;
  * Network: Winograd fused, GEMM v2, fp16 storage where the device has shader-f16 (the fastest measured on the owner's
  * NVIDIA GPU and iPad), or `?searchVariant=<GpuNetwork options JSON>`.
  */
+/**
+ * The analysis benchmark (Milestone 7, step 6): a plan of KataGo analysis queries (test/gpu/analysis-bench.js) on the
+ * browser engine as the app runs it, the network built with the engine's defaults and a batch as large as the search
+ * threads, at most nnMaxBatchSize. The main network is the `model` parameter's; the human network, the `human`
+ * parameter's, beside it, or alone with `humanAlone`. scripts/native-analysis-bench.mjs runs the same plan on native.
+ */
+export async function runAnalysisBench({ plan: planName, profile = null, humanAlone = false } = {}) {
+  const humanUrl = params.get('human');
+  const report = { kind: 'analysis', plan: planName, profile, humanAlone, modelUrl, humanUrl, userAgent: navigator.userAgent, date: new Date().toISOString() };
+  steps.length = 0;
+  step('requesting a WebGPU device');
+  const engine = await requestEngineDevice();
+  engine.device.lost.then((info) => {
+    report.deviceLost = { reason: info.reason, message: info.message };
+    step(`DEVICE LOST: reason ${info.reason}: ${info.message}`);
+  });
+  report.adapter = engine.adapterInfo;
+  report.features = [...engine.features];
+  await loadPositionHashes();
+  const plan = analysisPlan(planName, { positions: (await getJson('../goldens/positions.json')).positions, game: await getJson('../goldens/agreement-game.json'), profile });
+  report.config = plan.config;
+  const c = plan.config;
+  const maxBatch = Math.max(1, Math.min(Number(c.nnMaxBatchSize ?? 64), Number(c.numAnalysisThreads ?? 1) * Number(c.numSearchThreadsPerAnalysisThread ?? 1)));
+  report.maxBatch = maxBatch;
+  const load = async (url) => {
+    step(`loading ${url}`);
+    const model = await loadModel(new Uint8Array(await (await fetch(url)).arrayBuffer()));
+    const net = await GpuNetwork.create(engine, model, { maxBatch });
+    return { model, net, name: model.name };
+  };
+  const nets = [];
+  try {
+    if (humanAlone && !humanUrl) throw new Error('humanAlone needs the human parameter');
+    const main = await load(humanAlone ? humanUrl : modelUrl);
+    nets.push(main.net);
+    const human = humanUrl && !humanAlone ? await load(humanUrl) : null;
+    if (human) nets.push(human.net);
+    report.model = main.name;
+    if (human) report.humanModel = human.name;
+    report.variant = { gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
+    const lines = new KataGoAnalysisLines({
+      model: main.model, modelName: main.name, net: main.net, config: plan.config,
+      ...(human ? { human: { model: human.model, modelName: human.name, net: human.net } } : {}),
+    });
+    report.startupWarnings = lines.startupWarnings;
+    step(`running the ${planName} plan (${plan.steps.length} steps)`);
+    const { steps: results, warnings } = await runAnalysisPlan(plan, { send: (l) => lines.send(l), onLine: (r) => lines.onLine(r) });
+    lines.close();
+    report.warnings = warnings;
+    report.summary = summarisePlan(results);
+    report.steps = results;
+    step(`  ${report.summary.totalMs} ms, ${report.summary.visitsPerSecond} visits/s`);
+  } finally {
+    for (const n of nets) n.destroy();
+  }
+  report.ok = !report.deviceLost;
+  return report;
+}
+
 export async function runSearchBench({
   file = null,
   liveVisits = 2000,
@@ -1125,3 +1185,4 @@ document.getElementById('budget').addEventListener('click', () => {
 window.runCheck = runCheck;
 window.runSearchBench = runSearchBench;
 window.runAgreement = runAgreement;
+window.runAnalysisBench = runAnalysisBench;

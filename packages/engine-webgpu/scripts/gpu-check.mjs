@@ -5,9 +5,11 @@
 //   node packages/engine-webgpu/scripts/gpu-check.mjs [--bench [--batches 1,8,64]] [--tune] [--model <net.bin.gz> [--golden <goldens.json>]]
 //   node packages/engine-webgpu/scripts/gpu-check.mjs --agreement [--visits 100,500] [--agreement-batches 16,64] [--every 5] [--model ...]
 //   node packages/engine-webgpu/scripts/gpu-check.mjs --search [--live-visits 2000] [--review-moves 250] [--review-visits 100] [--model ...]
-//   node packages/engine-webgpu/scripts/gpu-check.mjs --serve [--model ...] [--out report.json]
+//   node packages/engine-webgpu/scripts/gpu-check.mjs --serve [--model ...] [--human-model <human net.bin.gz>] [--out report.json]
 //     Serves the page to open in any browser. Each run's report is posted back and saved to --out
 //     (default gpu-check-report.json in the current directory).
+//     --human-model serves a second network, KataGo's human network, for the page's analysis benchmark
+//     (window.runAnalysisBench; scripts/native-analysis-bench.mjs runs the same work on native KataGo).
 //
 // With --model, the slow TypeScript reference comparison is skipped unless --reference is given; the goldens decide.
 //
@@ -28,8 +30,9 @@ const option = (name) => {
 };
 
 const model = option('--model') ? resolve(option('--model')) : undefined;
+const humanModel = option('--human-model') ? resolve(option('--human-model')) : undefined;
 const golden = option('--golden') ? resolve(option('--golden')) : undefined;
-for (const f of [model, golden]) if (f && !existsSync(f)) throw new Error(`no such file: ${f}`);
+for (const f of [model, humanModel, golden]) if (f && !existsSync(f)) throw new Error(`no such file: ${f}`);
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.map': 'application/json' };
 const out = resolve(option('--out') ?? 'gpu-check-report.json');
@@ -48,6 +51,7 @@ const server = createServer((req, res) => {
   }
   let file;
   if (path === '/model.bin.gz') file = model;
+  else if (path === '/human.bin.gz') file = humanModel;
   else if (path === '/golden.json') file = golden;
   else {
     file = normalize(join(pkg, path));
@@ -63,6 +67,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(Number(option('--port') ?? 0), '127.0.0.1', r));
 const query = new URLSearchParams();
 if (model) query.set('model', '/model.bin.gz');
+if (humanModel) query.set('human', '/human.bin.gz');
 if (golden) query.set('golden', '/golden.json');
 else if (model) query.set('golden', '/none.json');
 if (flag('--reference')) query.set('reference', '1');
