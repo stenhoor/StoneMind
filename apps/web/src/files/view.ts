@@ -183,17 +183,26 @@ export class FilesView {
       this.#all = all;
       this.#catalog = catalog;
     });
+    // The folder this refresh lists. Where another is opened before it draws, it leaves the page alone: openFolder's own
+    // refresh, queued behind this one, draws that folder. Drawing would show the new folder's name over this one's files.
+    const asked = this.#folder;
+    let folder = asked;
+    let entries: FileEntry[];
     try {
-      this.#entries = (await store.list(this.#folder)).filter((e) => !isAppPath(e.path));
+      entries = (await store.list(folder)).filter((e) => !isAppPath(e.path));
     } catch (e) {
       if (!(e instanceof NotFoundError)) throw e;
-      this.#folder = '/';
-      this.#entries = (await store.list('/')).filter((e) => !isAppPath(e.path));
+      folder = '/';
+      entries = (await store.list('/')).filter((e) => !isAppPath(e.path));
     }
+    if (this.#folder !== asked) return;
+    this.#folder = folder;
+    this.#entries = entries;
     if (this.#selected && !this.#visible().some((e) => e.path === this.#selected)) this.#selected = null;
     await this.#readSummaries(store);
     this.#progress = await loadProgress(store).catch(() => emptyProgress());
     this.#storage = await storageInfo().catch(() => null);
+    if (this.#folder !== folder) return;
     // A refresh that finds nothing new (the change notice that follows the player's own action, say) leaves the page
     // alone: re-rendering would replace the controls under the player's hand, and a press in flight could be lost.
     const shown = JSON.stringify([this.#folder, [...this.#filters], this.#selected, this.#all, this.#catalog, this.#progress, this.#entries, this.#storage, this.#messages, this.#error]);
