@@ -239,10 +239,19 @@ export class OpfsFileStore extends EventTarget implements FileStore {
 
   async #writeWorker(path: string, stream: ReadableStream<Uint8Array>, options: FileWriteOptions): Promise<void> {
     const worker = new Worker(new URL('./sync-writer.js', import.meta.url), { type: 'module' });
+    // A worker that failed (it didn't load, or threw outside its handler) answers nothing more: nothing is asked of it
+    // after that, so no write waits for a reply that can't come.
+    let failed = false;
     const ask = (message: unknown, transfer: Transferable[] = []) =>
       new Promise<Record<string, unknown>>((resolve, reject) => {
+        if (failed) return reject(new Error('The file writer worker failed'));
         worker.onmessage = (e) => ((e.data as { error?: string }).error ? reject(new Error((e.data as { error: string }).error)) : resolve(e.data));
-        worker.onerror = (e) => reject(new Error(e.message || 'The file writer worker failed'));
+        worker.onmessageerror = () => reject(new Error('The file writer worker sent a message that could not be read'));
+        worker.onerror = (e) => {
+          failed = true;
+          e.preventDefault();
+          reject(new Error(e.message || 'The file writer worker failed'));
+        };
         worker.postMessage(message, transfer);
       });
     try {
@@ -254,10 +263,28 @@ export class OpfsFileStore extends EventTarget implements FileStore {
       }
       await ask({ close: true });
     } catch (e) {
-      await ask({ abort: true }).catch(() => {});
+      // The worker removes what it wrote; a worker that failed can't, so the page does, once the worker has ended.
+      if (failed) {
+        worker.terminate();
+        await this.#removeQuietly(path);
+      } else await ask({ abort: true }).catch(() => {});
       throw e;
     } finally {
       worker.terminate();
+    }
+  }
+
+  /** Removes a file, if it is there and can be removed: what's left of a write that failed. */
+  async #removeQuietly(path: string): Promise<void> {
+    const parts = segments(path);
+    const name = parts.pop();
+    if (!name) return;
+    try {
+      let dir = await navigator.storage.getDirectory();
+      for (const part of parts) dir = await dir.getDirectoryHandle(part);
+      await dir.removeEntry(name);
+    } catch {
+      // Not there, or still held: nothing to clean up that the next write won't replace.
     }
   }
 

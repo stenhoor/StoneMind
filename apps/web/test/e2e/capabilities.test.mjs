@@ -2,12 +2,13 @@
 // dist/reports/<browser>.json and its summary printed, so a CI run keeps what each engine supports.
 //
 //   npm run e2e -w @stonemind/web          (BROWSERS and STONEMIND_CHROMIUM as for frame.test.mjs)
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as playwright from 'playwright';
 import { SITE, serve } from '../../scripts/server.mjs';
+import { Witness } from './witness.mjs';
 
 const BROWSERS = (process.env.BROWSERS ?? 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
 const REPORTS = join(SITE, '..', 'reports');
@@ -25,9 +26,12 @@ for (const name of BROWSERS) {
       browser = await playwright[name].launch(executablePath ? { executablePath } : {});
     });
     after(() => browser?.close());
+    // What a failing test's pages saw (witness.mjs).
+    const witness = new Witness();
+    afterEach((t) => witness.report(t));
 
     test('the capability page checks everything and offers the report', async () => {
-      const page = await browser.newPage();
+      const page = await witness.watchPage(await browser.newPage());
       const errors = [];
       page.on('pageerror', (e) => errors.push(e));
       await page.goto(`${url}capabilities/`);
@@ -51,7 +55,7 @@ for (const name of BROWSERS) {
     });
 
     test('the StoneMind menu opens the capability page (Browser Info), and About no longer links to it', async () => {
-      const page = await browser.newPage();
+      const page = await witness.watchPage(await browser.newPage());
       await page.goto(url);
       await page.getByRole('button', { name: 'StoneMind menu' }).click();
       await page.getByRole('menuitem', { name: 'Browser Info' }).click();

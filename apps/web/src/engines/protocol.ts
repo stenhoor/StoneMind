@@ -141,7 +141,9 @@ export type FromHost =
   | { readonly type: 'status'; readonly status: HostStatus; /** The host's id for the tab it is sent to. */ readonly tab?: string }
   | { readonly type: 'line'; readonly engineId: string; readonly line: string }
   | { readonly type: 'closed'; readonly engineId: string; readonly reason: string }
-  | { readonly type: 'stats'; readonly engineId: string; readonly stats: EngineStats };
+  | { readonly type: 'stats'; readonly engineId: string; readonly stats: EngineStats }
+  /** The answer to a tab's `stats` request: null when that engine isn't running, so the tab never waits for one. */
+  | { readonly type: 'stats-answer'; readonly engineId: string; readonly stats: EngineStats | null };
 
 /**
  * KataGo's own defaults for the analysis engine, from its `analysis_example.cfg` (cpp/configs): the settings an engine

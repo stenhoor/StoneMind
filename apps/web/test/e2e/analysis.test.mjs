@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as playwright from 'playwright';
 import { serve } from '../../scripts/server.mjs';
+import { Witness } from './witness.mjs';
 
 const BROWSERS = (process.env.BROWSERS ?? 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -27,6 +28,9 @@ after(() => server?.close());
 for (const name of BROWSERS) {
   describe(name, () => {
     const opened = [];
+    // What a failing test's browsers saw, printed before they close (witness.mjs).
+    const witness = new Witness();
+    afterEach((t) => witness.report(t));
     afterEach(() => Promise.all(opened.splice(0).map(async ({ context, profile }) => {
       await context.close().catch(() => {});
       rmSync(profile, { recursive: true, force: true });
@@ -37,7 +41,7 @@ for (const name of BROWSERS) {
       const executablePath = name === 'chromium' ? process.env.STONEMIND_CHROMIUM : undefined;
       const profile = mkdtempSync(join(tmpdir(), 'stonemind-analysis-'));
       const context = await playwright[name].launchPersistentContext(profile, { viewport: { width: 1280, height: 900 }, ...(executablePath ? { executablePath } : {}) });
-      opened.push({ context, profile });
+      opened.push({ context: await witness.watch(context), profile });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e));

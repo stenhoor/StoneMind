@@ -217,6 +217,37 @@ for (const name of BROWSERS) {
           assert.equal(result.stat, null);
           await page.close();
         });
+
+        // A writer worker that can't load answers nothing: the write must end with its error, not wait for a reply.
+        // (It once waited for ever, asking the failed worker to clean up.) The test's own limit is short, so a wait
+        // shows as this test failing, not as the file's five minutes running out.
+        if (method === 'worker') {
+          test('a writer worker that fails ends the write with an error, and nothing waits for it', { timeout: 30_000 }, async (t) => {
+            if (!supported) return t.skip(`${name} has no ${method} write`);
+            const { page } = await open();
+            const result = await page.evaluate(async () => {
+              const s = await files.OpfsFileStore.open({ writeMethod: 'worker' });
+              const RealWorker = Worker;
+              globalThis.Worker = class extends RealWorker {
+                constructor(_url, options) {
+                  super(new URL('/no-such-writer.js', location.href), options);
+                }
+              };
+              let error = '';
+              try {
+                await s.write('/weights/lost.bin', new Blob([new Uint8Array(1024)]).stream());
+              } catch (e) {
+                error = e.message;
+              } finally {
+                globalThis.Worker = RealWorker;
+              }
+              return { error, stat: await s.stat('/weights/lost.bin') };
+            });
+            assert.notEqual(result.error, '');
+            assert.equal(result.stat, null);
+            await page.close();
+          });
+        }
       });
     }
 
