@@ -21,6 +21,7 @@ const brand = join(repo, 'packages', 'brand');
 cpSync(join(brand, 'tokens', 'tokens.css'), join(bench, 'brand', 'tokens.css'));
 cpSync(join(brand, 'styles', 'components.css'), join(bench, 'brand', 'components.css'));
 cpSync(join(brand, 'logos'), join(bench, 'brand', 'logos'), { recursive: true });
+cpSync(join(brand, 'fonts'), join(bench, 'brand', 'fonts'), { recursive: true });
 
 const engineDist = join(repo, 'packages', 'engine', 'dist');
 mkdirSync(join(bench, 'vendor', 'engine'), { recursive: true });
@@ -87,5 +88,6 @@ cpSync(join(app, 'home', 'home.css'), join(site, 'home.css'));
 cpSync(join(brand, 'tokens', 'tokens.css'), join(site, 'brand', 'tokens.css'));
 cpSync(join(brand, 'styles', 'components.css'), join(site, 'brand', 'components.css'));
 cpSync(join(brand, 'logos'), join(site, 'brand', 'logos'), { recursive: true });
+cpSync(join(brand, 'fonts'), join(site, 'brand', 'fonts'), { recursive: true });
 writeFileSync(join(site, '.nojekyll'), '');
 console.log(`assembled ${site}`);

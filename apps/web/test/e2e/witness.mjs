@@ -6,10 +6,10 @@
 // it prints that log and each open page's address and text, before the browsers are closed. A test that passes prints
 // nothing.
 //
-// It also keeps the browsers to the test server: every request elsewhere is refused at once, and noted. The pages link
-// a font stylesheet on the internet (fonts.googleapis.com), and a page parses no further than the script after it until
-// that answers: a slow answer left a page with no body, and the test waiting, until its time ran out. Refused, the page
-// goes on at once with its fallback fonts. Tests depend on nothing outside this computer.
+// It also keeps the browsers to the test server: every request elsewhere is refused at once, and noted, so tests
+// depend on nothing outside this computer. The pages once linked a font stylesheet on the internet, and a page parses
+// no further than the script after it until that answers: a slow answer left a page with no body, and the test waiting,
+// until its time ran out. The fonts are now kept in @stonemind/brand.
 //
 //   const witness = new Witness();
 //   afterEach((t) => witness.report(t));        // before the hook that closes the browsers
