@@ -170,6 +170,14 @@ for (const name of BROWSERS) {
 
         // It hung now and then in WebKit with the worker, until the file's five minutes ran out. Normally under 3 s, it has a
         // minute; if it fails, the record of its steps and of every message to and from the writer worker is printed.
+        //
+        // What is known (WebKit's source, 2026-12-03): a sync access handle starts with 1 MB of capacity, doubled each time
+        // a write passes it (FileSystemStorageHandle.cpp), and for each grant the worker blocks, with no time limit, until
+        // the page's main thread and the storage process answer (WorkerFileSystemStorageConnection.cpp,
+        // requestNewCapacityForSyncAccessHandle). In this write that is at chunks 2, 3, 5, 9, 17 and 33 (written= 1, 2,
+        // 4, 8, 16 or 32 MB in the answer before). So if a grant stalls, the record ends with one of those chunks sent
+        // and not answered; if it ends anywhere else, the cause is something else. The same write alone, 30 times in
+        // fresh WebKit browsers in CI, never hung (#212), so what stalls it comes from around it.
         let largePage = null;
         afterEach(async (t) => {
           const page = largePage;
