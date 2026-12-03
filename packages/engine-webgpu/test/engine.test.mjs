@@ -136,7 +136,6 @@ test('what this engine refuses that KataGo searches', async () => {
     [
       query({ id: 'stone', initialStones: [['B', 'C3'], ['W', 'C3']] }),
       query({ id: 'noise', overrideSettings: { rootNoiseEnabled: true } }),
-      query({ id: 'symmetries', overrideSettings: { rootNumSymmetriesToSample: 2 } }),
       query({ id: 'threads', overrideSettings: { numSearchThreads: 4 } }),
       query({ id: 'offboard', moves: [['B', '(5,0)']] }),
     ],
@@ -145,7 +144,6 @@ test('what this engine refuses that KataGo searches', async () => {
   const error = (id) => out.find((o) => o.id === id && o.error);
   assert.equal(error('stone').field, 'initialStones');
   assert.equal(error('noise').error, 'Could not set settings: not supported by this engine: rootNoiseEnabled');
-  assert.equal(error('symmetries').error, 'Could not set settings: not supported by this engine: rootNumSymmetriesToSample');
   // numSearchThreads is the search's batch: accepted.
   assert.equal(error('threads'), undefined);
   assert.equal(error('offboard').error, 'Could not parse board location: (5,0)');

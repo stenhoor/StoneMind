@@ -154,8 +154,7 @@ export interface ConfigSearchSettings {
  * KataGo `Setup::loadSingleParams` for the analysis engine (and its `conservativePass` default), for the parameters
  * this engine's search has: the search parameters a config (key to value, as strings) gives. With an empty config this
  * is `DEFAULT_SEARCH_PARAMS`, the analysis engine's defaults. `base` supplies the parameters KataGo's config doesn't have
- * (`seed`, `symmetry`, `analysisPVLen`), and `batchSize` unless the config sets `numSearchThreads`. A
- * `rootNumSymmetriesToSample` of 1 is accepted, as that is what this search does.
+ * (`seed`, `symmetry`, `analysisPVLen`), and `batchSize` unless the config sets `numSearchThreads`.
  *
  * The analysis engine handles `overrideSettings` by loading the parameters again from its config with the overrides
  * applied: pass the engine's config with the query's overrides set.
@@ -182,10 +181,7 @@ export function searchParamsFromConfig(
   // KataGo's search threads each run a playout, with virtual losses, while the others wait for the network; here a
   // batch of playouts waits for one network call, so the batch stands in for the threads.
   if (cfg.contains('numSearchThreads')) p.batchSize = cfg.getInt('numSearchThreads', 1, 4096);
-  // Each root evaluation uses one symmetry, KataGo's default; sampling more isn't ported.
-  if (cfg.contains('rootNumSymmetriesToSample') && cfg.getInt('rootNumSymmetriesToSample', 1, 8) !== 1) {
-    throw new UnsupportedSettingError(['rootNumSymmetriesToSample']);
-  }
+  if (cfg.contains('rootNumSymmetriesToSample')) p.rootNumSymmetriesToSample = cfg.getInt('rootNumSymmetriesToSample', 1, 8);
 
   p.winLossUtilityFactor = dbl('winLossUtilityFactor', 0.0, 1.0, 1.0);
   p.staticScoreUtilityFactor = dbl('staticScoreUtilityFactor', 0.0, 1.0, 0.1);

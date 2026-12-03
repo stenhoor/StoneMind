@@ -1236,3 +1236,17 @@ Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step
   takes no rank profile, before building anything on the GPU.
 
 Interim: `apps/web/src/files/weights.ts`, `apps/web/src/engines/host-worker.ts`, `apps/web/src/engines/workspace.ts`.
+
+## 66. Several symmetries at the root: what step 8 decides (packages/engine-webgpu, Milestone 7 step 8)
+
+Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 8) leaves it open:
+- **On a board that isn't square, at most 4 symmetries are averaged.** KataGo draws from all 8 on any board, because it
+  evaluates every board inside one square buffer, where the 4 that swap the axes still fit. The browser engine
+  evaluates a board at its own size, so it has only the 4 that keep the board's shape, as its single evaluations
+  already do. `rootNumSymmetriesToSample` above 4 means 4 there. On square boards, the engine does as KataGo does.
+- **With fewer than all the symmetries, which ones are drawn is chance**, from the search's own random numbers; KataGo
+  draws from its search thread's. The cases against native use all 8, where the draw doesn't matter to within rounding.
+- **KataGo's thinking delay** (`delayMoveScale`, `delayMoveMax` in its example) is for part 2 to record: Play won't
+  wait on a clock.
+
+Interim: `packages/engine-webgpu/src/search/search.ts` (`#prepareRoot`, `#evaluateAveraged`, `averageEvaluations`).
