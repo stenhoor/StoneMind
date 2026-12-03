@@ -39,7 +39,10 @@
  *
  * - KataGo's human network (`humanSLProfile`, `-human-model`): a network with a metadata encoder gets the inputs of the
  *   search's profile, as the main network or as a second network beside it, whose evaluation of the root is reported
- *   with the analysis (`getHumanOutput`). The human network's search settings (`humanSL*`) are not ported yet.
+ *   with the analysis (`getHumanOutput`); and its search settings: a share of visits explores by the human policy, with
+ *   its own exploration constants, at the root, the root player's nodes or the opponent's, counted or weightless
+ *   (`humanSL*ExploreProb*`, `humanSLCpuct*`), and the play selection values blended toward the human policy
+ *   (`humanSLChosenMove*`).
  *
  * Not ported: tree reuse (native's analysis engine starts each search afresh).
  * Search parameters that only matter for those default to values that switch them off.
@@ -203,6 +206,31 @@ export interface SearchParams {
    * network with a metadata encoder needs one; with a second, human network, the root is evaluated by it as well.
    */
   humanSLProfile: HumanProfile | null;
+  /**
+   * KataGo `humanSLCpuctExploration` and `humanSLCpuctPermanent`: a visit that explores by the human policy uses the
+   * exploration constant `humanSLCpuctExploration + humanSLCpuctPermanent * sqrt(totalChildWeight)`.
+   */
+  humanSLCpuctExploration: number;
+  humanSLCpuctPermanent: number;
+  /**
+   * KataGo `humanSL{Root,Pla,Opp}ExploreProb{Weightless,Weightful}`: the share of visits, at the root, at the root
+   * player's other nodes and at the opponent's, that choose a child by the human policy. A weightful visit counts as any
+   * other; a weightless one adds to the child but not to the parent (the parent's edge visit isn't counted).
+   */
+  humanSLRootExploreProbWeightless: number;
+  humanSLRootExploreProbWeightful: number;
+  humanSLPlaExploreProbWeightless: number;
+  humanSLPlaExploreProbWeightful: number;
+  humanSLOppExploreProbWeightless: number;
+  humanSLOppExploreProbWeightful: number;
+  /**
+   * KataGo `humanSLChosenMoveProp`, `humanSLChosenMoveIgnorePass` and `humanSLChosenMovePiklLambda`: how far the play
+   * selection values move toward the human policy, reweighted by each move's utility (`exp(Δutility / lambda)`); with
+   * `IgnorePass`, the pass keeps its share.
+   */
+  humanSLChosenMoveProp: number;
+  humanSLChosenMoveIgnorePass: boolean;
+  humanSLChosenMovePiklLambda: number;
 }
 
 export const DEFAULT_SEARCH_PARAMS: SearchParams = {
@@ -263,6 +291,17 @@ export const DEFAULT_SEARCH_PARAMS: SearchParams = {
   chosenMoveTemperatureHalflife: 19,
   rootFpuLossProp: 0,
   humanSLProfile: null,
+  humanSLCpuctExploration: 1.0,
+  humanSLCpuctPermanent: 0.0,
+  humanSLRootExploreProbWeightless: 0.0,
+  humanSLRootExploreProbWeightful: 0.0,
+  humanSLPlaExploreProbWeightless: 0.0,
+  humanSLPlaExploreProbWeightful: 0.0,
+  humanSLOppExploreProbWeightless: 0.0,
+  humanSLOppExploreProbWeightful: 0.0,
+  humanSLChosenMoveProp: 0.0,
+  humanSLChosenMoveIgnorePass: false,
+  humanSLChosenMovePiklLambda: 1000000000.0,
 };
 
 /** A second network beside the search's main one: KataGo's human network (`-human-model`). */
@@ -335,7 +374,10 @@ class SearchEdge {
 class SearchNode {
   state = UNEVALUATED;
   eval: Evaluation | null = null;
-  /** The human network's evaluation (KataGo `humanOutput`): only the root's, when the search has a human network. */
+  /**
+   * The human network's evaluation (KataGo `humanOutput`): the root's when the search has a human network, and every
+   * node's when it explores by the human policy below the root.
+   */
   humanEval: Evaluation | null = null;
   readonly children: SearchEdge[] = [];
   visits = 0;
@@ -492,7 +534,7 @@ export interface AnalysisOptions {
 }
 
 export interface SearchStats {
-  /** Visits added by `run` (KataGo counts playouts the same way). */
+  /** Playouts that count toward `maxVisits` (KataGo's `numPlayouts`): every visit to the root, and weightless visits. */
   visits: number;
   nnEvals: number;
   cacheHits: number;
@@ -629,16 +671,31 @@ function markDuplicateMoveLocs(hist: GameHistory, avoidMoves: Int32Array | null)
   return { isSymDupLoc, validSymmetries };
 }
 
-interface Pending {
-  /** The path: nodes[0] is the root, and edges[i] leads from nodes[i] to nodes[i + 1]. */
-  nodes: SearchNode[];
-  edges: SearchEdge[];
-  /** The deepest edge that doesn't count this visit (`enableMorePassingHacks`), or -1: KataGo `shouldCountPlayout`. */
-  uncountedIdx: number;
+/** A position for a network: its inputs, the symmetry they're in, its cache key, its encoding and policy optimism. */
+interface NetRequest {
   input: NetInput;
   symmetry: number;
   key: string;
   encoded: ReturnType<typeof encodeHistoryV7>;
+  policyOptimism: number;
+}
+
+interface Pending {
+  /** The path: nodes[0] is the root, and edges[i] leads from nodes[i] to nodes[i + 1]. */
+  nodes: SearchNode[];
+  edges: SearchEdge[];
+  /**
+   * The deepest edge that doesn't count this visit (`enableMorePassingHacks`, or a weightless human visit), or -1:
+   * KataGo's `countEdgeVisit`, from there up.
+   */
+  uncountedIdx: number;
+  /** Whether the playout counts toward `maxVisits` (KataGo `shouldCountPlayout`). */
+  countsPlayout: boolean;
+  /** What the leaf needs from each network: null where the cache had it (in `mainEval` or `humanEval`). */
+  main: NetRequest | null;
+  human: NetRequest | null;
+  mainEval: Evaluation | null;
+  humanEval: Evaluation | null;
 }
 
 export class Search {
@@ -703,7 +760,7 @@ export class Search {
   ) {
     this.#cache = cache;
     this.params = { ...DEFAULT_SEARCH_PARAMS, ...params };
-    this.params.batchSize = Math.max(1, Math.min(this.params.batchSize, evaluator.maxBatch));
+    this.params.batchSize = Math.max(1, Math.min(this.params.batchSize, evaluator.maxBatch, human?.evaluator.maxBatch ?? Infinity));
     if (requiresHumanProfile(model) && !this.params.humanSLProfile) throw new Error(`${model.name} needs a human profile (humanSLProfile)`);
     this.#model = model;
     this.#evaluator = evaluator;
@@ -999,6 +1056,15 @@ export class Search {
     return h !== null && (this.params.humanSLProfile !== null || !requiresHumanProfile(h.model));
   }
 
+  /** KataGo `needsHumanOutputInTree`: the human network also evaluates the nodes below the root. */
+  #humanInTree(): boolean {
+    const p = this.params;
+    return (
+      this.#humanAtRoot() &&
+      (p.humanSLPlaExploreProbWeightless > 0 || p.humanSLPlaExploreProbWeightful > 0 || p.humanSLOppExploreProbWeightless > 0 || p.humanSLOppExploreProbWeightful > 0)
+    );
+  }
+
   /** The profile's metadata inputs for `model` at `node`, or undefined for a network without a metadata encoder. */
   #meta(model: ModelDesc, node: SearchNode): Float32Array | undefined {
     if (!requiresHumanProfile(model)) return undefined;
@@ -1112,9 +1178,19 @@ export class Search {
    */
   async #evaluateHumanNow(node: SearchNode): Promise<Evaluation> {
     const h = this.#human!;
-    const key = this.#cacheKey(node, h.model);
-    const cached = h.cache.get(key);
+    const cached = h.cache.get(this.#cacheKey(node, h.model));
     if (cached) return cached;
+    const r = this.#humanRequest(node);
+    const t0 = performance.now();
+    const [raw] = await h.evaluator.evaluate([r.input]);
+    this.stats.nnMs += performance.now() - t0;
+    this.stats.nnEvals += 1;
+    return this.#humanResult(raw!, r);
+  }
+
+  /** The human network's request for `node` (see `#evaluateHumanNow`). */
+  #humanRequest(node: SearchNode): NetRequest {
+    const h = this.#human!;
     const encoded = encodeHistoryV7(node.hist, {
       ladders: this.#ladders,
       preferPassAliveUnderSuicideRules: h.model.preferPassAliveUnderSuicideRules,
@@ -1128,12 +1204,15 @@ export class Search {
     const symmetry = this.params.symmetry >= 0 ? this.params.symmetry : Math.floor(this.#humanRandom() * (b.xSize === b.ySize ? 8 : 4));
     const { xSize, ySize } = encoded.input;
     const spatial = copyWithSymmetry(encoded.input.spatial, h.model.numInputChannels, ySize, xSize, symmetry, false);
-    const t0 = performance.now();
-    const [raw] = await h.evaluator.evaluate([this.#input(h.model, node, xSize, ySize, spatial, encoded.input.global)]);
-    this.stats.nnMs += performance.now() - t0;
-    this.stats.nnEvals += 1;
-    const e = this.#postProcess(raw!, symmetry, encoded, this.#policyOptimism(node, h.model), h.model);
-    h.cache.set(key, e);
+    const input = this.#input(h.model, node, xSize, ySize, spatial, encoded.input.global);
+    return { input, symmetry, key: this.#cacheKey(node, h.model), encoded, policyOptimism: this.#policyOptimism(node, h.model) };
+  }
+
+  /** The human network's evaluation from its outputs for a request, kept in its cache. */
+  #humanResult(raw: RawOutputs, r: NetRequest): Evaluation {
+    const h = this.#human!;
+    const e = this.#postProcess(raw, r.symmetry, r.encoded, r.policyOptimism, h.model);
+    h.cache.set(r.key, e);
     return e;
   }
 
@@ -1464,12 +1543,18 @@ export class Search {
 
   /**
    * KataGo `selectBestChildToDescend` (and the child creation of `playoutDescend`), without the features listed at the
-   * top of this file. Returns the edge to the child and whether the parent counts this visit to it (`countEdgeVisit`).
-   * `pathHistory` gives the history of the path to `node`, for a new child.
+   * top of this file. Returns the edge to the child, whether the parent counts this visit to it (`countEdgeVisit`), and
+   * whether the playout counts toward `maxVisits` (KataGo's `shouldCountPlayout`). `pathHistory` gives the history of the
+   * path to `node`, for a new child.
    */
-  #selectChild(node: SearchNode, isRoot: boolean, depth: number, pathHistory: () => GameHistory): { edge: SearchEdge; countEdgeVisit: boolean } {
+  #selectChild(
+    node: SearchNode,
+    isRoot: boolean,
+    depth: number,
+    pathHistory: () => GameHistory,
+  ): { edge: SearchEdge; countEdgeVisit: boolean; countPlayout: boolean } {
     const p = this.params;
-    const policy = this.#searchPolicy(node);
+    let policy = this.#searchPolicy(node);
     const b = node.hist.board;
     const posOf = (loc: number) => (loc === PASS_LOC ? this.#area : b.y(loc) * b.xSize + b.x(loc));
 
@@ -1483,10 +1568,42 @@ export class Search {
       totalChildWeight += this.#childWeight(e);
       totalChildEdgeVisits += e.edgeVisits;
     }
-    const { fpu, stdevFactor } = this.#fpuValue(node, isRoot, policyProbMassVisited);
-    const cpuct = p.cpuctExploration + p.cpuctExplorationLog * Math.log((totalChildWeight + p.cpuctExplorationBase) / p.cpuctExplorationBase);
-    const exploreScaling = cpuct * Math.sqrt(totalChildWeight + TOTALCHILDWEIGHT_PUCT_OFFSET) * stdevFactor;
     const pla = node.nextPla;
+
+    // KataGo's human exploration: a share of visits chooses by the human policy, and a weightless one isn't counted by
+    // the parent, so the child weights are the children's own.
+    let useHuman = false;
+    let countEdgeVisit = true;
+    const humanEval = node.humanEval;
+    if (humanEval && this.#humanAtRoot()) {
+      const rootPla = this.root.nextPla;
+      const weightless = isRoot ? p.humanSLRootExploreProbWeightless : pla === rootPla ? p.humanSLPlaExploreProbWeightless : p.humanSLOppExploreProbWeightless;
+      const weightful = isRoot ? p.humanSLRootExploreProbWeightful : pla === rootPla ? p.humanSLPlaExploreProbWeightful : p.humanSLOppExploreProbWeightful;
+      if (weightless + weightful > 0) {
+        const r = this.#random();
+        if (r < weightless) {
+          useHuman = true;
+          countEdgeVisit = false;
+        } else if (r < weightless + weightful) useHuman = true;
+      }
+      if (useHuman) {
+        policy = humanEval.policy;
+        policyProbMassVisited = 0;
+        for (const e of node.children) {
+          const pr = policy[posOf(e.moveLoc)]!;
+          if (pr >= 0) policyProbMassVisited += pr;
+        }
+      }
+    }
+    if (!countEdgeVisit) {
+      totalChildWeight = 0;
+      for (const e of node.children) totalChildWeight += e.node.weightSum;
+    }
+    const { fpu, stdevFactor } = this.#fpuValue(node, isRoot, policyProbMassVisited);
+    // KataGo getExploreScalingHuman: the human exploration constant, with no parent-utility-stdev factor.
+    const exploreScaling = useHuman
+      ? (p.humanSLCpuctExploration + p.humanSLCpuctPermanent * Math.sqrt(totalChildWeight)) * Math.sqrt(totalChildWeight + TOTALCHILDWEIGHT_PUCT_OFFSET)
+      : this.#exploreScaling(totalChildWeight, stdevFactor);
     const utilityRadius = p.winLossUtilityFactor + p.staticScoreUtilityFactor + p.dynamicScoreUtilityFactor;
     const avoidMoveUntilByLoc = this.#avoidMoveUntilByLoc[pla];
 
@@ -1497,7 +1614,7 @@ export class Search {
       const c = e.node;
       const pos = posOf(e.moveLoc);
       tried[pos] = 1;
-      let childWeight = this.#childWeight(e);
+      let childWeight = countEdgeVisit ? this.#childWeight(e) : c.weightSum;
       let childUtility: number;
       if (c.visits <= 0 || childWeight <= 0) childUtility = fpu;
       else {
@@ -1514,7 +1631,7 @@ export class Search {
         childWeight += vlWeight;
       }
       let childPolicy = policy[pos]!;
-      if (isRoot && p.wideRootNoise > 0 && childPolicy >= 0) {
+      if (isRoot && countEdgeVisit && p.wideRootNoise > 0 && childPolicy >= 0) {
         const noised = this.#wideRootNoise(childPolicy, childUtility, pla);
         childPolicy = noised.policy;
         childUtility = noised.utility;
@@ -1546,7 +1663,7 @@ export class Search {
       // KataGo getNewExploreSelectionValue: wide root noise applies to the best new move too.
       let newPolicy = bestNewPolicy;
       let newUtility = fpu;
-      if (isRoot && p.wideRootNoise > 0) {
+      if (isRoot && countEdgeVisit && p.wideRootNoise > 0) {
         const noised = this.#wideRootNoise(newPolicy, newUtility, pla);
         newPolicy = noised.policy;
         newUtility = noised.utility;
@@ -1558,8 +1675,8 @@ export class Search {
     // KataGo enableMorePassingHacks: where a pass would end the phase, make sure both a pass and a move other than a pass
     // get tried, by a playout the parent doesn't count. (Whether a pass would end the phase is part of the graph key, so
     // the node's own history answers it for every path to the node.) Not with avoided moves for the player, which a
-    // forced playout could try.
-    let countEdgeVisit = true;
+    // forced playout could try. Such a playout doesn't count toward maxVisits.
+    let countPlayout = true;
     if (totalChildEdgeVisits >= 2 && p.enableMorePassingHacks && node.hist.passWouldEndPhase(pla) && !avoidMoveUntilByLoc) {
       let hasPassMove = false;
       let hasNonPassMove = false;
@@ -1570,9 +1687,11 @@ export class Search {
       if (!hasPassMove && bestLoc !== PASS_LOC && bestLoc !== NULL_LOC) {
         newLoc = PASS_LOC;
         countEdgeVisit = false;
+        countPlayout = false;
       } else if (!hasNonPassMove && bestLoc === PASS_LOC && bestNewLoc !== PASS_LOC && bestNewLoc !== NULL_LOC) {
         newLoc = bestNewLoc;
         countEdgeVisit = false;
+        countPlayout = false;
       }
     }
 
@@ -1586,24 +1705,25 @@ export class Search {
       const forceNonTerminal = newLoc === PASS_LOC && hist.isGameFinished && ((p.conservativePass && isRoot) || friendlyPass);
       const edge = new SearchEdge(this.#allocateOrFindNode(node, hist, newLoc, forceNonTerminal, parentHist === node.hist), newLoc);
       node.children.push(edge);
-      return { edge, countEdgeVisit };
+      return { edge, countEdgeVisit, countPlayout };
     }
     if (!best) throw new Error('no legal move to search');
-    return { edge: best, countEdgeVisit };
+    return { edge: best, countEdgeVisit, countPlayout };
   }
 
   // ---------------------------------------------------------------- playouts
 
   /**
    * KataGo's return up `playoutDescend`: each edge on the path gains a visit and each parent is recomputed, up to the
-   * deepest edge that doesn't count this visit (`enableMorePassingHacks`), if any: from there up nothing changes.
+   * deepest edge that doesn't count this visit (`enableMorePassingHacks`, a weightless human visit), if any: from there
+   * up nothing changes. `countsPlayout`: the playout counts toward `maxVisits`.
    */
-  #backup(nodes: SearchNode[], edges: SearchEdge[], uncountedIdx: number): void {
+  #backup(nodes: SearchNode[], edges: SearchEdge[], uncountedIdx: number, countsPlayout: boolean): void {
     for (let i = edges.length - 1; i > uncountedIdx; i--) {
       edges[i]!.edgeVisits += 1;
       this.#recomputeNodeStats(nodes[i]!);
     }
-    if (uncountedIdx < 0) this.stats.visits += 1;
+    if (countsPlayout) this.stats.visits += 1;
   }
 
   /**
@@ -1625,8 +1745,9 @@ export class Search {
     };
     const pathHistoryHere = (): GameHistory => pathHistory(nodes.length - 1);
     let node = this.root;
-    // The deepest edge on the path that doesn't count this visit, or -1.
+    // The deepest edge on the path that doesn't count this visit, or -1; and whether the playout counts toward maxVisits.
     let uncountedIdx = -1;
+    let countsPlayout = true;
     while (node.state === EVALUATED && !node.terminal) {
       const depth = nodes.length - 1;
       const sel = this.#selectChild(node, node === this.root, depth, pathHistoryHere);
@@ -1634,24 +1755,25 @@ export class Search {
       nodes.push(child);
       edges.push(sel.edge);
       if (exactIdx === depth && child.creator === node && child.histFromCreator) exactIdx = depth + 1;
+      if (!sel.countPlayout) countsPlayout = false;
       if (!sel.countEdgeVisit) uncountedIdx = depth;
       // KataGo maybeCatchUpEdgeVisits: while the parent has counted fewer visits to a child than the child has, a visit
       // just counts one more, without descending.
       else if (sel.edge.edgeVisits < child.visits) {
-        this.#backup(nodes, edges, uncountedIdx);
+        this.#backup(nodes, edges, uncountedIdx, countsPlayout);
         return 'done';
       }
       // KataGo's thread.graphPath: in a cycle (a node already entered on this path, the root aside), the edge counts a
       // visit (if this visit counts there) and the playout ends.
       if (nodes.indexOf(child, 1) < nodes.length - 1) {
-        this.#backup(nodes, edges, uncountedIdx);
+        this.#backup(nodes, edges, uncountedIdx, countsPlayout);
         return 'done';
       }
       node = child;
     }
     if (node.terminal) {
       this.#addTerminalValue(node, pathHistory(nodes.length - 1));
-      this.#backup(nodes, edges, uncountedIdx);
+      this.#backup(nodes, edges, uncountedIdx, countsPlayout);
       this.stats.terminalVisits += 1;
       return 'done';
     }
@@ -1660,22 +1782,32 @@ export class Search {
       return 'collision';
     }
     const key = this.#cacheKey(node);
-    const cached = this.#cache.get(key);
-    if (cached) {
+    const cached = this.#cache.get(key) ?? null;
+    // KataGo needsHumanOutputInTree: the human network evaluates the node too.
+    const h = this.#humanInTree() ? this.#human : null;
+    const humanCached = h ? (h.cache.get(this.#cacheKey(node, h.model)) ?? null) : null;
+    if (cached && (!h || humanCached)) {
       node.eval = cached;
+      node.humanEval = humanCached;
       node.state = EVALUATED;
       this.#addNNOutputAsLeafValue(node);
-      this.#backup(nodes, edges, uncountedIdx);
+      this.#backup(nodes, edges, uncountedIdx, countsPlayout);
       this.stats.cacheHits += 1;
       return 'done';
     }
     node.state = PENDING;
     for (let i = 1; i < nodes.length; i++) nodes[i]!.virtualLosses += 1;
-    const encoded = this.#encode(node);
-    const symmetry = this.#nextSymmetry();
-    const { xSize, ySize } = encoded.input;
-    const spatial = copyWithSymmetry(encoded.input.spatial, this.#model.numInputChannels, ySize, xSize, symmetry, false);
-    return { nodes, edges, uncountedIdx, input: this.#input(this.#model, node, xSize, ySize, spatial, encoded.input.global), symmetry, key, encoded };
+    let main: NetRequest | null = null;
+    if (!cached) {
+      const encoded = this.#encode(node);
+      const symmetry = this.#nextSymmetry();
+      const { xSize, ySize } = encoded.input;
+      const spatial = copyWithSymmetry(encoded.input.spatial, this.#model.numInputChannels, ySize, xSize, symmetry, false);
+      const input = this.#input(this.#model, node, xSize, ySize, spatial, encoded.input.global);
+      main = { input, symmetry, key, encoded, policyOptimism: this.#policyOptimism(node) };
+    }
+    const human = h && !humanCached ? this.#humanRequest(node) : null;
+    return { nodes, edges, uncountedIdx, countsPlayout, main, human, mainEval: cached, humanEval: humanCached };
   }
 
   /**
@@ -1685,42 +1817,57 @@ export class Search {
   async run(options: { maxVisits: number; signal?: AbortSignal; onBatch?: (search: Search) => void }): Promise<void> {
     const tStart = performance.now();
     const nnMsAtStart = this.stats.nnMs;
+    // KataGo counts the root's visits before the search and the playouts since (a weightless visit is a playout that
+    // adds no visit to the root). Before the first playout, both are 0; the root's evaluation is the first playout.
+    const visitsBefore = this.root.visits - this.stats.visits;
+    const visits = (): number => visitsBefore + this.stats.visits;
     await this.#prepareRoot();
-    while (this.root.visits < options.maxVisits && !options.signal?.aborted) {
-      const want = Math.min(this.params.batchSize, options.maxVisits - this.root.visits);
+    while (visits() < options.maxVisits && !options.signal?.aborted) {
+      const want = Math.min(this.params.batchSize, options.maxVisits - visits());
       const batch: Pending[] = [];
       // Stop gathering once a batch's worth of playouts in a row reached leaves already waiting for the network.
       let collisionsInARow = 0;
       // Only counted playouts count toward maxVisits, as in KataGo.
       let countedInBatch = 0;
-      while (batch.length < want && this.root.visits + countedInBatch < options.maxVisits && collisionsInARow < want) {
+      while (batch.length < want && visits() + countedInBatch < options.maxVisits && collisionsInARow < want) {
         const r = this.#descend();
         if (r === 'collision') collisionsInARow++;
         else {
           collisionsInARow = 0;
           if (r !== 'done') {
             batch.push(r);
-            if (r.uncountedIdx < 0) countedInBatch++;
+            if (r.countsPlayout) countedInBatch++;
           }
         }
       }
       // With nothing waiting, a playout can't collide, so an empty batch means every playout was backed up already.
       if (batch.length === 0) continue;
+      // The leaves that need each network, both networks at once.
+      const forMain = batch.filter((b) => b.main);
+      const forHuman = batch.filter((b) => b.human);
       const t0 = performance.now();
-      const outputs = await this.#evaluator.evaluate(batch.map((b) => b.input));
+      const [outputs, humanOutputs] = await Promise.all([
+        forMain.length > 0 ? this.#evaluator.evaluate(forMain.map((b) => b.main!.input)) : [],
+        forHuman.length > 0 ? this.#human!.evaluator.evaluate(forHuman.map((b) => b.human!.input)) : [],
+      ]);
       this.stats.nnMs += performance.now() - t0;
       this.stats.batches += 1;
-      this.stats.nnEvals += batch.length;
-      batch.forEach((b, i) => {
+      this.stats.nnEvals += forMain.length + forHuman.length;
+      forMain.forEach((b, i) => {
+        const r = b.main!;
+        b.mainEval = this.#postProcess(outputs[i]!, r.symmetry, r.encoded, r.policyOptimism);
+        this.#cache.set(r.key, b.mainEval);
+      });
+      forHuman.forEach((b, i) => (b.humanEval = this.#humanResult(humanOutputs[i]!, b.human!)));
+      for (const b of batch) {
         const leaf = b.nodes[b.nodes.length - 1]!;
-        const e = this.#postProcess(outputs[i]!, b.symmetry, b.encoded, this.#policyOptimism(leaf));
-        this.#cache.set(b.key, e);
-        leaf.eval = e;
+        leaf.eval = b.mainEval;
+        leaf.humanEval = b.humanEval;
         leaf.state = EVALUATED;
         for (let k = 1; k < b.nodes.length; k++) b.nodes[k]!.virtualLosses -= 1;
         this.#addNNOutputAsLeafValue(leaf);
-        this.#backup(b.nodes, b.edges, b.uncountedIdx);
-      });
+        this.#backup(b.nodes, b.edges, b.uncountedIdx, b.countsPlayout);
+      }
       options.onBatch?.(this);
     }
     this.stats.cpuMs += performance.now() - tStart - (this.stats.nnMs - nnMsAtStart);
@@ -1773,7 +1920,8 @@ export class Search {
 
   /**
    * KataGo `getPlaySelectionValues` for a node's children, in child order, without the parts not ported (direct policy
-   * moves for a root with no children, territory scoring's pass suppression, the human-style policy).
+   * moves for a root with no children, territory scoring's pass suppression), with the human policy blended in
+   * (`humanSLChosenMoveProp`) where the node has a human evaluation.
    * Returns null where KataGo returns false. `lcb` and `radius` are filled when LCB is used or `alwaysComputeLcb`.
    */
   #playSelectionValues(node: SearchNode, alwaysComputeLcb: boolean, neverUseLcb = false): { values: number[]; lcb: number[]; radius: number[] } | null {
@@ -1889,11 +2037,56 @@ export class Search {
       if (values[i]! < amountToPrune) values[i] = 0;
       else values[i] = Math.max(0, values[i]! - amountToSubtract);
     }
+    if (node.humanEval && this.#humanAtRoot() && p.humanSLChosenMoveProp > 0) this.#blendHumanPolicy(node, node.humanEval.policy, values);
     maxValue = 0;
     for (const v of values) if (v > maxValue) maxValue = v;
     // KataGo's scaleMaxToAtLeast of 1.0, as its analysis and principal variations use.
     if (maxValue < 1) for (let i = 0; i < n; i++) values[i] = values[i]! / maxValue;
     return { values, lcb, radius };
+  }
+
+  /**
+   * KataGo's "average in human policy" in `getPlaySelectionValues`, on `values` (one per child of `node`): the human
+   * policy, each move's weighted by `exp((utility − best utility) / humanSLChosenMovePiklLambda)` for the root player
+   * (KataGo uses the root player's side at every node), renormalized, scaled to the values' sum, and blended in by
+   * `humanSLChosenMoveProp`; with `humanSLChosenMoveIgnorePass`, the pass keeps its share.
+   */
+  #blendHumanPolicy(node: SearchNode, humanPolicy: Float64Array, values: number[]): void {
+    const p = this.params;
+    const children = node.children;
+    const b = node.hist.board;
+    const order = children.map((_, i) => i);
+    const sign = this.root.nextPla === WHITE ? 1 : -1;
+    const shifted = children.map((e) => Math.max(0, humanPolicy[this.#posOf(b, e.moveLoc)]!));
+    const selfUtility = children.map((e) => sign * e.node.utilityAvg);
+    let selfUtilityMax = -1e10;
+    let selfUtilitySum = 0;
+    for (const i of order) {
+      selfUtilityMax = Math.max(selfUtilityMax, selfUtility[i]!);
+      selfUtilitySum += selfUtility[i]!;
+    }
+    selfUtilityMax = Math.max(selfUtilityMax, selfUtilitySum / Math.max(1, children.length));
+    for (const i of order) shifted[i] = shifted[i]! * Math.exp((selfUtility[i]! - selfUtilityMax) / p.humanSLChosenMovePiklLambda);
+    let shiftedSum = 0;
+    for (const i of order) shiftedSum += shifted[i]!;
+    if (shiftedSum <= 0) return;
+    for (const i of order) shifted[i] = shifted[i]! / shiftedSum;
+    let valueSum = 0;
+    let valueNonPassSum = 0;
+    for (let i = 0; i < values.length; i++) {
+      valueSum += values[i]!;
+      if (children[i]!.moveLoc !== PASS_LOC) valueNonPassSum += values[i]!;
+    }
+    if (p.humanSLChosenMoveIgnorePass) {
+      let shiftedNonPassSum = 0;
+      for (const i of order) if (children[i]!.moveLoc !== PASS_LOC) shiftedNonPassSum += shifted[i]!;
+      if (shiftedNonPassSum > 0) {
+        for (const i of order) {
+          shifted[i] = children[i]!.moveLoc !== PASS_LOC ? ((shifted[i]! / shiftedNonPassSum) * valueNonPassSum) / valueSum : (valueSum - valueNonPassSum) / valueSum;
+        }
+      }
+    }
+    for (let i = 0; i < values.length; i++) values[i] = values[i]! + p.humanSLChosenMoveProp * (valueSum * shifted[i]! - values[i]!);
   }
 
   /**

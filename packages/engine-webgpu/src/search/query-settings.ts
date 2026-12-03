@@ -75,17 +75,26 @@ const UNPORTED_KEYS = new Set([
   'avoidRepeatedPatternUtility', 'nnPolicyTemperature', 'antiMirror', 'ignoreAllHistory', 'subtreeValueBiasFreeProp',
   'useEvalCache', 'evalCacheMinVisits', 'nodeTableShardsPowerOfTwo', 'treeReuseCarryOverTimeFactor',
   'overallocateTimeFactor', 'midgameTimeFactor', 'midgameTurnPeakTime', 'endgameTurnTimeDecay', 'obviousMovesTimeFactor',
-  'obviousMovesPolicyEntropyTolerance', 'obviousMovesPolicySurpriseTolerance', 'futileVisitsThreshold',
-  'humanSLCpuctExploration', 'humanSLCpuctPermanent', 'humanSLRootExploreProbWeightless',
-  'humanSLRootExploreProbWeightful', 'humanSLPlaExploreProbWeightless', 'humanSLPlaExploreProbWeightful',
-  'humanSLOppExploreProbWeightless', 'humanSLOppExploreProbWeightful', 'humanSLChosenMoveProp',
-  'humanSLChosenMoveIgnorePass', 'humanSLChosenMovePiklLambda', 'numBots',
+  'obviousMovesPolicyEntropyTolerance', 'obviousMovesPolicySurpriseTolerance', 'futileVisitsThreshold', 'numBots',
 ]);
 
 // KataGo Global::tryStringToDouble and tryStringToInt read with `istream >>` after trimming; these accept what that
 // reads in full.
 const DOUBLE_RE = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 const INT_RE = /^[+-]?\d+$/;
+
+/**
+ * A double as C++'s `ostream << x` writes it with its default precision (printf's `%g`, 6 significant digits): KataGo's
+ * `Global::doubleToString`, which its range messages use (`1e+09`, `1e-08`, `0.0001`, `100000`).
+ */
+export function cppDefaultDouble(x: number): string {
+  if (x === 0) return '0';
+  const [mantissa, exponent] = x.toExponential(5).split('e') as [string, string];
+  const exp = Number(exponent);
+  const strip = (t: string): string => (t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t);
+  if (exp < -4 || exp >= 6) return `${strip(mantissa)}e${exp < 0 ? '-' : '+'}${String(Math.abs(exp)).padStart(2, '0')}`;
+  return strip(x.toPrecision(6));
+}
 
 /** KataGo `ConfigParser`'s value reading, for the keys of a config held as text. */
 export class Config {
@@ -118,7 +127,7 @@ export class Config {
     const value = this.#string(key);
     if (!DOUBLE_RE.test(value.trim())) throw new ConfigValueError(`Could not parse '${value}' as double for key '${key}'`);
     const x = Number(value.trim());
-    if (x < min || x > max) throw new ConfigValueError(`Key '${key}' must be in the range ${min} to ${max}`);
+    if (x < min || x > max) throw new ConfigValueError(`Key '${key}' must be in the range ${cppDefaultDouble(min)} to ${cppDefaultDouble(max)}`);
     return x;
   }
   getInt(key: string, min: number, max: number, what = 'int'): number {
@@ -150,10 +159,17 @@ export interface ConfigSearchSettings {
  *
  * The analysis engine handles `overrideSettings` by loading the parameters again from its config with the overrides
  * applied: pass the engine's config with the query's overrides set.
+ *
+ * `hasHumanModel`: there is a second, human network (native's `-human-model`). Without one, the human search settings
+ * (`humanSL*` but the profile, which the main network may use) are refused, as KataGo refuses them.
  * @throws ConfigValueError for a value KataGo would refuse; UnsupportedSettingError for keys whose search features
  *   aren't ported.
  */
-export function searchParamsFromConfig(config: Readonly<Record<string, string>>, base: Partial<SearchParams> = {}): ConfigSearchSettings {
+export function searchParamsFromConfig(
+  config: Readonly<Record<string, string>>,
+  base: Partial<SearchParams> = {},
+  options: { hasHumanModel?: boolean } = {},
+): ConfigSearchSettings {
   const cfg = new Config(new Map(Object.entries(config)));
   const unsupported = Object.keys(config).filter((k) => UNPORTED_KEYS.has(k));
   if (unsupported.length > 0) throw new UnsupportedSettingError(unsupported);
@@ -233,6 +249,26 @@ export function searchParamsFromConfig(config: Readonly<Record<string, string>>,
     if (e instanceof HumanProfileError) throw new ConfigValueError(e.message);
     throw e;
   }
+  // KataGo's human search settings, in its order, each refused without a human network.
+  const human = (key: string): boolean => {
+    if (!cfg.contains(key)) return false;
+    if (!options.hasHumanModel) {
+      throw new ConfigValueError(`Provided parameter ${key} but no human model was specified (e.g -human-model b18c384nbt-humanv0.bin.gz)`);
+    }
+    return true;
+  };
+  const humanDbl = (key: string, min: number, max: number, def: number): number => (human(key) ? cfg.getDouble(key, min, max) : def);
+  p.humanSLCpuctExploration = humanDbl('humanSLCpuctExploration', 0.0, 1000.0, 1.0);
+  p.humanSLCpuctPermanent = humanDbl('humanSLCpuctPermanent', 0.0, 1000.0, 0.0);
+  p.humanSLRootExploreProbWeightless = humanDbl('humanSLRootExploreProbWeightless', 0.0, 1.0, 0.0);
+  p.humanSLRootExploreProbWeightful = humanDbl('humanSLRootExploreProbWeightful', 0.0, 1.0, 0.0);
+  p.humanSLPlaExploreProbWeightless = humanDbl('humanSLPlaExploreProbWeightless', 0.0, 1.0, 0.0);
+  p.humanSLPlaExploreProbWeightful = humanDbl('humanSLPlaExploreProbWeightful', 0.0, 1.0, 0.0);
+  p.humanSLOppExploreProbWeightless = humanDbl('humanSLOppExploreProbWeightless', 0.0, 1.0, 0.0);
+  p.humanSLOppExploreProbWeightful = humanDbl('humanSLOppExploreProbWeightful', 0.0, 1.0, 0.0);
+  p.humanSLChosenMoveProp = humanDbl('humanSLChosenMoveProp', 0.0, 1.0, 0.0);
+  p.humanSLChosenMoveIgnorePass = human('humanSLChosenMoveIgnorePass') ? cfg.getBool('humanSLChosenMoveIgnorePass') : false;
+  p.humanSLChosenMovePiklLambda = humanDbl('humanSLChosenMovePiklLambda', 0.0, 1000000000.0, 1000000000.0);
 
   out.unusedKeys = Object.keys(config).filter((k) => !cfg.used.has(k));
   return out;

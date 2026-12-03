@@ -10,7 +10,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHandMadeEncoder } from './gpu/hand-made-encoder.js';
-import { AnalysisConfigError, KataGoAnalysisLines, forward, loadModel, loadPositionHashes } from '../dist/index.js';
+import {
+  AnalysisConfigError, ConfigValueError, KataGoAnalysisLines, PASS_LOC, Search, analysisHistory, forward, loadModel, loadPositionHashes,
+  parseRules, searchParamsFromConfig,
+} from '../dist/index.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const B6 = here('./fixtures/g170-b6c96-s175395328-d26788732.bin.gz');
@@ -158,6 +161,101 @@ test('queries that arrive together share the human network\'s batches', async ()
   assert.ok(human.calls < 8, `${human.calls} calls for 8 profiles`);
 });
 
+test('the human search settings: KataGo\'s ranges, and refused without a human network', () => {
+  const refused = (key) => (e) => e instanceof ConfigValueError && e.message === `Provided parameter ${key} but no human model was specified (e.g -human-model b18c384nbt-humanv0.bin.gz)`;
+  assert.throws(() => searchParamsFromConfig({ humanSLChosenMoveProp: '1' }), refused('humanSLChosenMoveProp'));
+  // The first in KataGo's order.
+  assert.throws(() => searchParamsFromConfig({ humanSLChosenMoveProp: '1', humanSLCpuctPermanent: '1' }), refused('humanSLCpuctPermanent'));
+  // The profile alone is read whatever the networks, as the human network may be the main one.
+  assert.equal(searchParamsFromConfig({ humanSLProfile: 'rank_5k' }).params.humanSLProfile.name, 'rank_5k');
+  const human = { hasHumanModel: true };
+  const { params, unusedKeys } = searchParamsFromConfig(
+    {
+      humanSLCpuctExploration: '0.5', humanSLCpuctPermanent: '2', humanSLRootExploreProbWeightless: '0.1', humanSLRootExploreProbWeightful: '0.2',
+      humanSLPlaExploreProbWeightless: '0.3', humanSLPlaExploreProbWeightful: '0.4', humanSLOppExploreProbWeightless: '0.5',
+      humanSLOppExploreProbWeightful: '0.6', humanSLChosenMoveProp: '0.7', humanSLChosenMoveIgnorePass: 'true', humanSLChosenMovePiklLambda: '0.06',
+    },
+    {},
+    human,
+  );
+  assert.deepEqual(unusedKeys, []);
+  assert.deepEqual(
+    [params.humanSLCpuctExploration, params.humanSLCpuctPermanent, params.humanSLRootExploreProbWeightless, params.humanSLRootExploreProbWeightful,
+      params.humanSLPlaExploreProbWeightless, params.humanSLPlaExploreProbWeightful, params.humanSLOppExploreProbWeightless,
+      params.humanSLOppExploreProbWeightful, params.humanSLChosenMoveProp, params.humanSLChosenMoveIgnorePass, params.humanSLChosenMovePiklLambda],
+    [0.5, 2, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, true, 0.06],
+  );
+  const defaults = searchParamsFromConfig({}, {}, human).params;
+  assert.deepEqual([defaults.humanSLCpuctExploration, defaults.humanSLChosenMovePiklLambda, defaults.humanSLChosenMoveIgnorePass], [1, 1e9, false]);
+  const range = (config, message) => assert.throws(() => searchParamsFromConfig(config, {}, human), (e) => e instanceof ConfigValueError && e.message === message);
+  range({ humanSLCpuctExploration: '1001' }, "Key 'humanSLCpuctExploration' must be in the range 0 to 1000");
+  range({ humanSLOppExploreProbWeightful: '1.5' }, "Key 'humanSLOppExploreProbWeightful' must be in the range 0 to 1");
+  range({ humanSLChosenMovePiklLambda: '2e9' }, "Key 'humanSLChosenMovePiklLambda' must be in the range 0 to 1e+09");
+  assert.throws(() => searchParamsFromConfig({ humanSLChosenMoveIgnorePass: 'yes' }, {}, human), ConfigValueError);
+});
+
+test('the analysis engine refuses the human search settings without a human network, with native\'s message', async () => {
+  const out = await session(
+    new KataGoAnalysisLines({ model: b6, modelName: 'b6', net: referenceNet(b6), config: CONFIG }),
+    [query('setting', profile('rank_5k', { humanSLChosenMoveProp: 1 }))],
+    answered(['setting']),
+  );
+  assert.deepEqual(out, [{
+    id: 'setting', field: 'overrideSettings',
+    error: 'Could not set settings: Provided parameter humanSLChosenMoveProp but no human model was specified (e.g -human-model b18c384nbt-humanv0.bin.gz)',
+  }]);
+  assert.throws(
+    () => new KataGoAnalysisLines({ model: b6, modelName: 'b6', net: referenceNet(b6), config: { ...CONFIG, humanSLCpuctPermanent: '1' } }),
+    (e) => e instanceof AnalysisConfigError && /^Provided parameter humanSLCpuctPermanent but no human model/.test(e.message),
+  );
+});
+
+// A search on b6 with the hand-made human network beside it.
+const searchWith = async (settings, maxVisits, human = referenceNet(handMade)) => {
+  const hist = analysisHistory({ xSize: 9, ySize: 9, rules: parseRules('tromp-taylor'), komi: 7.5, moves: [] });
+  const { params } = searchParamsFromConfig({ wideRootNoise: '0', humanSLProfile: 'rank_5k', ...settings }, { symmetry: 0, batchSize: 4, seed: 7 }, { hasHumanModel: true });
+  const search = new Search(b6, referenceNet(b6), hist, params, new Map(), { model: handMade, evaluator: human, cache: new Map() });
+  await search.run({ maxVisits });
+  return { search, human };
+};
+
+test('weightless visits: playouts that count toward maxVisits but add nothing to the root', async () => {
+  // All weightless at the root: after its own evaluation, the root gains no visits.
+  const all = (await searchWith({ humanSLRootExploreProbWeightless: '1' }, 40)).search;
+  assert.equal(all.root.visits, 1);
+  assert.equal(all.stats.visits, 40);
+  assert.ok(all.root.children.every((e) => e.edgeVisits === 0) && all.root.children.some((e) => e.node.visits > 0));
+  // Half of them: the root's visits are about half of the playouts after its first (binomial, 99 draws of 1/2: mean
+  // 49.5, standard deviation 5; this allows 4.4 of them).
+  const half = (await searchWith({ humanSLRootExploreProbWeightless: '0.5' }, 100)).search;
+  assert.equal(half.stats.visits, 100);
+  assert.ok(Math.abs(half.root.visits - 1 - 49.5) <= 22, `${half.root.visits} root visits`);
+});
+
+test('below the root, the human network evaluates the nodes it explores from, and not otherwise', async () => {
+  const atRoot = await searchWith({ humanSLRootExploreProbWeightful: '1' }, 12);
+  assert.equal(atRoot.human.evaluated, 1);
+  const inTree = await searchWith({ humanSLPlaExploreProbWeightful: '1' }, 12);
+  assert.ok(inTree.human.evaluated > 8, `${inTree.human.evaluated} human evaluations`);
+  assert.ok(inTree.search.root.children.some((e) => e.node.humanEval !== null));
+});
+
+test('the chosen move blend: at 1, the play selection values follow the human policy', async () => {
+  // Without symmetry pruning, so every move is a child of its own.
+  const { search } = await searchWith({ humanSLChosenMoveProp: '1', rootSymmetryPruning: 'false' }, 20);
+  const a = search.analysis();
+  const human = search.rootHumanPolicy();
+  const b = search.root.hist.board;
+  const prior = (loc) => Math.max(0, human[loc === PASS_LOC ? 81 : b.y(loc) * 9 + b.x(loc)]);
+  const psvSum = a.moveInfos.reduce((t, m) => t + m.playSelectionValue, 0);
+  const priorSum = a.moveInfos.reduce((t, m) => t + prior(m.loc), 0);
+  for (const m of a.moveInfos) assert.ok(Math.abs(m.playSelectionValue / psvSum - prior(m.loc) / priorSum) < 1e-9, `move ${m.loc}: ${m.playSelectionValue / psvSum} vs ${prior(m.loc) / priorSum} (${m.playSelectionValue}, ${m.isSymmetryOf}, ${a.moveInfos.length} moves)`);
+  // Without it, the values follow the visits.
+  const plain = (await searchWith({ rootSymmetryPruning: 'false' }, 20)).search.analysis();
+  const plainSum = plain.moveInfos.reduce((t, m) => t + m.playSelectionValue, 0);
+  assert.ok(plain.moveInfos.some((m) => Math.abs(m.playSelectionValue / plainSum - prior(m.loc) / priorSum) > 0.01));
+});
+
 // The human network against native KataGo's analyses.
 const humanModelPath = process.env.STONEMIND_HUMAN_MODEL ?? '';
 if (!humanModelPath || !existsSync(humanModelPath)) {
@@ -200,10 +298,8 @@ if (!humanModelPath || !existsSync(humanModelPath)) {
       assert.ok(Math.abs(got - want) <= tol, `${where}: ${got} vs native ${want}`);
     }
   };
-  // The human search settings are step 5's (they're refused until then).
-  const forStep5 = (q) => Object.keys(q.extra?.overrideSettings ?? {}).some((k) => k.startsWith('humanSL') && k !== 'humanSLProfile');
   for (const q of golden.queries) {
-    test(`human network, ${q.nets}: ${q.id} matches native KataGo`, { skip: forStep5(q) && 'the human search settings come in step 5' }, async () => {
+    test(`human network, ${q.nets}: ${q.id} matches native KataGo`, async () => {
       const id = q.id;
       const lines = await session(
         engineFor(q.nets),

@@ -146,6 +146,16 @@ message ("Provided parameter … but no human model was specified"). Nothing of 
 
 **Tests:** step 1's goldens for each setting, gated; node tests of the settings' parsing and ranges.
 
+**Built (2026-12-02):** all eleven settings, read with KataGo's ranges and refused without a human network with native's
+message; human exploration in the child selection (the human policy, its own exploration constants, weightless visits
+that count toward `maxVisits` but add nothing to the parent, as KataGo counts `numPlayouts`); the human network
+evaluating every node, in the same batches as the main network, when the search explores by it below the root; and the
+human policy blended into the play selection values. Range messages now write doubles as KataGo does (`1e-08`, not
+`1e-8`), for every setting. On the reference pass, the engine matches native's analyses for all 48 of step 1's queries
+(gated, about 49 minutes). CI checks the parsing, ranges and refusals, weightless counting (against the binomial spread
+for a probability of one half), where the human network evaluates, and the blend at `humanSLChosenMoveProp` 1, in about
+30 seconds; a deliberate break, counting weightless visits as ordinary ones, was caught.
+
 ## Step 6: The human network's speed, against native
 
 **Builds**, **Decided (2026-12-02):** measured after step 5, before the app's steps, so that Play's and the ontology's
