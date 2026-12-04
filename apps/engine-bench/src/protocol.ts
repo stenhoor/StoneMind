@@ -334,7 +334,8 @@ async function runCheck(): Promise<void> {
     const model = await loadModel(new Uint8Array(await file.arrayBuffer()));
     const device = await requestEngineDevice();
     const threads = Number(config['numAnalysisThreads'] ?? 1) * Number(config['numSearchThreadsPerAnalysisThread'] ?? config['numSearchThreads'] ?? 1);
-    const net = await GpuNetwork.create(device, model, { maxBatch: Math.max(1, Math.min(64, threads)) });
+    // fp32, as this check has always run: it compares the engine's numbers with native's closely.
+    const net = await GpuNetwork.create(device, model, { maxBatch: Math.max(1, Math.min(64, threads)), precision: 'f32' });
     const info = device.adapterInfo;
     report['adapter'] = { vendor: info.vendor, architecture: info.architecture, device: info.device, description: info.description };
     browser = await createAnalysisEngine({ model, modelName: file.name, net, config });

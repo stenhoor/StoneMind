@@ -55,7 +55,7 @@ export interface AnalysisEngineOptions {
   modelName: string;
   /** The network: the WebGPU network, or the reference forward pass. It must take boards up to 19×19. */
   net: NetEvaluator;
-  /** Whether the network computes in 16-bit floats, which `query_models` reports. */
+  /** Whether the network stores in 16-bit floats, which `query_models` reports. Default: the network's own `precision`. */
   usingFP16?: boolean;
   /**
    * A second network, KataGo's human network (native's `-human-model`): with a profile (`humanSLProfile`), it evaluates
@@ -291,7 +291,7 @@ export class KataGoAnalysisLines implements LineTransport {
     this.#model = options.model;
     this.#modelName = options.modelName;
     this.#maxBatch = options.net.maxBatch;
-    this.#usingFP16 = options.usingFP16 ?? false;
+    this.#usingFP16 = options.usingFP16 ?? options.net.precision === 'f16';
     this.#evaluator = new SharedEvaluator(options.net);
     this.#human = options.human ? { options: options.human, evaluator: new SharedEvaluator(options.human.net), cache: new Map() } : null;
     const config: Record<string, string> = { ...options.config };
@@ -570,7 +570,7 @@ export class KataGoAnalysisLines implements LineTransport {
           maxBatchSize: human.net.maxBatch,
           usesHumanSLProfile: requiresHumanProfile(human.model),
           version: human.model.modelVersion,
-          usingFP16: human.usingFP16 ? 'true' : 'false',
+          usingFP16: (human.usingFP16 ?? human.net.precision === 'f16') ? 'true' : 'false',
         });
       }
       this.#write({ ...input, models });

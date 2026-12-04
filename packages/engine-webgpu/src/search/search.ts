@@ -66,6 +66,8 @@ export interface NetEvaluator {
   readonly maxBatch: number;
   /** How many `evaluate` calls it runs at once (default 1). The WebGPU network allows 2 by default. */
   readonly maxInFlight?: number;
+  /** The storage precision it computes in, where it has one (the WebGPU network). */
+  readonly precision?: 'f32' | 'f16';
   evaluate(inputs: readonly NetInput[]): Promise<RawOutputs[]>;
 }
 

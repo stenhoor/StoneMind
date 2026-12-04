@@ -173,6 +173,11 @@ for (const name of BROWSERS) {
           assert.deepEqual(results, [16]);
           const version = await page.evaluate(() => window.host.engine('browser').action({ action: 'query_version' }));
           assert.match(version.version, /^1\.\d+/);
+          // The app's engine stores in 16-bit floats wherever the GPU can (the engine's fastest path, and native
+          // KataGo's own default), and says so as KataGo does.
+          const models = await page.evaluate(() => window.host.engine('browser').action({ action: 'query_models' }));
+          const hasF16 = await page.evaluate(async () => (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })).features.has('shader-f16'));
+          assert.equal(models.models[0].usingFP16, String(hasF16), `${name}: fp16 storage where the GPU has shader-f16 (${hasF16})`);
           // A game in Play against it (Milestone 3, step 2), here so the engine is started once: Black at E5, and the
           // engine's reply, with nothing searched at 1 visit, is the network's choice.
           await page.locator('#bar-apps').getByRole('button', { name: 'Play' }).click();

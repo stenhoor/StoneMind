@@ -253,7 +253,7 @@ async function checkMetaEncoder(engine, model, cases) {
   const result = { ok: true, encoderChangesOutputs: maxAbsDiff(want[0].policy, plain.policy) > 0.01, variants: [] };
   if (!result.encoderChangesOutputs) result.ok = false;
   for (const variant of [{ winograd: true, fuse: true }, { winograd: true, fuse: true, scale8: true }]) {
-    const net = await GpuNetwork.create(engine, withEncoder, { ...variant, maxBatch: inputs.length });
+    const net = await GpuNetwork.create(engine, withEncoder, { precision: 'f32', ...variant, maxBatch: inputs.length });
     currentNet = net;
     const raw = await net.evaluate(inputs);
     net.destroy();
@@ -394,7 +394,9 @@ let currentNet = null;
 async function checkVariant({ engine, model, cases, golden, variant, bench, batches, runs, tune, profileBatches }) {
   const report = { variant };
   step('  building the network');
-  const net = await GpuNetwork.create(engine, model, { ...variant, maxBatch: Math.max(cases.length, bench ? Math.max(...batches) : 1) });
+  // A variant that names no precision is an fp32 one, held to the strict goldens (the engine's own default is fp16
+  // where the device has it).
+  const net = await GpuNetwork.create(engine, model, { precision: 'f32', ...variant, maxBatch: Math.max(cases.length, bench ? Math.max(...batches) : 1) });
   currentNet = net;
   // ?fail=<text>: make matching variants fail here, to test that the page records the failure and carries on.
   if (params.get('fail') && JSON.stringify(variant).includes(params.get('fail'))) throw new Error('forced failure (?fail=)');
@@ -638,7 +640,7 @@ export async function runAnalysisBench({ plan: planName, profile = null, humanAl
     if (human) nets.push(human.net);
     report.model = main.name;
     if (human) report.humanModel = human.name;
-    report.variant = { options: variant, gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
+    report.variant = { options: variant, precision: main.net.precision, gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
     const lines = new KataGoAnalysisLines({
       model: main.model, modelName: main.name, net: main.net, config: plan.config,
       ...(human ? { human: { model: human.model, modelName: human.name, net: human.net } } : {}),

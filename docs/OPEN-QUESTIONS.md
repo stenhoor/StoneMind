@@ -1323,3 +1323,28 @@ Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step
   the likelihoods are the human network's alone.
 
 Interim: `packages/evidence-engine/src/rank-likelihood.ts`.
+
+## 70. The browser engine's storage precision: fp16 where the GPU has it (packages/engine-webgpu, apps/web)
+
+Spike 0001's design called for fp16 storage where the adapter has `shader-f16`, and the spike's speed work was done and
+measured on it. But `GpuNetwork`'s `precision` stayed `'f32'` by default, and the app's engine host builds its
+networks with the defaults, so the app ran fp32 from its first commit (2026-11-28) and never used the fp16 kernels or
+matrix hardware. Found on 2026-12-04 (`docs/spikes/results/2026-12-small-batch-baseline.md`); no document records a
+choice of fp32. The owner said on 2026-12-04 to fix it.
+- **`GpuNetwork`'s default precision is `'f16'` where the device has `shader-f16`, and `'f32'` elsewhere.** A caller
+  that names nothing gets the fastest path measured for the device. Native KataGo's GPU backends use fp16 by default
+  too.
+- **Results change within KataGo's own fp16 limits**, which the GPU check tests for every fp16 variant. A search can
+  rank two close moves the other way round, as native's fp16 and fp32 can.
+- **The engine reports it as KataGo does:** `query_models`' `usingFP16` is the network's own precision, unless the
+  caller says otherwise. The reference forward pass has no precision and reports `false`.
+- **The app's engine is pinned by a test:** the web e2e starts the real engine and expects `usingFP16` to be true
+  exactly where the GPU has `shader-f16`.
+- **What stays fp32 by name:** the GPU check's variants that name no precision (they are held to the strict goldens),
+  and the protocol check page in `apps/engine-bench`, which compares the engine's numbers with native's closely and
+  has always run fp32.
+- **The other options the spike tuned were checked against the app's:** the GEMM kernel, the Winograd transforms, the
+  batch norm kernel, fusing, scale8, matrix hardware and calls in flight are all `GpuNetwork` defaults already, so the
+  app had them. Precision was the only one left behind, and matrix hardware depends on it.
+
+Interim: `packages/engine-webgpu/src/gpu/network.ts` (`GpuNetwork.create`), `apps/web/src/engines/host-worker.ts`.

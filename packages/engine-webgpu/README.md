@@ -144,7 +144,8 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   - Fusion: where a batch norm and activation feed only a 3×3 convolution, the Winograd input transform applies them
     as it reads, so the normalised tensor is never written out.
   - Options `winograd: false` and `fuse: false` turn these off.
-  - **fp16 storage** (`precision: 'f16'`, needs the device feature `shader-f16`): activations, Winograd tensors and
+  - **fp16 storage** (`precision: 'f16'`, **the default where the device has `shader-f16`**, as native KataGo's GPU
+    backends default to fp16; `'f32'` elsewhere, or when asked for): activations, Winograd tensors and
     convolution weights are stored as f16; every kernel converts to f32 on load and computes in f32. It applies
     KataGo's **scale8** transform first (`src/model/scale8.ts`, ported from `ModelDesc::applyScale8ToReduceActivations`):
     activations run at 1/8 scale with `mish_scale8`, and raw outputs are multiplied back by 8 on readback, so results

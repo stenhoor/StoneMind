@@ -25,8 +25,9 @@ export interface GpuNetworkOptions {
   /** With Winograd, apply a preceding batch norm and activation inside the input transform (default true). */
   fuse?: boolean;
   /**
-   * Storage precision of activations and convolution weights (default 'f32'). 'f16' needs the device feature
-   * `shader-f16`; arithmetic stays f32 either way.
+   * Storage precision of activations and convolution weights. Default: 'f16' where the device has the feature
+   * `shader-f16` (as native KataGo's GPU backends use fp16 by default; results are within KataGo's own fp16 limits,
+   * which the GPU check tests), otherwise 'f32'. 'f16' needs `shader-f16`; arithmetic stays f32 either way.
    */
   precision?: 'f32' | 'f16';
   /**
@@ -275,6 +276,10 @@ export class GpuNetwork {
   #gemm: 'v1' | 'v2' | 'v3' = 'v2';
   #gemmConfig: GemmConfig = GEMM_DEFAULT;
   #gemmV3Config: GemmV3Config = GEMM_V3_DEFAULT;
+  /** The storage precision the plan uses (the option `precision`, or the device's default). */
+  get precision(): Elem {
+    return this.#elem;
+  }
   /** The matrix-multiply kernel the plan uses for the Winograd GEMMs and 1×1 convolutions. */
   get gemm(): 'v1' | 'v2' | 'v3' {
     return this.#gemm;
@@ -369,7 +374,7 @@ export class GpuNetwork {
     const net = new GpuNetwork(engine.device, model, options.xSize ?? 19, options.ySize ?? 19, options.maxBatch ?? 1, maxInFlight);
     net.#winograd = options.winograd ?? true;
     net.#timestamps = engine.features.has('timestamp-query');
-    net.#elem = options.precision ?? 'f32';
+    net.#elem = options.precision ?? (engine.features.has('shader-f16') ? 'f16' : 'f32');
     net.#gemm = options.gemm ?? defaultGemm(engine.adapterInfo.vendor);
     net.#gemmConfig = options.gemmConfig ?? defaultGemmConfig(engine.adapterInfo.vendor, net.#elem);
     net.#gemmV3Config = options.gemmV3Config ?? GEMM_V3_DEFAULT;
