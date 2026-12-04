@@ -1,0 +1,2588 @@
+{
+  "kind": "gemm",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "features": [
+    "shader-f16",
+    "subgroups",
+    "timestamp-query"
+  ],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "date": "2026-12-04T21:02:58.549Z",
+  "batches": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "repeat": 30,
+  "runs": 7,
+  "elem": "f16",
+  "timing": "gpu timestamps, passes submitted back to back after a warm-up (timing.js)",
+  "maxComputeWorkgroupStorageSize": 49152,
+  "mmaLadder": false,
+  "smallShapes": true,
+  "ladder": false,
+  "subgroupMatrixConfigs": [],
+  "reverse": false,
+  "warmUpMs": 2000,
+  "rows": [
+    {
+      "batch": 1,
+      "shape": "wino 192→192",
+      "M": 192,
+      "K": 192,
+      "N": 25,
+      "Z": 36,
+      "perNetwork": 62,
+      "gflop": 0.066,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.147,
+          "tflops": 0.45,
+          "passMedianMsPerDispatch": 0.1464,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1127,
+          "tflops": 0.59,
+          "passMedianMsPerDispatch": 0.1136,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0808,
+          "tflops": 0.82,
+          "passMedianMsPerDispatch": 0.0808,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0808,
+          "tflops": 0.82,
+          "passMedianMsPerDispatch": 0.0808,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0774,
+          "tflops": 0.86,
+          "passMedianMsPerDispatch": 0.0765,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0755,
+          "tflops": 0.88,
+          "passMedianMsPerDispatch": 0.0743,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0936,
+          "tflops": 0.71,
+          "passMedianMsPerDispatch": 0.0939,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.079,
+          "tflops": 0.84,
+          "passMedianMsPerDispatch": 0.0786,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0761,
+          "tflops": 0.87,
+          "passMedianMsPerDispatch": 0.0765,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1502,
+          "matchesReference": true
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "shape": "1x1 384→192",
+      "M": 192,
+      "K": 384,
+      "N": 361,
+      "Z": 1,
+      "perNetwork": 18,
+      "gflop": 0.053,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0736,
+          "tflops": 0.72,
+          "passMedianMsPerDispatch": 0.0699,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0502,
+          "tflops": 1.06,
+          "passMedianMsPerDispatch": 0.0502,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0409,
+          "tflops": 1.3,
+          "passMedianMsPerDispatch": 0.0415,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0371,
+          "tflops": 1.43,
+          "passMedianMsPerDispatch": 0.0371,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0437,
+          "tflops": 1.22,
+          "passMedianMsPerDispatch": 0.0437,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0428,
+          "tflops": 1.25,
+          "passMedianMsPerDispatch": 0.0437,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0434,
+          "tflops": 1.23,
+          "passMedianMsPerDispatch": 0.0437,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.0512,
+          "tflops": 1.04,
+          "passMedianMsPerDispatch": 0.0502,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0499,
+          "tflops": 1.07,
+          "passMedianMsPerDispatch": 0.0502,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1843,
+          "matchesReference": true
+        }
+      ]
+    },
+    {
+      "batch": 1,
+      "shape": "1x1 192→384",
+      "M": 384,
+      "K": 192,
+      "N": 361,
+      "Z": 1,
+      "perNetwork": 18,
+      "gflop": 0.053,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0415,
+          "tflops": 1.28,
+          "passMedianMsPerDispatch": 0.0415,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0325,
+          "tflops": 1.64,
+          "passMedianMsPerDispatch": 0.0328,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0281,
+          "tflops": 1.9,
+          "passMedianMsPerDispatch": 0.0284,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0272,
+          "tflops": 1.96,
+          "passMedianMsPerDispatch": 0.0262,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0331,
+          "tflops": 1.61,
+          "passMedianMsPerDispatch": 0.0328,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0421,
+          "tflops": 1.26,
+          "passMedianMsPerDispatch": 0.0415,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0374,
+          "tflops": 1.42,
+          "passMedianMsPerDispatch": 0.0371,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.0399,
+          "tflops": 1.33,
+          "passMedianMsPerDispatch": 0.0393,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0365,
+          "tflops": 1.46,
+          "passMedianMsPerDispatch": 0.0371,
+          "maxAbsDiffFromV2": 0,
+          "worstReferenceRatio": 0.1835,
+          "matchesReference": true
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "shape": "wino 192→192",
+      "M": 192,
+      "K": 192,
+      "N": 50,
+      "Z": 36,
+      "perNetwork": 62,
+      "gflop": 0.133,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.1654,
+          "tflops": 0.8,
+          "passMedianMsPerDispatch": 0.166
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.167,
+          "tflops": 0.79,
+          "passMedianMsPerDispatch": 0.1638,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1158,
+          "tflops": 1.15,
+          "passMedianMsPerDispatch": 0.1136,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1198,
+          "tflops": 1.11,
+          "passMedianMsPerDispatch": 0.1201,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1382,
+          "tflops": 0.96,
+          "passMedianMsPerDispatch": 0.1376,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2231,
+          "tflops": 0.59,
+          "passMedianMsPerDispatch": 0.225,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.1127,
+          "tflops": 1.18,
+          "passMedianMsPerDispatch": 0.1136,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.1457,
+          "tflops": 0.91,
+          "passMedianMsPerDispatch": 0.1442,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1367,
+          "tflops": 0.97,
+          "passMedianMsPerDispatch": 0.1376,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "shape": "1x1 384→192",
+      "M": 192,
+      "K": 384,
+      "N": 361,
+      "Z": 2,
+      "perNetwork": 18,
+      "gflop": 0.106,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0805,
+          "tflops": 1.32,
+          "passMedianMsPerDispatch": 0.0808
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0587,
+          "tflops": 1.81,
+          "passMedianMsPerDispatch": 0.059,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0509,
+          "tflops": 2.09,
+          "passMedianMsPerDispatch": 0.0502,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0524,
+          "tflops": 2.03,
+          "passMedianMsPerDispatch": 0.0524,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0577,
+          "tflops": 1.84,
+          "passMedianMsPerDispatch": 0.0568,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0612,
+          "tflops": 1.74,
+          "passMedianMsPerDispatch": 0.0612,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0568,
+          "tflops": 1.87,
+          "passMedianMsPerDispatch": 0.0568,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.0671,
+          "tflops": 1.59,
+          "passMedianMsPerDispatch": 0.0677,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0652,
+          "tflops": 1.63,
+          "passMedianMsPerDispatch": 0.0655,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "shape": "1x1 192→384",
+      "M": 384,
+      "K": 192,
+      "N": 361,
+      "Z": 2,
+      "perNetwork": 18,
+      "gflop": 0.106,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0559,
+          "tflops": 1.91,
+          "passMedianMsPerDispatch": 0.0568
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0487,
+          "tflops": 2.19,
+          "passMedianMsPerDispatch": 0.0481,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0627,
+          "tflops": 1.7,
+          "passMedianMsPerDispatch": 0.0634,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0543,
+          "tflops": 1.96,
+          "passMedianMsPerDispatch": 0.0546,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0549,
+          "tflops": 1.94,
+          "passMedianMsPerDispatch": 0.0546,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0624,
+          "tflops": 1.71,
+          "passMedianMsPerDispatch": 0.0634,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0477,
+          "tflops": 2.23,
+          "passMedianMsPerDispatch": 0.0481,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.0562,
+          "tflops": 1.9,
+          "passMedianMsPerDispatch": 0.0568,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.0552,
+          "tflops": 1.93,
+          "passMedianMsPerDispatch": 0.0546,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "shape": "wino 192→192",
+      "M": 192,
+      "K": 192,
+      "N": 100,
+      "Z": 36,
+      "perNetwork": 62,
+      "gflop": 0.265,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.24,
+          "tflops": 1.11,
+          "passMedianMsPerDispatch": 0.2403
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1638,
+          "tflops": 1.62,
+          "passMedianMsPerDispatch": 0.1638,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1838,
+          "tflops": 1.44,
+          "passMedianMsPerDispatch": 0.1835,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2493,
+          "tflops": 1.06,
+          "passMedianMsPerDispatch": 0.2425,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.3283,
+          "tflops": 0.81,
+          "passMedianMsPerDispatch": 0.3342,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2905,
+          "tflops": 0.91,
+          "passMedianMsPerDispatch": 0.2862,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.3139,
+          "tflops": 0.85,
+          "passMedianMsPerDispatch": 0.3408,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.2534,
+          "tflops": 1.05,
+          "passMedianMsPerDispatch": 0.249,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.274,
+          "tflops": 0.97,
+          "passMedianMsPerDispatch": 0.2731,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "shape": "1x1 384→192",
+      "M": 192,
+      "K": 384,
+      "N": 361,
+      "Z": 4,
+      "perNetwork": 18,
+      "gflop": 0.213,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0964,
+          "tflops": 2.21,
+          "passMedianMsPerDispatch": 0.0961
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0758,
+          "tflops": 2.81,
+          "passMedianMsPerDispatch": 0.0765,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0786,
+          "tflops": 2.71,
+          "passMedianMsPerDispatch": 0.0786,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1201,
+          "tflops": 1.77,
+          "passMedianMsPerDispatch": 0.1201,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1139,
+          "tflops": 1.87,
+          "passMedianMsPerDispatch": 0.1136,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1064,
+          "tflops": 2,
+          "passMedianMsPerDispatch": 0.107,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.098,
+          "tflops": 2.17,
+          "passMedianMsPerDispatch": 0.0983,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.1077,
+          "tflops": 1.98,
+          "passMedianMsPerDispatch": 0.107,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1136,
+          "tflops": 1.87,
+          "passMedianMsPerDispatch": 0.1136,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "shape": "1x1 192→384",
+      "M": 384,
+      "K": 192,
+      "N": 361,
+      "Z": 4,
+      "perNetwork": 18,
+      "gflop": 0.213,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.0939,
+          "tflops": 2.27,
+          "passMedianMsPerDispatch": 0.0939
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0743,
+          "tflops": 2.87,
+          "passMedianMsPerDispatch": 0.0743,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.0786,
+          "tflops": 2.71,
+          "passMedianMsPerDispatch": 0.0786,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1027,
+          "tflops": 2.07,
+          "passMedianMsPerDispatch": 0.1027,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1239,
+          "tflops": 1.72,
+          "passMedianMsPerDispatch": 0.1245,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1058,
+          "tflops": 2.01,
+          "passMedianMsPerDispatch": 0.107,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.0921,
+          "tflops": 2.31,
+          "passMedianMsPerDispatch": 0.0918,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.1148,
+          "tflops": 1.85,
+          "passMedianMsPerDispatch": 0.1158,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1329,
+          "tflops": 1.6,
+          "passMedianMsPerDispatch": 0.1354,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "shape": "wino 192→192",
+      "M": 192,
+      "K": 192,
+      "N": 200,
+      "Z": 36,
+      "perNetwork": 62,
+      "gflop": 0.531,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.3598,
+          "tflops": 1.48,
+          "passMedianMsPerDispatch": 0.3473
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.3402,
+          "tflops": 1.56,
+          "passMedianMsPerDispatch": 0.3386,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.3779,
+          "tflops": 1.4,
+          "passMedianMsPerDispatch": 0.3604,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.386,
+          "tflops": 1.38,
+          "passMedianMsPerDispatch": 0.3932,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.4612,
+          "tflops": 1.15,
+          "passMedianMsPerDispatch": 0.4609,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.4481,
+          "tflops": 1.18,
+          "passMedianMsPerDispatch": 0.4478,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.4032,
+          "tflops": 1.32,
+          "passMedianMsPerDispatch": 0.4041,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.4912,
+          "tflops": 1.08,
+          "passMedianMsPerDispatch": 0.4915,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2522,
+          "tflops": 2.11,
+          "passMedianMsPerDispatch": 0.2534,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "shape": "1x1 384→192",
+      "M": 192,
+      "K": 384,
+      "N": 361,
+      "Z": 8,
+      "perNetwork": 18,
+      "gflop": 0.426,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.1751,
+          "tflops": 2.43,
+          "passMedianMsPerDispatch": 0.1748
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1601,
+          "tflops": 2.66,
+          "passMedianMsPerDispatch": 0.1638,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1595,
+          "tflops": 2.67,
+          "passMedianMsPerDispatch": 0.1573,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1766,
+          "tflops": 2.41,
+          "passMedianMsPerDispatch": 0.1769,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.196,
+          "tflops": 2.17,
+          "passMedianMsPerDispatch": 0.1966,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1944,
+          "tflops": 2.19,
+          "passMedianMsPerDispatch": 0.1944,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.172,
+          "tflops": 2.48,
+          "passMedianMsPerDispatch": 0.1726,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.2291,
+          "tflops": 1.86,
+          "passMedianMsPerDispatch": 0.2294,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.1991,
+          "tflops": 2.14,
+          "passMedianMsPerDispatch": 0.1988,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "shape": "1x1 192→384",
+      "M": 384,
+      "K": 192,
+      "N": 361,
+      "Z": 8,
+      "perNetwork": 18,
+      "gflop": 0.426,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.1735,
+          "tflops": 2.45,
+          "passMedianMsPerDispatch": 0.1726
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.1588,
+          "tflops": 2.68,
+          "passMedianMsPerDispatch": 0.1595,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.171,
+          "tflops": 2.49,
+          "passMedianMsPerDispatch": 0.1704,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2178,
+          "tflops": 1.95,
+          "passMedianMsPerDispatch": 0.2163,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2693,
+          "tflops": 1.58,
+          "passMedianMsPerDispatch": 0.2665,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2812,
+          "tflops": 1.51,
+          "passMedianMsPerDispatch": 0.2818,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.225,
+          "tflops": 1.89,
+          "passMedianMsPerDispatch": 0.2206,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.244,
+          "tflops": 1.74,
+          "passMedianMsPerDispatch": 0.2447,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.2247,
+          "tflops": 1.9,
+          "passMedianMsPerDispatch": 0.225,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 16,
+      "shape": "wino 192→192",
+      "M": 192,
+      "K": 192,
+      "N": 400,
+      "Z": 36,
+      "perNetwork": 62,
+      "gflop": 1.062,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.6507,
+          "tflops": 1.63,
+          "passMedianMsPerDispatch": 0.651
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.6007,
+          "tflops": 1.77,
+          "passMedianMsPerDispatch": 0.5811,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.6273,
+          "tflops": 1.69,
+          "passMedianMsPerDispatch": 0.6204,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.8351,
+          "tflops": 1.27,
+          "passMedianMsPerDispatch": 0.7602,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.7846,
+          "tflops": 1.35,
+          "passMedianMsPerDispatch": 0.7231,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 1.0099,
+          "tflops": 1.05,
+          "passMedianMsPerDispatch": 0.9306,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.9525,
+          "tflops": 1.11,
+          "passMedianMsPerDispatch": 0.8782,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.8336,
+          "tflops": 1.27,
+          "passMedianMsPerDispatch": 0.8585,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.6569,
+          "tflops": 1.62,
+          "passMedianMsPerDispatch": 0.6532,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 16,
+      "shape": "1x1 384→192",
+      "M": 192,
+      "K": 384,
+      "N": 361,
+      "Z": 16,
+      "perNetwork": 18,
+      "gflop": 0.852,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.4023,
+          "tflops": 2.12,
+          "passMedianMsPerDispatch": 0.402
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 1.2174,
+          "tflops": 0.7,
+          "passMedianMsPerDispatch": 1.2168,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.7012,
+          "tflops": 1.21,
+          "passMedianMsPerDispatch": 0.6925,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 1.7351,
+          "tflops": 0.49,
+          "passMedianMsPerDispatch": 1.7323,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 2.0703,
+          "tflops": 0.41,
+          "passMedianMsPerDispatch": 2.0251,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.7452,
+          "tflops": 1.14,
+          "passMedianMsPerDispatch": 0.7449,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 1.6244,
+          "tflops": 0.52,
+          "passMedianMsPerDispatch": 1.8022,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 3.9481,
+          "tflops": 0.22,
+          "passMedianMsPerDispatch": 2.7744,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 4.9595,
+          "tflops": 0.17,
+          "passMedianMsPerDispatch": 3.528,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    },
+    {
+      "batch": 16,
+      "shape": "1x1 192→384",
+      "M": 384,
+      "K": 192,
+      "N": 361,
+      "Z": 16,
+      "perNetwork": 18,
+      "gflop": 0.852,
+      "kernels": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "msPerDispatch": 0.4797,
+          "tflops": 1.78,
+          "passMedianMsPerDispatch": 0.4653
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.4678,
+          "tflops": 1.82,
+          "passMedianMsPerDispatch": 0.4697,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "msPerDispatch": 0.4032,
+          "tflops": 2.11,
+          "passMedianMsPerDispatch": 0.4041,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "msPerDispatch": 0.5087,
+          "tflops": 1.67,
+          "passMedianMsPerDispatch": 0.5134,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.6036,
+          "tflops": 1.41,
+          "passMedianMsPerDispatch": 0.6051,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 0.5274,
+          "tflops": 1.61,
+          "passMedianMsPerDispatch": 0.5243,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "msPerDispatch": 0.4622,
+          "tflops": 1.84,
+          "passMedianMsPerDispatch": 0.4609,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "msPerDispatch": 0.857,
+          "tflops": 0.99,
+          "passMedianMsPerDispatch": 0.8083,
+          "maxAbsDiffFromV2": 0
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "msPerDispatch": 2.6564,
+          "tflops": 0.32,
+          "passMedianMsPerDispatch": 2.143,
+          "maxAbsDiffFromV2": 0
+        }
+      ]
+    }
+  ],
+  "perNetwork": [
+    {
+      "batch": 1,
+      "ms": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "ms": 11.186
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 8.476
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 6.252
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "ms": 6.167
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 6.181
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 6.209
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "ms": 7.258
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "ms": 6.538
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 6.273
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "ms": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "ms": 12.71
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 12.287
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 9.224
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "ms": 9.348
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 10.595
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 16.057
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "ms": 8.868
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "ms": 11.253
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 10.643
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "ms": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "ms": 18.305
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 12.857
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 14.225
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "ms": 19.467
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 24.635
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 21.831
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "ms": 22.884
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "ms": 19.716
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 21.425
+        }
+      ]
+    },
+    {
+      "batch": 8,
+      "ms": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "ms": 28.582
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 26.833
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 29.379
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "ms": 31.031
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 36.97
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 36.343
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "ms": 32.144
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "ms": 38.97
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 23.265
+        }
+      ]
+    },
+    {
+      "batch": 16,
+      "ms": [
+        {
+          "kernel": "v2",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "arith": "f32"
+          },
+          "ms": 56.219
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 8,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 67.577
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16
+          },
+          "ms": 58.772
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 8
+          },
+          "ms": 92.165
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 96.775
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 8,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 85.521
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 8
+          },
+          "ms": 96.614
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 16,
+            "wy": 16,
+            "wx": 4
+          },
+          "ms": 138.175
+        },
+        {
+          "kernel": "v3",
+          "config": {
+            "rm": 4,
+            "rn": 4,
+            "tk": 32,
+            "wy": 8,
+            "wx": 8
+          },
+          "ms": 177.814
+        }
+      ]
+    }
+  ],
+  "ok": true
+}

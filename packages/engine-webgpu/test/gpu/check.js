@@ -410,6 +410,7 @@ async function checkVariant({ engine, model, cases, golden, variant, bench, batc
   report.matrix = net.matrix;
   if (net.matrix) report.matrixUse = net.matrixUse;
   report.gemmConfig = net.gemm === 'v3' ? net.gemmV3Config : net.gemmConfig;
+  report.gemmV3ByBatch = net.gemmV3ByBatch;
   const batched = await net.evaluate(cases.map((c) => c.encoded.input));
   const single = await net.evaluate([cases[0].encoded.input]);
   // Calls in flight together (GpuNetwork's maxInFlight): the positions split across three calls made at once, so with
@@ -640,7 +641,7 @@ export async function runAnalysisBench({ plan: planName, profile = null, humanAl
     if (human) nets.push(human.net);
     report.model = main.name;
     if (human) report.humanModel = human.name;
-    report.variant = { options: variant, precision: main.net.precision, gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
+    report.variant = { options: variant, precision: main.net.precision, gemm: main.net.gemm, gemmV3ByBatch: main.net.gemmV3ByBatch, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
     const lines = new KataGoAnalysisLines({
       model: main.model, modelName: main.name, net: main.net, config: plan.config,
       ...(human ? { human: { model: human.model, modelName: human.name, net: human.net } } : {}),
@@ -703,6 +704,7 @@ export async function runSearchBench({
   report.matrix = net.matrix;
   if (net.matrix) report.matrixUse = net.matrixUse;
   report.gemmConfig = net.gemm === 'v3' ? net.gemmV3Config : net.gemmConfig;
+  report.gemmV3ByBatch = net.gemmV3ByBatch;
   report.maxInFlight = net.maxInFlight;
   const cols = 'ABCDEFGHJKLMNOPQRST';
   const gtpOf = (board, loc) => (loc === PASS_LOC ? 'pass' : cols[board.x(loc)] + (board.ySize - board.y(loc)));

@@ -11,7 +11,7 @@ import { applyScale8, scale8Applies } from '../model/scale8.js';
 import { unsupportedAttention, type NetInput, type RawOutputs } from '../reference/forward.js';
 import type { EngineDevice } from './device.js';
 import { toFloat16Array } from './f16.js';
-import { ACT, ATTENTION, BN_ACT, BN_ACT_V2, CONV, RMS_NORM, ROPE, SWIGLU, CONV_TILE_M, CONV_TILE_N, GEMM_DEFAULT, GEMM_MMA, gemmMmaTile, MATRIX_GEMM_BY_BATCH, matrixGemmFits, type GemmMmaConfig, GEMM_V2, GEMM_V3, GEMM_V3_DEFAULT, gemmV3Tile, type GemmV3Config, defaultGemm, defaultGemmConfig, gemmTile, type GemmConfig, GPOOL, MATVEC, WINO_GEMM, WINO_IN, WINO_IN_V2, WINO_IN_V3, WINO_OUT, WINO_OUT_V2, WINO_OUT_V3, winoTransformChannels, winogradWeights, type Elem } from './kernels.js';
+import { ACT, ATTENTION, BN_ACT, BN_ACT_V2, CONV, RMS_NORM, ROPE, SWIGLU, CONV_TILE_M, CONV_TILE_N, GEMM_DEFAULT, GEMM_MMA, gemmMmaTile, MATRIX_GEMM_BY_BATCH, matrixGemmFits, type GemmMmaConfig, GEMM_V2, GEMM_V3, GEMM_V3_BY_BATCH, GEMM_V3_DEFAULT, gemmV3Tile, type GemmV3Config, defaultGemm, defaultGemmConfig, gemmTile, type GemmConfig, GPOOL, MATVEC, WINO_GEMM, WINO_IN, WINO_IN_V2, WINO_IN_V3, WINO_OUT, WINO_OUT_V2, WINO_OUT_V3, winoTransformChannels, winogradWeights, type Elem } from './kernels.js';
 import { BufferUsage, MapMode, type GPUBindGroup, type GPUBuffer, type GPUComputePassEncoder, type GPUComputePipeline, type GPUDevice, type GPUQuerySet } from './webgpu.js';
 
 export interface GpuNetworkOptions {
@@ -52,7 +52,10 @@ export interface GpuNetworkOptions {
    * 'f16x2' need the device feature `shader-f16`.
    */
   gemmConfig?: GemmConfig;
-  /** GEMM v3's shape (default `GEMM_V3_DEFAULT`, 4 × 8 per thread, chunks of 16). */
+  /**
+   * GEMM v3's shape, for calls of every size. Default: the shape `GEMM_V3_BY_BATCH` gives for the call's batch size
+   * (a narrower tile for one or two positions, otherwise `GEMM_V3_DEFAULT`, 4 × 8 per thread, chunks of 16).
+   */
   gemmV3Config?: GemmV3Config;
   /**
    * Experimental: 'mma' runs the Winograd GEMMs on matrix hardware (\`GEMM_MMA\`, with the weights stored transposed).
@@ -284,17 +287,30 @@ export class GpuNetwork {
   get gemm(): 'v1' | 'v2' | 'v3' {
     return this.#gemm;
   }
-  /** GEMM v3's shape, when {@link gemm} is 'v3'. */
+  #gemmV3ByBatch = false;
+  /** GEMM v3's shape, when {@link gemm} is 'v3': the one asked for, or with {@link gemmV3ByBatch} the largest calls'. */
   get gemmV3Config(): GemmV3Config {
     return this.#gemmV3Config;
   }
-  /** The GEMM kernel's code and tile for the plan's 'v2' or 'v3' GEMM. */
-  #gemmKernel(aT: Elem, bT: Elem, cT: Elem): { code: string; tm: number; tn: number } {
-    if (this.#gemm === 'v3') {
-      const c = this.#gemmV3Config;
-      return { code: GEMM_V3(aT, bT, cT, c), ...gemmV3Tile(c) };
+  /** Whether GEMM v3's shape follows the call's batch size (`GEMM_V3_BY_BATCH`): 'v3' with no shape asked for. */
+  get gemmV3ByBatch(): boolean {
+    return this.#gemmV3ByBatch;
+  }
+  /**
+   * The GEMM kernels for the plan's 'v2' or 'v3' GEMM, each with its tile and the batch sizes it runs (`lo` to `hi`):
+   * one for every size, or GEMM v3's shapes by batch size.
+   */
+  #gemmKernels(aT: Elem, bT: Elem, cT: Elem): { code: string; tm: number; tn: number; lo: number; hi: number }[] {
+    if (this.#gemm !== 'v3') return [{ code: GEMM_V2(aT, bT, cT, this.#gemmConfig), ...gemmTile(this.#gemmConfig), lo: 1, hi: Infinity }];
+    if (!this.#gemmV3ByBatch) return [{ code: GEMM_V3(aT, bT, cT, this.#gemmV3Config), ...gemmV3Tile(this.#gemmV3Config), lo: 1, hi: Infinity }];
+    // Each range's shape, for the ranges the plan's largest batch reaches.
+    const kernels: { code: string; tm: number; tn: number; lo: number; hi: number }[] = [];
+    let lo = 1;
+    for (const { maxBatch, config } of GEMM_V3_BY_BATCH) {
+      if (lo <= this.maxBatch) kernels.push({ code: GEMM_V3(aT, bT, cT, config), ...gemmV3Tile(config), lo, hi: maxBatch });
+      lo = maxBatch + 1;
     }
-    return { code: GEMM_V2(aT, bT, cT, this.#gemmConfig), ...gemmTile(this.#gemmConfig) };
+    return kernels;
   }
   #lastCallTiming: CallTiming | null = null;
   #trace: CallTrace[] | null = null;
@@ -378,6 +394,7 @@ export class GpuNetwork {
     net.#gemm = options.gemm ?? defaultGemm(engine.adapterInfo.vendor);
     net.#gemmConfig = options.gemmConfig ?? defaultGemmConfig(engine.adapterInfo.vendor, net.#elem);
     net.#gemmV3Config = options.gemmV3Config ?? GEMM_V3_DEFAULT;
+    net.#gemmV3ByBatch = net.#gemm === 'v3' && options.gemmV3Config === undefined;
     net.#winoIn = options.winoIn ?? options.winoTransforms ?? 'v3';
     net.#bnActVersion = options.bnAct ?? 'v3';
     net.#winoOut = options.winoOut ?? options.winoTransforms ?? 'v3';
@@ -430,7 +447,8 @@ export class GpuNetwork {
   }
 
   /**
-   * Push a GEMM (GEMM v2's bindings and parameters) as the plan's \`gemm\` kernel, and with matrix hardware also as
+   * Push a GEMM (GEMM v2's bindings and parameters) as the plan's \`gemm\` kernel (GEMM v3 in each shape of
+   * \`GEMM_V3_BY_BATCH\`, unless one shape was asked for), and with matrix hardware also as
    * \`GEMM_MMA\` for each batch range of \`MATRIX_GEMM_BY_BATCH\` whose shape fits; each batch size then runs exactly
    * one of them. \`grid(tm, tn, n)\` gives the workgroups for a tile.
    */
@@ -445,7 +463,7 @@ export class GpuNetwork {
     grid: (tm: number, tn: number, n: number) => [number, number, number],
     work: (n: number) => { flops: number; bytes: number },
   ): void {
-    const kernel = this.#gemmKernel(this.#elemOf(A), this.#elemOf(B), this.#elemOf(C));
+    const kernels = this.#gemmKernels(this.#elemOf(A), this.#elemOf(B), this.#elemOf(C));
     const matrix = this.#matrix && this.#elemOf(A) === 'f16' && this.#elemOf(B) === 'f16' && this.#padded.has(B);
     const ranges: { lo: number; hi: number; code: string; tm: number; tn: number }[] = [];
     const use = (this.#matrixUse[kind] ??= { gemms: 0, matrix: 0, byRange: MATRIX_GEMM_BY_BATCH.map(() => 0) });
@@ -465,7 +483,10 @@ export class GpuNetwork {
       });
     if (ranges.length) use.matrix++;
     const onMatrix = (n: number) => ranges.some((r) => n >= r.lo && n <= r.hi);
-    this.#specs.push({ kind, code: kernel.code, buffers, workgroups: (n) => grid(kernel.tm, kernel.tn, n), work, ...(ranges.length ? { when: (n: number) => !onMatrix(n) } : {}) });
+    for (const k of kernels) {
+      const always = !ranges.length && k.lo === 1 && k.hi === Infinity;
+      this.#specs.push({ kind, code: k.code, buffers, workgroups: (n) => grid(k.tm, k.tn, n), work, ...(always ? {} : { when: (n: number) => n >= k.lo && n <= k.hi && !onMatrix(n) }) });
+    }
     for (const r of ranges)
       this.#specs.push({ kind, code: r.code, buffers, workgroups: (n) => grid(r.tm, r.tn, n), work, when: (n) => n >= r.lo && n <= r.hi });
   }
