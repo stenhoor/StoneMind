@@ -1250,3 +1250,35 @@ Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step
   wait on a clock.
 
 Interim: `packages/engine-webgpu/src/search/search.ts` (`#prepareRoot`, `#evaluateAveraged`, `averageEvaluations`).
+
+## 67. Play against a chosen rank: what step 8 decides (apps/web, Milestone 7 step 8)
+
+Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 8) leaves it open:
+- **The draw is made in Play, from the analysis reply.** The engine contract has no `genmove`, so Play rebuilds
+  KataGo's `getChosenMoveLoc` from the reply's play-selection values, utilities and human policy, with the settings of
+  KataGo's example (`gtp_human5k_example.cfg`). The query carries the example's search settings; the draw's own
+  (`humanSLChosenMove*`, `chosenMoveTemperature*`) aren't sent, and the engine isn't asked to support them.
+- **Checked against KataGo's own draws.** `apps/web/test/fixtures/katago-rank.json` holds native KataGo's analysis
+  reply for three positions and how often its GTP played each move from them in 4,000 `genmove`s. The node tests
+  compare Play's chances with those counts. KataGo's code gives no way to read its chances directly, and its random
+  numbers aren't ported, so the check is of how often, not of one seed.
+- **Mirror-image moves are worked out in Play.** KataGo's root keeps one of each set of mirror-image points in a
+  symmetric position, and the reply lists only those of the moves it searched. Play works out the rest itself
+  (`symmetryDuplicates`, KataGo's `markDuplicateMoveLocs`).
+- **`ignorePreRootHistory` is sent as false**, as the example has it. The analysis engine otherwise hides the moves
+  before the position from the networks.
+- **Where the analysis engine's defaults differ from GTP's and the example sets nothing, they stay the analysis
+  engine's** (`conservativePass`), as in a game against KataGo.
+- **No thinking delay.** KataGo's example waits before it answers (`delayMoveScale`, `delayMoveMax`), so its moves
+  take a human time. Play answers when the search ends.
+- **Resigning** follows the example: a win/loss value under -0.99 on 20 of its turns in a row, behind by 40 points or
+  more, and not before 0.4 moves for each point of the board.
+- **The dead stones at the end** are still found by KataGo's own search, without the rank.
+- **A rank needs a human network beside the engine's own.** An engine whose only network is the human one isn't
+  offered for a rank: Play draws from the reply's `humanPolicy`, which the browser engine gives only with a second,
+  human network (`rootHumanPolicy`), and the example's search uses both networks.
+- **The record** names the rank in the engine's name ("Browser engine as a 5 kyu player") and as SGF's rank property
+  (`BR` or `WR`, such as `5k`).
+- **Chance:** the draw uses the browser's `Math.random`; the tests pass their own.
+
+Interim: `apps/web/src/play/rank.ts`, `game.ts` (`engineQuery`, `engineReply`), `resign.ts` (`ResignSettings`).

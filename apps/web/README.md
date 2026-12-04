@@ -5,7 +5,8 @@ The StoneMind app, planned for **stonemind.app**. It is built in the steps of
 [App Interface Design](../../docs/StoneMind-App-Interface-Design.md). It runs locally for now.
 
 So far it is the frame (Milestone 1, step 1), the capability page (step 2), the Files app (step 4) and the engine host (step 5),
-Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2), workspaces, with
+Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3, steps 1 and 2) as KataGo or as a
+player of a chosen rank (Milestone 7, step 8), workspaces, with
 Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
 (Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4),
 the notes panel (step 5), the analysis panel (step 6) and the territory panel (step 7).

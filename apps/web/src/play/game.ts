@@ -6,6 +6,8 @@
 //   ko, also the history kit's other two ends: a pass repeated in the same position (counted), and a position seen a
 //   third time (no result).
 // - **Resigning:** the player at any time on a game not over; the engine as KataGo's GTP does (`resign.ts`).
+// - **The opponent:** KataGo at a strength (the move it ranks first), or a player of a chosen rank (`rank.ts`): a move
+//   drawn from those the engine's human network gives a player of that rank.
 // - **The count:** with the dead stones the player marks; the engine's ownership suggests them (`deadFromOwnership`).
 import { Board, type Color, type Move, type Point } from '@stonemind/goban';
 import { History, count, type Count, type HistoryIllegal } from '@stonemind/history';
@@ -13,6 +15,7 @@ import { namedRuleSet, type RuleSetId } from '@stonemind/rules';
 import type { AnalysisEngine, AnalysisQuery, AnalysisResponse } from '@stonemind/engine';
 import { DEAD_STONE_VISITS, deadFromOwnership, engineChoice, positionQuery, type EngineChoice } from './engine.js';
 import { handicapPoints } from './handicap.js';
+import { RANK_RESIGN, RANK_SETTINGS, RANK_VISITS, rankChoice, readRankProfile } from './rank.js';
 import { shouldResign } from './resign.js';
 
 /** A new game's settings. Plain JSON. */
@@ -27,8 +30,13 @@ export interface GameSetup {
   readonly handicap: number;
   /** The player's colour; the engine plays the other. */
   readonly player: Color;
-  /** The engine's strength: the visits it searches for each move. */
+  /** The engine's strength: the visits it searches for each move. Against a rank, KataGo's example's (`RANK_VISITS`). */
   readonly visits: number;
+  /**
+   * The engine plays as a player of this rank: KataGo's `humanSLProfile`, such as "rank_5k" or "preaz_3d" (`rank.ts`).
+   * Its engine needs a human network beside its own. Without it, the engine plays as KataGo.
+   */
+  readonly profile?: string;
 }
 
 /** The strengths a player can choose (the owner's decision, 2026-11-30): visits for each move. */
@@ -81,6 +89,7 @@ export class Game {
     if (!Number.isInteger(komi * 2) || Math.abs(komi) > 400) throw new RangeError(`Komi is a whole or half point from -400 to 400, not ${komi}`);
     if (!Number.isInteger(visits) || visits < 1) throw new RangeError(`The engine searches at least 1 visit a move, not ${visits}`);
     if (setup.player !== 'B' && setup.player !== 'W') throw new RangeError(`The player is B or W, not ${String(setup.player)}`);
+    if (setup.profile !== undefined && !readRankProfile(setup.profile)) throw new RangeError(`"${String(setup.profile)}" isn't a rank the engine can play as`);
     let board = Board.empty(width, height);
     if (handicap !== 0) board = board.setup({ AB: handicapPoints(width, height, handicap) }).board;
     return new Game(setup, History.start(board, named.rules, handicap ? 'W' : 'B'), undefined, []);
@@ -118,17 +127,27 @@ export class Game {
     return new Game(this.setup, this.history, this.setup.player, this.engineValues);
   }
 
-  /** The query for the engine's move. Its policy is asked for, for when the engine searches no move (`engineChoice`). */
+  /**
+   * The query for the engine's move. Its policy is asked for, for when the engine searches no move (`engineChoice`).
+   * Against a rank, the query names the rank and carries the search settings of KataGo's example (`RANK_SETTINGS`); the
+   * policy asked for brings the human network's too, which the move is drawn from.
+   */
   engineQuery(id: string): AnalysisQuery {
     if (this.turn !== 'engine') throw new Error("It isn't the engine's turn");
-    const { rules, komi, visits } = this.setup;
-    return positionQuery(this.history, { id, rules, komi, maxVisits: visits, includePolicy: true });
+    const { rules, komi, visits, profile } = this.setup;
+    const query = positionQuery(this.history, { id, rules, komi, maxVisits: profile ? RANK_VISITS : visits, includePolicy: true });
+    if (profile) query.overrideSettings = { ...query.overrideSettings, ...RANK_SETTINGS, humanSLProfile: profile };
+    return query;
   }
 
-  /** The engine's turn, from its final reply to `engineQuery`: it resigns, or plays its move. */
-  engineReply(response: AnalysisResponse): EngineTurn {
+  /**
+   * The engine's turn, from its final reply to `engineQuery`: it resigns, or plays its move. Against a rank the move is
+   * drawn (`rankChoice`), with `random` as its chance (0 to 1, 1 excluded).
+   */
+  engineReply(response: AnalysisResponse, random: () => number = Math.random): EngineTurn {
     if (this.turn !== 'engine') throw new Error("It isn't the engine's turn");
-    const choice = engineChoice(response, this.history);
+    const ranked = this.setup.profile !== undefined;
+    const choice = ranked ? rankChoice(response, this.history, random) : engineChoice(response, this.history);
     const values = [...this.engineValues, choice.whiteWinLoss];
     const resigns = shouldResign({
       history: this.history,
@@ -136,6 +155,7 @@ export class Game {
       engine: this.engine,
       whiteWinLoss: values,
       whiteLead: choice.whiteLead,
+      ...(ranked ? { settings: RANK_RESIGN } : {}),
     });
     if (resigns) return { game: new Game(this.setup, this.history, this.engine, values), move: 'resign', choice };
     const played = this.history.play(choice.move);
@@ -153,6 +173,7 @@ export class Game {
     let h = this.history;
     while (h.played?.move === 'pass' && h.parent && h.moveNumber > h.origin.moveNumber) h = h.parent;
     const { rules, komi, visits } = this.setup;
+    // Against a rank too, this search is KataGo's own: the dead stones are a matter of fact, not of the rank.
     return positionQuery(h, { id, rules, komi, maxVisits: Math.max(DEAD_STONE_VISITS, visits), includeOwnership: true });
   }
 
@@ -231,9 +252,9 @@ async function finalReply(engine: AnalysisEngine, query: AnalysisQuery, signal?:
   return final;
 }
 
-/** Asks the engine for its move and plays it. */
-export async function engineTurn(game: Game, engine: AnalysisEngine, id: string, signal?: AbortSignal): Promise<EngineTurn> {
-  return game.engineReply(await finalReply(engine, game.engineQuery(id), signal));
+/** Asks the engine for its move and plays it. `random` is the chance in a move drawn against a rank. */
+export async function engineTurn(game: Game, engine: AnalysisEngine, id: string, signal?: AbortSignal, random?: () => number): Promise<EngineTurn> {
+  return game.engineReply(await finalReply(engine, game.engineQuery(id), signal), random);
 }
 
 /** Asks the engine which stones are dead at the end. */

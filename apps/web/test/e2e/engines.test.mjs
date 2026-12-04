@@ -294,6 +294,18 @@ for (const name of BROWSERS) {
           for await (const r of host.engine('browser').analyze({ id: 'h', moves: [['B', 'E5']], rules: 'chinese', komi: 7, boardXSize: 9, boardYSize: 9, maxVisits: 4, includePolicy: true, overrideSettings: { humanSLProfile: 'rank_5k' } })) return r.humanPolicy?.length;
         });
         assert.equal(humanPolicy, 82);
+        // Play's query for a game against a rank (KataGo's human example settings) is one the engine takes, and its
+        // reply is one Play draws a move from (src/play/rank.ts).
+        const played = await page.evaluate(async () => {
+          const { EngineHostClient } = await import('./js/engines/client.js');
+          const { Game, engineTurn } = await import('./js/play/game.js');
+          const host = await EngineHostClient.connect('auto');
+          const game = Game.start({ width: 9, height: 9, rules: 'chinese', komi: 7.5, handicap: 0, player: 'B', visits: 40, profile: 'rank_5k' }).play({ x: 5, y: 2 }).game;
+          const turn = await engineTurn(game, host.engine('browser'), 'rank-move');
+          return { move: turn.move, visits: turn.choice.visits, moves: turn.game.history.moveNumber, resigned: turn.game.resigned ?? null };
+        });
+        assert.equal(played.visits, 40, 'the example’s visits');
+        assert.deepEqual([played.moves, played.resigned], [2, null], `the engine played ${JSON.stringify(played.move)}`);
       } else {
         assert.notEqual(name, 'chromium', 'Chromium with WebGPU runs the engine');
         await page.locator('.eng-state').getByText(/WebGPU|adapter/i).first().waitFor();

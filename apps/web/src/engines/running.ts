@@ -6,6 +6,8 @@ import type { EngineHostClient } from './client.js';
 export interface RunningEngine {
   readonly id: string;
   readonly name: string;
+  /** Whether it runs a human network beside its own, so it can give the moves a player of a rank would play. */
+  readonly human: boolean;
 }
 
 /** The engines running now, in the host's order; none while the host can't be reached. */
@@ -17,7 +19,7 @@ export function runningEngines(client: EngineHostClient | null): RunningEngine[]
     return [];
   }
   const names = new Map(loadDefinitions().map((d) => [d.id, d.name]));
-  return (status?.engines ?? []).filter((e) => e.state === 'running').map((e) => ({ id: e.id, name: names.get(e.id) ?? e.id }));
+  return (status?.engines ?? []).filter((e) => e.state === 'running').map((e) => ({ id: e.id, name: names.get(e.id) ?? e.id, human: !!e.humanModel }));
 }
 
 /** An engine's name in Engines, or its id. */
