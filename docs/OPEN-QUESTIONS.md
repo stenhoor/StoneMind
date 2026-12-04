@@ -1348,3 +1348,16 @@ choice of fp32. The owner said on 2026-12-04 to fix it.
   app had them. Precision was the only one left behind, and matrix hardware depends on it.
 
 Interim: `packages/engine-webgpu/src/gpu/network.ts` (`GpuNetwork.create`), `apps/web/src/engines/host-worker.ts`.
+
+## 71. GEMM v3's shape follows the call's batch size (packages/engine-webgpu)
+
+The small-batch tuning plan's step for the kernels without the flag (`docs/spikes/results/2026-12-gemm-v3-by-batch.md`).
+- **A call of one or two positions uses a narrower GEMM v3 tile** (`GEMM_V3_BY_BATCH`), and larger calls the default,
+  as the matrix GEMM already chooses its shape by batch size (§14). Measured on the owner's laptop only, at the GPU's
+  40 W power limit; the ranges should be measured again at the normal limit.
+- **A position's result doesn't depend on its call's size:** GEMM v3's shapes give the same outputs, and the GPU check
+  compares a call of one position with a batched call exactly.
+- **A caller that names a shape (`gemmV3Config`) gets it for every size**, so the benchmarks that compare shapes
+  measure what they name.
+
+Interim: `packages/engine-webgpu/src/gpu/kernels.ts` (`GEMM_V3_BY_BATCH`), `src/gpu/network.ts` (`#gemmKernels`).

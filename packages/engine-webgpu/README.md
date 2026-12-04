@@ -154,8 +154,9 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
     parameters, with each thread owning runs of 4 adjacent rows and columns so it reads its operands from workgroup
     memory as `vec4`s, `vec4` accumulators, f32 arithmetic, and the next chunk of A and B read into registers while
     the current one is multiplied. It does the same fma steps in the same order as v2's f32 arithmetic, so the outputs
-    are the same. `gemmV3Config` sets its shape (`rm`, `rn`: 4 or 8; `tk`: 8 or 16; default `GEMM_V3_DEFAULT`,
-    4 × 8, chunks of 16). `wy` (8 or 16, default 16) sets the threads along M, so the tile is wy·rm × 16·rn, and
+    are the same. `gemmV3Config` sets its shape for calls of every size (`rm`, `rn`: 4 or 8; `tk`: 8 or 16). Without
+    it the shape follows the call's batch size (`GEMM_V3_BY_BATCH`): 4 × 4 for one or two positions, where it was
+    faster (docs/spikes/results/2026-12-gemm-v3-by-batch.md), and `GEMM_V3_DEFAULT` (4 × 8, chunks of 16) above. `wy` (8 or 16, default 16) sets the threads along M, so the tile is wy·rm × 16·rn, and
     `double: true` alternates two buffers of workgroup memory so each chunk needs one barrier. Neither was faster on
     the owner's RTX 3080 Laptop GPU (docs/spikes/results/2026-11-b18-kernel-experiments.md). Apple GPUs keep GEMM v2
     with their measured shape until v3 is measured there.
