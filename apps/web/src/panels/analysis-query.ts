@@ -6,10 +6,12 @@
 //   at LIVE_VISITS unless it is stopped first.
 // - **The full review** analyses every turn of the main line in one query (`analyzeTurns`), from Black's side (KataGo's
 //   own default for analysis), so the score graph reads the same way for the whole game.
-// - **A rank's moves** (Milestone 7, step 9): with a rank chosen, the live search names it (`humanSLProfile`) and asks
-//   for the policy, and the engine's human network gives the moves a player of that rank would likely play
-//   (`humanPolicy`). KataGo's search doesn't use the human policy unless its human search settings say so, and none are
-//   sent, so the candidates are the engine's own.
+// - **A rank's moves** (Milestone 7, step 9): with a rank chosen, a second query of the node shown names the rank
+//   (`humanSLProfile`) and asks for the policy, and the engine's human network gives the moves a player of that rank
+//   would likely play (`humanPolicy`). It shows the networks the moves before the position
+//   (`ignorePreRootHistory: false`), as KataGo's documentation says for a rank's moves: people answer the last move.
+//   It is a query of its own, with no search (`maxVisits: 1`), so the live search and its candidates are the same
+//   with a rank chosen as without (the owner's decision, 2026-12-04).
 // - KataGo's other analysis settings are left as the engine has them; komi comes from the file, or KataGo's default
 //   for the rules when the file gives none.
 import type { AnalysisQuery, AnalysisResponse } from '@stonemind/engine';
@@ -33,15 +35,23 @@ function nodeQuery(session: GameSession, id: string, node: number, maxVisits: nu
   return positionQuery(session.history(node), { id, maxVisits, ...(komi === undefined ? {} : { komi }) });
 }
 
-/**
- * The live search of the node shown. With a rank's profile (KataGo's `humanSLProfile`, such as "rank_5k"), it also asks
- * for the moves a player of that rank would likely play; the engine needs a human network beside its own.
- */
-export function liveQuery(session: GameSession, id: string, node: number = session.current, profile?: string): AnalysisQuery {
+/** The live search of the node shown. */
+export function liveQuery(session: GameSession, id: string, node: number = session.current): AnalysisQuery {
   const q = nodeQuery(session, id, node, LIVE_VISITS);
-  q.overrideSettings = { reportAnalysisWinratesAs: 'SIDETOMOVE', ...(profile ? { humanSLProfile: profile } : {}) };
-  if (profile) q.includePolicy = true;
+  q.overrideSettings = { reportAnalysisWinratesAs: 'SIDETOMOVE' };
   q.reportDuringSearchEvery = REPORT_EVERY;
+  return q;
+}
+
+/**
+ * The query for the moves a player of a rank would likely play at the node shown: the rank's profile (KataGo's
+ * `humanSLProfile`, such as "rank_5k"), the policy, the moves before the position shown to the networks, and no
+ * search. The engine needs a human network beside its own.
+ */
+export function rankMovesQuery(session: GameSession, id: string, profile: string, node: number = session.current): AnalysisQuery {
+  const q = nodeQuery(session, id, node, 1);
+  q.overrideSettings = { humanSLProfile: profile, ignorePreRootHistory: false };
+  q.includePolicy = true;
   return q;
 }
 

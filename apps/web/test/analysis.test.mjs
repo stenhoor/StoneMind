@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { GameSession } from '@stonemind/session';
 import { parseSgf } from '@stonemind/sgf';
 import {
-  BOARD_CANDIDATES, LIVE_VISITS, REVIEW_VISITS, candidates, leadText, likelihoodText, liveQuery, rankMoves, reviewPlan, scorePoints, visitsText,
-  winrateText,
+  BOARD_CANDIDATES, LIVE_VISITS, REVIEW_VISITS, candidates, leadText, likelihoodText, liveQuery, rankMoves, rankMovesQuery, reviewPlan, scorePoints,
+  visitsText, winrateText,
 } from '../dist/js/panels/analysis-query.js';
 
 const session = (sgf) => new GameSession(parseSgf(sgf).trees[0]);
@@ -27,14 +27,21 @@ test('the live search: the node shown, from the side to move, reporting as it se
   assert.equal('komi' in liveQuery(session('(;SZ[9];B[cc])'), 'a2'), false);
 });
 
-test('a rank’s moves: the live search names the rank and asks for the policy; the human policy’s moves, likeliest first', () => {
+test('a rank’s moves: a query of their own names the rank, with the policy, the moves before, and no search; the human policy’s moves, likeliest first', () => {
   const s = session('(;SZ[3]KM[6.5];B[aa])');
   s.go(s.index.children(s.index.root)[0]);
-  const q = liveQuery(s, 'a1', s.current, 'preaz_3d');
-  assert.deepEqual(q.overrideSettings, { reportAnalysisWinratesAs: 'SIDETOMOVE', humanSLProfile: 'preaz_3d' });
+  const q = rankMovesQuery(s, 'r1', 'preaz_3d');
+  assert.equal(q.id, 'r1');
+  assert.deepEqual(q.moves, [['B', 'A3']]);
+  assert.equal(q.komi, 6.5);
+  assert.equal(q.maxVisits, 1);
   assert.equal(q.includePolicy, true);
-  // Without a rank, neither: the query is as it was.
-  assert.equal('includePolicy' in liveQuery(s, 'a2'), false);
+  assert.deepEqual(q.overrideSettings, { humanSLProfile: 'preaz_3d', ignorePreRootHistory: false });
+  assert.equal(q.reportDuringSearchEvery, undefined);
+  // The live search is the same with a rank chosen as without: it names no rank and asks for no policy.
+  const live = liveQuery(s, 'a2');
+  assert.deepEqual(live.overrideSettings, { reportAnalysisWinratesAs: 'SIDETOMOVE' });
+  assert.equal('includePolicy' in live, false);
   // A 3×3 policy, row by row from the top, the pass last; -1 where a stone is.
   const humanPolicy = [-1, 0.05, 0, 0.6, 0.2, 0, 0, 0.0001, 0, 0.1499];
   assert.deepEqual(rankMoves({ humanPolicy }, 3, 3), [

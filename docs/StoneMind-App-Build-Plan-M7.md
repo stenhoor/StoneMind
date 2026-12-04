@@ -262,6 +262,10 @@ it and asks for the policy, and the panel lists the moves the human policy gives
 with their likelihood, under the engine's candidates. The choice is kept in this browser. The moves are listed, not
 drawn on the board. See `docs/OPEN-QUESTIONS.md` §68.
 
+**Changed (2026-12-04, the owner's decision):** the rank's moves come from a query of their own (no search, the moves
+before the position shown to the networks, as KataGo's documentation says for a rank's moves), so the live search is
+the same with a rank chosen as without. It costs one more evaluation by each network for each position shown.
+
 **Speed:** the engine isn't changed. Step 6 measured what naming a rank does to the live search (2,000 visits, the
 human network beside b18, at 40 W): −1.0% in the browser's visits a second and −3.0% in native's, with the browser at
 about a third of native's speed either way (`docs/spikes/results/2026-12-human-speed.md`).
