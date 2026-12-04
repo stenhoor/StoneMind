@@ -6,13 +6,17 @@
 //   at LIVE_VISITS unless it is stopped first.
 // - **The full review** analyses every turn of the main line in one query (`analyzeTurns`), from Black's side (KataGo's
 //   own default for analysis), so the score graph reads the same way for the whole game.
+// - **A rank's moves** (Milestone 7, step 9): with a rank chosen, the live search names it (`humanSLProfile`) and asks
+//   for the policy, and the engine's human network gives the moves a player of that rank would likely play
+//   (`humanPolicy`). KataGo's search doesn't use the human policy unless its human search settings say so, and none are
+//   sent, so the candidates are the engine's own.
 // - KataGo's other analysis settings are left as the engine has them; komi comes from the file, or KataGo's default
 //   for the rules when the file gives none.
 import type { AnalysisQuery, AnalysisResponse } from '@stonemind/engine';
 import type { Point } from '@stonemind/goban';
 import type { GameSession } from '@stonemind/session';
 import { gameInfo } from '@stonemind/sgf';
-import { moveOf, positionQuery } from '../play/engine.js';
+import { locationOf, moveOf, positionQuery } from '../play/engine.js';
 
 /** Where the live search stops, if nothing stops it first. */
 export const LIVE_VISITS = 10_000;
@@ -29,10 +33,14 @@ function nodeQuery(session: GameSession, id: string, node: number, maxVisits: nu
   return positionQuery(session.history(node), { id, maxVisits, ...(komi === undefined ? {} : { komi }) });
 }
 
-/** The live search of the node shown. */
-export function liveQuery(session: GameSession, id: string, node: number = session.current): AnalysisQuery {
+/**
+ * The live search of the node shown. With a rank's profile (KataGo's `humanSLProfile`, such as "rank_5k"), it also asks
+ * for the moves a player of that rank would likely play; the engine needs a human network beside its own.
+ */
+export function liveQuery(session: GameSession, id: string, node: number = session.current, profile?: string): AnalysisQuery {
   const q = nodeQuery(session, id, node, LIVE_VISITS);
-  q.overrideSettings = { reportAnalysisWinratesAs: 'SIDETOMOVE' };
+  q.overrideSettings = { reportAnalysisWinratesAs: 'SIDETOMOVE', ...(profile ? { humanSLProfile: profile } : {}) };
+  if (profile) q.includePolicy = true;
   q.reportDuringSearchEvery = REPORT_EVERY;
   return q;
 }
@@ -86,6 +94,40 @@ export function candidates(response: AnalysisResponse, width: number, height: nu
       const row = { move: m.move, winrate: m.winrate, scoreLead: m.scoreLead, visits: m.visits };
       return move && move !== 'pass' ? { ...row, point: move } : row;
     });
+}
+
+/** A move a player of the chosen rank would likely play. */
+export interface RankMoveRow {
+  /** Its name, such as "Q16" or "pass". */
+  readonly move: string;
+  /** Its point; none for a pass. */
+  readonly point?: Point;
+  /** How likely the rank's player is to play it, from 0 to 1. */
+  readonly likelihood: number;
+}
+
+/**
+ * The moves a result's human policy gives a chance, likeliest first; none when the result has no human policy. The
+ * policy is row by row from the top, the pass last, with -1 for a move the rules don't allow.
+ */
+export function rankMoves(response: AnalysisResponse, width: number, height: number): RankMoveRow[] {
+  const policy = response.humanPolicy;
+  if (!policy || policy.length !== width * height + 1) return [];
+  const rows: RankMoveRow[] = [];
+  policy.forEach((likelihood, i) => {
+    if (!(likelihood > 0)) return;
+    if (i === width * height) rows.push({ move: 'pass', likelihood });
+    else {
+      const point = { x: i % width, y: Math.floor(i / width) };
+      rows.push({ move: locationOf(point, height), point, likelihood });
+    }
+  });
+  return rows.sort((a, b) => b.likelihood - a.likelihood);
+}
+
+/** A likelihood as a percentage, to one place: "54.2%"; under a twentieth of a percent, "<0.1%". */
+export function likelihoodText(p: number): string {
+  return p < 0.0005 ? '<0.1%' : `${(p * 100).toFixed(1)}%`;
 }
 
 /** A win rate as a percentage, to one place: "54.2%". */

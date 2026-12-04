@@ -5,6 +5,7 @@
 import type { AnalysisEngine } from '@stonemind/engine';
 import type { GameSession } from '@stonemind/session';
 import type { EngineHostClient } from '../engines/client.js';
+import type { EngineStatus } from '../engines/protocol.js';
 
 /** Where a panel finds the game and the engine. */
 export interface EngineSource extends EventTarget {
@@ -127,6 +128,12 @@ export abstract class EnginePanel<S extends EngineSource = EngineSource> {
     const status = this.#client.status.engines.find((e) => e.id === id);
     if (status?.state !== 'running') return `${this.source.engineText ?? id} isn’t running. Start it in Engines.`;
     return null;
+  }
+
+  /** The workspace's engine as the host has it, or null with none or before the host answers. */
+  protected engineStatus(): EngineStatus | null {
+    const id = this.source.engineId;
+    return (id && this.#client?.status.engines.find((e) => e.id === id)) || null;
   }
 
   protected engine(): AnalysisEngine | null {

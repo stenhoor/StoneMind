@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameSession } from '@stonemind/session';
 import { parseSgf } from '@stonemind/sgf';
-import { BOARD_CANDIDATES, LIVE_VISITS, REVIEW_VISITS, candidates, leadText, liveQuery, reviewPlan, scorePoints, visitsText, winrateText } from '../dist/js/panels/analysis-query.js';
+import {
+  BOARD_CANDIDATES, LIVE_VISITS, REVIEW_VISITS, candidates, leadText, likelihoodText, liveQuery, rankMoves, reviewPlan, scorePoints, visitsText,
+  winrateText,
+} from '../dist/js/panels/analysis-query.js';
 
 const session = (sgf) => new GameSession(parseSgf(sgf).trees[0]);
 
@@ -22,6 +25,31 @@ test('the live search: the node shown, from the side to move, reporting as it se
   assert.equal(q.analyzeTurns, undefined, 'the last turn');
   // No KM: no komi in the query, so KataGo uses its default for the rules.
   assert.equal('komi' in liveQuery(session('(;SZ[9];B[cc])'), 'a2'), false);
+});
+
+test('a rank’s moves: the live search names the rank and asks for the policy; the human policy’s moves, likeliest first', () => {
+  const s = session('(;SZ[3]KM[6.5];B[aa])');
+  s.go(s.index.children(s.index.root)[0]);
+  const q = liveQuery(s, 'a1', s.current, 'preaz_3d');
+  assert.deepEqual(q.overrideSettings, { reportAnalysisWinratesAs: 'SIDETOMOVE', humanSLProfile: 'preaz_3d' });
+  assert.equal(q.includePolicy, true);
+  // Without a rank, neither: the query is as it was.
+  assert.equal('includePolicy' in liveQuery(s, 'a2'), false);
+  // A 3×3 policy, row by row from the top, the pass last; -1 where a stone is.
+  const humanPolicy = [-1, 0.05, 0, 0.6, 0.2, 0, 0, 0.0001, 0, 0.1499];
+  assert.deepEqual(rankMoves({ humanPolicy }, 3, 3), [
+    { move: 'A2', point: { x: 0, y: 1 }, likelihood: 0.6 },
+    { move: 'B2', point: { x: 1, y: 1 }, likelihood: 0.2 },
+    { move: 'pass', likelihood: 0.1499 },
+    { move: 'B3', point: { x: 1, y: 0 }, likelihood: 0.05 },
+    { move: 'B1', point: { x: 1, y: 2 }, likelihood: 0.0001 },
+  ]);
+  // No human policy (an engine without a human network), or one for another board: no moves.
+  assert.deepEqual(rankMoves({}, 3, 3), []);
+  assert.deepEqual(rankMoves({ humanPolicy: [1, 0] }, 3, 3), []);
+  assert.equal(likelihoodText(0.6), '60.0%');
+  assert.equal(likelihoodText(0.0004), '<0.1%');
+  assert.equal(likelihoodText(0.0005), '0.1%');
 });
 
 test('the full review: every turn of the main line in one query, from Black’s side, each turn’s node', () => {
