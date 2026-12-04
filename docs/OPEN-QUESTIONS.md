@@ -1353,8 +1353,9 @@ Interim: `packages/engine-webgpu/src/gpu/network.ts` (`GpuNetwork.create`), `app
 
 The small-batch tuning plan's step for the kernels without the flag (`docs/spikes/results/2026-12-gemm-v3-by-batch.md`).
 - **A call of one or two positions uses a narrower GEMM v3 tile** (`GEMM_V3_BY_BATCH`), and larger calls the default,
-  as the matrix GEMM already chooses its shape by batch size (§14). Measured on the owner's laptop only, at the GPU's
-  40 W power limit; the ranges should be measured again at the normal limit.
+  as the matrix GEMM already chooses its shape by batch size (§14). Measured on the owner's laptop only: first at the
+  GPU's 40 W power limit, then at the normal limit (`2026-12-normal-power.md`), where a tile half as wide again
+  (64 × 32) was faster for one and two positions and replaced the first choice. The ranges didn't change.
 - **A position's result doesn't depend on its call's size:** GEMM v3's shapes give the same outputs, and the GPU check
   compares a call of one position with a batched call exactly.
 - **A caller that names a shape (`gemmV3Config`) gets it for every size**, so the benchmarks that compare shapes

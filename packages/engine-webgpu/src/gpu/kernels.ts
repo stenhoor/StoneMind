@@ -1005,13 +1005,14 @@ export const GEMM_V3_DEFAULT: GemmV3Config = { rm: 4, rn: 8, tk: 16 };
 
 /**
  * GEMM v3's shape by the call's batch size, where no shape is asked for: up to `maxBatch` positions, `config`. A
- * call of one or two positions fills few of the default's 64 × 128 tiles, and a tile half as wide ran b18's GEMMs
- * faster there on the owner's RTX 3080 Laptop GPU in Edge: 6.3 against 8.5 ms at one position and 9.2 against 12.3 ms
- * at two; from four positions the default is faster (docs/spikes/results/2026-12-gemm-v3-by-batch.md). Every shape
- * gives the same results, so a position's result doesn't depend on its call's size.
+ * call of one or two positions fills few of the default's 64 × 128 tiles, and a 64 × 32 tile (4 × 4 per thread, 8
+ * threads along N) ran b18's GEMMs faster there on the owner's RTX 3080 Laptop GPU in Edge: 2.5 against 4.4 ms at one
+ * position and 3.3 against 4.5 ms at two; from four positions the default is faster
+ * (docs/spikes/results/2026-12-normal-power.md, and 2026-12-gemm-v3-by-batch.md for the first choice, made at a 40 W
+ * power limit). Every shape gives the same results, so a position's result doesn't depend on its call's size.
  */
 export const GEMM_V3_BY_BATCH: readonly { maxBatch: number; config: GemmV3Config }[] = [
-  { maxBatch: 2, config: { rm: 4, rn: 4, tk: 16 } },
+  { maxBatch: 2, config: { rm: 4, rn: 4, tk: 16, wx: 8 } },
   { maxBatch: Infinity, config: GEMM_V3_DEFAULT },
 ];
 

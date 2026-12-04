@@ -1,0 +1,896 @@
+{
+  "modelUrl": "/model.bin.gz",
+  "referenceCompared": false,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "date": "2026-12-04T23:00:36.295Z",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "features": [
+    "shader-f16",
+    "subgroups",
+    "timestamp-query",
+    "chromium-experimental-subgroup-matrix"
+  ],
+  "adapterFeatures": [
+    "atomic-vec2u-min-max",
+    "bgra8unorm-storage",
+    "chromium-experimental-multi-draw-indirect",
+    "chromium-experimental-sampling-resource-table",
+    "chromium-experimental-subgroup-matrix",
+    "chromium-experimental-timestamp-query-inside-passes",
+    "clip-distances",
+    "core-features-and-limits",
+    "depth-clip-control",
+    "depth32float-stencil8",
+    "dual-source-blending",
+    "float32-blendable",
+    "float32-filterable",
+    "indirect-first-instance",
+    "primitive-index",
+    "rg11b10ufloat-renderable",
+    "shader-f16",
+    "subgroup-size-control",
+    "subgroups",
+    "texture-component-swizzle",
+    "texture-compression-bc",
+    "texture-compression-bc-sliced-3d",
+    "texture-compression-unaligned",
+    "texture-formats-tier1",
+    "texture-formats-tier2",
+    "timestamp-query"
+  ],
+  "subgroupMatrixConfigs": [
+    {
+      "componentType": "f16",
+      "resultComponentType": "f16",
+      "M": 16,
+      "N": 16,
+      "K": 16
+    },
+    {
+      "componentType": "f16",
+      "resultComponentType": "f16",
+      "M": 16,
+      "N": 8,
+      "K": 16
+    },
+    {
+      "componentType": "f16",
+      "resultComponentType": "f16",
+      "M": 16,
+      "N": 8,
+      "K": 8
+    },
+    {
+      "componentType": "f16",
+      "resultComponentType": "f32",
+      "M": 16,
+      "N": 16,
+      "K": 16
+    },
+    {
+      "componentType": "f16",
+      "resultComponentType": "f32",
+      "M": 16,
+      "N": 8,
+      "K": 16
+    },
+    {
+      "componentType": "f16",
+      "resultComponentType": "f32",
+      "M": 16,
+      "N": 8,
+      "K": 8
+    },
+    {
+      "componentType": "u8",
+      "resultComponentType": "u32",
+      "M": 16,
+      "N": 16,
+      "K": 32
+    },
+    {
+      "componentType": "u8",
+      "resultComponentType": "i32",
+      "M": 16,
+      "N": 16,
+      "K": 32
+    },
+    {
+      "componentType": "i8",
+      "resultComponentType": "i32",
+      "M": 16,
+      "N": 16,
+      "K": 32
+    },
+    {
+      "componentType": "u8",
+      "resultComponentType": "u32",
+      "M": 16,
+      "N": 8,
+      "K": 32
+    },
+    {
+      "componentType": "u8",
+      "resultComponentType": "i32",
+      "M": 16,
+      "N": 8,
+      "K": 32
+    },
+    {
+      "componentType": "i8",
+      "resultComponentType": "i32",
+      "M": 16,
+      "N": 8,
+      "K": 32
+    }
+  ],
+  "model": "kata1-b18c384nbt-s9996604416-d4316597426",
+  "goldenUrl": "/golden.json",
+  "activations": {
+    "ok": true,
+    "maxError": {
+      "identity": 0,
+      "relu": 0,
+      "mish": 1.591954282162815e-7,
+      "silu": 1.3881428386509228e-7,
+      "mish_scale8": 1.591954282162815e-7
+    },
+    "worstAt": {
+      "identity": {
+        "x": -30,
+        "gpu": -30,
+        "want": -30
+      },
+      "relu": {
+        "x": -30,
+        "gpu": 0,
+        "want": 0
+      },
+      "mish": {
+        "x": 8.75,
+        "gpu": 8.750000953674316,
+        "want": 8.74999956071439
+      },
+      "silu": {
+        "x": 2.5859375,
+        "gpu": 2.404794931411743,
+        "want": 2.4047952652316757
+      },
+      "mish_scale8": {
+        "x": 1.09375,
+        "gpu": 1.0937501192092896,
+        "want": 1.0937499450892987
+      }
+    }
+  },
+  "variants": [
+    {
+      "variant": {
+        "winograd": true,
+        "fuse": true,
+        "precision": "f16",
+        "gemm": "v3",
+        "matrix": "auto"
+      },
+      "dispatches": 338,
+      "gemm": "v3",
+      "winoTransforms": {
+        "in": "v3",
+        "out": "v3"
+      },
+      "matrix": true,
+      "matrixUse": {
+        "winoGemm": {
+          "gemms": 78,
+          "matrix": 77,
+          "byRange": [
+            77,
+            77,
+            67
+          ]
+        },
+        "conv1x1": {
+          "gemms": 41,
+          "matrix": 36,
+          "byRange": [
+            36,
+            36,
+            36
+          ]
+        }
+      },
+      "gemmConfig": {
+        "rm": 4,
+        "rn": 8,
+        "tk": 16
+      },
+      "gemmV3ByBatch": true,
+      "positions": [
+        {
+          "id": "empty-19",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteWin 0.6280909608680347 vs KataGo 0.627843",
+            "whiteLoss 0.3719090391319652 vs KataGo 0.372157",
+            "whiteScoreSelfplay 1.9882485270500183 vs KataGo 1.986",
+            "ownership[1] -0.0540004941417321 vs KataGo -0.0545004",
+            "ownership[3] -0.028454471604361417 vs KataGo -0.0290147"
+          ]
+        },
+        {
+          "id": "opening-19",
+          "matchesKataGo": false,
+          "failures": [
+            "ownership[0] -0.04729890069212651 vs KataGo -0.0475676",
+            "ownership[1] -0.08262170120373064 vs KataGo -0.0823399",
+            "ownership[2] -0.08265761193933972 vs KataGo -0.0833775",
+            "ownership[4] -0.07559671984786595 vs KataGo -0.0758765",
+            "ownership[5] -0.057340362040841766 vs KataGo -0.0575958"
+          ]
+        },
+        {
+          "id": "opening-19-japanese",
+          "matchesKataGo": false,
+          "failures": [
+            "ownership[1] -0.03968840417943093 vs KataGo -0.0393883",
+            "ownership[2] -0.019227392322116007 vs KataGo -0.0186621",
+            "ownership[3] 0.0015783229309732452 vs KataGo 0.0019937",
+            "ownership[4] 0.057296076477866324 vs KataGo 0.0578004",
+            "ownership[5] 0.035647450576192244 vs KataGo 0.0362102"
+          ]
+        },
+        {
+          "id": "fight-19",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead 0.5197666957974434 vs KataGo 0.522",
+            "ownership[0] 0.09118175642720124 vs KataGo 0.0896974",
+            "ownership[1] 0.04548728482750223 vs KataGo 0.0445708",
+            "ownership[2] 0.04071563656326052 vs KataGo 0.038729",
+            "ownership[3] 0.06531803488919173 vs KataGo 0.0646943"
+          ]
+        },
+        {
+          "id": "ladder-19",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteScoreSelfplay -2.305058538913727 vs KataGo -2.311",
+            "ownership[0] 0.2045440943378696 vs KataGo 0.2047461",
+            "ownership[1] 0.23314885883915648 vs KataGo 0.2328202",
+            "ownership[2] 0.16467886763202827 vs KataGo 0.1643442",
+            "ownership[3] 0.15968548954473877 vs KataGo 0.158699"
+          ]
+        },
+        {
+          "id": "capture-9",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead 5.253561735153198 vs KataGo 5.245",
+            "whiteScoreSelfplay 5.961670279502869 vs KataGo 5.955",
+            "ownership[0] 0.07677943371708777 vs KataGo 0.0772119",
+            "ownership[2] 0.10722581397729054 vs KataGo 0.1076437",
+            "ownership[3] 0.11824584589323227 vs KataGo 0.117706"
+          ]
+        },
+        {
+          "id": "ko-9",
+          "matchesKataGo": false,
+          "failures": [
+            "ownership[1] 0.002425047704617875 vs KataGo 0.002927",
+            "ownership[3] -0.05964694985484611 vs KataGo -0.0593819",
+            "ownership[4] -0.14747047448177217 vs KataGo -0.1469271",
+            "ownership[6] -0.3895290470934692 vs KataGo -0.3889658",
+            "ownership[7] -0.400944600653519 vs KataGo -0.4005038"
+          ]
+        },
+        {
+          "id": "area-9",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead 2.5275731086730957 vs KataGo 2.525",
+            "whiteScoreSelfplay 3.0215319991111755 vs KataGo 3.018",
+            "ownership[0] -0.011115398657837084 vs KataGo -0.0118003",
+            "ownership[1] 0.049996327061067825 vs KataGo 0.0497578",
+            "ownership[2] 0.13230201132023703 vs KataGo 0.1318882"
+          ]
+        },
+        {
+          "id": "opening-13",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteScoreSelfplay 1.6110768914222717 vs KataGo 1.609",
+            "ownership[1] 0.18974728174821412 vs KataGo 0.1892069",
+            "ownership[2] 0.12195830459441948 vs KataGo 0.1216753",
+            "ownership[3] 0.04386050032613401 vs KataGo 0.0430928",
+            "ownership[6] -0.06979540724300186 vs KataGo -0.0695706"
+          ]
+        },
+        {
+          "id": "opening-9-japanese",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteWin 0.654666781112848 vs KataGo 0.653372",
+            "whiteLoss 0.3446179317880391 vs KataGo 0.345909",
+            "ownership[0] 0.03804725599105064 vs KataGo 0.0365449",
+            "ownership[1] 0.027259512666186012 vs KataGo 0.0266679",
+            "ownership[2] -0.013624920159748748 vs KataGo -0.0141217"
+          ]
+        },
+        {
+          "id": "pass-19",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead -13.609486818313599 vs KataGo -13.615",
+            "whiteScoreSelfplay -17.792131900787354 vs KataGo -17.803",
+            "ownership[0] -0.041005062079094066 vs KataGo -0.0414136",
+            "ownership[1] -0.01641655361292449 vs KataGo -0.0175371",
+            "ownership[2] -0.032045526881601616 vs KataGo -0.0330655"
+          ]
+        },
+        {
+          "id": "pass-ends-9",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead -11.798137426376343 vs KataGo -11.789",
+            "whiteScoreSelfplay -12.185730934143066 vs KataGo -12.177",
+            "ownership[0] -0.09188073542592623 vs KataGo -0.0914923",
+            "ownership[2] -0.22774119643493584 vs KataGo -0.2274234",
+            "ownership[3] -0.2857616933608981 vs KataGo -0.2850091"
+          ]
+        },
+        {
+          "id": "pass-ends-9-chinese",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead -11.863989670379123 vs KataGo -11.86",
+            "whiteScoreSelfplay -12.409980140412067 vs KataGo -12.406",
+            "ownership[1] -0.18220886817301493 vs KataGo -0.1831774",
+            "ownership[2] -0.2446654215012096 vs KataGo -0.2449443",
+            "ownership[3] -0.30059049289087086 vs KataGo -0.3013915"
+          ]
+        },
+        {
+          "id": "pass-9-japanese",
+          "matchesKataGo": false,
+          "failures": [
+            "whiteLead -8.3058588154618 vs KataGo -8.321",
+            "whiteScoreSelfplay -8.502630803626051 vs KataGo -8.521",
+            "ownership[0] -0.14934876771137418 vs KataGo -0.1499423",
+            "ownership[1] -0.13105692103288366 vs KataGo -0.1321779",
+            "ownership[2] -0.14254068543842408 vs KataGo -0.1433823"
+          ]
+        }
+      ],
+      "batchOfOneMatchesBatched": true,
+      "maxInFlight": 2,
+      "concurrentCallsMatchBatched": true,
+      "katagoErrorStats": {
+        "percentile99": {
+          "winrateError": 0.0002479608680348022,
+          "leadError": 0.009137426376343072,
+          "scoreMeanError": 0.010868099212647309,
+          "topPolicyDiff": 0.0021914596374951467,
+          "policyKLDiv": 0.000029230083662390326,
+          "ownershipError": 0.002012626234692283
+        },
+        "max": {
+          "winrateError": 0.0012966375632916822,
+          "leadError": 0.015141184538199681,
+          "scoreMeanError": 0.018369196373949848,
+          "topPolicyDiff": 0.002301547363578016,
+          "policyKLDiv": 0.00006681393964284065,
+          "ownershipError": 0.0056244234999287546
+        },
+        "fp16LimitRatio99": {
+          "winrateError": 0.012398043401740111,
+          "leadError": 0.009137426376343072,
+          "scoreMeanError": 0.010868099212647309,
+          "topPolicyDiff": 0.08765838549980587,
+          "policyKLDiv": 0.014615041831195162,
+          "ownershipError": 0.0575036067054938
+        },
+        "fp16LimitRatioMax": {
+          "winrateError": 0.025932751265833644,
+          "leadError": 0.005047061512733227,
+          "scoreMeanError": 0.006123065457983283,
+          "topPolicyDiff": 0.038359122726300265,
+          "policyKLDiv": 0.016703484910710165,
+          "ownershipError": 0.028122117499643773
+        },
+        "worstFp16LimitRatio": 0.08765838549980587,
+        "fp16LimitsPass": true
+      },
+      "ok": true,
+      "bench": [
+        {
+          "batch": 1,
+          "medianMs": 11.2,
+          "evalsPerSecond": 89.3,
+          "callTiming": {
+            "packMs": 0.1,
+            "writeMs": 0,
+            "encodeMs": 0.4,
+            "submitMs": 0,
+            "waitMs": 10,
+            "readMs": 0.5,
+            "unpackMs": 0.1,
+            "totalMs": 11.2
+          }
+        },
+        {
+          "batch": 2,
+          "medianMs": 10,
+          "evalsPerSecond": 200,
+          "callTiming": {
+            "packMs": 0.2,
+            "writeMs": 0.1,
+            "encodeMs": 0.4,
+            "submitMs": 0,
+            "waitMs": 9,
+            "readMs": 0.4,
+            "unpackMs": 0,
+            "totalMs": 10
+          }
+        },
+        {
+          "batch": 4,
+          "medianMs": 12,
+          "evalsPerSecond": 333.3,
+          "callTiming": {
+            "packMs": 0.4,
+            "writeMs": 0.1,
+            "encodeMs": 0.4,
+            "submitMs": 0,
+            "waitMs": 10.5,
+            "readMs": 0.5,
+            "unpackMs": 0.1,
+            "totalMs": 12
+          }
+        },
+        {
+          "batch": 8,
+          "medianMs": 14.7,
+          "evalsPerSecond": 544.2,
+          "callTiming": {
+            "packMs": 0.6,
+            "writeMs": 0.2,
+            "encodeMs": 0.4,
+            "submitMs": 0,
+            "waitMs": 12.9,
+            "readMs": 0.4,
+            "unpackMs": 0.2,
+            "totalMs": 14.7
+          }
+        },
+        {
+          "batch": 16,
+          "medianMs": 23.7,
+          "evalsPerSecond": 675.1,
+          "callTiming": {
+            "packMs": 1.4,
+            "writeMs": 0.4,
+            "encodeMs": 0.3,
+            "submitMs": 0,
+            "waitMs": 20.9,
+            "readMs": 0.3,
+            "unpackMs": 0.3,
+            "totalMs": 23.7
+          }
+        }
+      ],
+      "profile": {
+        "timerTickNs": 1024,
+        "rows": [
+          {
+            "batch": 1,
+            "wallMsMedian": 10.4,
+            "gpuPassMsMedian": 3.487,
+            "perDispatch": {
+              "dispatches": 338,
+              "sumMs": 5.162,
+              "wallMs": 16.8,
+              "byKind": {
+                "matvec": {
+                  "count": 11,
+                  "ms": 0.597
+                },
+                "winoIn": {
+                  "count": 78,
+                  "ms": 1
+                },
+                "winoGemm": {
+                  "count": 78,
+                  "ms": 1.459
+                },
+                "winoOut": {
+                  "count": 78,
+                  "ms": 0.763
+                },
+                "bnAct": {
+                  "count": 45,
+                  "ms": 0.408
+                },
+                "conv1x1": {
+                  "count": 41,
+                  "ms": 0.882
+                },
+                "gpool": {
+                  "count": 7,
+                  "ms": 0.053
+                }
+              },
+              "slowest": [
+                {
+                  "index": 208,
+                  "kind": "matvec",
+                  "ms": 0.076
+                },
+                {
+                  "index": 262,
+                  "kind": "matvec",
+                  "ms": 0.076
+                },
+                {
+                  "index": 46,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 100,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 154,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 334,
+                  "kind": "matvec",
+                  "ms": 0.058
+                },
+                {
+                  "index": 327,
+                  "kind": "matvec",
+                  "ms": 0.057
+                },
+                {
+                  "index": 79,
+                  "kind": "winoIn",
+                  "ms": 0.047
+                },
+                {
+                  "index": 65,
+                  "kind": "winoOut",
+                  "ms": 0.045
+                },
+                {
+                  "index": 324,
+                  "kind": "conv1x1",
+                  "ms": 0.041
+                }
+              ]
+            }
+          },
+          {
+            "batch": 2,
+            "wallMsMedian": 8.5,
+            "gpuPassMsMedian": 4.287,
+            "perDispatch": {
+              "dispatches": 338,
+              "sumMs": 6.014,
+              "wallMs": 16.2,
+              "byKind": {
+                "matvec": {
+                  "count": 11,
+                  "ms": 0.611
+                },
+                "winoIn": {
+                  "count": 78,
+                  "ms": 1.087
+                },
+                "winoGemm": {
+                  "count": 78,
+                  "ms": 1.825
+                },
+                "winoOut": {
+                  "count": 78,
+                  "ms": 0.864
+                },
+                "bnAct": {
+                  "count": 45,
+                  "ms": 0.449
+                },
+                "conv1x1": {
+                  "count": 41,
+                  "ms": 1.126
+                },
+                "gpool": {
+                  "count": 7,
+                  "ms": 0.051
+                }
+              },
+              "slowest": [
+                {
+                  "index": 154,
+                  "kind": "matvec",
+                  "ms": 0.091
+                },
+                {
+                  "index": 46,
+                  "kind": "matvec",
+                  "ms": 0.077
+                },
+                {
+                  "index": 100,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 208,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 262,
+                  "kind": "matvec",
+                  "ms": 0.074
+                },
+                {
+                  "index": 334,
+                  "kind": "matvec",
+                  "ms": 0.058
+                },
+                {
+                  "index": 327,
+                  "kind": "matvec",
+                  "ms": 0.057
+                },
+                {
+                  "index": 163,
+                  "kind": "winoOut",
+                  "ms": 0.047
+                },
+                {
+                  "index": 173,
+                  "kind": "winoOut",
+                  "ms": 0.047
+                },
+                {
+                  "index": 58,
+                  "kind": "bnAct",
+                  "ms": 0.044
+                }
+              ]
+            }
+          },
+          {
+            "batch": 4,
+            "wallMsMedian": 13.4,
+            "gpuPassMsMedian": 5.825,
+            "perDispatch": {
+              "dispatches": 338,
+              "sumMs": 7.729,
+              "wallMs": 19,
+              "byKind": {
+                "matvec": {
+                  "count": 11,
+                  "ms": 0.595
+                },
+                "winoIn": {
+                  "count": 78,
+                  "ms": 1.298
+                },
+                "winoGemm": {
+                  "count": 78,
+                  "ms": 3.034
+                },
+                "winoOut": {
+                  "count": 78,
+                  "ms": 0.909
+                },
+                "bnAct": {
+                  "count": 45,
+                  "ms": 0.449
+                },
+                "conv1x1": {
+                  "count": 41,
+                  "ms": 1.391
+                },
+                "gpool": {
+                  "count": 7,
+                  "ms": 0.053
+                }
+              },
+              "slowest": [
+                {
+                  "index": 324,
+                  "kind": "conv1x1",
+                  "ms": 0.086
+                },
+                {
+                  "index": 100,
+                  "kind": "matvec",
+                  "ms": 0.076
+                },
+                {
+                  "index": 262,
+                  "kind": "matvec",
+                  "ms": 0.076
+                },
+                {
+                  "index": 46,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 154,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 208,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 61,
+                  "kind": "winoGemm",
+                  "ms": 0.072
+                },
+                {
+                  "index": 280,
+                  "kind": "winoGemm",
+                  "ms": 0.072
+                },
+                {
+                  "index": 312,
+                  "kind": "winoGemm",
+                  "ms": 0.072
+                },
+                {
+                  "index": 267,
+                  "kind": "winoGemm",
+                  "ms": 0.071
+                }
+              ]
+            }
+          },
+          {
+            "batch": 8,
+            "wallMsMedian": 17.1,
+            "gpuPassMsMedian": 8.987,
+            "perDispatch": {
+              "dispatches": 338,
+              "sumMs": 10.648,
+              "wallMs": 18.9,
+              "byKind": {
+                "matvec": {
+                  "count": 11,
+                  "ms": 0.588
+                },
+                "winoIn": {
+                  "count": 78,
+                  "ms": 1.735
+                },
+                "winoGemm": {
+                  "count": 78,
+                  "ms": 4.264
+                },
+                "winoOut": {
+                  "count": 78,
+                  "ms": 1.292
+                },
+                "bnAct": {
+                  "count": 45,
+                  "ms": 0.585
+                },
+                "conv1x1": {
+                  "count": 41,
+                  "ms": 2.126
+                },
+                "gpool": {
+                  "count": 7,
+                  "ms": 0.058
+                }
+              },
+              "slowest": [
+                {
+                  "index": 165,
+                  "kind": "conv1x1",
+                  "ms": 0.076
+                },
+                {
+                  "index": 197,
+                  "kind": "conv1x1",
+                  "ms": 0.076
+                },
+                {
+                  "index": 262,
+                  "kind": "matvec",
+                  "ms": 0.075
+                },
+                {
+                  "index": 13,
+                  "kind": "winoGemm",
+                  "ms": 0.074
+                },
+                {
+                  "index": 46,
+                  "kind": "matvec",
+                  "ms": 0.074
+                },
+                {
+                  "index": 100,
+                  "kind": "matvec",
+                  "ms": 0.074
+                },
+                {
+                  "index": 154,
+                  "kind": "matvec",
+                  "ms": 0.074
+                },
+                {
+                  "index": 208,
+                  "kind": "matvec",
+                  "ms": 0.074
+                },
+                {
+                  "index": 73,
+                  "kind": "conv1x1",
+                  "ms": 0.067
+                },
+                {
+                  "index": 89,
+                  "kind": "conv1x1",
+                  "ms": 0.067
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "metaEncoder": {
+    "ok": true,
+    "encoderChangesOutputs": true,
+    "variants": [
+      {
+        "variant": {
+          "winograd": true,
+          "fuse": true
+        },
+        "ok": true,
+        "maxAbsDiffVsReference": {
+          "prob": 7.518242777226902e-7,
+          "score": 0.000013560056686401367,
+          "policy": 0.000003220780883772534,
+          "ownership": 0.000003979631353234758
+        }
+      },
+      {
+        "variant": {
+          "winograd": true,
+          "fuse": true,
+          "scale8": true
+        },
+        "ok": true,
+        "maxAbsDiffVsReference": {
+          "prob": 7.518242777226902e-7,
+          "score": 0.000013560056686401367,
+          "policy": 0.000003220780883772534,
+          "ownership": 0.000003979631353234758
+        }
+      }
+    ]
+  },
+  "goldensCompared": true,
+  "ok": true
+}
