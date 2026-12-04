@@ -14,11 +14,13 @@ const ANALYSIS_EXAMPLE = {
 };
 
 /**
- * The search settings of KataGo's `configs/gtp_human5k_example.cfg` (1.18.2), as Play's opponent of a rank uses them,
- * but for `rootNumSymmetriesToSample = 2`, which the browser engine doesn't support: both engines run with the default, 1.
+ * The search settings of KataGo's `configs/gtp_human5k_example.cfg` (1.18.2), as Play's opponent of a rank uses them.
+ * The plan `play-1` runs them with one symmetry at the root, as both engines ran before the browser engine took
+ * `rootNumSymmetriesToSample` (Milestone 7, step 8).
  */
 const HUMAN5K_EXAMPLE = {
   maxVisits: '40',
+  rootNumSymmetriesToSample: '2',
   humanSLProfile: 'preaz_5k',
   humanSLChosenMoveProp: '1.0',
   humanSLChosenMoveIgnorePass: 'true',
@@ -83,11 +85,11 @@ export function analysisPlan(name, { positions, game, profile = null }) {
       ],
     };
   }
-  if (name === 'play') {
+  if (name === 'play' || name === 'play-1') {
     const moves = game.moves;
     return {
       name,
-      config: { ...ANALYSIS_EXAMPLE, numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1', ...HUMAN5K_EXAMPLE },
+      config: { ...ANALYSIS_EXAMPLE, numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1', ...HUMAN5K_EXAMPLE, ...(name === 'play-1' ? { rootNumSymmetriesToSample: '1' } : {}) },
       steps: [
         { ...warmUp(null), queries: warmUp(null).queries.map((q) => ({ ...q, maxVisits: 40 })) },
         { name: 'clear', warmUp: true, clearCache: true, queries: [] },

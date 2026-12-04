@@ -231,6 +231,11 @@ centre still comes from one ordinary evaluation of the root (`computeRootValues`
 native KataGo, with all 8 symmetries so no chance is in them: an opening and a late position with the main network, and
 the human network beside it and alone. Part 2 is Play itself. See `docs/OPEN-QUESTIONS.md` §66.
 
+**Measured (2026-12-03):** `docs/spikes/results/2026-12-root-symmetries-speed.md`, at the 40 W power limit. Two root
+symmetries cost the browser 11.1–11.3% a move of Play's human 5k settings, and native 15.5%. With the example as
+written, a move takes the browser 374–376 ms, 3.35–3.37 times native's 111.6 ms. With one symmetry, the browser was
+2.6–3.9% slower than in step 6's report and native 17.7% slower; why isn't established.
+
 ## Step 9: A rank's human policy in the analysis panel
 
 **Builds**, **Proposed:** the analysis panel can show, for a chosen rank, the moves a player of that rank would likely
