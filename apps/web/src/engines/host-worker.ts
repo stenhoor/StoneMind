@@ -12,6 +12,7 @@ import type { CallStages, FromHost, ToHost } from './protocol.js';
 interface Net {
   readonly maxBatch: number;
   readonly maxInFlight?: number;
+  readonly precision?: 'f32' | 'f16';
   readonly lastCallTiming?: CallStages | null;
   evaluate(inputs: readonly unknown[]): Promise<unknown[]>;
 }
@@ -34,6 +35,7 @@ function counting(net: Net): { net: Net; counters: () => NetCounters } {
       return net.maxBatch;
     },
     ...(net.maxInFlight !== undefined ? { maxInFlight: net.maxInFlight } : {}),
+    ...(net.precision !== undefined ? { precision: net.precision } : {}),
     evaluate: async (inputs: readonly unknown[]) => {
       if (inFlight++ === 0) since = performance.now();
       try {
@@ -93,7 +95,8 @@ const webgpu: EngineFactory = async (request, config) => {
   }
   await loadPositionHashes();
   const device = await requestEngineDevice();
-  // As the protocol check page does: a batch as large as the search threads, at most KataGo's nnMaxBatchSize.
+  // A batch as large as the search threads, at most KataGo's nnMaxBatchSize. Everything else is the network's own
+  // default: the fastest measured for the device (fp16 storage where the GPU has it, as native KataGo uses).
   const threads = Number(config['numAnalysisThreads'] ?? 1) * Number(config['numSearchThreadsPerAnalysisThread'] ?? config['numSearchThreads'] ?? 1);
   const maxBatch = Math.max(1, Math.min(Number(config['nnMaxBatchSize'] ?? 64), threads));
   const gpu = await GpuNetwork.create(device, model, { maxBatch });
