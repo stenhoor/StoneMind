@@ -492,6 +492,9 @@ without a bundler (the GPU check) need no import map. Dev only: Playwright (Apac
 
 `apps/engine-bench`: its site build publishes the GPU check page.
 
+`@stonemind/evidence-engine` (dev only): its gated test runs the rank likelihood source on `KataGoAnalysisLines` with
+the human network.
+
 `apps/web`: its engine host worker runs `KataGoAnalysisLines` with `GpuNetwork`, loading the model with `loadModel`
 from the browser's storage; its browser tests use the test network from `npm run fixtures`.
 

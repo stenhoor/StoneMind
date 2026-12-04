@@ -278,6 +278,20 @@ moves the package from planned to current.
 
 **Tests:** node tests on a few positions against the same likelihoods from native KataGo, gated.
 
+**Built (2026-12-04):** `packages/evidence-engine`, with `RankLikelihoodSource` and its source on an `AnalysisEngine`
+(`engineRankLikelihoodSource`): one query for each profile, sent together, each asking for every turn at
+`maxVisits: 1` with the policy, the rank, and the moves before each position shown to the networks
+(`ignorePreRootHistory: false`, as KataGo's documentation says for a rank's moves). A move's likelihood is the reply's
+`humanPolicy` value for it. Checked against native KataGo 1.18.2 (Eigen): three moves of a 19×19 game at four ranks,
+on the browser engine's reference pass, agree with native's to within 0.0001 (the gated test, about 3 minutes here). KataGo's
+CUDA build gives numbers that differ from the fourth decimal place, so the fixture is from Eigen, as the engine's goldens
+are. The same source, run on native KataGo's analysis engine itself (its lines, not through the bridge's WebSocket),
+gave the fixture's numbers exactly. MONOREPO lists the package as current. See `docs/OPEN-QUESTIONS.md` §69.
+
+**Speed:** the engine isn't changed, and the source's work is what step 6 measured as "the ontology's use": 29 profiles
+of a position at `maxVisits: 1`, sent together, take the browser 396–454 ms beside b18 and native 107.1 ms, 3.7–4.2
+times native (at 40 W). Not measured again through the source.
+
 # Not in this milestone
 
 **Proposed:**

@@ -1298,3 +1298,26 @@ Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step
   materials kit exists, like the frame's settings. A panel reads it when it opens.
 
 Interim: `apps/web/src/panels/analysis.ts`, `analysis-query.ts` (`liveQuery`, `rankMoves`), `frame/settings.ts`.
+
+## 69. The rank likelihood source: what step 10 decides (packages/evidence-engine, Milestone 7 step 10)
+
+Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 10) leaves it open:
+- **The interface** (`RankLikelihoodSource`): a game as KataGo's analysis protocol gives a position (rules, komi, board
+  size, initial stones, moves), and for the turns asked (every move without them) a row of likelihoods, one for each
+  profile. Turn t is the move `moves[t]`, played from the position after t moves.
+- **The profiles** are KataGo's 29 `rank_` profiles unless the caller gives others. Likelihoods between two ranks (the
+  ontology plan's "interpolated") are for the evidence code that reads them.
+- **The moves before each position are shown to the networks** (`ignorePreRootHistory: false`), as KataGo's
+  documentation says to ask for a rank's moves (`docs/Analysis_Engine.md`, "Human-like play").
+- **One evaluation of each position** (KataGo's `rootNumSymmetriesToSample` default, 1). Which way up the network sees
+  the position is the engine's own setting (`nnRandomize`), so two runs can differ a little unless the engine fixes it.
+- **A move the engine's rules don't allow** (KataGo's -1) has a likelihood of 0; the ontology's ε keeps it from ruling
+  a rank out.
+- **The engine needs the human network beside its own:** the source reads `humanPolicy`. An engine whose only network
+  is the human one isn't supported yet.
+- **The package depends on `@stonemind/engine` only.** The planned dependencies (domain, ontology, sgf) come with the
+  parts that need them.
+- **The gated test** runs the browser engine's reference forward pass with the b6 test network as the main one, since
+  the likelihoods are the human network's alone.
+
+Interim: `packages/evidence-engine/src/rank-likelihood.ts`.
