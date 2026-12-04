@@ -63,7 +63,8 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   by the network's short-term error estimates, for model version 9 and later), subtree value bias
   (`subtreeValueBiasFactor`: an evaluation corrected by how much searching has changed evaluations of the same move in
   the same local situation elsewhere in the tree), terminal values, the evaluation cache (keyed as KataGo keys it,
-  without move history), random or fixed symmetries, policy optimism (`policyOptimism` 1.0, `rootPolicyOptimism` 0.2:
+  without move history), random or fixed symmetries (at the root, several averaged with `rootNumSymmetriesToSample`, as
+  native's `averageMultipleSymmetries`), policy optimism (`policyOptimism` 1.0, `rootPolicyOptimism` 0.2:
   the policy blended toward the network's optimistic policy head, for networks that have one), the passing hacks
   (`enablePassingHacks`, `enableMorePassingHacks`: the pass's prior capped, and an extra uncounted playout that tries a
   pass where one would end the phase), the root's ending bonus (`rootEndingBonusPoints` 0.5: a small penalty on root

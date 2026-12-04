@@ -243,6 +243,10 @@ const SEARCHES = [
   // KataGo's own example of playing like a 5k (configs/gtp_human5k_example.cfg), less its move choice temperatures,
   // which the analysis engine doesn't use.
   { id: 'example-5k-19', nets: 'beside', moves: OPENING_19, size: 19, maxVisits: 40, extra: at('preaz_5k', { humanSLChosenMoveProp: 1, humanSLChosenMoveIgnorePass: true, humanSLChosenMovePiklLambda: 100000000, humanSLCpuctExploration: 0.5, humanSLCpuctPermanent: 0.2 }) },
+  // The root evaluated in all 8 symmetries and averaged (rootNumSymmetriesToSample, which KataGo's human 5k example sets
+  // to 2): by both networks beside each other, and by the human network alone. With all 8 the result has no chance in it.
+  { id: 'root-symmetries-9-rank_5k', nets: 'beside', moves: OPENING_9, size: 9, maxVisits: 30, extra: at('rank_5k', { humanSLChosenMoveProp: 1, rootNumSymmetriesToSample: 8 }) },
+  { id: 'alone-root-symmetries-9-rank_5k', nets: 'alone', moves: OPENING_9, size: 9, maxVisits: 30, extra: at('rank_5k', { rootNumSymmetriesToSample: 8 }) },
   // The human network alone: its own policy and values drive the search.
   { id: 'alone-visit-1-19-rank_5k', nets: 'alone', moves: OPENING_19, size: 19, maxVisits: 1, extra: at('rank_5k') },
   { id: 'alone-search-9-rank_5k', nets: 'alone', moves: OPENING_9, size: 9, maxVisits: 30, extra: at('rank_5k') },

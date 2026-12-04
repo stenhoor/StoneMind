@@ -123,6 +123,9 @@ const FULL = [
   { id: 'temperature-9', moves: [['B', 'E5'], ['W', 'C3']], rules: 'tromp-taylor', size: 9, maxVisits: 80, extra: { rootPolicyTemperature: 1.5 } },
   { id: 'fpu-9', moves: LATE_9.slice(0, 33), rules: 'tromp-taylor', size: 9, maxVisits: 80, extra: { rootFpuReductionMax: 0.4 } },
   { id: 'override-9', moves: LATE_9.slice(0, 16), rules: 'tromp-taylor', size: 9, maxVisits: 80, extra: { overrideSettings: { cpuctExploration: 1.3, staticScoreUtilityFactor: 0.2, useLcbForSelection: false, fpuLossProp: 0.4 } } },
+  // The root evaluated in all 8 symmetries and averaged (rootNumSymmetriesToSample): with all 8 there is no chance in it.
+  { id: 'root-symmetries-9', moves: [['B', 'E5'], ['W', 'C3']], rules: 'tromp-taylor', size: 9, maxVisits: 120, extra: { overrideSettings: { rootNumSymmetriesToSample: 8 } } },
+  { id: 'root-symmetries-late-9', moves: LATE_9.slice(0, 33), rules: 'tromp-taylor', size: 9, maxVisits: 100, extra: { overrideSettings: { rootNumSymmetriesToSample: 8 } } },
   // The early root policy temperature, which fades with the turn number.
   { id: 'override-temperature-19', moves: [['B', 'Q16'], ['W', 'D4'], ['B', 'Q4']], rules: 'tromp-taylor', size: 19, maxVisits: 30, extra: { overrideSettings: { rootPolicyTemperatureEarly: 2.0, rootPolicyTemperature: 0.7 } } },
 ];

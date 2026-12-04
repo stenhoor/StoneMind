@@ -15,7 +15,8 @@
  *   weighted by the network's own short-term error estimates (`computeWeightFromNNOutput`, `useUncertainty`);
  * - subtree value bias (`subtreeValueBiasFactor`, `SubtreeValueBiasTable`): a node's evaluation is corrected by how
  *   much searching below has, on average, changed the evaluation of the same move in the same local situation;
- * - an evaluation cache keyed by the exact network inputs, and a random symmetry per evaluation;
+ * - an evaluation cache keyed by the exact network inputs, and a random symmetry per evaluation; at the root, several
+ *   symmetries averaged where asked (`rootNumSymmetriesToSample`, `averageMultipleSymmetries`);
  * - policy optimism (`policyOptimism`, `rootPolicyOptimism`): the policy blended toward the network's optimistic policy
  *   head, for networks that have one;
  * - the passing hacks (`enablePassingHacks`, `enableMorePassingHacks`): the pass's prior capped, history hidden from the
@@ -96,6 +97,12 @@ export interface SearchParams {
   seed: number;
   /** A fixed symmetry (0–7) for every evaluation, as KataGo with `nnRandomize = false` uses 0; or -1 for random. */
   symmetry: number;
+  /**
+   * KataGo `rootNumSymmetriesToSample` (1): the root is evaluated in this many different symmetries, drawn at random
+   * whatever `symmetry` says, and the outputs averaged; by both networks. On a board that isn't square, at most the 4
+   * symmetries that keep its shape.
+   */
+  rootNumSymmetriesToSample: number;
   /**
    * KataGo `ignorePreRootHistory` (the analysis engine's default, true): the root's inputs show no past moves, and
    * deeper positions only the moves made since the root.
@@ -257,6 +264,7 @@ export const DEFAULT_SEARCH_PARAMS: SearchParams = {
   batchSize: 64,
   seed: 1,
   symmetry: -1,
+  rootNumSymmetriesToSample: 1,
   ignorePreRootHistory: true,
   conservativePass: true,
   useLcbForSelection: true,
@@ -669,6 +677,34 @@ function markDuplicateMoveLocs(hist: GameHistory, avoidMoves: Int32Array | null)
     for (let x = 0; x < board.xSize; x++) for (let y = board.ySize - 1; y >= 0; y--) mark(x, y);
   }
   return { isSymDupLoc, validSymmetries };
+}
+
+/**
+ * KataGo's `NNOutput` from several (`NNOutput(const vector<shared_ptr<NNOutput>>&)`): every output averaged. Where the
+ * evaluations disagree about which moves are legal (native says only on a hash collision), the first one's policy.
+ */
+export function averageEvaluations(es: readonly Evaluation[]): Evaluation {
+  const first = es[0]!;
+  const mean = (f: (e: Evaluation) => number) => es.reduce((a, e) => a + f(e), 0) / es.length;
+  const meanOf = (f: (e: Evaluation) => Float64Array) => {
+    const out = new Float64Array(f(first).length);
+    for (const e of es) f(e).forEach((v, i) => (out[i] = out[i]! + v));
+    return out.map((v) => v / es.length);
+  };
+  const mismatch = es.some((e) => e.policy.some((p, i) => p < 0 !== first.policy[i]! < 0));
+  return {
+    whiteWinProb: mean((e) => e.whiteWinProb),
+    whiteLossProb: mean((e) => e.whiteLossProb),
+    whiteNoResultProb: mean((e) => e.whiteNoResultProb),
+    whiteScoreMean: mean((e) => e.whiteScoreMean),
+    whiteScoreMeanSq: mean((e) => e.whiteScoreMeanSq),
+    whiteLead: mean((e) => e.whiteLead),
+    varTimeLeft: mean((e) => e.varTimeLeft),
+    shorttermWinlossError: mean((e) => e.shorttermWinlossError),
+    shorttermScoreError: mean((e) => e.shorttermScoreError),
+    policy: mismatch ? first.policy.slice() : meanOf((e) => e.policy),
+    whiteOwnership: meanOf((e) => e.whiteOwnership),
+  };
 }
 
 /** A position for a network: its inputs, the symmetry they're in, its cache key, its encoding and policy optimism. */
@@ -1131,8 +1167,66 @@ export class Search {
 
   #nextSymmetry(): number {
     if (this.params.symmetry >= 0) return this.params.symmetry;
+    return Math.floor(this.#random() * this.#symmetryCount());
+  }
+
+  /** The symmetries an evaluation may use: all 8 on a square board, else the 4 that keep its shape. */
+  #symmetryCount(): number {
     const b = this.root.hist.board;
-    return Math.floor(this.#random() * (b.xSize === b.ySize ? 8 : 4));
+    return b.xSize === b.ySize ? 8 : 4;
+  }
+
+  /**
+   * `n` different symmetries, drawn without replacement as KataGo's `averageMultipleSymmetries` draws them (a partial
+   * Fisher–Yates shuffle).
+   */
+  #sampleSymmetries(n: number, random: () => number): number[] {
+    const indexes = Array.from({ length: this.#symmetryCount() }, (_, i) => i);
+    for (let i = 0; i < n; i++) {
+      const j = i + Math.floor(random() * (indexes.length - i));
+      [indexes[i], indexes[j]] = [indexes[j]!, indexes[i]!];
+    }
+    return indexes.slice(0, n);
+  }
+
+  /** The network's outputs for `inputs`, in calls of at most its batch size. */
+  async #evaluateAll(evaluator: NetEvaluator, inputs: NetInput[]): Promise<RawOutputs[]> {
+    const out: RawOutputs[] = [];
+    const t0 = performance.now();
+    for (let i = 0; i < inputs.length; i += evaluator.maxBatch) out.push(...(await evaluator.evaluate(inputs.slice(i, i + evaluator.maxBatch))));
+    this.stats.nnMs += performance.now() - t0;
+    this.stats.nnEvals += inputs.length;
+    return out;
+  }
+
+  /**
+   * KataGo `NNEvaluator::averageMultipleSymmetries` (`rootNumSymmetriesToSample` above 1): `node` evaluated in `n`
+   * different symmetries and the outputs averaged. Each evaluation skips the cache and is stored in it, as native's are,
+   * so the last one stays there.
+   */
+  async #evaluateAveraged(node: SearchNode, n: number): Promise<Evaluation> {
+    const key = this.#cacheKey(node);
+    const encoded = this.#encode(node);
+    const { xSize, ySize } = encoded.input;
+    const symmetries = this.#sampleSymmetries(n, this.#random);
+    const inputs = symmetries.map((symmetry) =>
+      this.#input(this.#model, node, xSize, ySize, copyWithSymmetry(encoded.input.spatial, this.#model.numInputChannels, ySize, xSize, symmetry, false), encoded.input.global));
+    const raws = await this.#evaluateAll(this.#evaluator, inputs);
+    const policyOptimism = this.#policyOptimism(node);
+    const each = raws.map((raw, i) => {
+      const e = this.#postProcess(raw, symmetries[i]!, encoded, policyOptimism);
+      this.#cache.set(key, e);
+      return e;
+    });
+    return averageEvaluations(each);
+  }
+
+  /** The human network's evaluation of `node` in `n` symmetries, averaged (see `#evaluateAveraged`). */
+  async #evaluateHumanAveraged(node: SearchNode, n: number): Promise<Evaluation> {
+    const h = this.#human!;
+    const requests = this.#sampleSymmetries(n, this.#humanRandom).map((symmetry) => this.#humanRequest(node, symmetry));
+    const raws = await this.#evaluateAll(h.evaluator, requests.map((r) => r.input));
+    return averageEvaluations(raws.map((raw, i) => this.#humanResult(raw, requests[i]!)));
   }
 
   #postProcess(raw: RawOutputs, symmetry: number, encoded: ReturnType<typeof encodeHistoryV7>, policyOptimism: number, model = this.#model): Evaluation {
@@ -1188,8 +1282,8 @@ export class Search {
     return this.#humanResult(raw!, r);
   }
 
-  /** The human network's request for `node` (see `#evaluateHumanNow`). */
-  #humanRequest(node: SearchNode): NetRequest {
+  /** The human network's request for `node` (see `#evaluateHumanNow`), in `symmetry` or its next one. */
+  #humanRequest(node: SearchNode, symmetry?: number): NetRequest {
     const h = this.#human!;
     const encoded = encodeHistoryV7(node.hist, {
       ladders: this.#ladders,
@@ -1200,8 +1294,7 @@ export class Search {
       enablePassingHacks: this.params.enablePassingHacks,
       drawEquivalentWinsForWhite: this.params.drawEquivalentWinsForWhite,
     });
-    const b = this.root.hist.board;
-    const symmetry = this.params.symmetry >= 0 ? this.params.symmetry : Math.floor(this.#humanRandom() * (b.xSize === b.ySize ? 8 : 4));
+    symmetry ??= this.params.symmetry >= 0 ? this.params.symmetry : Math.floor(this.#humanRandom() * this.#symmetryCount());
     const { xSize, ySize } = encoded.input;
     const spatial = copyWithSymmetry(encoded.input.spatial, h.model.numInputChannels, ySize, xSize, symmetry, false);
     const input = this.#input(h.model, node, xSize, ySize, spatial, encoded.input.global);
@@ -1219,10 +1312,18 @@ export class Search {
   /** KataGo `computeRootValues`: the dynamic score utility is centred on the root's expected score. */
   async #prepareRoot(): Promise<void> {
     if (this.#rootPrepared) return;
-    // The two networks evaluate the root at the same time.
-    const [e, human] = await Promise.all([this.#evaluateNow(this.root), this.#humanAtRoot() ? this.#evaluateHumanNow(this.root) : null]);
+    // The two networks evaluate the root at the same time, each in several symmetries averaged where the parameters ask.
+    const n = Math.min(this.params.rootNumSymmetriesToSample, this.#symmetryCount());
+    // The score centre comes from one ordinary evaluation of the root, made before the search (KataGo
+    // `computeRootValues`, `computeRootNNEvaluation`), never from the average of several symmetries, which is the root
+    // node's own evaluation only. With one symmetry they are the same evaluation.
+    const forCenter = n > 1 && this.root.visits === 0 ? await this.#evaluateNow(this.root) : null;
+    const [e, human] = await Promise.all([
+      n > 1 ? this.#evaluateAveraged(this.root, n) : this.#evaluateNow(this.root),
+      this.#humanAtRoot() ? (n > 1 ? this.#evaluateHumanAveraged(this.root, n) : this.#evaluateHumanNow(this.root)) : null,
+    ]);
     this.root.humanEval = human;
-    const expectedScore = this.root.visits > 0 ? this.root.scoreMeanAvg : e.whiteScoreMean;
+    const expectedScore = this.root.visits > 0 ? this.root.scoreMeanAvg : (forCenter ?? e).whiteScoreMean;
     const p = this.params;
     let center = expectedScore * (1 - p.dynamicScoreCenterZeroWeight);
     const cap = this.#sqrtBoardArea * p.dynamicScoreCenterScale;
@@ -1245,6 +1346,8 @@ export class Search {
       this.#rootSymmetries = [0];
     }
     this.#rootSearchPolicy = this.#rootPolicyWithTemperature(e.policy);
+    // As native, an averaged evaluation replaces one the root already has; its statistics stay.
+    if (this.root.state === EVALUATED && n > 1) this.root.eval = e;
     if (this.root.state !== EVALUATED) {
       this.root.eval = e;
       this.root.state = EVALUATED;
