@@ -30,6 +30,17 @@ function write(key: string, value: string | null): void {
   }
 }
 
+const ANALYSIS_RANK_KEY = 'stonemind.analysisRank';
+
+/** The rank whose moves the analysis panel shows, as KataGo's profile ("rank_5k"), or '' for none. */
+export function loadAnalysisRank(): string {
+  return read(ANALYSIS_RANK_KEY) ?? '';
+}
+
+export function saveAnalysisRank(profile: string): void {
+  write(ANALYSIS_RANK_KEY, profile || null);
+}
+
 export function loadTheme(): Theme {
   return parseTheme(read(THEME_KEY));
 }

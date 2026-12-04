@@ -9,7 +9,8 @@ Files' games (Milestone 2, step 6), Play, a game against an engine (Milestone 3,
 player of a chosen rank (Milestone 7, step 8), workspaces, with
 Play in them, device profiles and the Layouts app (Milestone 4, steps 3 and 4), Review, with the player's keys
 (Milestone 5, step 2), the optional panels added to a workspace and closed (step 3), the game tree panel (step 4),
-the notes panel (step 5), the analysis panel (step 6) and the territory panel (step 7).
+the notes panel (step 5), the analysis panel (step 6), with the moves a player of a chosen rank would likely play
+(Milestone 7, step 9), and the territory panel (step 7).
 
 The frame:
 

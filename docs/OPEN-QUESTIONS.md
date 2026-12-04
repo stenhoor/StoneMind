@@ -1282,3 +1282,19 @@ Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step
 - **Chance:** the draw uses the browser's `Math.random`; the tests pass their own.
 
 Interim: `apps/web/src/play/rank.ts`, `game.ts` (`engineQuery`, `engineReply`), `resign.ts` (`ResignSettings`).
+
+## 68. A rank's moves in the analysis panel: what step 9 decides (apps/web, Milestone 7 step 9)
+
+Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 9) leaves it open:
+- **Where it is offered:** in the analysis panel, only while the workspace's engine is running with a human network
+  beside its own. An engine whose only network is the human one isn't offered it, as in Play (§67).
+- **What is asked:** the live search's query names the rank (`humanSLProfile`) and asks for the policy. No human search
+  setting is sent, so by KataGo's defaults the search doesn't follow the human policy, and the candidates stay the
+  engine's own.
+- **What is shown:** the moves the reply's `humanPolicy` gives a chance, likeliest first, up to 10, each with its
+  likelihood as a percentage. They are a list under the candidates; the board keeps showing the engine's candidates.
+- **The full review** doesn't ask for a rank's moves.
+- **The choice** (rank and openings) is one for the browser, kept in localStorage (`stonemind.analysisRank`) until the
+  materials kit exists, like the frame's settings. A panel reads it when it opens.
+
+Interim: `apps/web/src/panels/analysis.ts`, `analysis-query.ts` (`liveQuery`, `rankMoves`), `frame/settings.ts`.

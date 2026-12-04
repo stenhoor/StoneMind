@@ -135,6 +135,59 @@ for (const name of BROWSERS) {
       assert.deepEqual(errors, []);
     });
 
+    test('a rank’s moves: offered only with a human network; listed beside the candidates for the rank chosen; the choice is kept', async () => {
+      const { page, errors } = await open({ 'game.sgf': GAME, 'n.bin.gz': 'stand-in', 'h.bin.gz': 'stand-in human' });
+      await (await appsBar(page)).getByRole('button', { name: 'Files' }).click();
+      const files = page.locator('.sheet[data-app="files"]');
+      await files.getByRole('button', { name: 'File game.sgf', exact: true }).click();
+      await files.getByRole('button', { name: 'Open in Review' }).click();
+      await moveIs(page, 'The start');
+      await openApp(page, 'Analysis');
+      const rank = analysis(page).getByLabel('A rank’s moves');
+      const rankRows = () => analysis(page).locator('.analysis-rank-table tbody tr').evaluateAll((rs) => rs.map((r) => [...r.children].map((c) => c.textContent)));
+      // An engine with no human network: no rank to choose.
+      await startEngine(page);
+      await analysis(page).getByText('Searched: 10,000 visits.').waitFor();
+      assert.equal(await rank.isVisible(), false);
+      // Started again with one: the rank is offered, with none chosen, and nothing more is listed.
+      await page.evaluate(async (request) => {
+        const { hostClient } = await import('./js/engines/client.js');
+        return (await hostClient()).start(request);
+      }, { ...FAKE, humanWeightsPath: '/h.bin.gz' });
+      await rank.waitFor();
+      assert.equal(await rank.inputValue(), '');
+      assert.equal(await analysis(page).getByLabel('Its openings').isVisible(), false);
+      assert.equal(await analysis(page).locator('.analysis-rank-table').isVisible(), false);
+      // A rank chosen: the stand-in's human policy plays the last free point, J1; its own candidate is still A9.
+      await rank.selectOption({ label: '5 kyu' });
+      await analysis(page).locator('.analysis-rank-table caption', { hasText: 'Moves a 5 kyu player would likely play as Black' }).waitFor();
+      assert.deepEqual(await rankRows(), [['J1', '100.0%']]);
+      assert.deepEqual(await rows(page), [['A9', '50.0%', '0.0', '10,000']]);
+      assert.deepEqual(await analysis(page).locator('.analysis-rank-table thead th').allTextContents(), ['Move', 'Likelihood']);
+      // The other family of openings, and another node: asked again.
+      await analysis(page).getByLabel('Its openings').selectOption({ label: 'Of 2016, before AlphaZero' });
+      await analysis(page).locator('.analysis-rank-table caption', { hasText: 'Moves a 5 kyu player (2016 openings) would likely play as Black' }).waitFor();
+      await shown(page).locator('.sm-goban-board').focus();
+      await page.keyboard.press('Shift+ArrowRight');
+      await analysis(page).locator('.analysis-rank-table caption', { hasText: 'Moves a 5 kyu player (2016 openings) would likely play as White' }).waitFor();
+      assert.deepEqual(await rankRows(), [['J1', '100.0%']]);
+      // The choice is kept in this browser: a panel opened afresh starts with it.
+      assert.equal(await page.evaluate(() => localStorage.getItem('stonemind.analysisRank')), 'preaz_5k');
+      await shown(page).getByRole('tab', { name: 'Analysis' }).click();
+      await shown(page).getByRole('button', { name: 'Close Analysis' }).click();
+      await analysis(page).waitFor({ state: 'detached' });
+      await openApp(page, 'Analysis');
+      await analysis(page).locator('.analysis-rank-table caption', { hasText: '5 kyu player (2016 openings)' }).waitFor();
+      assert.equal(await analysis(page).getByLabel('A rank’s moves').inputValue(), '5k');
+      assert.equal(await analysis(page).getByLabel('Its openings').inputValue(), 'preaz');
+      // None again: the list goes, and the candidates stay.
+      await analysis(page).getByLabel('A rank’s moves').selectOption({ label: 'None' });
+      await analysis(page).locator('.analysis-rank-table').waitFor({ state: 'hidden' });
+      await analysis(page).locator('.analysis-table tbody tr').first().waitFor();
+      assert.equal(await page.evaluate(() => localStorage.getItem('stonemind.analysisRank')), null);
+      assert.deepEqual(errors, []);
+    });
+
     test('Play: the analysis waits until the game ends; the engine is the game’s, named on the Layouts bar', async () => {
       const { page, errors } = await open({ 'n.bin.gz': 'stand-in' });
       await startEngine(page);

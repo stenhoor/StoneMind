@@ -3,6 +3,9 @@
 // - **The live search** of the node shown: its candidates listed (win rate and score lead for the side to move, and
 //   visits) and the best of them on the goban. It starts again when another node is shown or the position changes, and
 //   stops while the panel can't be seen (closed, behind another tab, or its workspace hidden).
+// - **A rank's moves** (Milestone 7, step 9): where the engine runs a human network beside its own, the player
+//   chooses a rank, and the moves a player of that rank would likely play are listed with their likelihood, beside the
+//   engine's candidates. The choice is kept in this browser.
 // - **In Play** it waits until the game ends (the session holds analysis back: `holdAnalysis`, decided 2026-12-01).
 // - **A full review** analyses the main line in one query, and draws Black's score lead after each move as a graph.
 //   Clicking the graph, or the arrow keys on it, shows that move (in Review; Play's board follows the game only). The
@@ -13,15 +16,20 @@ import type { GameSession } from '@stonemind/session';
 import {
   BOARD_CANDIDATES,
   type CandidateRow,
+  type RankMoveRow,
   type ScorePoint,
   candidates,
   leadText,
+  likelihoodText,
   liveQuery,
+  rankMoves,
   reviewPlan,
   scorePoints,
   visitsText,
   winrateText,
 } from './analysis-query.js';
+import { loadAnalysisRank, saveAnalysisRank } from '../frame/settings.js';
+import { RANKS, type RankFamily, profileText, rankProfile, rankText, readRankProfile } from '../play/rank.js';
 import { EnginePanel, type EnginePanelOptions, type EngineSource } from './engine-panel.js';
 
 /** Where the panel finds the game, the engine, and the goban it shows candidates on. */
@@ -50,6 +58,7 @@ interface Review {
 const reviews = new WeakMap<GameSession, Review>();
 
 let queries = 0;
+let panels = 0;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -79,6 +88,14 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
   #graph: HTMLElement;
   /** What the full review last drew, so it is drawn again only when that changes. */
   #drawn = '';
+  /** The rank whose moves are shown: its controls, and the list. */
+  #rankBox: HTMLElement;
+  #rank: HTMLSelectElement;
+  #family: HTMLSelectElement;
+  #familyField: HTMLElement;
+  #rankTable: HTMLTableElement;
+  #rankCaption: HTMLElement;
+  #rankBody: HTMLTableSectionElement;
 
   constructor(source: AnalysisSource, options: AnalysisPanelOptions) {
     super(el('div', 'analysis-panel'), source, options);
@@ -98,6 +115,49 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
     this.#body = el('tbody');
     this.#table.append(this.#caption, head, this.#body);
     this.#table.hidden = true;
+    // A rank's moves: the rank and its family of openings, then the list.
+    const uid = `analysis-${++panels}`;
+    const chosen = readRankProfile(loadAnalysisRank());
+    const field = (label: string, select: HTMLSelectElement, id: string) => {
+      const l = el('label', 'analysis-rank-field');
+      select.id = id;
+      l.htmlFor = id;
+      l.append(el('span', 'sm-label', label), select);
+      return l;
+    };
+    const option = (value: string, text: string) => {
+      const o = el('option', '', text);
+      o.value = value;
+      return o;
+    };
+    this.#rank = el('select', 'analysis-rank-select');
+    this.#rank.append(option('', 'None'), ...RANKS.map((r) => option(r, rankText(r))));
+    this.#rank.value = chosen?.rank ?? '';
+    this.#family = el('select', 'analysis-rank-select');
+    this.#family.append(option('rank', 'Modern'), option('preaz', 'Of 2016, before AlphaZero'));
+    this.#family.value = chosen?.family ?? 'rank';
+    this.#familyField = field('Its openings', this.#family, `${uid}-family`);
+    for (const s of [this.#rank, this.#family]) {
+      s.addEventListener('change', () => {
+        saveAnalysisRank(this.#rank.value ? rankProfile(this.#family.value as RankFamily, this.#rank.value) : '');
+        this.update();
+      });
+    }
+    this.#rankBox = el('div', 'analysis-rank');
+    this.#rankBox.append(field('A rank’s moves', this.#rank, `${uid}-rank`), this.#familyField);
+    this.#rankBox.hidden = true;
+    this.#rankTable = el('table', 'analysis-rank-table');
+    this.#rankCaption = el('caption', 'analysis-rank-caption');
+    const rankHead = el('thead');
+    const rankRow = el('tr');
+    for (const h of ['Move', 'Likelihood']) {
+      const th = el('th', '', h);
+      th.scope = 'col';
+      rankRow.append(th);
+    }
+    rankHead.append(rankRow);
+    this.#rankBody = el('tbody');
+    this.#rankTable.append(this.#rankCaption, rankHead, this.#rankBody);
     this.#reviewButton = el('button', 'sm-btn analysis-review', 'Review the game');
     this.#reviewButton.type = 'button';
     this.#reviewButton.addEventListener('click', () => this.#reviewClicked());
@@ -107,7 +167,7 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
     const review = el('section', 'analysis-full');
     review.setAttribute('aria-label', 'Full review');
     review.append(this.#reviewButton, this.#reviewStatus, this.#graph);
-    this.element.append(this.#status, this.#table, review);
+    this.element.append(this.#status, this.#table, this.#rankBox, review);
     this.start();
   }
 
@@ -121,14 +181,21 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
     const s = this.session;
     const blocked = this.blocked();
     const engineId = this.source.engineId;
+    // A rank's moves are offered only where the engine runs a human network beside its own.
+    const human = !blocked && !!this.engineStatus()?.humanModel;
+    this.#rankBox.hidden = !s || !human;
+    this.#familyField.hidden = !this.#rank.value;
+    const profile = human && this.#rank.value ? rankProfile(this.#family.value as RankFamily, this.#rank.value) : undefined;
+    if (!profile) this.#rankTable.remove();
     if (!s || blocked || !this.visible) {
       this.#stopLive();
       this.#status.textContent = blocked ?? '';
       this.#table.hidden = true;
+      this.#rankTable.remove();
       return;
     }
-    const query = liveQuery(s, `analysis-${++queries}`);
-    const key = JSON.stringify([engineId, query.moves, query.initialStones, query.initialPlayer, query.rules, query.komi, query.boardXSize]);
+    const query = liveQuery(s, `analysis-${++queries}`, s.current, profile);
+    const key = JSON.stringify([engineId, profile, query.moves, query.initialStones, query.initialPlayer, query.rules, query.komi, query.boardXSize]);
     if (this.#live?.key === key) {
       queries--;
       return;
@@ -141,6 +208,8 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
     this.#status.textContent = 'Searching…';
     this.#body.replaceChildren();
     this.#table.hidden = true;
+    this.#rankBody.replaceChildren();
+    this.#rankTable.remove();
     const { width, height } = s.size;
     void (async () => {
       let last: AnalysisResponse | null = null;
@@ -150,6 +219,7 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
           if (r.noResults) continue;
           last = r;
           this.#show(r, width, height, r.isDuringSearch);
+          if (profile) this.#showRank(r, width, height, profile);
         }
         if (this.#live?.abort === abort && !last) this.#status.textContent = 'The engine gave no results.';
       } catch (e) {
@@ -181,6 +251,26 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
         .slice(0, BOARD_CANDIDATES)
         .map((c) => ({ point: c.point, text: String(Math.round(c.winrate * 100)) })),
     );
+  }
+
+  /** A live result's human policy: the moves a player of the rank would likely play, likeliest first. */
+  #showRank(r: AnalysisResponse, width: number, height: number, profile: string): void {
+    const rows = rankMoves(r, width, height);
+    const toMove = r.rootInfo?.currentPlayer === 'W' ? 'White' : 'Black';
+    const who = profileText(profile);
+    this.#rankCaption.textContent = `Moves ${who} would likely play as ${toMove}`;
+    this.#rankBody.replaceChildren(...rows.slice(0, LISTED).map((m) => this.#rankRow(m)));
+    // In the panel only while it lists moves.
+    if (!rows.length) this.#rankTable.remove();
+    else if (!this.#rankTable.isConnected) this.#rankBox.after(this.#rankTable);
+  }
+
+  #rankRow(m: RankMoveRow): HTMLTableRowElement {
+    const tr = el('tr');
+    const th = el('th', '', m.move);
+    th.scope = 'row';
+    tr.append(th, el('td', '', likelihoodText(m.likelihood)));
+    return tr;
   }
 
   #row(c: CandidateRow): HTMLTableRowElement {

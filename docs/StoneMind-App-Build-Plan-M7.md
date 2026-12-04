@@ -256,6 +256,16 @@ play, with their likelihood, beside the engine's own candidates. Shown only when
 
 **Tests:** browser tests in all three browsers with the fake engine.
 
+**Built (2026-12-04):** where the workspace's engine runs a human network beside its own, the analysis panel offers
+"A rank's moves": a rank from 20 kyu to 9 dan, and its openings (modern or 2016). With one chosen, the live search names
+it and asks for the policy, and the panel lists the moves the human policy gives a chance, likeliest first, up to 10,
+with their likelihood, under the engine's candidates. The choice is kept in this browser. The moves are listed, not
+drawn on the board. See `docs/OPEN-QUESTIONS.md` §68.
+
+**Speed:** the engine isn't changed. Step 6 measured what naming a rank does to the live search (2,000 visits, the
+human network beside b18, at 40 W): −1.0% in the browser's visits a second and −3.0% in native's, with the browser at
+about a third of native's speed either way (`docs/spikes/results/2026-12-human-speed.md`).
+
 ## Step 10: The ontology's rank likelihood on the browser engine
 
 **Builds**, **Decided (2026-12-02):** the interface too. A new package, `@stonemind/evidence-engine` (planned in
