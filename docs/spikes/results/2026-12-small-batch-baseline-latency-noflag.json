@@ -1,0 +1,310 @@
+{
+  "kind": "latency-probe",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "date": "2026-12-04T15:05:13.310Z",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "runs": 200,
+  "cases": [
+    {
+      "name": "no pass: copy, submit, map",
+      "dispatches": 0,
+      "iterations": 1,
+      "writes": false,
+      "wallMs": {
+        "median": 2.4,
+        "mean": 2.285,
+        "min": 0.3,
+        "max": 2.8
+      },
+      "toSubmitMs": {
+        "median": 0,
+        "mean": 0.03,
+        "min": 0,
+        "max": 0.2
+      },
+      "gpuPassMs": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "wallLessGpuMs": {
+        "median": 2.4,
+        "mean": 2.285,
+        "min": 0.3,
+        "max": 2.8
+      }
+    },
+    {
+      "name": "1 dispatch of almost no work",
+      "dispatches": 1,
+      "iterations": 1,
+      "writes": false,
+      "wallMs": {
+        "median": 2.4,
+        "mean": 2.331,
+        "min": 0.4,
+        "max": 3.1
+      },
+      "toSubmitMs": {
+        "median": 0,
+        "mean": 0.012,
+        "min": 0,
+        "max": 0.1
+      },
+      "gpuPassMs": {
+        "median": 0,
+        "mean": 0.008,
+        "min": 0,
+        "max": 0.066
+      },
+      "wallLessGpuMs": {
+        "median": 2.4,
+        "mean": 2.323,
+        "min": 0.4,
+        "max": 3.1
+      }
+    },
+    {
+      "name": "338 dispatches of almost no work",
+      "dispatches": 338,
+      "iterations": 1,
+      "writes": false,
+      "wallMs": {
+        "median": 5,
+        "mean": 4.908,
+        "min": 3.2,
+        "max": 5.5
+      },
+      "toSubmitMs": {
+        "median": 0.2,
+        "mean": 0.153,
+        "min": 0,
+        "max": 0.3
+      },
+      "gpuPassMs": {
+        "median": 0.459,
+        "mean": 0.476,
+        "min": 0.459,
+        "max": 0.524
+      },
+      "wallLessGpuMs": {
+        "median": 4.541,
+        "mean": 4.432,
+        "min": 2.741,
+        "max": 4.976
+      }
+    },
+    {
+      "name": "338 dispatches of almost no work, with the input writes",
+      "dispatches": 338,
+      "iterations": 1,
+      "writes": true,
+      "wallMs": {
+        "median": 4,
+        "mean": 4.1,
+        "min": 2.8,
+        "max": 6
+      },
+      "toSubmitMs": {
+        "median": 0.2,
+        "mean": 0.162,
+        "min": 0,
+        "max": 0.4
+      },
+      "gpuPassMs": {
+        "median": 0.459,
+        "mean": 0.482,
+        "min": 0.459,
+        "max": 0.524
+      },
+      "wallLessGpuMs": {
+        "median": 3.541,
+        "mean": 3.618,
+        "min": 2.341,
+        "max": 5.541
+      }
+    },
+    {
+      "name": "338 dispatches, waiting for onSubmittedWorkDone before the map",
+      "dispatches": 338,
+      "iterations": 1,
+      "writes": true,
+      "wait": "done-then-map",
+      "wallMs": {
+        "median": 3.4,
+        "mean": 3.632,
+        "min": 2.8,
+        "max": 6.1
+      },
+      "toSubmitMs": {
+        "median": 0.1,
+        "mean": 0.105,
+        "min": 0,
+        "max": 0.3
+      },
+      "gpuPassMs": {
+        "median": 0.524,
+        "mean": 0.601,
+        "min": 0.459,
+        "max": 0.852
+      },
+      "wallLessGpuMs": {
+        "median": 2.841,
+        "mean": 3.031,
+        "min": 2.148,
+        "max": 5.641
+      },
+      "submittedWorkDoneMs": {
+        "median": 3.1,
+        "mean": 3.309,
+        "min": 2.8,
+        "max": 5
+      }
+    },
+    {
+      "name": "338 dispatches of about 5 ms of work in all",
+      "dispatches": 338,
+      "iterations": 1024,
+      "writes": true,
+      "wallMs": {
+        "median": 14.2,
+        "mean": 14.533,
+        "min": 13.2,
+        "max": 16.8
+      },
+      "toSubmitMs": {
+        "median": 0.1,
+        "mean": 0.146,
+        "min": 0,
+        "max": 0.5
+      },
+      "gpuPassMs": {
+        "median": 11.796,
+        "mean": 11.796,
+        "min": 11.731,
+        "max": 12.059
+      },
+      "wallLessGpuMs": {
+        "median": 2.404,
+        "mean": 2.737,
+        "min": 1.404,
+        "max": 4.741
+      }
+    },
+    {
+      "name": "1 dispatch of the same work as one of those",
+      "dispatches": 1,
+      "iterations": 1024,
+      "writes": true,
+      "wallMs": {
+        "median": 2.5,
+        "mean": 2.572,
+        "min": 2.2,
+        "max": 3.5
+      },
+      "toSubmitMs": {
+        "median": 0,
+        "mean": 0.04,
+        "min": 0,
+        "max": 0.2
+      },
+      "gpuPassMs": {
+        "median": 0.066,
+        "mean": 0.038,
+        "min": 0,
+        "max": 0.066
+      },
+      "wallLessGpuMs": {
+        "median": 2.5,
+        "mean": 2.534,
+        "min": 2.134,
+        "max": 3.434
+      }
+    },
+    {
+      "name": "338 dispatches of about 10 ms of work in all",
+      "dispatches": 338,
+      "iterations": 1024,
+      "writes": true,
+      "wallMs": {
+        "median": 14.3,
+        "mean": 14.776,
+        "min": 12.8,
+        "max": 16.5
+      },
+      "toSubmitMs": {
+        "median": 0.2,
+        "mean": 0.174,
+        "min": 0,
+        "max": 0.5
+      },
+      "gpuPassMs": {
+        "median": 11.796,
+        "mean": 11.796,
+        "min": 11.731,
+        "max": 11.862
+      },
+      "wallLessGpuMs": {
+        "median": 2.504,
+        "mean": 2.981,
+        "min": 1.004,
+        "max": 4.704
+      }
+    },
+    {
+      "name": "1 dispatch of the same work as one of those",
+      "dispatches": 1,
+      "iterations": 1024,
+      "writes": true,
+      "wallMs": {
+        "median": 2.4,
+        "mean": 2.573,
+        "min": 2.2,
+        "max": 3.9
+      },
+      "toSubmitMs": {
+        "median": 0.1,
+        "mean": 0.074,
+        "min": 0,
+        "max": 0.3
+      },
+      "gpuPassMs": {
+        "median": 0.066,
+        "mean": 0.04,
+        "min": 0,
+        "max": 0.066
+      },
+      "wallLessGpuMs": {
+        "median": 2.4,
+        "mean": 2.533,
+        "min": 2.134,
+        "max": 3.834
+      }
+    }
+  ],
+  "page": {
+    "timerOfZeroMs": {
+      "median": 4.3,
+      "mean": 4.176,
+      "min": 0,
+      "max": 4.5
+    },
+    "messageMs": {
+      "median": 0,
+      "mean": 0.032,
+      "min": 0,
+      "max": 0.6
+    },
+    "timerOfZeroAfterACallMs": {
+      "median": 0,
+      "mean": 0.044,
+      "min": 0,
+      "max": 0.2
+    }
+  },
+  "ok": true
+}

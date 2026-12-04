@@ -72,7 +72,7 @@ function compareGolden(got, want, size) {
 /**
  * Run the check. `file` is a model picked on the page (a File); without it the model is fetched from `modelUrl`.
  */
-export async function runCheck({ bench = false, batches = [1, 2, 4, 8, 16, 32, 64], runs = 5, file = null, tune = false } = {}) {
+export async function runCheck({ bench = false, batches = [1, 2, 4, 8, 16, 32, 64], runs = 5, file = null, tune = false, profileBatches = [1, 16, 64] } = {}) {
   useReference = referenceDefault(file);
   const report = {
     modelUrl: file ? `file: ${file.name}` : modelUrl,
@@ -211,7 +211,7 @@ export async function runCheck({ bench = false, batches = [1, 2, 4, 8, 16, 32, 6
     }
     step(`variant ${JSON.stringify(variant)}`);
     try {
-      report.variants.push(await checkVariant({ engine, model, cases, golden, variant, bench, batches, runs, tune }));
+      report.variants.push(await checkVariant({ engine, model, cases, golden, variant, bench, batches, runs, tune, profileBatches }));
     } catch (e) {
       // Keep going: record where and why this variant failed, so the other variants' results are not lost.
       const failedAt = steps.at(-1);
@@ -391,7 +391,7 @@ function katagoErrorStats(evaluated) {
 /** The network of the variant being checked, so a failure part-way can still free it. */
 let currentNet = null;
 
-async function checkVariant({ engine, model, cases, golden, variant, bench, batches, runs, tune }) {
+async function checkVariant({ engine, model, cases, golden, variant, bench, batches, runs, tune, profileBatches }) {
   const report = { variant };
   step('  building the network');
   const net = await GpuNetwork.create(engine, model, { ...variant, maxBatch: Math.max(cases.length, bench ? Math.max(...batches) : 1) });
@@ -491,7 +491,7 @@ async function checkVariant({ engine, model, cases, golden, variant, bench, batc
     }
     if (!tune) step('  profiling');
     if (tune) report.profile = 'skipped while tuning';
-    else if (net.canProfile) report.profile = await profileNetwork(net, input, batches.filter((n) => [1, 16, 64].includes(n)), runs);
+    else if (net.canProfile) report.profile = await profileNetwork(net, input, batches.filter((n) => profileBatches.includes(n)), runs);
     else report.profile = 'the device has no timestamp-query';
   }
   net.destroy();
@@ -542,6 +542,47 @@ async function profileNetwork(net, input, batches, runs) {
   return { timerTickNs: intervals.reduce((a, b) => gcd(a, b), 0), rows };
 }
 
+/**
+ * A network's traced calls (GpuNetwork.startTrace): how many, how many evaluations, and by call size the count and the
+ * means of the call's wall time, its wait for the outputs, and its compute pass on the GPU's clock. `gpuIdle`: between
+ * one call's pass ending and the next one's starting on the GPU's clock, the total, and how many gaps were longer than
+ * 1, 5 and 20 ms. `pageBetween`: the page's time from one call returning to the next one starting, when positive.
+ */
+function summariseCalls(calls) {
+  const sorted = [...calls].sort((a, b) => a.gpuBeginNs - b.gpuBeginNs);
+  const mean = (xs) => (xs.length ? +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(3) : 0);
+  const bySize = {};
+  for (const c of sorted) (bySize[c.batch] ??= []).push(c);
+  const gaps = [];
+  for (let i = 1; i < sorted.length; i++) gaps.push((sorted[i].gpuBeginNs - sorted[i - 1].gpuEndNs) / 1e6);
+  const byStart = [...calls].sort((a, b) => a.startMs - b.startMs);
+  const between = [];
+  for (let i = 1; i < byStart.length; i++) between.push(byStart[i].startMs - byStart[i - 1].doneMs);
+  const positive = between.filter((g) => g > 0);
+  return {
+    calls: sorted.length,
+    evaluations: sorted.reduce((s, c) => s + c.batch, 0),
+    totalMs: +sorted.reduce((s, c) => s + c.totalMs, 0).toFixed(1),
+    waitMs: +sorted.reduce((s, c) => s + c.waitMs, 0).toFixed(1),
+    gpuPassMs: +sorted.reduce((s, c) => s + (c.gpuEndNs - c.gpuBeginNs) / 1e6, 0).toFixed(1),
+    bySize: Object.fromEntries(Object.entries(bySize).map(([n, cs]) => [n, {
+      calls: cs.length,
+      meanTotalMs: mean(cs.map((c) => c.totalMs)),
+      meanWaitMs: mean(cs.map((c) => c.waitMs)),
+      meanGpuPassMs: mean(cs.map((c) => (c.gpuEndNs - c.gpuBeginNs) / 1e6)),
+      medianGpuPassMs: +median(cs.map((c) => (c.gpuEndNs - c.gpuBeginNs) / 1e6)).toFixed(3),
+    }])),
+    gpuIdle: {
+      totalMs: +gaps.filter((g) => g > 0).reduce((a, b) => a + b, 0).toFixed(1),
+      medianMs: gaps.length ? +median(gaps).toFixed(3) : 0,
+      over1ms: gaps.filter((g) => g > 1).length,
+      over5ms: gaps.filter((g) => g > 5).length,
+      over20ms: gaps.filter((g) => g > 20).length,
+    },
+    pageBetween: { totalMs: +positive.reduce((a, b) => a + b, 0).toFixed(1), medianMs: positive.length ? +median(positive).toFixed(3) : 0, overlapping: between.length - positive.length },
+  };
+}
+
 const out = document.getElementById('out');
 const summary = document.getElementById('summary');
 const download = document.getElementById('download');
@@ -560,8 +601,11 @@ let lastReport = null;
  * browser engine as the app runs it, the network built with the engine's defaults and a batch as large as the search
  * threads, at most nnMaxBatchSize. The main network is the `model` parameter's; the human network, the `human`
  * parameter's, beside it, or alone with `humanAlone`. scripts/native-analysis-bench.mjs runs the same plan on native.
+ * `variant` is GpuNetwork's options for both networks (the app gives none).
+ * With `trace` (the device needs timestamp-query), the report has each network's calls during the timed steps: how
+ * many of each size, and where their time went (`summariseCalls`).
  */
-export async function runAnalysisBench({ plan: planName, profile = null, humanAlone = false } = {}) {
+export async function runAnalysisBench({ plan: planName, profile = null, humanAlone = false, trace = false, variant = {} } = {}) {
   const humanUrl = params.get('human');
   const report = { kind: 'analysis', plan: planName, profile, humanAlone, modelUrl, humanUrl, userAgent: navigator.userAgent, date: new Date().toISOString() };
   steps.length = 0;
@@ -582,7 +626,7 @@ export async function runAnalysisBench({ plan: planName, profile = null, humanAl
   const load = async (url) => {
     step(`loading ${url}`);
     const model = await loadModel(new Uint8Array(await (await fetch(url)).arrayBuffer()));
-    const net = await GpuNetwork.create(engine, model, { maxBatch });
+    const net = await GpuNetwork.create(engine, model, { ...variant, maxBatch });
     return { model, net, name: model.name };
   };
   const nets = [];
@@ -594,15 +638,23 @@ export async function runAnalysisBench({ plan: planName, profile = null, humanAl
     if (human) nets.push(human.net);
     report.model = main.name;
     if (human) report.humanModel = human.name;
-    report.variant = { gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
+    report.variant = { options: variant, gemm: main.net.gemm, winoTransforms: main.net.winoTransforms, matrix: main.net.matrix };
     const lines = new KataGoAnalysisLines({
       model: main.model, modelName: main.name, net: main.net, config: plan.config,
       ...(human ? { human: { model: human.model, modelName: human.name, net: human.net } } : {}),
     });
     report.startupWarnings = lines.startupWarnings;
     step(`running the ${planName} plan (${plan.steps.length} steps)`);
+    if (trace) for (const n of nets) n.startTrace();
     const { steps: results, warnings } = await runAnalysisPlan(plan, { send: (l) => lines.send(l), onLine: (r) => lines.onLine(r) });
     lines.close();
+    if (trace) {
+      const from = results.find((s) => !s.warmUp)?.startMs ?? 0;
+      const calls = nets.map((n) => n.stopTrace().filter((c) => c.startMs >= from));
+      report.calls = { [main.name]: summariseCalls(calls[0]), ...(human ? { [human.name]: summariseCalls(calls[1]) } : {}), together: summariseCalls(calls.flat()) };
+      // trace: 'raw' adds every call, for looking at the timeline beside the steps' own times.
+      if (trace === 'raw') report.rawCalls = calls.map((cs, i) => cs.map((c) => ({ net: i, ...c })));
+    }
     report.warnings = warnings;
     report.summary = summarisePlan(results);
     report.steps = results;
