@@ -236,6 +236,19 @@ symmetries cost the browser 11.1–11.3% a move of Play's human 5k settings, and
 written, a move takes the browser 374–376 ms, 3.35–3.37 times native's 111.6 ms. With one symmetry, the browser was
 2.6–3.9% slower than in step 6's report and native 17.7% slower; why isn't established.
 
+**Built, part 2 (2026-12-04):** a new game's engine plays as KataGo, or as a player of a rank from 20 kyu to 9 dan
+with modern or 2016 openings; a rank is offered only with an engine that runs a human network beside its own. The
+game's queries carry the rank and the search settings of KataGo's example, and Play draws the move as KataGo's
+`getChosenMoveLoc` does (`apps/web/src/play/rank.ts`): the human policy over every legal move, the pass left to the
+search, mirror-image moves left out, and KataGo's temperatures. The engine resigns by the example's settings. The record
+names the rank. Checked against native KataGo: its GTP's moves in 4,000 `genmove`s from each of three positions (an
+empty board, a symmetric reply, the middle of a game) match Play's chances for them, for example 81.6% against 82.3%
+for the likeliest opening move. A browser test plays a game against a rank with the stand-in engine, and the real
+browser engine answers Play's query in Chromium. No thinking delay. See `docs/OPEN-QUESTIONS.md` §67.
+
+**Speed, part 2:** the engine isn't changed, so a move costs what part 1 measured (374–376 ms in the browser, 3.35–3.37
+times native's 111.6 ms). Play's draw adds 0.14 ms a move (2,000 draws from the middle-game fixture, under node).
+
 ## Step 9: A rank's human policy in the analysis panel
 
 **Builds**, **Proposed:** the analysis panel can show, for a chosen rank, the moves a player of that rank would likely

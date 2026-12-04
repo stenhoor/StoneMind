@@ -2,7 +2,8 @@
 // goban kit's board. The game's rules are the play logic's (game.ts); this is the session of one Play workspace, with
 // its two panels: the goban (`board`) and the game panel (`panel`), which the workspace tiles.
 //
-// - **A new game:** board size, rule set, komi, colour, handicap, and an engine running in Engines with its strength.
+// - **A new game:** board size, rule set, komi, colour, handicap, and an engine running in Engines: as KataGo, with its
+//   strength, or as a player of a chosen rank (an engine with a human network beside its own; `rank.ts`).
 // - **The game:** the board with the last move marked; captures; whose turn it is, or that the engine is thinking;
 //   Pass and Resign. The engine's move appears when its search ends.
 // - **The end:** after two passes, the engine suggests the dead stones; the player changes them by picking stones, and
@@ -21,9 +22,10 @@ import { NAMED_RULE_SETS, type RuleSetId } from '@stonemind/rules';
 import { GameSession, type SavedSession } from '@stonemind/session';
 import { writeSgf, type SgfNode } from '@stonemind/sgf';
 import { type EngineHostClient, hostClient } from '../engines/client.js';
-import { runningEngines } from '../engines/running.js';
+import { type RunningEngine, runningEngines } from '../engines/running.js';
 import { Game, STRENGTHS, engineTurn, suggestDead, type GameSetup, type SavedGame } from './game.js';
 import { maxHandicap } from './handicap.js';
+import { RANKS, RANK_VISITS, type RankFamily, profileText, rankProfile, rankText, readRankProfile } from './rank.js';
 import type { TerritoryView } from '../panels/territory.js';
 import { followGame, gameTree, type RecordInfo } from './record.js';
 import { BOARD_SIZES, countLines, defaultKomi, freeName, isoDate, recordName, refusedText, resultText, strengthText } from './words.js';
@@ -56,12 +58,22 @@ interface Choices {
   handicap: number;
   engine: string;
   visits: number;
+  /** The engine plays as KataGo, or as a player of a rank. */
+  opponent: 'katago' | 'rank';
+  /** The rank, such as "5k", and its family of openings, for a game against a rank. */
+  rank: string;
+  family: RankFamily;
 }
 
 /** A running engine the player can play. */
 interface Opponent {
   readonly id: string;
   readonly name: string;
+}
+
+/** How the engine plays a game, in words: its strength, or the rank it plays as. */
+function playsText(setup: Pick<GameSetup, 'visits' | 'profile'>): string {
+  return setup.profile ? `as ${profileText(setup.profile)}` : strengthText(setup.visits);
 }
 
 export interface PlayOptions {
@@ -104,7 +116,7 @@ export class PlaySession extends EventTarget {
   #options: PlayOptions;
   #client: EngineHostClient | null = null;
   #connectError: string | null = null;
-  #choices: Choices = { size: 19, rules: 'japanese', komi: 6.5, player: 'B', handicap: 0, engine: '', visits: 100 };
+  #choices: Choices = { size: 19, rules: 'japanese', komi: 6.5, player: 'B', handicap: 0, engine: '', visits: 100, opponent: 'katago', rank: '5k', family: 'rank' };
   #game: Game | null = null;
   #opponent: Opponent | null = null;
   #started = new Date();
@@ -213,6 +225,9 @@ export class PlaySession extends EventTarget {
         handicap: handicap !== undefined && handicap <= maxHandicap(size ?? 19, size ?? 19) ? handicap : 0,
         engine: typeof c['engine'] === 'string' ? c['engine'] : '',
         visits: visits ?? this.#choices.visits,
+        opponent: c['opponent'] === 'rank' ? 'rank' : 'katago',
+        rank: typeof c['rank'] === 'string' && RANKS.includes(c['rank']) ? c['rank'] : this.#choices.rank,
+        family: c['family'] === 'preaz' ? 'preaz' : 'rank',
       };
     }
     const o = saved['opponent'];
@@ -263,7 +278,9 @@ export class PlaySession extends EventTarget {
 
   /** The workspace's name: the game's players, or a new game. */
   get name(): string {
-    return this.#game && this.#opponent ? `You vs ${this.#opponent.name}` : 'New game';
+    if (!this.#game || !this.#opponent) return 'New game';
+    const profile = this.#game.setup.profile;
+    return `You vs ${profile ? profileText(profile) : this.#opponent.name}`;
   }
 
   /** The engine the workspace plays, or will play: its id. */
@@ -276,7 +293,8 @@ export class PlaySession extends EventTarget {
     const id = this.engineId;
     if (!id) return 'No engine chosen yet';
     const name = this.#opponent?.name ?? this.#opponents().find((o) => o.id === id)?.name ?? id;
-    return `${name}, ${strengthText(this.#game?.setup.visits ?? this.#choices.visits)}`;
+    const c = this.#choices;
+    return `${name}, ${playsText(this.#game?.setup ?? { visits: c.visits, ...(c.opponent === 'rank' ? { profile: rankProfile(c.family, c.rank) } : {}) })}`;
   }
 
   /** Whether a game is going on, which closing the workspace would lose. */
@@ -312,7 +330,7 @@ export class PlaySession extends EventTarget {
   }
 
   /** The engines running now, by their names in Engines. */
-  #opponents(): Opponent[] {
+  #opponents(): RunningEngine[] {
     return runningEngines(this.#client);
   }
 
@@ -322,7 +340,13 @@ export class PlaySession extends EventTarget {
     const c = this.#choices;
     const opponent = this.#opponents().find((o) => o.id === c.engine);
     if (!opponent || !this.#client) return;
-    const setup: GameSetup = { width: c.size, height: c.size, rules: c.rules, komi: c.komi, handicap: c.handicap, player: c.player, visits: c.visits };
+    const ranked = c.opponent === 'rank';
+    if (ranked && !opponent.human) return;
+    const setup: GameSetup = {
+      width: c.size, height: c.size, rules: c.rules, komi: c.komi, handicap: c.handicap, player: c.player,
+      visits: ranked ? RANK_VISITS : c.visits,
+      ...(ranked ? { profile: rankProfile(c.family, c.rank) } : {}),
+    };
     try {
       this.#game = Game.start(setup);
     } catch (e) {
@@ -330,7 +354,7 @@ export class PlaySession extends EventTarget {
       this.#render();
       return;
     }
-    this.#opponent = opponent;
+    this.#opponent = { id: opponent.id, name: opponent.name };
     this.#started = new Date();
     this.#message = '';
     this.#error = null;
@@ -470,9 +494,15 @@ export class PlaySession extends EventTarget {
 
   /** The record's players, date and dead stones. */
   #recordInfo(game: Game, opponentName: string): RecordInfo {
-    const engineName = `${opponentName} (${strengthText(game.setup.visits)})`;
+    const { profile } = game.setup;
+    const engineName = profile ? `${opponentName} as ${profileText(profile)}` : `${opponentName} (${strengthText(game.setup.visits)})`;
     const names = { [game.setup.player]: 'Player', [game.engine]: engineName } as Record<Color, string>;
-    return { black: names.B, white: names.W, date: isoDate(this.#started), dead: this.#dead };
+    // Against a rank, the record gives the engine's rank as SGF does too (`BR`, `WR`).
+    const rank = readRankProfile(game.setup.profile)?.rank;
+    return {
+      black: names.B, white: names.W, date: isoDate(this.#started), dead: this.#dead,
+      ...(rank ? (game.engine === 'B' ? { blackRank: rank } : { whiteRank: rank }) : {}),
+    };
   }
 
   #newGame(): void {
@@ -610,6 +640,20 @@ export class PlaySession extends EventTarget {
       c.visits = Number(v);
       this.#announce();
     });
+    // The engine as KataGo at a strength, or as a player of a rank with its family of openings.
+    const plays = radios('It plays as', `${this.#uid}-opponent`, [['katago', 'KataGo'], ['rank', 'A player of a rank']], c.opponent, (v) => {
+      c.opponent = v as Choices['opponent'];
+      redraw();
+    });
+    const rank = select(RANKS.map((r) => [r, rankText(r)] as const), c.rank, (v) => {
+      c.rank = v;
+      this.#announce();
+    });
+    rank.dataset['key'] = 'rank';
+    const family = radios('Its openings', `${this.#uid}-family`, [['rank', 'Modern'], ['preaz', 'Of 2016, before AlphaZero']], c.family, (v) => {
+      c.family = v as RankFamily;
+      this.#announce();
+    });
 
     const opponents = this.#opponents();
     if (!opponents.some((o) => o.id === c.engine)) c.engine = opponents[0]?.id ?? '';
@@ -629,7 +673,23 @@ export class PlaySession extends EventTarget {
           : 'Connecting to the engine host…';
       engine = el('div', { className: 'play-field play-no-engine' }, el('span', { className: 'sm-label' }, 'Engine'), el('p', { className: 'play-note', role: 'status' }, why), open);
     }
-    const start = el('button', { type: 'submit', className: 'sm-btn sm-btn--primary', textContent: 'Start game', disabled: !opponents.length });
+    // A rank's moves come from a human network beside the engine's own: without one, the game can't start.
+    const chosen = opponents.find((o) => o.id === c.engine);
+    const ranked = c.opponent === 'rank';
+    const noHuman = ranked && !!chosen && !chosen.human;
+    const how: HTMLElement[] = [plays];
+    if (!ranked) how.push(field('Strength', strength));
+    else {
+      how.push(field('Rank', rank, `It searches ${strengthText(RANK_VISITS)}, and plays a move a player of this rank would likely play.`), family);
+      if (noHuman) {
+        const open = el('button', { type: 'button', className: 'sm-btn', textContent: 'Open Engines' });
+        open.addEventListener('click', () => this.#options.openEngines());
+        how.push(el('div', { className: 'play-field play-no-human' },
+          el('p', { className: 'play-note', role: 'status' }, `${chosen.name} has no human network beside its own. Choose one for it in Engines and start it again, then come back.`),
+          open));
+      }
+    }
+    const start = el('button', { type: 'submit', className: 'sm-btn sm-btn--primary', textContent: 'Start game', disabled: !opponents.length || noHuman });
     form.append(
       size,
       field('Rules', rules),
@@ -637,7 +697,7 @@ export class PlaySession extends EventTarget {
       colour,
       field('Handicap', handicap, c.handicap ? 'Black’s stones go on the standard points; White moves first.' : ''),
       engine,
-      field('Strength', strength),
+      ...how,
       ...(this.#error ? [el('p', { className: 'play-error', role: 'alert' }, this.#error)] : []),
       el('div', { className: 'play-actions' }, start),
     );
@@ -688,7 +748,7 @@ export class PlaySession extends EventTarget {
     const side = el('div', { className: 'play-side' },
       el('ul', { className: 'play-players' }, player('B'), player('W')),
       el('p', { className: 'play-status', role: 'status' }, status),
-      el('p', { className: 'play-note' }, `Move ${game.history.moveNumber} · ${NAMED_RULE_SETS.find((r) => r.id === game.setup.rules)?.label} rules · komi ${game.setup.komi} · ${strengthText(game.setup.visits)}`));
+      el('p', { className: 'play-note' }, `Move ${game.history.moveNumber} · ${NAMED_RULE_SETS.find((r) => r.id === game.setup.rules)?.label} rules · komi ${game.setup.komi} · ${playsText(game.setup)}`));
     if (this.#error) {
       const retry = el('button', { type: 'button', className: 'sm-btn', textContent: 'Ask again' });
       retry.addEventListener('click', () => void this.#afterMove());

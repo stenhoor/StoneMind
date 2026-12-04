@@ -219,6 +219,62 @@ for (const name of BROWSERS) {
       assert.deepEqual(errors, []);
     });
 
+    test('a game against a player of a rank: it needs a human network; the engine plays the rank’s move; the record names the rank', async () => {
+      const { page, errors } = await open();
+      await startEngine(page, FAKE);
+      await openPlay(page);
+      // The engine plays as KataGo unless a rank is chosen; a rank needs a human network beside the engine's own.
+      assert.equal(await page.getByRole('radio', { name: 'KataGo' }).isChecked(), true);
+      await page.getByRole('radio', { name: 'A player of a rank' }).check();
+      await page.getByText('Browser engine has no human network beside its own. Choose one for it in Engines and start it again, then come back.').waitFor();
+      assert.equal(await page.getByRole('button', { name: 'Start game' }).isDisabled(), true);
+      assert.equal(await page.getByLabel('Strength').count(), 0, 'a rank has no strength to choose');
+      // Started again with a human network, the game can start.
+      await page.evaluate(async () => {
+        const w = await (await (await navigator.storage.getDirectory()).getFileHandle('h.bin.gz', { create: true })).createWritable();
+        await w.write('stand-in human');
+        await w.close();
+      });
+      await startEngine(page, { ...FAKE, humanWeightsPath: '/h.bin.gz' });
+      await page.locator('.play-no-human').waitFor({ state: 'detached' });
+      assert.equal(await page.getByRole('button', { name: 'Start game' }).isDisabled(), false);
+      assert.equal(await shown(page).locator('.play-setup [data-key="rank"]').inputValue(), '5k');
+      assert.equal(await page.getByRole('radio', { name: 'Modern' }).isChecked(), true, 'modern openings unless the player chooses 2016’s');
+      await shown(page).locator('.play-setup [data-key="rank"]').selectOption({ label: '3 dan' });
+      await page.getByRole('radio', { name: 'Of 2016, before AlphaZero' }).check();
+      await page.getByRole('radio', { name: '9×9' }).check();
+      await page.getByLabel('Rules').selectOption({ label: 'Chinese' });
+      await page.getByRole('button', { name: 'Start game' }).click();
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      assert.deepEqual(await cards(page), ['*1You vs a 3 dan player (2016 openings)']);
+      assert.match(await page.locator('.play-side').textContent(), /komi 7\.5 · as a 3 dan player \(2016 openings\)/);
+      // F7, a point on no axis of the board (a symmetric position keeps only one of each set of mirror-image points).
+      // The stand-in's search ranks A9 first, but its human policy plays J1, and the rank's move is the one played.
+      await playKeys(page, ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp']);
+      await page.locator('.play-board .sm-goban-stone.is-white[data-x="8"][data-y="8"]').waitFor();
+      await status(page).filter({ hasText: 'Your move.' }).waitFor();
+      assert.deepEqual([await stones(page, 'black'), await stones(page, 'white')], [1, 1]);
+      assert.equal(await page.locator('.play-board .sm-goban-stone.is-white[data-x="0"][data-y="0"]').count(), 0);
+      // Passing is left to the search: after a pass the stand-in passes, whatever its human policy says.
+      await page.getByRole('button', { name: 'Pass' }).click();
+      await page.locator('.play-result').waitFor();
+      assert.match(await status(page).textContent(), /^Game over\. Browser engine passed\.$/);
+      // The record names the rank, in the engine's name and as its rank.
+      await page.getByRole('button', { name: 'Save to Files' }).click();
+      const saved = await page.locator('.play-end [role="status"]', { hasText: 'Saved as' }).textContent();
+      const file = /Saved as (.+\.sgf), at the top of Files\./.exec(saved)[1];
+      const text = await page.evaluate(async (f) => (await (await (await navigator.storage.getDirectory()).getFileHandle(f)).getFile()).text(), file);
+      assert.match(text, /PB\[Player\]PW\[Browser engine as a 3 dan player \(2016 openings\)\]WR\[3d\]DT\[/);
+      assert.match(text, /;B\[fc\]\n;W\[ii\]\n;B\[\]\n;W\[\]\)/);
+      // A new game remembers the rank.
+      await page.getByRole('button', { name: 'New game' }).click();
+      await page.getByRole('button', { name: 'Start game' }).waitFor();
+      assert.equal(await page.getByRole('radio', { name: 'A player of a rank' }).isChecked(), true);
+      assert.equal(await shown(page).locator('.play-setup [data-key="rank"]').inputValue(), '3d');
+      assert.equal(await page.getByRole('radio', { name: 'Of 2016, before AlphaZero' }).isChecked(), true);
+      assert.deepEqual(errors, []);
+    });
+
     test('two Play workspaces, each with its own game, splits and layout; shown by card and by key; closed, asking first', async () => {
       const { page, errors } = await open();
       await startEngine(page, FAKE);
