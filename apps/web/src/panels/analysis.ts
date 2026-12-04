@@ -5,12 +5,13 @@
 //   stops while the panel can't be seen (closed, behind another tab, or its workspace hidden).
 // - **A rank's moves** (Milestone 7, step 9): where the engine runs a human network beside its own, the player
 //   chooses a rank, and the moves a player of that rank would likely play are listed with their likelihood, beside the
-//   engine's candidates. The choice is kept in this browser.
+//   engine's candidates. They come from a query of their own, so the live search is the same with a rank chosen as
+//   without. The choice is kept in this browser.
 // - **In Play** it waits until the game ends (the session holds analysis back: `holdAnalysis`, decided 2026-12-01).
 // - **A full review** analyses the main line in one query, and draws Black's score lead after each move as a graph.
 //   Clicking the graph, or the arrow keys on it, shows that move (in Review; Play's board follows the game only). The
 //   results are kept with the session for the visit.
-import type { AnalysisResponse } from '@stonemind/engine';
+import type { AnalysisEngine, AnalysisResponse } from '@stonemind/engine';
 import type { Candidate } from '@stonemind/goban/view';
 import type { GameSession } from '@stonemind/session';
 import {
@@ -23,6 +24,7 @@ import {
   likelihoodText,
   liveQuery,
   rankMoves,
+  rankMovesQuery,
   reviewPlan,
   scorePoints,
   visitsText,
@@ -194,7 +196,7 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
       this.#rankTable.remove();
       return;
     }
-    const query = liveQuery(s, `analysis-${++queries}`, s.current, profile);
+    const query = liveQuery(s, `analysis-${++queries}`);
     const key = JSON.stringify([engineId, profile, query.moves, query.initialStones, query.initialPlayer, query.rules, query.komi, query.boardXSize]);
     if (this.#live?.key === key) {
       queries--;
@@ -211,6 +213,7 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
     this.#rankBody.replaceChildren();
     this.#rankTable.remove();
     const { width, height } = s.size;
+    if (profile) void this.#askRank(engine, s, profile, abort);
     void (async () => {
       let last: AnalysisResponse | null = null;
       try {
@@ -219,7 +222,6 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
           if (r.noResults) continue;
           last = r;
           this.#show(r, width, height, r.isDuringSearch);
-          if (profile) this.#showRank(r, width, height, profile);
         }
         if (this.#live?.abort === abort && !last) this.#status.textContent = 'The engine gave no results.';
       } catch (e) {
@@ -227,6 +229,20 @@ export class AnalysisPanel extends EnginePanel<AnalysisSource> {
         this.#status.textContent = `The engine couldn’t analyse this: ${e instanceof Error ? e.message : String(e)}`;
       }
     })();
+  }
+
+  /** Asks for the rank's moves at the node shown, for as long as the live search of it goes on. */
+  async #askRank(engine: AnalysisEngine, session: GameSession, profile: string, abort: AbortController): Promise<void> {
+    const { width, height } = session.size;
+    try {
+      for await (const r of engine.analyze(rankMovesQuery(session, `analysis-rank-${++queries}`, profile), { signal: abort.signal })) {
+        if (this.#live?.abort !== abort) return;
+        if (!r.isDuringSearch && !r.noResults) this.#showRank(r, width, height, profile);
+      }
+    } catch {
+      // The live search says why the engine can't analyse the position; the list stays away.
+      if (this.#live?.abort === abort) this.#rankTable.remove();
+    }
   }
 
   #stopLive(): void {

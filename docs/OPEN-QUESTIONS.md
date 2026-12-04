@@ -1288,9 +1288,11 @@ Interim: `apps/web/src/play/rank.ts`, `game.ts` (`engineQuery`, `engineReply`), 
 Decided in the code, where the plan (`docs/StoneMind-App-Build-Plan-M7.md`, step 9) leaves it open:
 - **Where it is offered:** in the analysis panel, only while the workspace's engine is running with a human network
   beside its own. An engine whose only network is the human one isn't offered it, as in Play (§67).
-- **What is asked:** the live search's query names the rank (`humanSLProfile`) and asks for the policy. No human search
-  setting is sent, so by KataGo's defaults the search doesn't follow the human policy, and the candidates stay the
-  engine's own.
+- **What is asked** (the owner's decision, 2026-12-04): a query of its own for the node shown, beside the live search:
+  the rank (`humanSLProfile`), the policy, no search (`maxVisits: 1`), and the moves before the position shown to the
+  networks (`ignorePreRootHistory: false`), as KataGo's documentation says for a rank's moves. The live search isn't
+  changed by a rank being chosen, so the candidates are the engine's own, with the earlier moves hidden as before.
+  As first built, the live search itself named the rank, and the rank's moves came without the earlier moves.
 - **What is shown:** the moves the reply's `humanPolicy` gives a chance, likeliest first, up to 10, each with its
   likelihood as a percentage. They are a list under the candidates; the board keeps showing the engine's candidates.
 - **The full review** doesn't ask for a rank's moves.
