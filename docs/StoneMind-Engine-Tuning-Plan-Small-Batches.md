@@ -1,6 +1,8 @@
 # StoneMind Engine Tuning Plan: small batches
 
-**Status:** proposed (2026-12-04), for the owner's approval. Nothing here is built. Each item is marked **Decided** (by
+**Status:** step 1 is done, at 40 W (2026-12-04): `docs/spikes/results/2026-12-small-batch-baseline.md`. It corrects
+two things below: the app's networks use fp32 storage, and Play doesn't search with one thread in the app. The later
+steps wait for the owner's choice. Each item is marked **Decided** (by
 the owner, with the date) or **Proposed** (by this plan).
 
 **Decided (2026-12-03):** tuning the browser engine for small batches comes after Milestone 7, as a plan of its own,
@@ -10,8 +12,9 @@ measured before and after each change with the GPU at its normal power limit.
 
 The browser engine is furthest behind native KataGo when it evaluates few positions at a time, and the app's newest
 uses do exactly that:
-- **Play against a rank** searches with one thread, so its network calls hold one position, or few. Step 1 counts
-  them.
+- **Play against a rank** makes network calls of one position, or few. Step 1 counted them: in the app, with the
+  engine's 16 search threads, 5.2 calls a move, half of them of 1 or 2 positions; with one search thread, as KataGo's
+  human example has, 21.2 calls of one position.
 - **A rank's moves in the analysis panel** is one position, with no search.
 - **The ontology's rank likelihoods** send 29 queries of one position each.
 

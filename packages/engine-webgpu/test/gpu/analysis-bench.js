@@ -44,6 +44,34 @@ const HUMAN5K_EXAMPLE = {
   useNoisePruning: 'false',
 };
 
+/**
+ * What the app's Play sends with each query for a rank's move (apps/web: `GAME_SETTINGS` and `RANK_SETTINGS`, with
+ * `maxVisits: 40` and `includePolicy`), to an engine left at its own settings (`ANALYSIS_EXAMPLE`).
+ */
+const APP_PLAY_OVERRIDES = {
+  reportAnalysisWinratesAs: 'WHITE',
+  wideRootNoise: 0,
+  humanSLRootExploreProbWeightless: 0,
+  humanSLRootExploreProbWeightful: 0,
+  humanSLPlaExploreProbWeightless: 0,
+  humanSLPlaExploreProbWeightful: 0,
+  humanSLOppExploreProbWeightless: 0,
+  humanSLOppExploreProbWeightful: 0,
+  humanSLCpuctExploration: 0.5,
+  humanSLCpuctPermanent: 0.2,
+  chosenMoveSubtract: 0,
+  chosenMovePrune: 0,
+  rootNumSymmetriesToSample: 2,
+  useLcbForSelection: false,
+  winLossUtilityFactor: 1,
+  staticScoreUtilityFactor: 0.3,
+  dynamicScoreUtilityFactor: 0,
+  useUncertainty: false,
+  subtreeValueBiasFactor: 0,
+  useNoisePruning: false,
+  ignorePreRootHistory: false,
+};
+
 /** Every `rank_` profile, 20 kyu to 9 dan: the ontology's rank likelihood asks for each. */
 export const RANK_PROFILES = [
   ...Array.from({ length: 20 }, (_, i) => `rank_${20 - i}k`),
@@ -66,6 +94,10 @@ const warmUp = (profile) => ({
  * - ontology: each golden position's 29 `rank_` profiles at `maxVisits: 1`, arriving together, with the policies;
  *   ontology-wide: the same with 29 analysis threads of one search thread each.
  * - play: the agreement game's turns one after another, as Play asks for its moves, with KataGo's human 5k settings.
+ * - play-app, play-app-1: the same turns as the app's Play sends them (the settings with each query, the policy asked
+ *   for), on the engine's own settings (16 search threads) and on one search thread.
+ * - rank-moves, rank-moves-live: the analysis panel's query for a rank's moves at every fifth turn, alone and while
+ *   the panel's live search of the position runs.
  * - search: spike 0001's search benchmark (the live position at 2000 visits, three times, and the game's review at 100
  *   visits a turn) on analysis_example.cfg's settings; with `profile`, every query carries it.
  */
@@ -100,6 +132,47 @@ export function analysisPlan(name, { positions, game, profile = null }) {
       ],
     };
   }
+  if (name === 'play-app' || name === 'play-app-1') {
+    // Play as the app sends it: the settings travel with each query. play-app: the engine at its own settings (16
+    // search threads); play-app-1: one search thread, as KataGo's human example config has.
+    const moves = game.moves;
+    const query = (id, played, maxVisits) => ({
+      id, rules: game.rules, komi: game.komi, boardXSize: 19, boardYSize: 19, moves: played, maxVisits, includePolicy: true,
+      overrideSettings: { ...APP_PLAY_OVERRIDES, humanSLProfile: 'rank_5k' },
+    });
+    return {
+      name,
+      config: name === 'play-app' ? { ...ANALYSIS_EXAMPLE } : { ...ANALYSIS_EXAMPLE, numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1' },
+      steps: [
+        { name: 'warm-up', warmUp: true, queries: [{ ...query('warm-up', [], 40), rules: 'tromp-taylor', komi: 7.5 }] },
+        { name: 'clear', warmUp: true, clearCache: true, queries: [] },
+        ...moves.map((_, t) => ({ name: `turn ${t}`, queries: [query(`turn-${t}`, moves.slice(0, t), 40)] })),
+      ],
+    };
+  }
+  if (name === 'rank-moves' || name === 'rank-moves-live') {
+    // The analysis panel's query for a rank's moves (apps/web: `rankMovesQuery`), at every fifth turn of the game:
+    // alone, or (rank-moves-live) sent while the panel's live search of the same position runs (`liveQuery`), which is
+    // stopped once the rank's moves have come.
+    const moves = game.moves;
+    const base = (t) => ({ rules: game.rules, komi: game.komi, boardXSize: 19, boardYSize: 19, moves: moves.slice(0, t) });
+    const turns = [...moves.keys()].filter((t) => t % 5 === 0);
+    return {
+      name,
+      config: { ...ANALYSIS_EXAMPLE },
+      steps: [
+        warmUp('rank_5k'),
+        { name: 'clear', warmUp: true, clearCache: true, queries: [] },
+        ...turns.map((t) => ({
+          name: `turn ${t}`,
+          ...(name === 'rank-moves-live'
+            ? { background: { id: `live-${t}`, ...base(t), maxVisits: 10000, reportDuringSearchEvery: 0.5, overrideSettings: { reportAnalysisWinratesAs: 'SIDETOMOVE' } } }
+            : {}),
+          queries: [{ id: `rank-${t}`, ...base(t), maxVisits: 1, includePolicy: true, overrideSettings: { humanSLProfile: 'rank_5k', ignorePreRootHistory: false } }],
+        })),
+      ],
+    };
+  }
   if (name === 'search') {
     const fight = positions.find((p) => p.id === 'fight-19');
     const extra = profile ? { overrideSettings: { humanSLProfile: profile } } : {};
@@ -129,6 +202,7 @@ export function analysisPlan(name, { positions, game, profile = null }) {
  */
 export async function runAnalysisPlan(plan, { send, onLine }) {
   const waiting = new Map();
+  const reporting = new Map();
   const warnings = [];
   onLine((line) => {
     if (!line.trim()) return;
@@ -143,7 +217,10 @@ export async function runAnalysisPlan(plan, { send, onLine }) {
       waiting.clear();
       return;
     }
-    if (r.isDuringSearch) return;
+    if (r.isDuringSearch) {
+      reporting.get(r.id)?.();
+      return;
+    }
     const w = waiting.get(r.id);
     if (!w) return;
     w.responses.push(r);
@@ -160,13 +237,29 @@ export async function runAnalysisPlan(plan, { send, onLine }) {
   for (const step of plan.steps) {
     if (step.clearCache) await ask({ id: `clear/${step.name}`, action: 'clear_cache' }, 1);
     if (!step.queries.length) continue;
+    // A step's background query is searched while the step's own queries are timed: they are sent once it has made its
+    // first report (or has ended), and it is stopped when they have their results.
+    let background = null;
+    if (step.background) {
+      const started = new Promise((resolve) => reporting.set(step.background.id, resolve));
+      background = ask(step.background, 1);
+      await Promise.race([started, background]);
+    }
     const t0 = performance.now();
     const all = await Promise.all(step.queries.map((q) => ask(q, q.analyzeTurns?.length ?? 1)));
     const ms = performance.now() - t0;
+    let backgroundVisits;
+    if (background) {
+      send(JSON.stringify({ id: `stop/${step.background.id}`, action: 'terminate', terminateId: step.background.id }));
+      backgroundVisits = (await background)[0].rootInfo?.visits ?? 0;
+      reporting.delete(step.background.id);
+    }
     const responses = all.flat();
     steps.push({
       name: step.name,
       ...(step.warmUp ? { warmUp: true } : {}),
+      startMs: +t0.toFixed(1),
+      ...(background ? { backgroundVisits } : {}),
       ms: +ms.toFixed(1),
       responses: responses.length,
       visits: responses.reduce((s, r) => s + r.rootInfo.visits, 0),
