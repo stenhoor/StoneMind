@@ -79,3 +79,32 @@ test('a capture of one chain that touches the point on two sides is banned when 
   assert.deepEqual(hist.superKoBanned, expectedBans(hist));
   assert.equal(hist.superKoBanned[b.loc(0, 0)], 1, 'the recapture is banned');
 });
+
+test('bans read only after many moves are the bans read after each move', () => {
+  // The bans are worked out when they're read. One history is read at every move (it chooses the legal moves); the
+  // other plays the same moves and is read once, at the end, as a replay of a query's moves is.
+  let bansSeen = 0;
+  for (const rules of ['tromp-taylor', 'aga', 'new-zealand']) {
+    for (let seed = 1; seed <= 8; seed++) {
+      const size = 4 + (seed % 3);
+      const rand = mulberry32(seed * 77 + size);
+      const read = buildHistory({ xSize: size, ySize: size, rules, komi: 7.5 });
+      const unread = buildHistory({ xSize: size, ySize: size, rules, komi: 7.5 });
+      for (let move = 0; move < 100 && !read.isGameFinished; move++) {
+        const b = read.board;
+        const legal = [];
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (read.isLegal(b.loc(x, y), read.nextPla)) legal.push(b.loc(x, y));
+        const loc = legal.length === 0 || rand() < 0.03 ? PASS_LOC : legal[Math.floor(rand() * legal.length)];
+        const pla = read.nextPla;
+        read.play(loc, pla);
+        assert.ok(unread.playTolerant(loc, pla), `${rules} seed ${seed} move ${move}`);
+        // A copy made before the bans were read works them out for itself.
+        if (move % 17 === 16) assert.deepEqual(unread.clone().superKoBanned, read.superKoBanned, `${rules} seed ${seed} move ${move} (copy)`);
+      }
+      assert.deepEqual(unread.superKoBanned, read.superKoBanned, `${rules} seed ${seed}`);
+      assert.deepEqual(unread.superKoBanned, expectedBans(unread), `${rules} seed ${seed} (brute force)`);
+      bansSeen += read.superKoBanned.reduce((a, v) => a + v, 0);
+    }
+  }
+  assert.ok(bansSeen > 0, 'some final positions had superko bans');
+});

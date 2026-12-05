@@ -137,7 +137,20 @@ export class GameHistory {
   /** The hash of each position in `_koKeys` (`positionHash`), for the superko check's first test. */
   private _koHashes: number[] = [];
   /** Locations the next player may not play because of superko, or in the encore a ko capture already made. */
-  superKoBanned: Uint8Array;
+  get superKoBanned(): Uint8Array {
+    if (this._superKoStale) {
+      this._superKoStale = false;
+      this._refreshSuperKo();
+    }
+    return this._superKoBanned;
+  }
+  private _superKoBanned: Uint8Array;
+  /**
+   * Whether `_superKoBanned` is to be worked out again before it's read. Nothing outside `_play` changes what the
+   * bans depend on, so working them out when they're read gives what working them out after each move gave; a replay
+   * of a game's moves, which reads them only at its end, then does it once.
+   */
+  private _superKoStale = false;
   /** KataGo `consecutiveEndingPasses`. */
   consecutiveEndingPasses = 0;
   /** Ko keys of the positions in which each player passed (KataGo `hashesBeforeBlackPass` / `hashesBeforeWhitePass`). */
@@ -198,7 +211,8 @@ export class GameHistory {
       this.moves = source.moves.slice();
       this.preventEncoreHistory = source.preventEncoreHistory.slice();
       this.boardsBefore = source.boardsBefore.slice();
-      this.superKoBanned = source.superKoBanned.slice();
+      this._superKoBanned = source._superKoBanned.slice();
+      this._superKoStale = source._superKoStale;
       this._koKeys = source._koKeys.slice();
       this._koHashes = source._koHashes.slice();
       this._keysBeforePass = { [BLACK]: new Set(source._keysBeforePass[BLACK]), [WHITE]: new Set(source._keysBeforePass[WHITE]) };
@@ -224,7 +238,7 @@ export class GameHistory {
     // In the main phase only. (KataGo's BoardHistory::clear reads the phase before setting it, so its constructor gives a
     // history started in the encore a button too; its analysis engine never starts one there.)
     this.hasButton = rules.hasButton && encorePhase === 0;
-    this.superKoBanned = new Uint8Array(board.arraySize);
+    this._superKoBanned = new Uint8Array(board.arraySize);
     this.koRecapBlocked = new Uint8Array(board.arraySize);
     this.secondEncoreStartColors = encorePhase === 2 ? board.colors.slice() : new Uint8Array(board.arraySize);
     this._wasEverOccupiedOrPlayed = new Uint8Array(board.arraySize);
@@ -527,7 +541,7 @@ export class GameHistory {
     if (pla !== this.nextPla) {
       // KataGo allows a player to move twice; the history then simply continues from that player.
       this.nextPla = pla;
-      this._refreshSuperKo();
+      this._superKoStale = true;
     }
     if (!tolerant && !this.isLegal(loc, pla)) throw new IllegalMoveError(`illegal move at (${this.board.x(loc)},${this.board.y(loc)})`);
     const board = this.board;
@@ -608,7 +622,7 @@ export class GameHistory {
     this.numApproxValidTurnsThisPhase += 1;
     if (loc !== PASS_LOC) this._wasEverOccupiedOrPlayed[loc] = 1;
 
-    this._refreshSuperKo();
+    this._superKoStale = true;
 
     // Territory scoring chills one point per move in the main phase and the first encore.
     if (this.rules.scoringRule === 'TERRITORY' && this.encorePhase <= 1 && loc !== PASS_LOC && !wasPassForKo) {
@@ -631,7 +645,8 @@ export class GameHistory {
         this.encorePhase += 1;
         this.numApproxValidTurnsThisPhase = 0;
         if (this.encorePhase === 2) this.secondEncoreStartColors = board.colors.slice();
-        this.superKoBanned.fill(0);
+        this._superKoBanned.fill(0);
+        this._superKoStale = false;
         this.consecutiveEndingPasses = 0;
         this._keysBeforePass[BLACK].clear();
         this._keysBeforePass[WHITE].clear();
@@ -660,10 +675,10 @@ export class GameHistory {
    * in the encore the ko captures already made in this position.
    */
   private _refreshSuperKo(): void {
-    this.superKoBanned.fill(0);
+    this._superKoBanned.fill(0);
     if (this.encorePhase > 0) {
       const position = positionKey(this.board, null);
-      for (const c of this._koCapturesInEncore) if (c.positionBefore === position && c.pla === this.nextPla) this.superKoBanned[c.loc] = 1;
+      for (const c of this._koCapturesInEncore) if (c.positionBefore === position && c.pla === this.nextPla) this._superKoBanned[c.loc] = 1;
       return;
     }
     if (this.rules.koRule === 'SIMPLE') return;
@@ -716,7 +731,7 @@ export class GameHistory {
         const saved = changed.map((i) => chars![i]!);
         chars[changed[0]!] = String(suicide ? EMPTY : pla);
         for (let i = 1; i < changed.length; i++) chars[changed[i]!] = String(EMPTY);
-        if (keys.has(chars.join('') + suffix)) this.superKoBanned[loc] = 1;
+        if (keys.has(chars.join('') + suffix)) this._superKoBanned[loc] = 1;
         changed.forEach((i, k) => (chars![i] = saved[k]!));
       }
     }

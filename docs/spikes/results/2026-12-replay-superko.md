@@ -59,3 +59,45 @@ replay itself, what remains is a copy of the board for each move, the position's
 check's pass over the empty points.
 
 The raw timelines aren't kept in the repository (they list every call).
+
+## Second change (2026-12-05): the rest of the time before the first call
+
+Code: `main` at 2ec3084 (the change above merged), and the branch `engine/replay-lazy-superko`. Browser runs at the
+40 W limit again.
+
+**Where the time was.** A probe in the built files (not kept) timed the stages of the rank query before its first
+network call, on main: reading the query and replaying its moves 1.0 ms (1.5 ms over turns 200–245), **starting the
+search 2.8 ms (4.9 ms over turns 200–245)**, the evaluator's timer 0.2 ms. In a CPU profile, 70% of starting the
+search was `Search.#rootGraphKey`: the search replays the game's moves a second time to make the root's graph-search
+key, as KataGo's `getGraphHashFromScratch` does, and made a key of the position at every move.
+
+**What changed.**
+- **The superko bans are worked out when they're read**, not after every move. Nothing outside a move changes what
+  they depend on, so they are the same bans; a replay reads them once, at its end.
+- **The root's graph key is made from the last move it depends on.** A move's key depends on the key before it only
+  where the move could be part of a repetition; the keys before the last move that couldn't are never used. The moves
+  are still all replayed.
+
+**No result changes.** The package's tests pass, among them the 103 search goldens with move histories that compare
+visit counts with native KataGo's, and the brute-force superko test; a test was added that bans read once after many
+moves equal the bans read after each.
+
+The replay alone in Node (the median of 400), ms: turn 100 0.81 → 0.41; turn 200 1.69 → 0.84; turn 245 2.63 → 1.01
+(6.45 before the first change).
+
+The rank query in the browser (no flag, the engine's defaults, runs alternated):
+
+| | Mean, ms a query | Before the first call, mean | Before the first call, turns 200–245 |
+| --- | ---: | ---: | ---: |
+| Before (main) | 41.3, 41.1 | 5.0, 4.7 | 8.2, 9.3 |
+| After | 39.1, 38.8 | 2.7, 2.7 | 4.4, 4.4 |
+
+- 2.25 ms less a query (−5.5% here; at the normal limit the query took 20.6 ms, so the same 2.25 ms would be about
+  a tenth. That wasn't measured).
+- With the first change, the time before the first call is 2.7 ms where it was 6.6, and 4.4 ms late in the game
+  where it was 12.8.
+- The moves ranked first were the same at all 50 turns in both pairs.
+- One-thread Play, one run each: 429.0 → 424.4 ms a move, inside its spread; its time before the first call fell
+  from 10.9 to 7.3 ms a move.
+
+What remains before the first call wasn't broken down again.

@@ -968,16 +968,42 @@ export class Search {
     return `${id}>${state}`;
   }
 
-  /** KataGo `GraphHash::getGraphHashFromScratch`: the key of the root, through the game's moves from the start. */
+  /**
+   * KataGo `GraphHash::getGraphHashFromScratch`: the key of the root, through the game's moves from the start.
+   *
+   * A move's key depends on the key before it only where the move could be part of a repetition (`#graphKey`), so the
+   * root's key depends on the keys only from the last move that couldn't. The moves are all replayed, as KataGo
+   * replays them, and the keys are made only from that move on.
+   */
   #rootGraphKey(h: GameHistory): string {
-    const replay = new GameHistory(h.initialBoard, h.moves[0]?.pla ?? h.nextPla, h.rules, h.komi, h.initialEncorePhase, h.modes);
+    const moves = h.moves;
+    const n = moves.length;
+    // The board each key is made on is the one before the move there (the root's own for the last key).
+    const bound = this.params.graphSearchRepBound;
+    let from = n;
+    while (from > 0 && !(from === n ? h.board : h.boardsBefore[from]!).simpleRepetitionBoundGt(moves[from - 1]!.loc, bound)) from--;
+    const key = this.#rootGraphKeyFrom(h, from);
+    // The key at `from` is a state alone, with no '>'. If the replay's board there didn't say so too, make every key.
+    return key ?? this.#rootGraphKeyFrom(h, 0)!;
+  }
+
+  /** The root's key with the keys made from move `from` on; null if the key at `from` turned out to depend on the one before. */
+  #rootGraphKeyFrom(h: GameHistory, from: number): string | null {
+    const moves = h.moves;
+    const replay = new GameHistory(h.initialBoard, moves[0]?.pla ?? h.nextPla, h.rules, h.komi, h.initialEncorePhase, h.modes);
     let key = '';
-    h.moves.forEach((m, i) => {
-      key = this.#graphKey(key, replay, m.pla);
+    for (let i = 0; i < moves.length; i++) {
+      const m = moves[i]!;
+      if (i >= from) {
+        key = this.#graphKey(key, replay, m.pla);
+        if (i === from && from > 0 && key.includes('>')) return null;
+      }
       // KataGo getGraphHashFromScratch replays with makeBoardMoveTolerant, as a query's moves were played.
       if (!replay.playTolerant(m.loc, m.pla, h.preventEncoreHistory[i])) throw new Error('the root history does not replay');
-    });
-    return this.#graphKey(key, replay, h.nextPla);
+    }
+    key = this.#graphKey(key, replay, h.nextPla);
+    if (from === moves.length && from > 0 && key.includes('>')) return null;
+    return key;
   }
 
   /**
