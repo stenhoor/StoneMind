@@ -198,9 +198,10 @@ export function analysisPlan(name, { positions, game, profile = null }) {
 /**
  * Run a plan's steps on an engine speaking KataGo's analysis protocol: `send(line)`, and `onLine(receiver)` for its
  * output lines. Returns each step's wall time (ms), final responses, root visits and recommended moves, and the engine's
- * warnings.
+ * warnings. `keepReplies`: each timed step also keeps, of every final response, what Play's draw of a move reads
+ * (apps/web `playSelectionValues`): the searched moves' play-selection values and utilities, and the policies.
  */
-export async function runAnalysisPlan(plan, { send, onLine }) {
+export async function runAnalysisPlan(plan, { send, onLine, keepReplies = false }) {
   const waiting = new Map();
   const reporting = new Map();
   const warnings = [];
@@ -264,6 +265,16 @@ export async function runAnalysisPlan(plan, { send, onLine }) {
       responses: responses.length,
       visits: responses.reduce((s, r) => s + r.rootInfo.visits, 0),
       bestMoves: responses.map((r) => r.moveInfos.find((m) => m.order === 0)?.move ?? null),
+      ...(keepReplies && !step.warmUp
+        ? {
+            replies: responses.map((r) => ({
+              id: r.id,
+              moveInfos: r.moveInfos.map((m) => ({ move: m.move, order: m.order, visits: m.visits, playSelectionValue: m.playSelectionValue, utility: m.utility, ...(m.isSymmetryOf !== undefined ? { isSymmetryOf: m.isSymmetryOf } : {}) })),
+              ...(r.policy ? { policy: r.policy } : {}),
+              ...(r.humanPolicy ? { humanPolicy: r.humanPolicy } : {}),
+            })),
+          }
+        : {}),
     });
   }
   return { steps, warnings };
