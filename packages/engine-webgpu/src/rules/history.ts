@@ -71,6 +71,41 @@ function positionKey(board: Board, nextPla: Stone | null): string {
   return nextPla === null ? s : `${s}|${nextPla}`;
 }
 
+/**
+ * Fixed pseudo-random 32-bit numbers, one for each location and stone colour (index `loc * 4 + colour`): a position's
+ * hash is the xor of its stones' numbers. Only a quick first test for the superko check, which compares the positions'
+ * keys whenever two hashes are equal, so which numbers these are changes no result.
+ */
+let hashNumbers = new Int32Array(0);
+function hashNumbersFor(arraySize: number): Int32Array {
+  if (hashNumbers.length >= arraySize * 4) return hashNumbers;
+  const grown = new Int32Array(arraySize * 4);
+  // xorshift32 from a fixed seed, so a longer table starts with the shorter one.
+  let x = 0x9e3779b9 | 0;
+  for (let i = 0; i < grown.length; i++) {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    grown[i] = x;
+  }
+  hashNumbers = grown;
+  return grown;
+}
+
+/** The hash of a board's stones (see `hashNumbersFor`). */
+function positionHash(board: Board): number {
+  const numbers = hashNumbersFor(board.arraySize);
+  let h = 0;
+  for (let y = 0; y < board.ySize; y++) {
+    for (let x = 0; x < board.xSize; x++) {
+      const loc = board.loc(x, y);
+      const c = board.colors[loc]!;
+      if (c !== EMPTY) h ^= numbers[loc * 4 + c]!;
+    }
+  }
+  return h;
+}
+
 /** The history `clone()` is copying, while it constructs the copy. */
 let cloneSource: GameHistory | null = null;
 
@@ -99,6 +134,8 @@ export class GameHistory {
    * KataGo's hashes are equal barring a hash collision.
    */
   private _koKeys: string[] = [];
+  /** The hash of each position in `_koKeys` (`positionHash`), for the superko check's first test. */
+  private _koHashes: number[] = [];
   /** Locations the next player may not play because of superko, or in the encore a ko capture already made. */
   superKoBanned: Uint8Array;
   /** KataGo `consecutiveEndingPasses`. */
@@ -163,6 +200,7 @@ export class GameHistory {
       this.boardsBefore = source.boardsBefore.slice();
       this.superKoBanned = source.superKoBanned.slice();
       this._koKeys = source._koKeys.slice();
+      this._koHashes = source._koHashes.slice();
       this._keysBeforePass = { [BLACK]: new Set(source._keysBeforePass[BLACK]), [WHITE]: new Set(source._keysBeforePass[WHITE]) };
       this.encorePhase = source.encorePhase;
       // The recapture blocks are only written in the encore (a new array when it starts), and the second encore's
@@ -191,7 +229,7 @@ export class GameHistory {
     this.secondEncoreStartColors = encorePhase === 2 ? board.colors.slice() : new Uint8Array(board.arraySize);
     this._wasEverOccupiedOrPlayed = new Uint8Array(board.arraySize);
     for (let i = 0; i < board.arraySize; i++) if (board.colors[i] === BLACK || board.colors[i] === WHITE) this._wasEverOccupiedOrPlayed[i] = 1;
-    this._koKeys.push(this._koKey(this.board, nextPla));
+    this._pushKoKey(this.board, nextPla);
     if (rules.scoringRule === 'TERRITORY') {
       for (let i = 0; i < board.arraySize; i++) {
         if (board.colors[i] === BLACK) this.whiteBonusScore += 1;
@@ -210,6 +248,17 @@ export class GameHistory {
     const withPla = this.rules.koRule === 'SITUATIONAL' || this.rules.koRule === 'SIMPLE' || this.encorePhase > 0;
     const key = positionKey(board, withPla ? pla : null);
     return this._koRecapBlockKey === '' ? key : `${key}|r${this._koRecapBlockKey}`;
+  }
+
+  /** Record a position in the ko history. */
+  private _pushKoKey(board: Board, pla: Stone): void {
+    this._koKeys.push(this._koKey(board, pla));
+    this._koHashes.push(positionHash(board));
+  }
+
+  private _clearKoKeys(): void {
+    this._koKeys = [];
+    this._koHashes = [];
   }
 
   /** KataGo `setModes`. */
@@ -503,11 +552,11 @@ export class GameHistory {
       this.whiteBonusScore = Math.fround(this.whiteBonusScore + (pla === WHITE ? 0.5 : -0.5));
       this.consecutiveEndingPasses = 0;
       this._keysBeforePass = { [BLACK]: new Set<string>(), [WHITE]: new Set<string>() } as Record<Stone, Set<string>>;
-      this._koKeys = [];
+      this._clearKoKeys();
     } else {
       // Under simple ko and in the encore, passes clear the ko history (for no-result cycles, and in the encore its
       // three-fold repetition check), but not the positions passed in, which end the phase on a repeat.
-      if (this._phaseHasSpightlikeEndingAndPassHistoryClearing()) this._koKeys = [];
+      if (this._phaseHasSpightlikeEndingAndPassHistoryClearing()) this._clearKoKeys();
       const keyBefore = this._koKey(board, pla);
       this.consecutiveEndingPasses = this._newConsecutiveEndingPassesAfterPass();
       isSpightlikeEndingPass = this._wouldBeSpightlikeEndingPass(pla, keyBefore);
@@ -553,7 +602,7 @@ export class GameHistory {
     }
 
     this.nextPla = opp(pla);
-    this._koKeys.push(this._koKey(board, this.nextPla));
+    this._pushKoKey(board, this.nextPla);
     this.moves.push({ loc, pla });
     this.preventEncoreHistory.push(preventEncore);
     this.numApproxValidTurnsThisPhase += 1;
@@ -589,7 +638,8 @@ export class GameHistory {
         this.koRecapBlocked = new Uint8Array(this.koRecapBlocked.length);
         this._koRecapBlockKey = '';
         this._koCapturesInEncore = [];
-        this._koKeys = [this._koKey(board, opp(pla))];
+        this._clearKoKeys();
+        this._pushKoKey(board, opp(pla));
       }
     }
 
@@ -625,6 +675,10 @@ export class GameHistory {
     let chars: string[] | undefined;
     const suffix = this.rules.koRule === 'POSITIONAL' ? '' : `|${o}`;
     const idx = (loc: number) => b.y(loc) * b.xSize + b.x(loc);
+    const numbers = hashNumbersFor(b.arraySize);
+    const hashes = this._koHashes;
+    let hashNow: number | undefined;
+    const removed: number[] = [];
     for (let y = 0; y < b.ySize; y++) {
       for (let x = 0; x < b.xSize; x++) {
         const loc = b.loc(x, y);
@@ -632,29 +686,38 @@ export class GameHistory {
         // KataGo: a new stone where no stone ever was makes a new position, unless the move is suicide.
         if (!this._wasEverOccupiedOrPlayed[loc] && !b.isSuicide(loc, pla)) continue;
         if (b.isIllegalSuicide(loc, pla, this.rules.multiStoneSuicideLegal) || loc === b.koLoc) continue;
-        keys ??= new Set(this._koKeys);
-        chars ??= Array.from(positionKey(b, null));
-        // The key after the move without playing it (as KataGo's getPosHashAfterMove): the new stone, minus the
-        // opponent chains it captures, or, for a suicide, minus its own chain.
-        const changed: number[] = [idx(loc)];
+        // The position after the move without playing it (as KataGo's getPosHashAfterMove): the new stone, minus the
+        // opponent chains it captures, or, for a suicide, minus its own chain. `removed`: the stones taken off.
+        removed.length = 0;
         let captured = false;
         for (const d of b.adj) {
           const a = loc + d;
           if (b.colors[a] === o && b.getNumLiberties(a) === 1) {
             captured = true;
-            for (const s of b.chainStones(a)) changed.push(idx(s));
+            for (const s of b.chainStones(a)) if (!removed.includes(s)) removed.push(s);
           }
         }
-        let after = String(pla);
-        if (!captured && b.isSuicide(loc, pla)) {
-          after = String(EMPTY);
-          for (const d of b.adj) if (b.colors[loc + d] === pla) for (const s of b.chainStones(loc + d)) changed.push(idx(s));
+        const suicide = !captured && b.isSuicide(loc, pla);
+        if (suicide) {
+          for (const d of b.adj) {
+            if (b.colors[loc + d] === pla) for (const s of b.chainStones(loc + d)) if (!removed.includes(s)) removed.push(s);
+          }
         }
+        // First by hash: a position whose hash is none of the history's is none of its positions.
+        hashNow ??= positionHash(b);
+        let h = suicide ? hashNow : hashNow ^ numbers[loc * 4 + pla]!;
+        const removedColour = suicide ? pla : o;
+        for (const s of removed) h ^= numbers[s * 4 + removedColour]!;
+        if (!hashes.includes(h)) continue;
+        // Then by key, which is exact.
+        keys ??= new Set(this._koKeys);
+        chars ??= Array.from(positionKey(b, null));
+        const changed = [idx(loc), ...removed.map(idx)];
         const saved = changed.map((i) => chars![i]!);
-        chars[changed[0]!] = after;
+        chars[changed[0]!] = String(suicide ? EMPTY : pla);
         for (let i = 1; i < changed.length; i++) chars[changed[i]!] = String(EMPTY);
         if (keys.has(chars.join('') + suffix)) this.superKoBanned[loc] = 1;
-        changed.forEach((i, j) => (chars![i] = saved[j]!));
+        changed.forEach((i, k) => (chars![i] = saved[k]!));
       }
     }
   }
