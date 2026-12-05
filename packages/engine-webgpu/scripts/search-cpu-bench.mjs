@@ -77,7 +77,8 @@ for (let r = 0; r < Number(args.runs); r++) {
   calls = 0;
   const cache = new Map();
   for (const hist of histories) {
-    const search = new Search(model, standIn, hist, { batchSize: Number(args.batch) }, cache);
+    // minPlayoutsPerThread 0: the batch asked for, however few the visits.
+    const search = new Search(model, standIn, hist, { batchSize: Number(args.batch), minPlayoutsPerThread: 0 }, cache);
     await search.run({ maxVisits: Number(args.visits) });
     cpuMs += search.stats.cpuMs;
     evals += search.stats.nnEvals;

@@ -95,7 +95,11 @@ const warmUp = (profile) => ({
  *   ontology-wide: the same with 29 analysis threads of one search thread each.
  * - play: the agreement game's turns one after another, as Play asks for its moves, with KataGo's human 5k settings.
  * - play-app, play-app-1: the same turns as the app's Play sends them (the settings with each query, the policy asked
- *   for), on the engine's own settings (16 search threads) and on one search thread.
+ *   for), on the engine's own settings (16 search threads) and on one search thread; play-app-uncapped: play-app with
+ *   `minPlayoutsPerThread` 0 in each query's settings (as play-katago-<visits>-uncapped, below).
+ * - play-katago-<visits>: the same turns as the app's Play sends them against KataGo at a strength (the visits), on
+ *   the engine's own settings; play-katago-<visits>-uncapped: with `minPlayoutsPerThread` 0 in each query's settings, as
+ *   the browser engine searched before it ported KataGo's cap on the threads of a short search.
  * - rank-moves, rank-moves-live: the analysis panel's query for a rank's moves at every fifth turn, alone and while
  *   the panel's live search of the position runs.
  * - search: spike 0001's search benchmark (the live position at 2000 visits, three times, and the game's review at 100
@@ -132,21 +136,38 @@ export function analysisPlan(name, { positions, game, profile = null }) {
       ],
     };
   }
-  if (name === 'play-app' || name === 'play-app-1') {
+  if (name === 'play-app' || name === 'play-app-1' || name === 'play-app-uncapped') {
     // Play as the app sends it: the settings travel with each query. play-app: the engine at its own settings (16
     // search threads); play-app-1: one search thread, as KataGo's human example config has.
     const moves = game.moves;
     const query = (id, played, maxVisits) => ({
       id, rules: game.rules, komi: game.komi, boardXSize: 19, boardYSize: 19, moves: played, maxVisits, includePolicy: true,
-      overrideSettings: { ...APP_PLAY_OVERRIDES, humanSLProfile: 'rank_5k' },
+      overrideSettings: { ...APP_PLAY_OVERRIDES, humanSLProfile: 'rank_5k', ...(name === 'play-app-uncapped' ? { minPlayoutsPerThread: 0 } : {}) },
     });
     return {
       name,
-      config: name === 'play-app' ? { ...ANALYSIS_EXAMPLE } : { ...ANALYSIS_EXAMPLE, numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1' },
+      config: name === 'play-app-1' ? { ...ANALYSIS_EXAMPLE, numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '1' } : { ...ANALYSIS_EXAMPLE },
       steps: [
         { name: 'warm-up', warmUp: true, queries: [{ ...query('warm-up', [], 40), rules: 'tromp-taylor', komi: 7.5 }] },
         { name: 'clear', warmUp: true, clearCache: true, queries: [] },
         ...moves.map((_, t) => ({ name: `turn ${t}`, queries: [query(`turn-${t}`, moves.slice(0, t), 40)] })),
+      ],
+    };
+  }
+  const playKataGo = /^play-katago-(\d+)(-uncapped)?$/.exec(name);
+  if (playKataGo) {
+    // apps/web: `Game.engineQuery` without a rank, `positionQuery` with `GAME_SETTINGS`, the policy asked for.
+    const visits = Number(playKataGo[1]);
+    const overrideSettings = { reportAnalysisWinratesAs: 'WHITE', wideRootNoise: 0, ...(playKataGo[2] ? { minPlayoutsPerThread: 0 } : {}) };
+    const moves = game.moves;
+    const query = (id, played) => ({ id, rules: game.rules, komi: game.komi, boardXSize: 19, boardYSize: 19, moves: played, maxVisits: visits, includePolicy: true, overrideSettings });
+    return {
+      name,
+      config: { ...ANALYSIS_EXAMPLE },
+      steps: [
+        { name: 'warm-up', warmUp: true, queries: [{ ...query('warm-up', []), rules: 'tromp-taylor', komi: 7.5 }] },
+        { name: 'clear', warmUp: true, clearCache: true, queries: [] },
+        ...moves.map((_, t) => ({ name: `turn ${t}`, queries: [query(`turn-${t}`, moves.slice(0, t))] })),
       ],
     };
   }

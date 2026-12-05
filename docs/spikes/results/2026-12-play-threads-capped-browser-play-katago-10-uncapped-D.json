@@ -1,0 +1,2661 @@
+{
+  "kind": "analysis",
+  "plan": "play-katago-10-uncapped",
+  "profile": null,
+  "humanAlone": false,
+  "modelUrl": "/model.bin.gz",
+  "humanUrl": "/human.bin.gz",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "date": "2026-12-05T18:08:23.791Z",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": ""
+  },
+  "features": [
+    "shader-f16",
+    "subgroups",
+    "timestamp-query"
+  ],
+  "config": {
+    "numAnalysisThreads": "2",
+    "numSearchThreadsPerAnalysisThread": "16",
+    "nnMaxBatchSize": "64",
+    "nnRandomize": "true",
+    "reportAnalysisWinratesAs": "BLACK",
+    "maxVisits": "500"
+  },
+  "maxBatch": 32,
+  "model": "kata1-b18c384nbt-s9996604416-d4316597426",
+  "humanModel": "b18c384nbt-humanv0",
+  "variant": {
+    "options": {},
+    "precision": "f16",
+    "gemm": "v3",
+    "gemmV3ByBatch": true,
+    "winoTransforms": {
+      "in": "v3",
+      "out": "v3"
+    },
+    "matrix": false
+  },
+  "startupWarnings": [
+    "Warning: Provided -human-model but humanSLProfile is not yet set. The human SL model will only be used on queries that provide humanSLProfile in overrideSettings."
+  ],
+  "calls": {
+    "kata1-b18c384nbt-s9996604416-d4316597426": {
+      "calls": 500,
+      "evaluations": 2500,
+      "totalMs": 14014.7,
+      "waitMs": 13492.4,
+      "gpuPassMs": 11627.3,
+      "bySize": {
+        "1": {
+          "calls": 250,
+          "meanTotalMs": 16.482,
+          "meanWaitMs": 15.806,
+          "meanGpuPassMs": 12.047,
+          "medianGpuPassMs": 10.355
+        },
+        "9": {
+          "calls": 250,
+          "meanTotalMs": 39.577,
+          "meanWaitMs": 38.163,
+          "meanGpuPassMs": 34.462,
+          "medianGpuPassMs": 22.872
+        }
+      },
+      "gpuIdle": {
+        "totalMs": 5581.4,
+        "medianMs": 11.469,
+        "over1ms": 499,
+        "over5ms": 449,
+        "over20ms": 3
+      },
+      "pageBetween": {
+        "totalMs": 3198.7,
+        "medianMs": 5.7,
+        "overlapping": 0
+      }
+    },
+    "b18c384nbt-humanv0": {
+      "calls": 0,
+      "evaluations": 0,
+      "totalMs": 0,
+      "waitMs": 0,
+      "gpuPassMs": 0,
+      "bySize": {},
+      "gpuIdle": {
+        "totalMs": 0,
+        "medianMs": 0,
+        "over1ms": 0,
+        "over5ms": 0,
+        "over20ms": 0
+      },
+      "pageBetween": {
+        "totalMs": 0,
+        "medianMs": 0,
+        "overlapping": 0
+      }
+    },
+    "together": {
+      "calls": 500,
+      "evaluations": 2500,
+      "totalMs": 14014.7,
+      "waitMs": 13492.4,
+      "gpuPassMs": 11627.3,
+      "bySize": {
+        "1": {
+          "calls": 250,
+          "meanTotalMs": 16.482,
+          "meanWaitMs": 15.806,
+          "meanGpuPassMs": 12.047,
+          "medianGpuPassMs": 10.355
+        },
+        "9": {
+          "calls": 250,
+          "meanTotalMs": 39.577,
+          "meanWaitMs": 38.163,
+          "meanGpuPassMs": 34.462,
+          "medianGpuPassMs": 22.872
+        }
+      },
+      "gpuIdle": {
+        "totalMs": 5581.4,
+        "medianMs": 11.469,
+        "over1ms": 499,
+        "over5ms": 449,
+        "over20ms": 3
+      },
+      "pageBetween": {
+        "totalMs": 3198.7,
+        "medianMs": 5.7,
+        "overlapping": 0
+      }
+    }
+  },
+  "warnings": [],
+  "summary": {
+    "steps": 250,
+    "totalMs": 17212,
+    "meanMs": 68.8,
+    "medianMs": 57.3,
+    "visits": 2500,
+    "visitsPerSecond": 145.2
+  },
+  "steps": [
+    {
+      "name": "warm-up",
+      "warmUp": true,
+      "startMs": 6135.9,
+      "ms": 317.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q16"
+      ]
+    },
+    {
+      "name": "turn 0",
+      "startMs": 6453.6,
+      "ms": 161,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q16"
+      ]
+    },
+    {
+      "name": "turn 1",
+      "startMs": 6614.7,
+      "ms": 83.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D16"
+      ]
+    },
+    {
+      "name": "turn 2",
+      "startMs": 6698.1,
+      "ms": 82.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R17"
+      ]
+    },
+    {
+      "name": "turn 3",
+      "startMs": 6780.3,
+      "ms": 71.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q4"
+      ]
+    },
+    {
+      "name": "turn 4",
+      "startMs": 6852.3,
+      "ms": 77.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R17"
+      ]
+    },
+    {
+      "name": "turn 5",
+      "startMs": 6930,
+      "ms": 85.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q3"
+      ]
+    },
+    {
+      "name": "turn 6",
+      "startMs": 7015.6,
+      "ms": 86.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R4"
+      ]
+    },
+    {
+      "name": "turn 7",
+      "startMs": 7101.9,
+      "ms": 82.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q5"
+      ]
+    },
+    {
+      "name": "turn 8",
+      "startMs": 7184.4,
+      "ms": 82.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R6"
+      ]
+    },
+    {
+      "name": "turn 9",
+      "startMs": 7267.4,
+      "ms": 78.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C17"
+      ]
+    },
+    {
+      "name": "turn 10",
+      "startMs": 7345.8,
+      "ms": 82.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R17"
+      ]
+    },
+    {
+      "name": "turn 11",
+      "startMs": 7428.2,
+      "ms": 82.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C16"
+      ]
+    },
+    {
+      "name": "turn 12",
+      "startMs": 7511.1,
+      "ms": 80.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D15"
+      ]
+    },
+    {
+      "name": "turn 13",
+      "startMs": 7592.1,
+      "ms": 81.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B14"
+      ]
+    },
+    {
+      "name": "turn 14",
+      "startMs": 7673.9,
+      "ms": 81.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "O17"
+      ]
+    },
+    {
+      "name": "turn 15",
+      "startMs": 7755.3,
+      "ms": 75,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M17"
+      ]
+    },
+    {
+      "name": "turn 16",
+      "startMs": 7830.3,
+      "ms": 79,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K17"
+      ]
+    },
+    {
+      "name": "turn 17",
+      "startMs": 7909.3,
+      "ms": 76.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C3"
+      ]
+    },
+    {
+      "name": "turn 18",
+      "startMs": 7985.7,
+      "ms": 81.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D3"
+      ]
+    },
+    {
+      "name": "turn 19",
+      "startMs": 8067.1,
+      "ms": 80.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C4"
+      ]
+    },
+    {
+      "name": "turn 20",
+      "startMs": 8147.2,
+      "ms": 79.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D5"
+      ]
+    },
+    {
+      "name": "turn 21",
+      "startMs": 8226.6,
+      "ms": 80.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C5"
+      ]
+    },
+    {
+      "name": "turn 22",
+      "startMs": 8307.3,
+      "ms": 79.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C6"
+      ]
+    },
+    {
+      "name": "turn 23",
+      "startMs": 8386.9,
+      "ms": 80.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B6"
+      ]
+    },
+    {
+      "name": "turn 24",
+      "startMs": 8467.6,
+      "ms": 72.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M3"
+      ]
+    },
+    {
+      "name": "turn 25",
+      "startMs": 8540,
+      "ms": 75.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R6"
+      ]
+    },
+    {
+      "name": "turn 26",
+      "startMs": 8615.7,
+      "ms": 81.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S7"
+      ]
+    },
+    {
+      "name": "turn 27",
+      "startMs": 8696.8,
+      "ms": 75.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L4"
+      ]
+    },
+    {
+      "name": "turn 28",
+      "startMs": 8772.7,
+      "ms": 78.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C7"
+      ]
+    },
+    {
+      "name": "turn 29",
+      "startMs": 8851.1,
+      "ms": 77.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B7"
+      ]
+    },
+    {
+      "name": "turn 30",
+      "startMs": 8928.2,
+      "ms": 72.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "E6"
+      ]
+    },
+    {
+      "name": "turn 31",
+      "startMs": 9001.1,
+      "ms": 75.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D7"
+      ]
+    },
+    {
+      "name": "turn 32",
+      "startMs": 9076.2,
+      "ms": 76.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C14"
+      ]
+    },
+    {
+      "name": "turn 33",
+      "startMs": 9152.4,
+      "ms": 75.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D8"
+      ]
+    },
+    {
+      "name": "turn 34",
+      "startMs": 9227.6,
+      "ms": 79,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C9"
+      ]
+    },
+    {
+      "name": "turn 35",
+      "startMs": 9306.6,
+      "ms": 69.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D9"
+      ]
+    },
+    {
+      "name": "turn 36",
+      "startMs": 9376,
+      "ms": 73.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D9"
+      ]
+    },
+    {
+      "name": "turn 37",
+      "startMs": 9449.3,
+      "ms": 78.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F8"
+      ]
+    },
+    {
+      "name": "turn 38",
+      "startMs": 9528,
+      "ms": 69.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H4"
+      ]
+    },
+    {
+      "name": "turn 39",
+      "startMs": 9597.2,
+      "ms": 75.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F5"
+      ]
+    },
+    {
+      "name": "turn 40",
+      "startMs": 9672.5,
+      "ms": 77.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C2"
+      ]
+    },
+    {
+      "name": "turn 41",
+      "startMs": 9750.3,
+      "ms": 69.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F5"
+      ]
+    },
+    {
+      "name": "turn 42",
+      "startMs": 9820.1,
+      "ms": 74.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C2"
+      ]
+    },
+    {
+      "name": "turn 43",
+      "startMs": 9894.5,
+      "ms": 80.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B2"
+      ]
+    },
+    {
+      "name": "turn 44",
+      "startMs": 9974.7,
+      "ms": 74.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "E2"
+      ]
+    },
+    {
+      "name": "turn 45",
+      "startMs": 10049.1,
+      "ms": 79.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C1"
+      ]
+    },
+    {
+      "name": "turn 46",
+      "startMs": 10128.7,
+      "ms": 74.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H6"
+      ]
+    },
+    {
+      "name": "turn 47",
+      "startMs": 10203.3,
+      "ms": 80.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B18"
+      ]
+    },
+    {
+      "name": "turn 48",
+      "startMs": 10283.8,
+      "ms": 80.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B15"
+      ]
+    },
+    {
+      "name": "turn 49",
+      "startMs": 10364.5,
+      "ms": 70.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "E11"
+      ]
+    },
+    {
+      "name": "turn 50",
+      "startMs": 10434.8,
+      "ms": 77,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D12"
+      ]
+    },
+    {
+      "name": "turn 51",
+      "startMs": 10511.8,
+      "ms": 80,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C15"
+      ]
+    },
+    {
+      "name": "turn 52",
+      "startMs": 10591.8,
+      "ms": 74.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C14"
+      ]
+    },
+    {
+      "name": "turn 53",
+      "startMs": 10666.2,
+      "ms": 77.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B16"
+      ]
+    },
+    {
+      "name": "turn 54",
+      "startMs": 10743.4,
+      "ms": 81.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B13"
+      ]
+    },
+    {
+      "name": "turn 55",
+      "startMs": 10824.9,
+      "ms": 72.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B16"
+      ]
+    },
+    {
+      "name": "turn 56",
+      "startMs": 10897.5,
+      "ms": 75.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H6"
+      ]
+    },
+    {
+      "name": "turn 57",
+      "startMs": 10973.4,
+      "ms": 78.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D14"
+      ]
+    },
+    {
+      "name": "turn 58",
+      "startMs": 11051.9,
+      "ms": 84.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F3"
+      ]
+    },
+    {
+      "name": "turn 59",
+      "startMs": 11136.5,
+      "ms": 75.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D2"
+      ]
+    },
+    {
+      "name": "turn 60",
+      "startMs": 11211.8,
+      "ms": 84.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "E3"
+      ]
+    },
+    {
+      "name": "turn 61",
+      "startMs": 11296.1,
+      "ms": 83.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "E3"
+      ]
+    },
+    {
+      "name": "turn 62",
+      "startMs": 11379.2,
+      "ms": 84.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G7"
+      ]
+    },
+    {
+      "name": "turn 63",
+      "startMs": 11463.4,
+      "ms": 85.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G8"
+      ]
+    },
+    {
+      "name": "turn 64",
+      "startMs": 11548.5,
+      "ms": 83,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R14"
+      ]
+    },
+    {
+      "name": "turn 65",
+      "startMs": 11631.5,
+      "ms": 84.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H16"
+      ]
+    },
+    {
+      "name": "turn 66",
+      "startMs": 11716.4,
+      "ms": 83.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q18"
+      ]
+    },
+    {
+      "name": "turn 67",
+      "startMs": 11799.6,
+      "ms": 73.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R17"
+      ]
+    },
+    {
+      "name": "turn 68",
+      "startMs": 11873.3,
+      "ms": 82.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L3"
+      ]
+    },
+    {
+      "name": "turn 69",
+      "startMs": 11955.9,
+      "ms": 87.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J17"
+      ]
+    },
+    {
+      "name": "turn 70",
+      "startMs": 12043,
+      "ms": 85.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K15"
+      ]
+    },
+    {
+      "name": "turn 71",
+      "startMs": 12128.9,
+      "ms": 80.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L4"
+      ]
+    },
+    {
+      "name": "turn 72",
+      "startMs": 12209.4,
+      "ms": 75.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R18"
+      ]
+    },
+    {
+      "name": "turn 73",
+      "startMs": 12284.6,
+      "ms": 81.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R10"
+      ]
+    },
+    {
+      "name": "turn 74",
+      "startMs": 12366.1,
+      "ms": 87.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R2"
+      ]
+    },
+    {
+      "name": "turn 75",
+      "startMs": 12453.4,
+      "ms": 75.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H17"
+      ]
+    },
+    {
+      "name": "turn 76",
+      "startMs": 12528.9,
+      "ms": 82.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K3"
+      ]
+    },
+    {
+      "name": "turn 77",
+      "startMs": 12611.1,
+      "ms": 86.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H17"
+      ]
+    },
+    {
+      "name": "turn 78",
+      "startMs": 12697.8,
+      "ms": 77.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J17"
+      ]
+    },
+    {
+      "name": "turn 79",
+      "startMs": 12775.1,
+      "ms": 83.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K18"
+      ]
+    },
+    {
+      "name": "turn 80",
+      "startMs": 12859.1,
+      "ms": 87.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L16"
+      ]
+    },
+    {
+      "name": "turn 81",
+      "startMs": 12946.8,
+      "ms": 75,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K18"
+      ]
+    },
+    {
+      "name": "turn 82",
+      "startMs": 13021.8,
+      "ms": 75.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L16"
+      ]
+    },
+    {
+      "name": "turn 83",
+      "startMs": 13097.3,
+      "ms": 85.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J17"
+      ]
+    },
+    {
+      "name": "turn 84",
+      "startMs": 13182.9,
+      "ms": 82,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R15"
+      ]
+    },
+    {
+      "name": "turn 85",
+      "startMs": 13265,
+      "ms": 87.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q15"
+      ]
+    },
+    {
+      "name": "turn 86",
+      "startMs": 13352.9,
+      "ms": 86.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R14"
+      ]
+    },
+    {
+      "name": "turn 87",
+      "startMs": 13439.4,
+      "ms": 80.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q14"
+      ]
+    },
+    {
+      "name": "turn 88",
+      "startMs": 13520.1,
+      "ms": 86,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S17"
+      ]
+    },
+    {
+      "name": "turn 89",
+      "startMs": 13606.1,
+      "ms": 82.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S16"
+      ]
+    },
+    {
+      "name": "turn 90",
+      "startMs": 13688.7,
+      "ms": 82.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q8"
+      ]
+    },
+    {
+      "name": "turn 91",
+      "startMs": 13771.5,
+      "ms": 80.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R13"
+      ]
+    },
+    {
+      "name": "turn 92",
+      "startMs": 13851.9,
+      "ms": 86.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q11"
+      ]
+    },
+    {
+      "name": "turn 93",
+      "startMs": 13938.3,
+      "ms": 74.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q10"
+      ]
+    },
+    {
+      "name": "turn 94",
+      "startMs": 14012.8,
+      "ms": 999.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R16"
+      ]
+    },
+    {
+      "name": "turn 95",
+      "startMs": 15012.7,
+      "ms": 164.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q17"
+      ]
+    },
+    {
+      "name": "turn 96",
+      "startMs": 15177.4,
+      "ms": 252.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S15"
+      ]
+    },
+    {
+      "name": "turn 97",
+      "startMs": 15430.2,
+      "ms": 75.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S18"
+      ]
+    },
+    {
+      "name": "turn 98",
+      "startMs": 15505.9,
+      "ms": 87.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T16"
+      ]
+    },
+    {
+      "name": "turn 99",
+      "startMs": 15593.6,
+      "ms": 46.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P18"
+      ]
+    },
+    {
+      "name": "turn 100",
+      "startMs": 15640.4,
+      "ms": 49.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S19"
+      ]
+    },
+    {
+      "name": "turn 101",
+      "startMs": 15690.2,
+      "ms": 57.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "O16"
+      ]
+    },
+    {
+      "name": "turn 102",
+      "startMs": 15747.6,
+      "ms": 55.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N17"
+      ]
+    },
+    {
+      "name": "turn 103",
+      "startMs": 15803.5,
+      "ms": 58,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N18"
+      ]
+    },
+    {
+      "name": "turn 104",
+      "startMs": 15861.6,
+      "ms": 54.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M16"
+      ]
+    },
+    {
+      "name": "turn 105",
+      "startMs": 15916.4,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N3"
+      ]
+    },
+    {
+      "name": "turn 106",
+      "startMs": 15972.1,
+      "ms": 51.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R11"
+      ]
+    },
+    {
+      "name": "turn 107",
+      "startMs": 16023.9,
+      "ms": 56.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P17"
+      ]
+    },
+    {
+      "name": "turn 108",
+      "startMs": 16080.2,
+      "ms": 50.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P17"
+      ]
+    },
+    {
+      "name": "turn 109",
+      "startMs": 16130.5,
+      "ms": 53.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "O14"
+      ]
+    },
+    {
+      "name": "turn 110",
+      "startMs": 16184.2,
+      "ms": 56.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N12"
+      ]
+    },
+    {
+      "name": "turn 111",
+      "startMs": 16240.3,
+      "ms": 59.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "O14"
+      ]
+    },
+    {
+      "name": "turn 112",
+      "startMs": 16299.4,
+      "ms": 54.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N12"
+      ]
+    },
+    {
+      "name": "turn 113",
+      "startMs": 16354.4,
+      "ms": 52,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L13"
+      ]
+    },
+    {
+      "name": "turn 114",
+      "startMs": 16406.4,
+      "ms": 52.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N16"
+      ]
+    },
+    {
+      "name": "turn 115",
+      "startMs": 16458.9,
+      "ms": 54.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L13"
+      ]
+    },
+    {
+      "name": "turn 116",
+      "startMs": 16513.4,
+      "ms": 55.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K12"
+      ]
+    },
+    {
+      "name": "turn 117",
+      "startMs": 16568.5,
+      "ms": 57.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J14"
+      ]
+    },
+    {
+      "name": "turn 118",
+      "startMs": 16625.8,
+      "ms": 58.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K13"
+      ]
+    },
+    {
+      "name": "turn 119",
+      "startMs": 16684.7,
+      "ms": 58,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L12"
+      ]
+    },
+    {
+      "name": "turn 120",
+      "startMs": 16742.8,
+      "ms": 57.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J18"
+      ]
+    },
+    {
+      "name": "turn 121",
+      "startMs": 16800,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L18"
+      ]
+    },
+    {
+      "name": "turn 122",
+      "startMs": 16852.3,
+      "ms": 49.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H18"
+      ]
+    },
+    {
+      "name": "turn 123",
+      "startMs": 16902.1,
+      "ms": 57.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J3"
+      ]
+    },
+    {
+      "name": "turn 124",
+      "startMs": 16959.5,
+      "ms": 54.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L11"
+      ]
+    },
+    {
+      "name": "turn 125",
+      "startMs": 17013.8,
+      "ms": 55,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S12"
+      ]
+    },
+    {
+      "name": "turn 126",
+      "startMs": 17068.8,
+      "ms": 52.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M11"
+      ]
+    },
+    {
+      "name": "turn 127",
+      "startMs": 17121.2,
+      "ms": 57.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M14"
+      ]
+    },
+    {
+      "name": "turn 128",
+      "startMs": 17179,
+      "ms": 54.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M12"
+      ]
+    },
+    {
+      "name": "turn 129",
+      "startMs": 17233.4,
+      "ms": 54,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L14"
+      ]
+    },
+    {
+      "name": "turn 130",
+      "startMs": 17287.5,
+      "ms": 51.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M15"
+      ]
+    },
+    {
+      "name": "turn 131",
+      "startMs": 17338.8,
+      "ms": 57.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S12"
+      ]
+    },
+    {
+      "name": "turn 132",
+      "startMs": 17396.1,
+      "ms": 44.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M11"
+      ]
+    },
+    {
+      "name": "turn 133",
+      "startMs": 17440.8,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S12"
+      ]
+    },
+    {
+      "name": "turn 134",
+      "startMs": 17493.1,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T17"
+      ]
+    },
+    {
+      "name": "turn 135",
+      "startMs": 17545.5,
+      "ms": 56.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S12"
+      ]
+    },
+    {
+      "name": "turn 136",
+      "startMs": 17601.8,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R12"
+      ]
+    },
+    {
+      "name": "turn 137",
+      "startMs": 17657.5,
+      "ms": 49.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T13"
+      ]
+    },
+    {
+      "name": "turn 138",
+      "startMs": 17706.8,
+      "ms": 43.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S14"
+      ]
+    },
+    {
+      "name": "turn 139",
+      "startMs": 17750.2,
+      "ms": 55.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R19"
+      ]
+    },
+    {
+      "name": "turn 140",
+      "startMs": 17805.6,
+      "ms": 48,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K10"
+      ]
+    },
+    {
+      "name": "turn 141",
+      "startMs": 17853.6,
+      "ms": 49.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "J4"
+      ]
+    },
+    {
+      "name": "turn 142",
+      "startMs": 17903.3,
+      "ms": 57.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H3"
+      ]
+    },
+    {
+      "name": "turn 143",
+      "startMs": 17960.9,
+      "ms": 60.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M2"
+      ]
+    },
+    {
+      "name": "turn 144",
+      "startMs": 18021.4,
+      "ms": 59.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "L14"
+      ]
+    },
+    {
+      "name": "turn 145",
+      "startMs": 18080.7,
+      "ms": 49.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 146",
+      "startMs": 18130.3,
+      "ms": 47.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T19"
+      ]
+    },
+    {
+      "name": "turn 147",
+      "startMs": 18177.8,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S18"
+      ]
+    },
+    {
+      "name": "turn 148",
+      "startMs": 18233.5,
+      "ms": 56.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T18"
+      ]
+    },
+    {
+      "name": "turn 149",
+      "startMs": 18290.1,
+      "ms": 50.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 150",
+      "startMs": 18340.3,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q10"
+      ]
+    },
+    {
+      "name": "turn 151",
+      "startMs": 18396,
+      "ms": 51.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 152",
+      "startMs": 18447.4,
+      "ms": 51.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G18"
+      ]
+    },
+    {
+      "name": "turn 153",
+      "startMs": 18499.2,
+      "ms": 55,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 154",
+      "startMs": 18554.2,
+      "ms": 58.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F18"
+      ]
+    },
+    {
+      "name": "turn 155",
+      "startMs": 18613.1,
+      "ms": 51.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 156",
+      "startMs": 18664.7,
+      "ms": 52.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C13"
+      ]
+    },
+    {
+      "name": "turn 157",
+      "startMs": 18717.1,
+      "ms": 49.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 158",
+      "startMs": 18766.8,
+      "ms": 50.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "F16"
+      ]
+    },
+    {
+      "name": "turn 159",
+      "startMs": 18817.5,
+      "ms": 52.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 160",
+      "startMs": 18870.1,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B11"
+      ]
+    },
+    {
+      "name": "turn 161",
+      "startMs": 18922.4,
+      "ms": 57.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H2"
+      ]
+    },
+    {
+      "name": "turn 162",
+      "startMs": 18980.2,
+      "ms": 57.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G4"
+      ]
+    },
+    {
+      "name": "turn 163",
+      "startMs": 19038.2,
+      "ms": 52.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R9"
+      ]
+    },
+    {
+      "name": "turn 164",
+      "startMs": 19090.4,
+      "ms": 55.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G8"
+      ]
+    },
+    {
+      "name": "turn 165",
+      "startMs": 19145.8,
+      "ms": 46.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R9"
+      ]
+    },
+    {
+      "name": "turn 166",
+      "startMs": 19192,
+      "ms": 51.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R9"
+      ]
+    },
+    {
+      "name": "turn 167",
+      "startMs": 19243.7,
+      "ms": 49.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R11"
+      ]
+    },
+    {
+      "name": "turn 168",
+      "startMs": 19293.5,
+      "ms": 46.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N9"
+      ]
+    },
+    {
+      "name": "turn 169",
+      "startMs": 19340.3,
+      "ms": 57,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B11"
+      ]
+    },
+    {
+      "name": "turn 170",
+      "startMs": 19397.3,
+      "ms": 46.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B10"
+      ]
+    },
+    {
+      "name": "turn 171",
+      "startMs": 19443.6,
+      "ms": 53.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R11"
+      ]
+    },
+    {
+      "name": "turn 172",
+      "startMs": 19497.2,
+      "ms": 46.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B12"
+      ]
+    },
+    {
+      "name": "turn 173",
+      "startMs": 19544,
+      "ms": 60.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R11"
+      ]
+    },
+    {
+      "name": "turn 174",
+      "startMs": 19604.1,
+      "ms": 54.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M2"
+      ]
+    },
+    {
+      "name": "turn 175",
+      "startMs": 19658.3,
+      "ms": 56.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R11"
+      ]
+    },
+    {
+      "name": "turn 176",
+      "startMs": 19715.1,
+      "ms": 48.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q12"
+      ]
+    },
+    {
+      "name": "turn 177",
+      "startMs": 19763.3,
+      "ms": 57.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 178",
+      "startMs": 19820.9,
+      "ms": 55.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T10"
+      ]
+    },
+    {
+      "name": "turn 179",
+      "startMs": 19876.8,
+      "ms": 58.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T14"
+      ]
+    },
+    {
+      "name": "turn 180",
+      "startMs": 19935.1,
+      "ms": 56,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S8"
+      ]
+    },
+    {
+      "name": "turn 181",
+      "startMs": 19991.2,
+      "ms": 56.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A8"
+      ]
+    },
+    {
+      "name": "turn 182",
+      "startMs": 20047.8,
+      "ms": 50.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N7"
+      ]
+    },
+    {
+      "name": "turn 183",
+      "startMs": 20098.1,
+      "ms": 55.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 184",
+      "startMs": 20153.9,
+      "ms": 53,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R18"
+      ]
+    },
+    {
+      "name": "turn 185",
+      "startMs": 20206.9,
+      "ms": 53.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 186",
+      "startMs": 20260.6,
+      "ms": 50.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R18"
+      ]
+    },
+    {
+      "name": "turn 187",
+      "startMs": 20311.6,
+      "ms": 51.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q18"
+      ]
+    },
+    {
+      "name": "turn 188",
+      "startMs": 20363.3,
+      "ms": 56.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T15"
+      ]
+    },
+    {
+      "name": "turn 189",
+      "startMs": 20419.5,
+      "ms": 57.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 190",
+      "startMs": 20477.3,
+      "ms": 51.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H6"
+      ]
+    },
+    {
+      "name": "turn 191",
+      "startMs": 20528.9,
+      "ms": 50.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 192",
+      "startMs": 20579.2,
+      "ms": 55.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T12"
+      ]
+    },
+    {
+      "name": "turn 193",
+      "startMs": 20634.5,
+      "ms": 51.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 194",
+      "startMs": 20686.4,
+      "ms": 50.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H6"
+      ]
+    },
+    {
+      "name": "turn 195",
+      "startMs": 20737.2,
+      "ms": 59.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 196",
+      "startMs": 20796.9,
+      "ms": 51.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T14"
+      ]
+    },
+    {
+      "name": "turn 197",
+      "startMs": 20848.8,
+      "ms": 51.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G9"
+      ]
+    },
+    {
+      "name": "turn 198",
+      "startMs": 20900.6,
+      "ms": 51.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G10"
+      ]
+    },
+    {
+      "name": "turn 199",
+      "startMs": 20952.1,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 200",
+      "startMs": 21007.8,
+      "ms": 42.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H10"
+      ]
+    },
+    {
+      "name": "turn 201",
+      "startMs": 21050,
+      "ms": 47.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G9"
+      ]
+    },
+    {
+      "name": "turn 202",
+      "startMs": 21097.3,
+      "ms": 58.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A8"
+      ]
+    },
+    {
+      "name": "turn 203",
+      "startMs": 21155.9,
+      "ms": 52.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C10"
+      ]
+    },
+    {
+      "name": "turn 204",
+      "startMs": 21208.6,
+      "ms": 52.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D10"
+      ]
+    },
+    {
+      "name": "turn 205",
+      "startMs": 21260.7,
+      "ms": 48.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B9"
+      ]
+    },
+    {
+      "name": "turn 206",
+      "startMs": 21308.9,
+      "ms": 52.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A8"
+      ]
+    },
+    {
+      "name": "turn 207",
+      "startMs": 21361.6,
+      "ms": 55.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A13"
+      ]
+    },
+    {
+      "name": "turn 208",
+      "startMs": 21417,
+      "ms": 59.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A12"
+      ]
+    },
+    {
+      "name": "turn 209",
+      "startMs": 21476.2,
+      "ms": 56.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "D13"
+      ]
+    },
+    {
+      "name": "turn 210",
+      "startMs": 21533,
+      "ms": 59.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B10"
+      ]
+    },
+    {
+      "name": "turn 211",
+      "startMs": 21592.1,
+      "ms": 54.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S18"
+      ]
+    },
+    {
+      "name": "turn 212",
+      "startMs": 21646.4,
+      "ms": 51.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T12"
+      ]
+    },
+    {
+      "name": "turn 213",
+      "startMs": 21697.6,
+      "ms": 55.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B9"
+      ]
+    },
+    {
+      "name": "turn 214",
+      "startMs": 21752.7,
+      "ms": 59.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A14"
+      ]
+    },
+    {
+      "name": "turn 215",
+      "startMs": 21811.8,
+      "ms": 48.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C12"
+      ]
+    },
+    {
+      "name": "turn 216",
+      "startMs": 21860.2,
+      "ms": 57.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R18"
+      ]
+    },
+    {
+      "name": "turn 217",
+      "startMs": 21918.1,
+      "ms": 55.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "C12"
+      ]
+    },
+    {
+      "name": "turn 218",
+      "startMs": 21973.6,
+      "ms": 52,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B15"
+      ]
+    },
+    {
+      "name": "turn 219",
+      "startMs": 22025.6,
+      "ms": 49.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S18"
+      ]
+    },
+    {
+      "name": "turn 220",
+      "startMs": 22074.9,
+      "ms": 56.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T12"
+      ]
+    },
+    {
+      "name": "turn 221",
+      "startMs": 22131.6,
+      "ms": 55.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B14"
+      ]
+    },
+    {
+      "name": "turn 222",
+      "startMs": 22187.3,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B10"
+      ]
+    },
+    {
+      "name": "turn 223",
+      "startMs": 22239.6,
+      "ms": 49.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T13"
+      ]
+    },
+    {
+      "name": "turn 224",
+      "startMs": 22288.9,
+      "ms": 50.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "R18"
+      ]
+    },
+    {
+      "name": "turn 225",
+      "startMs": 22339.6,
+      "ms": 53.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K2"
+      ]
+    },
+    {
+      "name": "turn 226",
+      "startMs": 22392.8,
+      "ms": 44.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "K1"
+      ]
+    },
+    {
+      "name": "turn 227",
+      "startMs": 22437.7,
+      "ms": 57.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B9"
+      ]
+    },
+    {
+      "name": "turn 228",
+      "startMs": 22494.8,
+      "ms": 54.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B15"
+      ]
+    },
+    {
+      "name": "turn 229",
+      "startMs": 22549.4,
+      "ms": 45.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S18"
+      ]
+    },
+    {
+      "name": "turn 230",
+      "startMs": 22595.2,
+      "ms": 52.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T12"
+      ]
+    },
+    {
+      "name": "turn 231",
+      "startMs": 22647.8,
+      "ms": 42.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B14"
+      ]
+    },
+    {
+      "name": "turn 232",
+      "startMs": 22690.6,
+      "ms": 50.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B10"
+      ]
+    },
+    {
+      "name": "turn 233",
+      "startMs": 22741.3,
+      "ms": 55.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "T13"
+      ]
+    },
+    {
+      "name": "turn 234",
+      "startMs": 22796.9,
+      "ms": 48.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B15"
+      ]
+    },
+    {
+      "name": "turn 235",
+      "startMs": 22845.1,
+      "ms": 57.1,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "S16"
+      ]
+    },
+    {
+      "name": "turn 236",
+      "startMs": 22902.2,
+      "ms": 51.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "A16"
+      ]
+    },
+    {
+      "name": "turn 237",
+      "startMs": 22953.8,
+      "ms": 54.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B9"
+      ]
+    },
+    {
+      "name": "turn 238",
+      "startMs": 23008.3,
+      "ms": 53.9,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P6"
+      ]
+    },
+    {
+      "name": "turn 239",
+      "startMs": 23062.2,
+      "ms": 60,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P9"
+      ]
+    },
+    {
+      "name": "turn 240",
+      "startMs": 23122.2,
+      "ms": 57.4,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q9"
+      ]
+    },
+    {
+      "name": "turn 241",
+      "startMs": 23179.6,
+      "ms": 58.7,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "M9"
+      ]
+    },
+    {
+      "name": "turn 242",
+      "startMs": 23238.3,
+      "ms": 49.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "H9"
+      ]
+    },
+    {
+      "name": "turn 243",
+      "startMs": 23288.1,
+      "ms": 52.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "G15"
+      ]
+    },
+    {
+      "name": "turn 244",
+      "startMs": 23340.6,
+      "ms": 55.6,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P7"
+      ]
+    },
+    {
+      "name": "turn 245",
+      "startMs": 23396.2,
+      "ms": 56,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "P8"
+      ]
+    },
+    {
+      "name": "turn 246",
+      "startMs": 23452.2,
+      "ms": 55.5,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "Q7"
+      ]
+    },
+    {
+      "name": "turn 247",
+      "startMs": 23507.7,
+      "ms": 52.3,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "B9"
+      ]
+    },
+    {
+      "name": "turn 248",
+      "startMs": 23560.1,
+      "ms": 54.8,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "O6"
+      ]
+    },
+    {
+      "name": "turn 249",
+      "startMs": 23615,
+      "ms": 55.2,
+      "responses": 1,
+      "visits": 10,
+      "bestMoves": [
+        "N6"
+      ]
+    }
+  ],
+  "ok": true
+}

@@ -178,7 +178,8 @@ async function run(host: BenchmarkHost, options: BenchmarkOptions): Promise<Benc
   for (const threads of options.threads) {
     if (options.signal?.aborted) break;
     // As native KataGo rebuilds its evaluator for each thread count: one analysis thread, this many search threads,
-    // and a batch as large as the threads.
+    // and a batch as large as the threads. `katago benchmark` loads its search settings without the analysis engine's
+    // cap on threads for a short search (SETUP_FOR_BENCHMARK: minPlayoutsPerThread 0), so neither is it capped here.
     if (bridge) {
       // maxVisits is on each query; the bridge sets the threads and the batch.
       await host.engine(options.engineId).action({ action: 'bridge_restart', threads });
@@ -187,7 +188,7 @@ async function run(host: BenchmarkHost, options: BenchmarkOptions): Promise<Benc
         engineId: options.engineId,
         kind: options.kind === 'fake' ? 'fake' : 'webgpu',
         weightsPath: options.weightsPath,
-        config: { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: String(threads), nnMaxBatchSize: String(threads), maxVisits: String(visits) },
+        config: { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: String(threads), nnMaxBatchSize: String(threads), maxVisits: String(visits), minPlayoutsPerThread: '0' },
       });
       if (s.state !== 'running') throw new Error(s.error ?? `The engine did not start with ${threads} threads.`);
     }

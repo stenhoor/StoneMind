@@ -205,10 +205,11 @@ export async function startBridge(options: BridgeOptions): Promise<RunningBridge
    */
   const restartEngine = async (threads: number | undefined) => {
     // KataGo applies -override-config before reading the config, and an empty value removes a key, so this works
-    // whichever of numSearchThreads or numSearchThreadsPerAnalysisThread the config uses.
+    // whichever of numSearchThreads or numSearchThreadsPerAnalysisThread the config uses. `katago benchmark` doesn't cap
+    // the threads of a short search (its minPlayoutsPerThread is 0, where the analysis engine's default is 8).
     const args = threads === undefined
       ? options.args
-      : [...options.args, '-override-config', `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${threads},nnMaxBatchSize=${threads}`];
+      : [...options.args, '-override-config', `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${threads},nnMaxBatchSize=${threads},minPlayoutsPerThread=0`];
     await stopEngine();
     const ready = new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error(`KataGo did not say it was ready within ${RESTART_TIMEOUT_MS / 1000} seconds`)), RESTART_TIMEOUT_MS);

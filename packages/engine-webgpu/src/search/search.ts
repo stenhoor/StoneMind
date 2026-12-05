@@ -93,8 +93,15 @@ export interface SearchParams {
   noResultUtilityForWhite: number;
   drawEquivalentWinsForWhite: number;
   numVirtualLossesPerThread: number;
-  /** Leaves gathered per network call (at most the evaluator's `maxBatch`). */
+  /** Leaves gathered per network call (at most the evaluator's `maxBatch`): KataGo's search threads. */
   batchSize: number;
+  /**
+   * KataGo `minPlayoutsPerThread`: a search of fewer than this many playouts per thread uses fewer threads, here a
+   * smaller batch: at most `floor(playouts to make / minPlayoutsPerThread)` leaves, and at least 1 (`runWholeSearch`).
+   * 0 turns it off (KataGo's `SearchParams` default); KataGo's analysis engine and GTP default it to 8, and so does this
+   * engine.
+   */
+  minPlayoutsPerThread: number;
   /** Seed for the random symmetries. */
   seed: number;
   /** A fixed symmetry (0–7) for every evaluation, as KataGo with `nnRandomize = false` uses 0; or -1 for random. */
@@ -264,6 +271,7 @@ export const DEFAULT_SEARCH_PARAMS: SearchParams = {
   drawEquivalentWinsForWhite: 0.5,
   numVirtualLossesPerThread: 1,
   batchSize: 64,
+  minPlayoutsPerThread: 8,
   seed: 1,
   symmetry: -1,
   rootNumSymmetriesToSample: 1,
@@ -1943,7 +1951,7 @@ export class Search {
 
   /**
    * Run playouts until the root has `maxVisits` visits (KataGo's `maxVisits`), or `signal` aborts. Each round gathers up
-   * to `batchSize` leaves and evaluates them in one network call.
+   * to `batchSize` leaves (fewer for a short search, by `minPlayoutsPerThread`) and evaluates them in one network call.
    */
   async run(options: { maxVisits: number; signal?: AbortSignal; onBatch?: (search: Search) => void }): Promise<void> {
     const tStart = performance.now();
@@ -1952,9 +1960,18 @@ export class Search {
     // adds no visit to the root). Before the first playout, both are 0; the root's evaluation is the first playout.
     const visitsBefore = this.root.visits - this.stats.visits;
     const visits = (): number => visitsBefore + this.stats.visits;
+    // KataGo runWholeSearch: a search of few playouts runs on fewer threads, at least minPlayoutsPerThread playouts
+    // each. The playouts to make are maxVisits less the root's visits when the search starts, before its first playout
+    // (which #prepareRoot makes, evaluating the root). maxPlayouts isn't ported, so it is unlimited, as KataGo's
+    // default 2^50.
+    let threads = this.params.batchSize;
+    if (this.params.minPlayoutsPerThread > 0) {
+      const cap = (options.maxVisits - visits()) / this.params.minPlayoutsPerThread;
+      if (!Number.isNaN(cap) && cap < 0x3fffffff) threads = Math.min(threads, Math.max(1, Math.floor(cap)));
+    }
     await this.#prepareRoot();
     while (visits() < options.maxVisits && !options.signal?.aborted) {
-      const want = Math.min(this.params.batchSize, options.maxVisits - visits());
+      const want = Math.min(threads, options.maxVisits - visits());
       const batch: Pending[] = [];
       // Stop gathering once a batch's worth of playouts in a row reached leaves already waiting for the network.
       let collisionsInARow = 0;

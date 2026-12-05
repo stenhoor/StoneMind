@@ -110,7 +110,9 @@ owner closed as successful on 2026-11-29, so it is now part of the core system. 
   values are for; KataGo's rounding of results; one evaluation cache shared by all queries; and the actions
   `query_version`, `query_models`, `clear_cache`, `terminate` and `terminate_all`. Different from native: the analysis
   threads are concurrent searches on one JavaScript thread, sharing network calls through `SharedEvaluator`;
-  `numSearchThreads` is the search's batch; reports during the search are written between batches; settings for search
+  `numSearchThreads` is the search's batch, and a short search gathers fewer leaves at once as KataGo runs it on fewer
+  threads (`minPlayoutsPerThread`, 8 by default: at most one leaf for every 8 playouts it is to make); reports during
+  the search are written between batches; settings for search
   features not ported (among them `fillDameBeforePass`) are refused with an error
   (`docs/OPEN-QUESTIONS.md`, sections 15 and 16). Not ported: focus moves (`focusMoves`, `set_focus`), added to KataGo
   after v1.18.2.

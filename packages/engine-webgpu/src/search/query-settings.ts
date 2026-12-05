@@ -67,7 +67,7 @@ export class UnsupportedSettingError extends Error {
  */
 const UNPORTED_KEYS = new Set([
   'maxPlayouts', 'maxTime', 'maxPlayoutsPondering', 'maxVisitsPondering', 'maxTimePondering', 'lagBuffer',
-  'searchFactorAfterOnePass', 'searchFactorAfterTwoPass', 'minPlayoutsPerThread',
+  'searchFactorAfterOnePass', 'searchFactorAfterTwoPass',
   'graphSearchCatchUpLeakProb', 'rootNoiseEnabled', 'rootDirichletNoiseTotalConcentration', 'rootDirichletNoiseWeight',
   'rootDesiredPerChildVisitsCoeff', 'chosenMoveTemperature', 'chosenMoveTemperatureEarly',
   'chosenMoveTemperatureOnlyBelowProb', 'fillDameBeforePass', 'alwaysComputePassAliveUnderSuicideRules',
@@ -181,6 +181,8 @@ export function searchParamsFromConfig(
   // KataGo's search threads each run a playout, with virtual losses, while the others wait for the network; here a
   // batch of playouts waits for one network call, so the batch stands in for the threads.
   if (cfg.contains('numSearchThreads')) p.batchSize = cfg.getInt('numSearchThreads', 1, 4096);
+  // KataGo's analysis setup defaults it to 8, so a short search runs on fewer threads (setup.cpp `loadSingleParams`).
+  p.minPlayoutsPerThread = dbl('minPlayoutsPerThread', 0.0, 1.0e20, 8.0);
   if (cfg.contains('rootNumSymmetriesToSample')) p.rootNumSymmetriesToSample = cfg.getInt('rootNumSymmetriesToSample', 1, 8);
 
   p.winLossUtilityFactor = dbl('winLossUtilityFactor', 0.0, 1.0, 1.0);
