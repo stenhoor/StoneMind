@@ -4,7 +4,9 @@
 two things below: the app's networks use fp32 storage, and Play doesn't search with one thread in the app. Since
 then the app's networks store in fp16 (#221) and GEMM v3's shape follows the call's batch size (#222, step 3), and
 the uses were measured again at the normal power limit (2026-12-04, `docs/spikes/results/2026-12-normal-power.md`).
-The later steps wait for the owner's choice. Each item is marked **Decided** (by
+The time before a query's first call was cut in #224 and #225 (`2026-12-replay-superko.md`), and Play at 16 threads
+and at 1 was measured for speed and for the moves played (`2026-12-play-threads.md`). The later steps wait for the
+owner's choice. Each item is marked **Decided** (by
 the owner, with the date) or **Proposed** (by this plan).
 
 **Decided (2026-12-03):** tuning the browser engine for small batches comes after Milestone 7, as a plan of its own,

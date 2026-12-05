@@ -606,9 +606,9 @@ let lastReport = null;
  * parameter's, beside it, or alone with `humanAlone`. scripts/native-analysis-bench.mjs runs the same plan on native.
  * `variant` is GpuNetwork's options for both networks (the app gives none).
  * With `trace` (the device needs timestamp-query), the report has each network's calls during the timed steps: how
- * many of each size, and where their time went (`summariseCalls`).
+ * many of each size, and where their time went (`summariseCalls`). `keepReplies`: see `runAnalysisPlan`.
  */
-export async function runAnalysisBench({ plan: planName, profile = null, humanAlone = false, trace = false, variant = {} } = {}) {
+export async function runAnalysisBench({ plan: planName, profile = null, humanAlone = false, trace = false, variant = {}, keepReplies = false } = {}) {
   const humanUrl = params.get('human');
   const report = { kind: 'analysis', plan: planName, profile, humanAlone, modelUrl, humanUrl, userAgent: navigator.userAgent, date: new Date().toISOString() };
   steps.length = 0;
@@ -649,7 +649,7 @@ export async function runAnalysisBench({ plan: planName, profile = null, humanAl
     report.startupWarnings = lines.startupWarnings;
     step(`running the ${planName} plan (${plan.steps.length} steps)`);
     if (trace) for (const n of nets) n.startTrace();
-    const { steps: results, warnings } = await runAnalysisPlan(plan, { send: (l) => lines.send(l), onLine: (r) => lines.onLine(r) });
+    const { steps: results, warnings } = await runAnalysisPlan(plan, { send: (l) => lines.send(l), onLine: (r) => lines.onLine(r), keepReplies });
     lines.close();
     if (trace) {
       const from = results.find((s) => !s.warmUp)?.startMs ?? 0;

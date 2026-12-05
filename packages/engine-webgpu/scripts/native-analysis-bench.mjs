@@ -25,10 +25,11 @@ const { values } = parseArgs({
     plan: { type: 'string' },
     profile: { type: 'string' },
     out: { type: 'string' },
+    'keep-replies': { type: 'boolean' },
   },
 });
 if (!values.katago || !values.config || !values.model || !values.plan) {
-  console.error('Usage: native-analysis-bench.mjs --katago <katago> --config <cfg> --model <model> [--human-model <model>] --plan <name> [--profile <p>] [--out <file>]');
+  console.error('Usage: native-analysis-bench.mjs --katago <katago> --config <cfg> --model <model> [--human-model <model>] --plan <name> [--profile <p>] [--out <file>] [--keep-replies]');
   process.exit(2);
 }
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -49,7 +50,7 @@ proc.on('exit', (code) => {
 });
 const lines = createInterface({ input: proc.stdout });
 
-const { steps, warnings } = await runAnalysisPlan(plan, { send: (l) => proc.stdin.write(l + '\n'), onLine: (r) => lines.on('line', r) });
+const { steps, warnings } = await runAnalysisPlan(plan, { send: (l) => proc.stdin.write(l + '\n'), onLine: (r) => lines.on('line', r), keepReplies: values['keep-replies'] === true });
 proc.stdin.end();
 
 const version = spawnSync(values.katago, ['version'], { encoding: 'utf8' }).stdout.split('\n')[0];
