@@ -67,7 +67,7 @@ test('the run restarts the engine for each thread count, clears the cache before
   };
   const progress = [];
   const results = await runBenchmark(host, { engineId: 'e', weightsPath: '/n', threads: [2, 4], visits: 10, positions: 2, createRand: (s) => KataGoRand.create(s), onProgress: (r, done) => progress.push(done) });
-  assert.deepEqual(log[0], ['start', { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '2', nnMaxBatchSize: '2', maxVisits: '10' }]);
+  assert.deepEqual(log[0], ['start', { numAnalysisThreads: '1', numSearchThreadsPerAnalysisThread: '2', nnMaxBatchSize: '2', maxVisits: '10', minPlayoutsPerThread: '0' }]);
   // Warm-up (untimed, visits = threads), then for each position: clear_cache, then the search.
   assert.deepEqual(log.slice(1, 6).map((e) => e[0]), ['analyze', 'clear_cache', 'analyze', 'clear_cache', 'analyze']);
   const [first] = await benchmarkPositions(game, 2, (s) => KataGoRand.create(s));

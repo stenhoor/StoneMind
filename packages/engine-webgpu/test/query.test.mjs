@@ -93,6 +93,13 @@ test('config values are read as KataGo reads them, with its dependent defaults',
   assert.deepEqual(unusedKeys, ['analysisPVLen']);
 });
 
+test('minPlayoutsPerThread is read, with the analysis engine\'s default of 8', () => {
+  assert.equal(searchParamsFromConfig({}).params.minPlayoutsPerThread, 8);
+  assert.equal(searchParamsFromConfig({ minPlayoutsPerThread: '2.5' }).params.minPlayoutsPerThread, 2.5);
+  assert.equal(searchParamsFromConfig({ minPlayoutsPerThread: '0' }).params.minPlayoutsPerThread, 0);
+  assert.throws(() => searchParamsFromConfig({ minPlayoutsPerThread: '-1' }), ConfigValueError);
+});
+
 test('config values KataGo refuses, and settings for search features not ported', () => {
   assert.throws(() => searchParamsFromConfig({ cpuctExploration: '11' }), (e) => e instanceof ConfigValueError && /must be in the range 0 to 10/.test(e.message));
   // Doubles in range messages as C++ writes them (KataGo's Global::doubleToString).

@@ -736,7 +736,8 @@ export async function runSearchBench({
     for (const batchSize of liveBatches) {
       step(`live: ${liveVisits} visits at batch ${batchSize}`);
       const hist = buildHistory({ xSize: 19, ySize: 19, rules: pos.rules, komi: pos.komi, moves: pos.moves.map(([c, l]) => gtpMove(c, l, 19)) });
-      const search = new Search(model, net, hist, { batchSize });
+      // minPlayoutsPerThread 0: the batch named, however few the visits (the analysis engine would gather fewer).
+      const search = new Search(model, net, hist, { batchSize, minPlayoutsPerThread: 0 });
       const t0 = performance.now();
       await search.run({ maxVisits: liveVisits });
       const run = { batch: batchSize, ...statsOf(search, performance.now() - t0) };
@@ -765,7 +766,8 @@ export async function runSearchBench({
       if (tracing) net.startTrace();
       const requests = [];
       const t0 = performance.now();
-      const results = await reviewGame(model, net, histories, { visits: reviewVisits, batchSize: mode.batchSize, concurrency: mode.concurrency, ...(tracing ? { trace: requests } : {}) });
+      // minPlayoutsPerThread 0: the batch named, where the analysis engine would gather at most 12 leaves at 100 visits.
+      const results = await reviewGame(model, net, histories, { visits: reviewVisits, batchSize: mode.batchSize, concurrency: mode.concurrency, params: { minPlayoutsPerThread: 0 }, ...(tracing ? { trace: requests } : {}) });
       const tEnd = performance.now();
       const totalMs = tEnd - t0;
       const rawCalls = tracing ? net.stopTrace() : [];
@@ -1020,7 +1022,8 @@ export async function runAgreement({ file = null, visits = [100, 500], batches =
       // Keyed "<visits>@<batch>": with few visits, a large batch spreads the first leaves across many moves before any
       // result comes back, so the batch size can change the recommended move.
       for (const v of visits) for (const batchSize of batches) {
-        const search = new Search(model, net, hist, { batchSize });
+        // minPlayoutsPerThread 0: the batch named, however few the visits.
+        const search = new Search(model, net, hist, { batchSize, minPlayoutsPerThread: 0 });
         await search.run({ maxVisits: v });
         const infos = search.analysis().moveInfos;
         row.byVisits[`${v}@${batchSize}`] = { best: name(infos[0].loc), top: infos.slice(0, 3).map((m) => ({ move: name(m.loc), visits: m.visits, winrate: +m.winrate.toFixed(4) })) };

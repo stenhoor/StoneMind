@@ -178,7 +178,7 @@ test('closing a page terminates its open queries in the engine', async () => {
 
 // ------------------------------------------------------------ restarting KataGo for the benchmark
 
-const OVERRIDE = (n) => `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${n},nnMaxBatchSize=${n}`;
+const OVERRIDE = (n) => `numAnalysisThreads=1,numSearchThreadsPerAnalysisThread=,numSearchThreads=${n},nnMaxBatchSize=${n},minPlayoutsPerThread=0`;
 // The fake's arguments after its script's path, as it logs them.
 const lastArgs = () => JSON.parse(engineLog.filter((l) => l.startsWith('katago: args ')).at(-1).slice('katago: args '.length));
 
