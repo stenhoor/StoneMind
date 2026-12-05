@@ -60,3 +60,22 @@ test('superko bans match playing each move on a copy, in random games with captu
   }
   assert.ok(bansSeen > 0, 'some positions had superko bans');
 });
+
+test('a capture of one chain that touches the point on two sides is banned when it repeats a position', () => {
+  // Black holds the corner with a stone at (0,0). White plays three stones round it, the last capturing it; the white
+  // chain then touches (0,0) from the right and from below, and has that one liberty. Black's recapture would repeat
+  // the first position.
+  const hist = buildHistory({
+    xSize: 5,
+    ySize: 5,
+    rules: 'tromp-taylor',
+    komi: 7.5,
+    initialStones: [['B', 0, 0], ['B', 2, 0], ['B', 2, 1], ['B', 1, 2], ['B', 0, 2]],
+    moves: [['W', 1, 1], ['W', 1, 0], ['W', 0, 1]],
+  });
+  const b = hist.board;
+  assert.equal(b.colors[b.loc(0, 0)], EMPTY, 'the corner stone was captured');
+  if (hist.nextPla !== BLACK) hist.play(PASS_LOC, WHITE);
+  assert.deepEqual(hist.superKoBanned, expectedBans(hist));
+  assert.equal(hist.superKoBanned[b.loc(0, 0)], 1, 'the recapture is banned');
+});
